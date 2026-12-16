@@ -26,6 +26,7 @@ const THEMES = {
   landlords: { a: '#2e86de', b: '#1b4f8a', pat: 'linear-gradient(rgba(46,134,222,.09) 2px, transparent 2px) 0 0/48px 48px, linear-gradient(90deg, rgba(46,134,222,.09) 2px, transparent 2px) 0 0/48px 48px' },
   'tunnel-traitors': { a: '#ff8c42', b: '#4a2c1a', pat: 'radial-gradient(ellipse 60px 34px at 30% 40%, rgba(120,72,40,.12), transparent 70%) 0 0/140px 110px, radial-gradient(ellipse 40px 26px at 70% 70%, rgba(120,72,40,.10), transparent 70%) 0 0/120px 90px' },
   'mean-meme-card-club': { a: '#8e6cff', b: '#1d1a2e', pat: 'repeating-linear-gradient(45deg, rgba(43,42,76,.06) 0 2px, transparent 2px 22px)' },
+  'one-left': { a: '#e8453c', b: '#3a1210', pat: 'radial-gradient(circle at 50% 50%, rgba(232,69,60,.10) 0 10px, transparent 11px) 0 0/64px 64px, radial-gradient(circle at 50% 50%, rgba(47,120,214,.08) 0 6px, transparent 7px) 32px 32px/64px 64px' },
   'hi-fan-tian': { a: '#ff5c8a', b: '#3a1030', pat: 'radial-gradient(circle at 20% 30%, rgba(255,92,138,.14) 0 3px, transparent 4px) 0 0/40px 40px, radial-gradient(circle at 70% 60%, rgba(255,209,102,.18) 0 2px, transparent 3px) 0 0/56px 56px' },
 };
 

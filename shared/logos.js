@@ -391,6 +391,16 @@ function pDealRush() {
   return { bg: '#2e86de', bg2: '#14b5d6', art };
 }
 
+function pOneLeft() {
+  const card = (rot, fill, x = 0) => `<g transform="rotate(${rot} 256 440) translate(${x} 0)"><rect x="170" y="110" width="172" height="250" rx="24" fill="${INK}" transform="translate(9 11)"/><rect x="170" y="110" width="172" height="250" rx="24" fill="${fill}" stroke="${INK}" stroke-width="8"/><rect x="184" y="124" width="144" height="222" rx="16" fill="none" stroke="#fffdf6" stroke-width="7"/></g>`;
+  const art = `${card(-26, '#2f78d6', -6)}${card(-9, '#f5c02b', -2)}${card(12, '#2fa84f', 4)}
+    <g transform="rotate(26 256 440)"><rect x="170" y="110" width="172" height="250" rx="24" fill="${INK}" transform="translate(9 11)"/><rect x="170" y="110" width="172" height="250" rx="24" fill="#e8453c" stroke="${INK}" stroke-width="8"/><rect x="184" y="124" width="144" height="222" rx="16" fill="none" stroke="#fffdf6" stroke-width="7"/>
+      <ellipse cx="256" cy="235" rx="58" ry="92" fill="#fffdf6" transform="rotate(28 256 235)"/>
+      <text x="252" y="278" text-anchor="middle" font-family="${DISPLAY}" font-weight="800" font-size="124" fill="#e8453c" stroke="${INK}" stroke-width="7" paint-order="stroke">1!</text></g>
+    <path d="M92 132L118 112M84 176L120 168M110 92L126 120" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>`;
+  return { bg: '#e8453c', bg2: '#ff7a5c', art };
+}
+
 function pMmcc() {
   const art = `<g transform="rotate(-9 256 270)">
       <rect x="150" y="120" width="212" height="280" rx="22" fill="${INK}" transform="translate(12 14)"/>
@@ -442,9 +452,9 @@ const DESIGNS = {
   },
 };
 
-const PAPER = { 'party-pit': pPartyPit, 'hi-fan-tian': pHft, landlords: pLandlords, meowltdown: pMeow, 'tunnel-traitors': pTT, 'deal-rush': pDealRush, 'mean-meme-card-club': pMmcc, mahjong: pMahjong };
+const PAPER = { 'party-pit': pPartyPit, 'hi-fan-tian': pHft, landlords: pLandlords, meowltdown: pMeow, 'tunnel-traitors': pTT, 'deal-rush': pDealRush, 'mean-meme-card-club': pMmcc, mahjong: pMahjong, 'one-left': pOneLeft };
 
-export const CHOSEN = { 'hi-fan-tian': 'p', 'tunnel-traitors': 'p', meowltdown: 'p', 'party-pit': 'p', 'deal-rush': 'p', landlords: 'p', 'mean-meme-card-club': 'p', mahjong: 'p' };
+export const CHOSEN = { 'hi-fan-tian': 'p', 'tunnel-traitors': 'p', meowltdown: 'p', 'party-pit': 'p', 'deal-rush': 'p', landlords: 'p', 'mean-meme-card-club': 'p', mahjong: 'p', 'one-left': 'p' };
 
 export function logo(game, { variant = CHOSEN[game], text = false, bleed = false } = {}) {
   if (variant === 'p' && PAPER[game]) return paper({ ...PAPER[game](), bleed });

@@ -6,6 +6,7 @@ import { tilt, note, sheet, ui } from './shared/paper.js';
 import './shared/ff.js';
 
 export const GAMES = [
+  { id: 'one-left', name: { zh: '最后一张', en: 'One Left!' }, players: '2–40', mins: '10–30', tags: ['big', 'voice', 'quick'], color: '#e8453c', isNew: true, mood: { zh: '出完就赢', en: 'Empty your hand' }, desc: { zh: '17 种玩法：经典、翻面、无情、发射器、全万能……官方规则或者平时玩法（+2 叠加、7 换 0 传、抢出）。', en: '17 editions: Classic, Flip Side, Merciless, Launcher, All Wild and more. Official rules or house rules (stacking, 7-0, jump-in).' } },
   { id: 'hi-fan-tian', name: { zh: '嗨翻天', en: 'Hi Fan Tian' }, players: '2–40', mins: '10–60', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#ff5c8a', isNew: true, mood: { zh: '派对合集', en: 'Party box' }, desc: { zh: '一个房间玩一整晚：谁是卧底、你画我猜、数字炸弹、真心话大冒险、心有灵犀、狼人杀。', en: 'One room, a whole night: Undercover, Draw & Guess, Number Bomb, Truth or Dare, Mind Meld and Werewolf.' } },
   { id: 'mahjong', name: { zh: '麻将', en: 'Mahjong' }, players: '2–40', mins: '15–60', tags: ['big', 'voice', 'zh', 'room'], color: '#18885a', isNew: true, mood: { zh: '经典麻将', en: 'Classic mahjong' }, desc: { zh: '马来西亚、港式、台湾十六张，房间人多就自动分桌；还有 40 人一起抢牌的全场同摸。', en: 'Malaysian, Hong Kong and Taiwan 16-tile. Big rooms split into tables, or everyone races in Room Rush.' } },
   { id: 'landlords', name: { zh: '大地主', en: 'Landlords' }, players: '2–32', mins: '30–60', tags: ['big', 'voice'], color: '#2e86de', mood: { zh: '买地盖楼', en: 'Property trading' }, desc: { zh: '掷骰子买下世界城市，盖摩天楼，让朋友破产。', en: 'Roll, buy world cities, build skyscrapers and bankrupt your friends.' } },

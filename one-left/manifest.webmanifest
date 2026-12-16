@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "最后一张 One Left!",
+  "short_name": "最后一张",
+  "description": "最后一张：2–40 人在线出牌派对游戏，17 种玩法。An online shedding card game with 17 editions.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4ead8",
+  "theme_color": "#f4ead8",
+  "categories": ["games", "entertainment"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "display_override": ["standalone", "minimal-ui"]
+}
