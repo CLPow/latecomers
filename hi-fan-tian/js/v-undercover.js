@@ -1,18 +1,20 @@
 import { t, addStrings, pickLang } from './i18n.js';
 import { esc, patch, slots, onPick, onAct, votesHtml, revealVotes, pop, avatar, ring, seatNo } from './ui.js';
+import { ic, GART } from './art.js';
+import * as fx from './moves.js';
 import { UC_PACKS } from './content-undercover.js';
 import { roleCounts } from './g-undercover.js';
 
-export const icon = '🕵️';
-export const color = '#ff3d7f';
+export const icon = GART.undercover;
+export const color = '#6a4dff';
 export const name = () => t('uc_name');
 export const blurb = () => t('uc_blurb');
 
 export const presets = () => [
-  { id: 'free', icon: '🗣️', name: t('ucp_free'), desc: t('ucpd_free'), patch: { style: 'free', discussMin: 4, blanks: 0, multi: true } },
-  { id: 'turns', icon: '🎤', name: t('ucp_turns'), desc: t('ucpd_turns'), patch: { style: 'turns', speakSecs: 20, blanks: 0, multi: true } },
-  { id: 'blank', icon: '⬜', name: t('ucp_blank'), desc: t('ucpd_blank'), patch: { style: 'free', discussMin: 4, blanks: 1, guess: true, multi: true } },
-  { id: 'quick', icon: '⚡', name: t('ucp_quick'), desc: t('ucpd_quick'), patch: { style: 'free', discussMin: 2, blanks: 0, multi: true } },
+  { id: 'free', icon: ic('chat'), name: t('ucp_free'), desc: t('ucpd_free'), patch: { style: 'free', discussMin: 4, blanks: 0, multi: true } },
+  { id: 'turns', icon: ic('mic'), name: t('ucp_turns'), desc: t('ucpd_turns'), patch: { style: 'turns', speakSecs: 20, blanks: 0, multi: true } },
+  { id: 'blank', icon: ic('question'), name: t('ucp_blank'), desc: t('ucpd_blank'), patch: { style: 'free', discussMin: 4, blanks: 1, guess: true, multi: true } },
+  { id: 'quick', icon: ic('bolt'), name: t('ucp_quick'), desc: t('ucpd_quick'), patch: { style: 'free', discussMin: 2, blanks: 0, multi: true } },
 ];
 
 let peek = false;
@@ -40,7 +42,7 @@ export function settingsUI(s, n, mode) {
 export function lineup(s, n) {
   if (n < 3) return '';
   const { uc, blanks } = roleCounts(n, s);
-  return `<div class="lineup"><span>👥 ${t('uc_civ')} × ${n - uc - blanks}</span><span>🕵️ ${t('uc_ucName')} × ${uc}</span>${blanks ? `<span>⬜ ${t('uc_blank')} × ${blanks}</span>` : ''}</div>`;
+  return `<div class="lineup"><span>${ic('people')} ${t('uc_civ')} × ${n - uc - blanks}</span><span>${ic('eye')} ${t('uc_ucName')} × ${uc}</span>${blanks ? `<span>${ic('question')} ${t('uc_blank')} × ${blanks}</span>` : ''}</div>`;
 }
 
 export function rules() { return t('uc_rules'); }
@@ -75,11 +77,11 @@ export function turnOf(c) {
 
 export function card(c) {
   const g = c.g;
-  if (g.phase === 'deal') return { icon: '🕵️', title: t('uc_name'), sub: t('uc_subDeal', { uc: g.nUc, b: g.nBlank }) };
-  if (g.phase === 'discuss') return { icon: '🗣️', title: t('uc_tcDiscuss', { r: g.round }), sub: t('uc_tcDiscussSub', { m: g.set.discussMin }) };
-  if (g.phase === 'speak' && g.turn && g.turn.i === 0) return { icon: '🎤', title: t('uc_tcTurns', { r: g.round }), sub: t('uc_tcTurnsSub') };
-  if (g.phase === 'vote') return { icon: '🗳️', title: g.pk ? t('uc_tPkVote') : t('uc_tVote'), sub: t('uc_tcVoteSub') };
-  if (g.phase === 'pkintro') return { icon: '⚖️', title: t('uc_tTie'), sub: t('uc_tieHint'), tone: 'danger' };
+  if (g.phase === 'deal') return { icon: GART.undercover, title: t('uc_name'), sub: t('uc_subDeal', { uc: g.nUc, b: g.nBlank }) };
+  if (g.phase === 'discuss') return { icon: ic('chat'), title: t('uc_tcDiscuss', { r: g.round }), sub: t('uc_tcDiscussSub', { m: g.set.discussMin }) };
+  if (g.phase === 'speak' && g.turn && g.turn.i === 0) return { icon: ic('mic'), title: t('uc_tcTurns', { r: g.round }), sub: t('uc_tcTurnsSub') };
+  if (g.phase === 'vote') return { icon: ic('target'), title: g.pk ? t('uc_tPkVote') : t('uc_tVote'), sub: t('uc_tcVoteSub') };
+  if (g.phase === 'pkintro') return { icon: ic('swap'), title: t('uc_tTie'), sub: t('uc_tieHint'), tone: 'danger' };
   return null;
 }
 
@@ -87,16 +89,13 @@ let revealStage = '';
 export function onPhase(c) {
   const g = c.g;
   if (g.phase === 'deal') { peek = false; pointSel = []; }
-  if ((g.phase === 'speak' || g.phase === 'pk') && sp(g) === c.me) { c.sfx('turn'); c.buzz(60); }
-  if (g.phase === 'vote') { c.sfx('vote'); pointSel = []; }
-  if (g.phase === 'pkintro') c.sfx('bad');
+  if (g.phase === 'vote') pointSel = [];
   if (g.phase === 'reveal') {
     revealStage = 'votes';
     setTimeout(() => {
       revealStage = 'flip';
-      const L = c.g.last;
-      c.sfx(L && L.out.length ? 'bad' : 'good');
       c.rerender();
+      fx.outReveal(c, roleName);
     }, 1600);
   }
 }
@@ -122,7 +121,7 @@ function clueLog(c) {
     const ents = Object.entries(r).filter(([k]) => k !== 'pk');
     if (!ents.length) return;
     rows.push(`<div class="r">${r.pk ? t('uc_pkClues') : t('uc_roundN', { n: g.round - (g.clues.length - 1 - i) })}</div>`);
-    for (const [id, text] of ents) rows.push(`<div><b>${seatNo(g, id)}号 ${esc(c.name(id))}</b><span>${esc(text)}</span></div>`);
+    for (const [id, text] of ents) rows.push(`<div><b>${t('seatN', { n: seatNo(g, id) })} ${esc(c.name(id))}</b><span>${esc(text)}</span></div>`);
   });
   return rows.length ? `<div class="card"><h3>${t('uc_clues')}</h3><div class="cluelog">${rows.reverse().join('')}</div></div>` : '';
 }
@@ -168,26 +167,26 @@ function centerHtml(c) {
     case 'discuss': case 'pkfree': {
       const rv = g.readyVote || [];
       const mine = rv.includes(me);
-      return `<div class="ctr-sub">${g.phase === 'pkfree' ? t('uc_tPkFree') : t('uc_tDiscuss')}</div><div class="big-timer ${left <= 15 ? 'warn' : ''}" id="ucClock">${mmss}</div><div class="ctr-sub">${t('uc_readyN', { n: rv.length, m: g.alive.length })}</div>${g.alive.includes(me) ? `<button class="btn small ${mine ? 'good' : 'gold'} ctl" data-a="readyvote">${mine ? '✓ ' + t('uc_readyVoteOn') : t('uc_readyVote')}</button>` : ''}${c.host ? `<div class="row ctl"><button class="btn small ghost" data-a="extend">+1 ${t('uc_min')}</button><button class="btn small ghost" data-a="next">${t('uc_voteNow')}</button></div>` : ''}`;
+      return `<div class="ctr-sub">${g.phase === 'pkfree' ? t('uc_tPkFree') : t('uc_tDiscuss')}</div><div class="big-timer ${left <= 15 ? 'warn' : ''}" id="ucClock">${mmss}</div><div class="ctr-sub">${t('uc_readyN', { n: rv.length, m: g.alive.length })}</div>${g.alive.includes(me) ? `<button class="btn small ${mine ? 'good' : 'gold'} ctl" data-a="readyvote">${mine ? ic('check') + t('uc_readyVoteOn') : t('uc_readyVote')}</button>` : ''}${c.host ? `<div class="row ctl"><button class="btn small ghost" data-a="extend">+1 ${t('uc_min')}</button><button class="btn small ghost" data-a="next">${t('uc_voteNow')}</button></div>` : ''}`;
     }
     case 'speak': case 'pk': {
       const cur = sp(g);
       const p = c.P(cur);
-      return `${avatar(p, 'spk')}<div class="ctr-title">${seatNo(g, cur)}号 ${esc(c.name(cur))}</div><div class="ctr-sub">${cur === me ? t('uc_yourTurn') : g.phase === 'pk' ? t('uc_pkSay') : c.mode === 'offline' || c.where(cur) === 'here' ? t('uc_saysAloud') : t('uc_saysVoice')}</div>`;
+      return `${avatar(p, 'spk')}<div class="ctr-title">${t('seatN', { n: seatNo(g, cur) })} ${esc(c.name(cur))}</div><div class="ctr-sub">${cur === me ? t('uc_yourTurn') : g.phase === 'pk' ? t('uc_pkSay') : c.mode === 'offline' || c.where(cur) === 'here' ? t('uc_saysAloud') : t('uc_saysVoice')}</div>`;
     }
-    case 'vote': return `<div class="ctr-title">🗳️ ${g.pk ? t('uc_tPkVote') : t('uc_tVote')}</div><div class="ctr-sub">${t('everyoneIn', { n: g.vote.voted.length, m: g.vote.voters.length })}</div>`;
+    case 'vote': return `<div class="ctr-title">${g.pk ? t('uc_tPkVote') : t('uc_tVote')}</div><div class="ctr-sub">${t('everyoneIn', { n: g.vote.voted.length, m: g.vote.voters.length })}</div>`;
     case 'point': return `<div class="ctr-title">${t('uc_pointMsg')}</div>`;
-    case 'pkintro': return `<div class="ctr-title">⚖️ ${t('uc_tTie')}</div><div class="ctr-sub">${esc(g.pk.ids.map((x) => `${seatNo(g, x)}号`).join(' vs '))}</div>`;
+    case 'pkintro': return `<div class="ctr-title">${t('uc_tTie')}</div><div class="ctr-sub">${esc(g.pk.ids.map((x) => `${t('seatN', { n: seatNo(g, x) })}`).join(' vs '))}</div>`;
     case 'reveal': {
       const L = g.last;
-      if (revealStage !== 'flip') return `<div class="ctr-title">🗳️ ${t('uc_tReveal')}</div><div class="ctr-sub">…</div>`;
+      if (revealStage !== 'flip') return `<div class="ctr-title">${t('uc_tReveal')}</div><div class="ctr-sub">…</div>`;
       if (!L.out.length) return `<div class="ctr-title">${L.pkRound ? t('uc_stillTie') : t('uc_noneOut')}</div>`;
       return L.out.map((id) => {
         const o = g.out.find((x) => x.id === id);
-        return `<div class="out-card flip ${o && o.role ? o.role : ''}"><div class="ctr-sub">${seatNo(g, id)}号 ${esc(c.name(id))} ${t('uc_outShort')}</div><div class="oc-role">${o && o.role ? (o.role === 'civ' ? '👥 ' : o.role === 'uc' ? '🕵️ ' : '⬜ ') + roleName(o.role) : '❓ ' + t('uc_outHidden')}</div></div>`;
+        return `<div class="out-card flip ${o && o.role ? o.role : ''}"><div class="ctr-sub">${t('seatN', { n: seatNo(g, id) })} ${esc(c.name(id))} ${t('uc_outShort')}</div><div class="oc-role">${o && o.role ? roleName(o.role) : t('uc_outHidden')}</div></div>`;
       }).join('');
     }
-    case 'guess': return `<div class="ctr-title">🎯 ${t('uc_tGuess')}</div><div class="ctr-sub">${esc(g.guessers.map(c.name).join('、'))}</div>`;
+    case 'guess': return `<div class="ctr-title">${t('uc_tGuess')}</div><div class="ctr-sub">${esc(g.guessers.map(c.name).join('、'))}</div>`;
     default: return '';
   }
 }
@@ -307,7 +306,7 @@ export function resultDetail(c, r) {
   const by = { civ: [], uc: [], blank: [] };
   for (const [id, role] of Object.entries(r.roles)) if (c.P(id)) by[role].push(id);
   const sec = (k, label) => (by[k].length ? `<div><h3>${label}</h3><div class="ptlist">${by[k].map((id) => `<div>${avatar(c.P(id))}<span class="nm">${esc(c.name(id))}</span></div>`).join('')}</div></div>` : '');
-  return `<div class="card">${sec('uc', '🕵️ ' + t('uc_ucName'))}${sec('blank', '⬜ ' + t('uc_blank'))}${sec('civ', '👥 ' + t('uc_civ'))}</div>`;
+  return `<div class="card">${sec('uc', t('uc_ucName'))}${sec('blank', t('uc_blank'))}${sec('civ', t('uc_civ'))}</div>`;
 }
 
 addStrings({
@@ -320,16 +319,16 @@ addStrings({
     uc_tcTurns: '第 {r} 轮 · 轮流描述',
     uc_tcTurnsSub: '一人一句，按顺序来',
     uc_tcVoteSub: '点头像投出你怀疑的人',
-    uc_nowDead: '你已出局，可以继续看，但别透露哦 🤐',
+    uc_nowDead: '你已出局，可以继续看，但别透露哦',
     uc_nowWaitReady: '等其他人看完词…',
-    uc_nowDeal: '👇 点卡片偷看你的词，记住后点「记住了」',
+    uc_nowDeal: '点卡片偷看你的词，记住后点「记住了」',
     uc_nowDiscussOnline: '在语音里聊你的词，觉得可以投票了就点「准备投票」',
     uc_nowDiscussRoom: '当面聊你的词，觉得可以投票了就点「准备投票」',
     uc_nowPkMe: '你在 PK！在语音或当面为自己辩护',
     uc_nowPkOther: '听平票的人辩护，准备好就点「准备投票」',
     uc_nowListen: '听 {name} 描述',
     uc_nowVoted: '已投票，可以改票，等其他人…',
-    uc_nowVote: '👇 点你怀疑的人投票',
+    uc_nowVote: '点你怀疑的人投票',
     uc_nowReveal: '看看投票结果…',
     uc_nowGuess: '你可以猜一次平民的词！',
     uc_nowWaitGuess: '等白板猜词…',
@@ -394,17 +393,17 @@ addStrings({
     uc_yourWord: '你的词',
     uc_blankWord: '你是白板（没有词）',
     uc_dealHint: '记住你的词。你不知道自己是平民还是卧底！',
-    uc_ready: '记住了 ✓',
+    uc_ready: '记住了',
     uc_readyDone: '等其他人…',
     uc_yourTurn: '轮到你了！用一句话描述你的词，别太明显。',
     uc_turnWhat: '用一句话描述你的词，别太明显',
     uc_pkSay: 'PK：再说一句为自己辩护',
-    uc_saysAloud: '正在大声描述 🗣️',
-    uc_saysVoice: '正在语音描述 🎙️',
+    uc_saysAloud: '正在大声描述',
+    uc_saysVoice: '正在语音描述',
     uc_cluePh: '一句描述（可选），不能说出词',
     uc_send: '发送',
-    uc_doneVoice: '我用语音说完了 ✓',
-    uc_done: '我说完了 ✓',
+    uc_doneVoice: '我用语音说完了',
+    uc_done: '我说完了',
     uc_clues: '描述记录',
     uc_roundN: '第 {n} 轮',
     uc_pkClues: 'PK 发言',
@@ -429,9 +428,9 @@ addStrings({
     uc_guessMsg: '{names} 可以猜平民的词！',
     uc_guessHint: '猜中了，卧底阵营直接获胜。',
     uc_guessPh: '平民的词是…',
-    uc_thief: '🎯 {name} 猜中了词，卧底阵营翻盘！',
-    uc_civWin: '👥 平民胜利！卧底全部被找出',
-    uc_ucWin: '🕵️ 卧底胜利！成功潜伏到最后',
+    uc_thief: '{name} 猜中了词，卧底阵营翻盘！',
+    uc_civWin: '平民胜利！卧底全部被找出',
+    uc_ucWin: '卧底胜利！成功潜伏到最后',
     uc_words: '平民的词：<b>{civ}</b> · 卧底的词：<b>{uw}</b>',
     uc_rules: `<h3>目标</h3><p>大部分人是<b>平民</b>，拿到同一个词；少数人是<b>卧底</b>，拿到一个相似但不同的词。<b>你不知道自己是哪一边</b>，要从别人的描述里猜。</p>
 <h3>流程</h3><ul><li><b>看词</b>：偷偷看自己的词。</li><li><b>轮流发言</b>：按顺序每人用一句话描述自己的词，不能直接说出来，也不要太明显（卧底会听出来）。</li><li><b>投票</b>：所有人同时投票，结果一起公布，看得到谁投了谁。得票最多的出局。</li><li><b>平票 PK</b>：平票的人各再说一句，其他人只能在他们之间重新投票；还平票就没人出局。</li></ul>
@@ -448,16 +447,16 @@ addStrings({
     uc_tcTurns: 'Round {r} · Take turns',
     uc_tcTurnsSub: 'One line each, in order',
     uc_tcVoteSub: 'Tap the player you suspect',
-    uc_nowDead: 'You are out. Keep watching, but no spoilers 🤐',
+    uc_nowDead: 'You are out. Keep watching, but no spoilers',
     uc_nowWaitReady: 'Waiting for others to check their word…',
-    uc_nowDeal: '👇 Tap the card to peek, then tap Got it',
+    uc_nowDeal: 'Tap the card to peek, then tap Got it',
     uc_nowDiscussOnline: 'Talk about your word on voice. Tap Ready to vote when you are',
     uc_nowDiscussRoom: 'Talk about your word face to face. Tap Ready to vote when you are',
     uc_nowPkMe: 'You are in the tie-break! Defend yourself',
     uc_nowPkOther: 'Hear the tied players out, then tap Ready to vote',
     uc_nowListen: 'Listen to {name}',
     uc_nowVoted: 'Voted. You can change it while others finish…',
-    uc_nowVote: '👇 Tap who you suspect',
+    uc_nowVote: 'Tap who you suspect',
     uc_nowReveal: 'Here come the votes…',
     uc_nowGuess: 'You get one guess at the civilian word!',
     uc_nowWaitGuess: 'Waiting for the Blank to guess…',
@@ -522,17 +521,17 @@ addStrings({
     uc_yourWord: 'Your word',
     uc_blankWord: 'You are Blank (no word)',
     uc_dealHint: 'Remember your word. You don’t know if you are a civilian or the undercover!',
-    uc_ready: 'Got it ✓',
+    uc_ready: 'Got it',
     uc_readyDone: 'Waiting for others…',
     uc_yourTurn: 'Your turn! Describe your word in one line, without giving it away.',
     uc_turnWhat: 'Describe your word in one line, without giving it away',
     uc_pkSay: 'Tie-break: one more line to defend yourself',
-    uc_saysAloud: 'Speaking out loud 🗣️',
-    uc_saysVoice: 'Speaking on voice 🎙️',
+    uc_saysAloud: 'Speaking out loud',
+    uc_saysVoice: 'Speaking on voice',
     uc_cluePh: 'One-line clue (optional), not the word',
     uc_send: 'Send',
-    uc_doneVoice: 'I said it on voice ✓',
-    uc_done: 'I’m done ✓',
+    uc_doneVoice: 'I said it on voice',
+    uc_done: 'I’m done',
     uc_clues: 'Clue log',
     uc_roundN: 'Round {n}',
     uc_pkClues: 'Tie-break',
@@ -556,9 +555,9 @@ addStrings({
     uc_guessMsg: '{names} may guess the civilian word!',
     uc_guessHint: 'A correct guess wins it for the undercover side.',
     uc_guessPh: 'The civilian word is…',
-    uc_thief: '🎯 {name} guessed the word. Undercover comeback!',
-    uc_civWin: '👥 Civilians win! Every undercover was caught',
-    uc_ucWin: '🕵️ Undercovers win! They blended in to the end',
+    uc_thief: '{name} guessed the word. Undercover comeback!',
+    uc_civWin: 'Civilians win! Every undercover was caught',
+    uc_ucWin: 'Undercovers win! They blended in to the end',
     uc_words: 'Civilian word: <b>{civ}</b> · Undercover word: <b>{uw}</b>',
     uc_rules: `<h3>Goal</h3><p>Most players are <b>civilians</b> and share one word. A few are <b>undercovers</b> with a similar but different word. <b>You don’t know which side you are on</b>: work it out from what others say.</p>
 <h3>How it goes</h3><ul><li><b>Check your word</b> in secret.</li><li><b>Take turns</b>: one at a time, describe your word in a single line. Don’t say it, and don’t make it too obvious, or the undercover will catch on.</li><li><b>Vote</b>: everyone votes at once and the result is revealed together, showing who voted for whom. The most votes is out.</li><li><b>Tie-break</b>: tied players speak once more and the others re-vote between them only. Still tied means nobody is out.</li></ul>

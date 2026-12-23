@@ -1,67 +1,32 @@
-import { ui, uiVolume, setUiVolume } from '../../shared/paper.js';
+import { hit, run, initAudio, ui } from '../../shared/audio.js';
+export { unlockAudio, audioCtx, holdAudio, getSfxVolume, setSfxVolume } from '../../shared/audio.js';
 
-let actx = null;
-let bus = null;
-let lastUse = 0;
-
-export const getSfxVolume = () => uiVolume();
-export function setSfxVolume(v) {
-  setUiVolume(v);
-  if (bus) bus.gain.value = uiVolume();
-}
-
-function ctx() {
-  if (!actx) {
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return null;
-    actx = new C();
-    bus = actx.createGain();
-    bus.gain.value = uiVolume();
-    bus.connect(actx.destination);
-  }
-  lastUse = performance.now();
-  if (actx.state === 'suspended') actx.resume().catch(() => {});
-  return actx;
-}
-export const unlockAudio = () => ctx();
-
-setInterval(() => {
-  if (actx && actx.state === 'running' && (document.hidden || performance.now() - lastUse > 8000)) actx.suspend().catch(() => {});
-}, 3000);
-
-function tone(f, dur = 0.12, { type = 'sine', v = 0.1, when = 0, slide = 0 } = {}) {
-  if (!uiVolume()) return;
-  const a = ctx();
-  if (!a) return;
-  const t = a.currentTime + when;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(f, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(v, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(bus);
-  o.start(t);
-  o.stop(t + dur + 0.05);
-}
-
-const coin = (when = 0) => { tone(1568, 0.06, { type: 'triangle', v: 0.05, when }); tone(2093, 0.12, { type: 'triangle', v: 0.045, when: when + 0.05 }); };
+const DEAL = ['deal1', 'deal2', 'deal3', 'deal4'];
+const SLAP = ['card1', 'card2', 'card3', 'card4'];
+const WOOD = ['wood1', 'wood2', 'wood3'];
+const CHIP = ['chip1', 'chip2', 'chip3', 'stack1', 'stack2'];
+initAudio({ game: 'deal-rush', keys: [DEAL, SLAP, WOOD, CHIP, 'coins1', 'coins2', 'register', 'woosh2', 'slide', 'gavel', 'buzzer', 'hammer', 'turn', 'set', 'glitter', 'win', 'crowdwin', 'lose', 'tick', 'slam', 'woosh1'] });
 
 export const sfx = {
   tap: () => ui('tap'),
-  deal: () => ui('rustle'),
-  place: () => ui('stamp'),
-  coin: () => { ui('rustle'); coin(0.02); },
-  rent: () => { ui('rustle'); [0, 0.09, 0.18].forEach((w) => coin(w)); },
-  steal: () => { ui('peel'); tone(520, 0.22, { type: 'triangle', v: 0.05, slide: -300, when: 0.04 }); },
-  veto: () => { ui('stamp'); tone(220, 0.16, { type: 'square', v: 0.035, when: 0.03 }); },
-  turn: () => ui('success'),
-  set: () => { ui('pop'); ui('reveal'); },
-  win: () => { ui('reveal'); [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.26, { type: 'triangle', v: 0.06, when: 0.25 + i * 0.11 })); },
+  deal: () => run(DEAL, 5, 0.07, { vol: 0.42 }),
+  draw: () => run(DEAL, 2, 0.09, { vol: 0.5 }),
+  place: () => { hit(SLAP, { vol: 0.7 }); hit(WOOD, { vol: 0.35 }); },
+  coin: () => { hit(['coins1', 'coins2'], { vol: 0.5 }); hit(SLAP, { vol: 0.3 }); },
+  rent: () => { hit('register', { vol: 0.6, duck: 800 }); hit('coins1', { vol: 0.5, at: 0.35 }); },
+  pay: () => run(CHIP, 4, 0.08, { vol: 0.45 }),
+  steal: () => { hit('woosh2', { vol: 0.65 }); hit('slide', { vol: 0.35, rate: 1.5, cut: 0.7, at: 0.04 }); hit(SLAP, { vol: 0.6, at: 0.34 }); },
+  veto: () => { hit('gavel', { vol: 0.8, duck: 700 }); hit('buzzer', { vol: 0.35, at: 0.08 }); },
+  build: () => run(['hammer'], 3, 0.13, { vol: 0.6 }),
+  turn: () => hit('turn', { vol: 0.6, vary: 0, duck: 700 }),
+  set: () => { hit('set', { vol: 0.85, vary: 0, duck: 1700, duckTo: 0.25 }); hit('glitter', { vol: 0.4, at: 0.3 }); },
+  win: () => { hit('win', { vol: 0.95, vary: 0 }); hit('crowdwin', { vol: 0.5, at: 0.7 }); },
+  lose: () => hit('lose', { vol: 0.7, vary: 0 }),
   bad: () => ui('error'),
+  tick: () => hit('tick', { vol: 0.35, rate: 1.2 }),
+  pop: () => ui('pop'),
   sheet: () => ui('rustle'),
+  slam: () => { hit('slam', { vol: 0.8 }); hit('woosh1', { vol: 0.35 }); },
 };
 
-export function buzz(p) { try { navigator.vibrate?.(p); } catch { /* unsupported */ } }
+export function buzz(p) { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch { /* unsupported */ } }

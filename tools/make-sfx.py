@@ -1,0 +1,163 @@
+"""Cut, level and encode the recorded sound effects in shared/sfx, and write AUDIO.md.
+
+Usage: python -I tools/make-sfx.py <raw-dir> <dir with *-source.json> [more source dirs...]
+Every sound is trimmed, folded to mono and levelled to the same loudest-50 ms loudness, so the
+per-sound volumes in each game's fx.js mean the same thing for every sound.
+"""
+import json
+import site
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.append(site.getusersitepackages())
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / 'shared' / 'sfx'
+SR = 44100
+LOUD, PEAK = -15.0, -1.5
+CUTS = {
+    'deal1': {"max": 0.4, "fade": 0.1},
+    'card1': {"max": 0.4, "fade": 0.1},
+    'deal2': {"max": 0.4, "fade": 0.1},
+    'card2': {"max": 0.4, "fade": 0.1},
+    'deal3': {"max": 0.4, "fade": 0.1},
+    'card3': {"max": 0.4, "fade": 0.1},
+    'deal4': {"max": 0.4, "fade": 0.1},
+    'card4': {"max": 0.4, "fade": 0.1},
+    'chip1': {"max": 0.5, "fade": 0.15},
+    'stack1': {"max": 0.6, "fade": 0.15},
+    'dice1': {"max": 1.1, "fade": 0.2},
+    'tile1': {"max": 0.3, "fade": 0.1},
+    'mine1': {"max": 0.5, "fade": 0.15},
+    'wood1': {"max": 0.4, "fade": 0.12},
+    'soft1': {"max": 0.4, "fade": 0.12},
+    'chip2': {"max": 0.5, "fade": 0.15},
+    'stack2': {"max": 0.6, "fade": 0.15},
+    'dice2': {"max": 1.1, "fade": 0.2},
+    'tile2': {"max": 0.3, "fade": 0.1},
+    'mine2': {"max": 0.5, "fade": 0.15},
+    'wood2': {"max": 0.4, "fade": 0.12},
+    'soft2': {"max": 0.4, "fade": 0.12},
+    'chip3': {"max": 0.5, "fade": 0.15},
+    'stack3': {"max": 0.6, "fade": 0.15},
+    'dice3': {"max": 1.1, "fade": 0.2},
+    'tile3': {"max": 0.3, "fade": 0.1},
+    'mine3': {"max": 0.5, "fade": 0.15},
+    'wood3': {"max": 0.4, "fade": 0.12},
+    'soft3': {"max": 0.4, "fade": 0.12},
+    'shuffle': {"max": 1.3, "fade": 0.2},
+    'fan': {"max": 0.7, "fade": 0.15},
+    'shake': {"max": 0.9, "fade": 0.2},
+    'slam': {"max": 0.6, "fade": 0.2},
+    'metal': {"max": 0.7, "fade": 0.3},
+    'glass': {"max": 0.6, "fade": 0.2},
+    'riffle': {"max": 1.5, "fade": 0.3},
+    'register': {"max": 1.4, "fade": 0.3},
+    'gavel': {"max": 0.9, "fade": 0.3},
+    'hammer': {"max": 0.3, "fade": 0.1, "start": 2.83},
+    'jail': {"max": 2.0, "fade": 0.6},
+    'ratchet': {"max": 1.0, "fade": 0.2},
+    'clank': {"max": 0.9, "fade": 0.3},
+    'rubble': {"max": 2.4, "fade": 0.8, "start": 1.94},
+    'boomtoy': {"max": 2.4, "fade": 0.8},
+    'splash': {"max": 1.0, "fade": 0.3},
+    'bats': {"max": 1.2, "fade": 0.3, "start": 2.48},
+    'hiss': {"max": 0.7, "fade": 0.15},
+    'meow1': {"max": 0.9, "fade": 0.15},
+    'meow2': {"max": 1.0, "fade": 0.2},
+    'tiles': {"max": 1.7, "fade": 0.4, "start": 0.55},
+    'zap': {"max": 0.8, "fade": 0.2},
+    'freeze': {"max": 1.8, "fade": 0.6, "start": 0.57},
+    'geiger': {"max": 0.12, "fade": 0.03, "start": 0.98},
+    'stamp': {"max": 0.6, "fade": 0.2},
+    'laugh1': {"max": 1.9, "fade": 0.4},
+    'laugh2': {"max": 1.7, "fade": 0.4},
+    'party': {"max": 0.9, "fade": 0.15, "start": 1.97},
+    'drumroll': {"max": 1.6, "fade": 0.3},
+    'tick': {"max": 0.3, "fade": 0.1},
+    'howl': {"max": 3.0, "fade": 1, "start": 1.95},
+    'rooster': {"max": 2.2, "fade": 0.3},
+    'scribble': {"max": 0.4, "fade": 0.1},
+    'buzzer': {"max": 0.3, "fade": 0.06},
+    'sparkle': {"max": 1.8, "fade": 0.6},
+    'slide': {"max": 1.5, "fade": 0.3, "start": 0.41},
+    'cork': {"max": 0.4, "fade": 0.1},
+    'squeak': {"max": 0.2, "fade": 0.04},
+    'squeak2': {"max": 0.8, "fade": 0.2},
+    'boing': {"max": 1.0, "fade": 0.3},
+    'bell': {"max": 1.6, "fade": 0.6},
+    'swish': {"max": 0.2, "fade": 0.05},
+    'click': {"max": 0.2, "fade": 0.06},
+    'press': {"max": 0.3, "fade": 0.08},
+    'flick': {"max": 0.5, "fade": 0.15},
+    'place': {"max": 0.5, "fade": 0.15},
+    'coins1': {"max": 0.9, "fade": 0.25},
+    'coins2': {"max": 0.9, "fade": 0.25},
+    'bag': {"max": 0.9, "fade": 0.25},
+    'payout': {"max": 2.2, "fade": 0.6},
+    'crowdwin': {"max": 4.0, "fade": 1.4},
+    'crowdlaugh': {"max": 3.0, "fade": 0.8},
+    'woosh1': {"max": 0.7, "fade": 0.2},
+    'woosh2': {"max": 0.6, "fade": 0.15},
+    'magic': {"max": 1.8, "fade": 0.5},
+    'pop1': {"max": 0.4, "fade": 0.1},
+    'pop2': {"max": 0.3, "fade": 0.08},
+    'deep': {"max": 2.2, "fade": 0.8},
+    'thud': {"max": 0.6, "fade": 0.2},
+    'bigboom': {"max": 3.0, "fade": 1.2},
+    'glitter': {"max": 1.4, "fade": 0.4},
+    'pick1': {"max": 0.5, "fade": 0.15},
+    'pick2': {"max": 0.5, "fade": 0.15},
+    'pick3': {"max": 0.5, "fade": 0.15}
+}
+db = lambda x: 20 * np.log10(max(x, 1e-9))
+
+
+def make(args):
+    raw, key, cut = args
+    src = next(p for e in ('.mp3', '.ogg', '.wav') if (p := raw / (key + e)).exists())
+    pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
+    x = np.frombuffer(pcm, np.float32).reshape(-1, 2).mean(1).astype(np.float64)
+    x = x[int(cut.get('start', 0) * SR):]
+    on = np.flatnonzero(np.abs(x) > np.abs(x[:int(cut['max'] * SR)]).max() * .02)
+    x = x[max(0, on[0] - 60):][:int(cut['max'] * SR)].copy()
+    n = min(len(x), int(cut['fade'] * SR))
+    x[-n:] *= np.linspace(1, 0, n) ** 1.5
+    w = int(.05 * SR)
+    loud = db(np.sqrt(np.convolve(x * x, np.ones(w) / w, 'same').max()))
+    gain = LOUD - loud
+    x *= 10 ** (gain / 20)
+    top = 10 ** (PEAK / 20)
+    x = np.where(np.abs(x) > top * .7, np.sign(x) * (top * .7 + top * .3 * np.tanh((np.abs(x) - top * .7) / (top * .3))), x)
+    dst = OUT / f'{key}.mp3'
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '1', '-ar', str(SR), '-i', '-', '-map_metadata', '-1', '-codec:a', 'libmp3lame', '-b:a', '64k', str(dst)],
+                   input=x.astype(np.float32).tobytes(), check=True)
+    return key, len(x) / SR, db(np.abs(x).max()), dst.stat().st_size
+
+
+def main():
+    raw, sources = Path(sys.argv[1]), {}
+    for d in sys.argv[2:]:
+        for f in Path(d).glob('*-source.json'):
+            j = json.loads(f.read_text(encoding='utf-8'))
+            sources[j['name']] = j
+    OUT.mkdir(exist_ok=True)
+    with ThreadPoolExecutor(8) as pool:
+        done = list(pool.map(make, [(raw, k, c) for k, c in CUTS.items()]))
+    lines = ['# Audio', '', 'Every recorded sound is free for commercial use with no credit required. Built with `tools/make-sfx.py`.', '',
+             '| File | Source | Title | Author | Licence | Seconds | Bytes |', '| --- | --- | --- | --- | --- | ---: | ---: |']
+    for k, sec, _, size in done:
+        j = sources.get(k)
+        row = (f"[{j['site'].split(' ')[0]} {j['id']}]({j['page']})", j['title'], j['author'], j['licence'].split(' (')[0]) if j else ('[Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds', k, 'Kenney', 'CC0 1.0')
+        lines.append(f"| `{k}.mp3` | {' | '.join(row)} | {sec:.2f} | {size:,} |")
+    lines += ['', '## Music and cues', '', 'Original compositions, written in `tools/make-music.py` and rendered with FluidSynth and the GeneralUser GS soundfont (its licence allows commercial use of rendered music).',
+              'Each game has `audio/bed.mp3` (always playing) and `audio/hot.mp3` (tension layer, same length); `audio/music.json` holds the tempo, loop length and the 0.25 s wrap at each end.',
+              'Cues in `shared/sfx`: ' + ', '.join(f'`{p.name}`' for p in sorted(OUT.glob('*.mp3')) if p.stem not in CUTS) + '.', '']
+    (ROOT / 'AUDIO.md').write_text('\n'.join(lines), encoding='utf-8', newline='\n')
+    print(len(done), 'sounds', sum(d[3] for d in done) // 1024, 'KB, loudest peak', round(max(d[2] for d in done), 1), 'dBFS, no source record:', [k for k, *_ in done if k not in sources and not any(c.isdigit() for c in k)])
+
+
+main()

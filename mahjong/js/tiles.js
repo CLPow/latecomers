@@ -1,4 +1,4 @@
-const INK = '#2b2a4c';
+const INK = '#3b2a78';
 const RED = '#d62839';
 const GRN = '#18885a';
 const BLU = '#1f5fae';
@@ -6,14 +6,14 @@ const CJK = "'Noto Serif SC','Songti SC','STSong','SimSun','Noto Sans SC','PingF
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
 const txt = (x, y, s, size, fill, extra = '') => `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="${CJK}" font-weight="900" font-size="${size}" fill="${fill}" ${extra}>${s}</text>`;
-const idx = (n, fill) => `<text x="7" y="10" font-family="'Baloo 2',Nunito,sans-serif" font-weight="800" font-size="11" fill="${fill}" opacity=".85">${n}</text>`;
+const idx = (n, fill) => `<text x="7" y="10" font-family="'Fredoka',Nunito,sans-serif" font-weight="800" font-size="11" fill="${fill}" opacity=".85">${n}</text>`;
 
 function dot(x, y, r, c) {
-  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * 0.62}" fill="#fffdf6"/><circle cx="${x}" cy="${y}" r="${r * 0.34}" fill="${c}"/>`;
+  return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="${INK}" stroke-width="1.2"/><circle cx="${x}" cy="${y}" r="${r * 0.62}" fill="#ffffff"/><circle cx="${x}" cy="${y}" r="${r * 0.34}" fill="${c}"/>`;
 }
 
 const DOTS = {
-  1: () => `<circle cx="30" cy="42" r="21" fill="${GRN}" stroke="${INK}" stroke-width="1.5"/><circle cx="30" cy="42" r="16" fill="#fffdf6"/><circle cx="30" cy="42" r="12.5" fill="${BLU}"/><circle cx="30" cy="42" r="8" fill="#fffdf6"/><circle cx="30" cy="42" r="5" fill="${RED}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4; return `<circle cx="${(30 + Math.cos(a) * 14.2).toFixed(1)}" cy="${(42 + Math.sin(a) * 14.2).toFixed(1)}" r="1.6" fill="${RED}"/>`; }).join('')}`,
+  1: () => `<circle cx="30" cy="42" r="21" fill="${GRN}" stroke="${INK}" stroke-width="1.5"/><circle cx="30" cy="42" r="16" fill="#ffffff"/><circle cx="30" cy="42" r="12.5" fill="${BLU}"/><circle cx="30" cy="42" r="8" fill="#ffffff"/><circle cx="30" cy="42" r="5" fill="${RED}"/>${[0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const a = i * Math.PI / 4; return `<circle cx="${(30 + Math.cos(a) * 14.2).toFixed(1)}" cy="${(42 + Math.sin(a) * 14.2).toFixed(1)}" r="1.6" fill="${RED}"/>`; }).join('')}`,
   2: () => dot(30, 26, 10, GRN) + dot(30, 58, 10, BLU),
   3: () => dot(16, 20, 8.5, BLU) + dot(30, 41, 8.5, RED) + dot(44, 62, 8.5, GRN),
   4: () => dot(18, 26, 9, BLU) + dot(42, 26, 9, GRN) + dot(18, 58, 9, GRN) + dot(42, 58, 9, BLU),
@@ -25,12 +25,12 @@ const DOTS = {
 };
 
 function stick(x, y, c = GRN, h = 20) {
-  return `<rect x="${x - 3.6}" y="${y - h / 2}" width="7.2" height="${h}" rx="3.4" fill="${c}" stroke="${INK}" stroke-width="1.2"/><path d="M${x - 3.6} ${y}H${x + 3.6}" stroke="${INK}" stroke-width="1.2"/><path d="M${x} ${y - h / 2 + 2.5}V${y - 2}M${x} ${y + 2}V${y + h / 2 - 2.5}" stroke="#fffdf6" stroke-width="1.3" opacity=".75"/>`;
+  return `<rect x="${x - 3.6}" y="${y - h / 2}" width="7.2" height="${h}" rx="3.4" fill="${c}" stroke="${INK}" stroke-width="1.2"/><path d="M${x - 3.6} ${y}H${x + 3.6}" stroke="${INK}" stroke-width="1.2"/><path d="M${x} ${y - h / 2 + 2.5}V${y - 2}M${x} ${y + 2}V${y + h / 2 - 2.5}" stroke="#ffffff" stroke-width="1.3" opacity=".75"/>`;
 }
 
 const BAM = {
   1: () => `<path d="M14 54Q20 30 38 30Q50 30 50 42Q50 56 34 60Z" fill="${GRN}" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/>
-    <path d="M24 50Q30 38 42 40" fill="none" stroke="#fffdf6" stroke-width="2" stroke-linecap="round"/>
+    <path d="M24 50Q30 38 42 40" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
     <circle cx="44" cy="25" r="8" fill="${RED}" stroke="${INK}" stroke-width="1.6"/><circle cx="46" cy="23.5" r="1.8" fill="${INK}"/>
     <path d="M51 25L57 27L51 29Z" fill="#ffd166" stroke="${INK}" stroke-width="1.2" stroke-linejoin="round"/>
     <path d="M14 54L6 66M18 57L12 70M23 59L20 72" stroke="${RED}" stroke-width="3" stroke-linecap="round"/>
@@ -65,11 +65,11 @@ const ANIMAL_ART = [
 const pips = (art) => `<g transform="translate(4.5 9) scale(.85)">${art}</g>`;
 
 export function face(c) {
-  if (c < 9) return `${txt(30, 25, NUM[c], 24, INK)}${txt(30, 58, '萬', 25, RED)}`;
+  if (c < 9) return `${txt(30, 25, NUM[c], 32, INK)}${txt(30, 59, '萬', 32, RED)}`;
   if (c < 18) return idx(c - 8, BLU) + pips(DOTS[c - 8]());
   if (c < 27) return idx(c - 17, GRN) + pips(BAM[c - 17]());
-  if (c < 31) return txt(30, 42, WIND[c - 27], 36, INK);
-  if (c < 33) return txt(30, 42, DRAGON[c - 31][0], 38, DRAGON[c - 31][1]);
+  if (c < 31) return txt(30, 42, WIND[c - 27], 47, INK);
+  if (c < 33) return txt(30, 42, DRAGON[c - 31][0], 49, DRAGON[c - 31][1]);
   if (c === 33) return `<rect x="13" y="16" width="34" height="50" rx="3" fill="none" stroke="${BLU}" stroke-width="3.4"/><rect x="18.5" y="21.5" width="23" height="39" rx="2" fill="none" stroke="${BLU}" stroke-width="1.6"/>`;
   if (c < 38) return `${idx(c - 33, RED)}${txt(32, 30, FLOWERS[c - 34], 25, RED)}${blossom(30, 60, '#ff8fab')}`;
   if (c < 42) return `${idx(c - 37, BLU)}${txt(32, 30, SEASONS[c - 38], 25, BLU)}${blossom(30, 60, '#7fc8f8')}`;

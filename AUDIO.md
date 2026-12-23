@@ -1,0 +1,105 @@
+# Audio
+
+Every recorded sound is free for commercial use with no credit required. Built with `tools/make-sfx.py`.
+
+| File | Source | Title | Author | Licence | Seconds | Bytes |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| `deal1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | deal1 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `card1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | card1 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `deal2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | deal2 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `card2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | card2 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `deal3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | deal3 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `card3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | card3 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `deal4.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | deal4 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `card4.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | card4 | Kenney | CC0 1.0 | 0.40 | 3,804 |
+| `chip1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | chip1 | Kenney | CC0 1.0 | 0.12 | 1,505 |
+| `stack1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | stack1 | Kenney | CC0 1.0 | 0.20 | 2,132 |
+| `dice1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | dice1 | Kenney | CC0 1.0 | 0.60 | 5,267 |
+| `tile1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | tile1 | Kenney | CC0 1.0 | 0.30 | 2,968 |
+| `mine1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | mine1 | Kenney | CC0 1.0 | 0.50 | 4,640 |
+| `wood1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | wood1 | Kenney | CC0 1.0 | 0.33 | 3,177 |
+| `soft1.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | soft1 | Kenney | CC0 1.0 | 0.18 | 1,923 |
+| `chip2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | chip2 | Kenney | CC0 1.0 | 0.15 | 1,714 |
+| `stack2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | stack2 | Kenney | CC0 1.0 | 0.16 | 1,923 |
+| `dice2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | dice2 | Kenney | CC0 1.0 | 0.38 | 3,595 |
+| `tile2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | tile2 | Kenney | CC0 1.0 | 0.30 | 2,968 |
+| `mine2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | mine2 | Kenney | CC0 1.0 | 0.50 | 4,640 |
+| `wood2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | wood2 | Kenney | CC0 1.0 | 0.33 | 3,177 |
+| `soft2.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | soft2 | Kenney | CC0 1.0 | 0.13 | 1,714 |
+| `chip3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | chip3 | Kenney | CC0 1.0 | 0.18 | 1,923 |
+| `stack3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | stack3 | Kenney | CC0 1.0 | 0.35 | 3,386 |
+| `dice3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | dice3 | Kenney | CC0 1.0 | 0.52 | 4,640 |
+| `tile3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | tile3 | Kenney | CC0 1.0 | 0.30 | 2,968 |
+| `mine3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | mine3 | Kenney | CC0 1.0 | 0.50 | 4,640 |
+| `wood3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | wood3 | Kenney | CC0 1.0 | 0.33 | 3,177 |
+| `soft3.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | soft3 | Kenney | CC0 1.0 | 0.14 | 1,714 |
+| `shuffle.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | shuffle | Kenney | CC0 1.0 | 1.30 | 10,909 |
+| `fan.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | fan | Kenney | CC0 1.0 | 0.70 | 6,103 |
+| `shake.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | shake | Kenney | CC0 1.0 | 0.90 | 7,775 |
+| `slam.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | slam | Kenney | CC0 1.0 | 0.60 | 5,267 |
+| `metal.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | metal | Kenney | CC0 1.0 | 0.27 | 2,759 |
+| `glass.mp3` | [Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds | glass | Kenney | CC0 1.0 | 0.23 | 2,341 |
+| `riffle.mp3` | [Freesound 445031](https://freesound.org/people/ailett/sounds/445031/) | Riffle Shuffle.mp3 | ailett | CC0 1.0 | 1.50 | 12,581 |
+| `register.mp3` | [Freesound 794903](https://freesound.org/people/modusmogulus/sounds/794903/) | Cash Register (imitation with toaster and bells) | modusmogulus | CC0 1.0 | 1.40 | 11,745 |
+| `gavel.mp3` | [Freesound 618138](https://freesound.org/people/Aerny/sounds/618138/) | Gavel on wooden desk | Aerny | CC0 1.0 | 0.90 | 7,775 |
+| `hammer.mp3` | [Freesound 378684](https://freesound.org/people/13FPanská_Tolar_David/sounds/378684/) | hammering nail | 13FPanská_Tolar_David | CC0 1.0 | 0.30 | 2,968 |
+| `jail.mp3` | [Freesound 80449](https://freesound.org/people/TurtleLG/sounds/80449/) | JailDoorClose.wav | TurtleLG | CC0 1.0 | 2.00 | 16,552 |
+| `ratchet.mp3` | [Freesound 551497](https://freesound.org/people/AlaskaRobotics/sounds/551497/) | ratchet socket wrench tool | AlaskaRobotics | CC0 1.0 | 1.00 | 8,611 |
+| `clank.mp3` | [Freesound 530074](https://freesound.org/people/magnuswaker/sounds/530074/) | Wrench Clanking | magnuswaker | CC0 1.0 | 0.90 | 7,775 |
+| `rubble.mp3` | [Freesound 655368](https://freesound.org/people/21100495/sounds/655368/) | rock slide.wav | 21100495 | CC0 1.0 | 2.40 | 19,687 |
+| `boomtoy.mp3` | [Freesound 784205](https://freesound.org/people/modusmogulus/sounds/784205/) | Cartoon Explosion (designed on cassette tape lol) | modusmogulus | CC0 1.0 | 2.40 | 19,687 |
+| `splash.mp3` | [Freesound 867460](https://freesound.org/people/qubodup/sounds/867460/) | Waboba Moon Ball Water Splash 5 | qubodup | CC0 1.0 | 0.99 | 8,402 |
+| `bats.mp3` | [Freesound 546823](https://freesound.org/people/Gammelsmurfen778/sounds/546823/) | Bat wings | Gammelsmurfen778 | CC0 1.0 | 1.20 | 10,074 |
+| `hiss.mp3` | [Freesound 485952](https://freesound.org/people/aunrea/sounds/485952/) | Cat Hissing | aunrea | CC0 1.0 | 0.67 | 5,894 |
+| `meow1.mp3` | [Freesound 479272](https://freesound.org/people/steffcaffrey/sounds/479272/) | New Cat Meow 1 | steffcaffrey | CC0 1.0 | 0.88 | 7,566 |
+| `meow2.mp3` | [Freesound 795848](https://freesound.org/people/PolterKaist/sounds/795848/) | Small Cat Meow | PolterKaist | CC0 1.0 | 0.96 | 8,193 |
+| `tiles.mp3` | [Freesound 785585](https://freesound.org/people/Detective_Lemons/sounds/785585/) | tiles fall on corkboard | Detective_Lemons | CC0 1.0 | 1.70 | 14,253 |
+| `zap.mp3` | [Freesound 136542](https://freesound.org/people/JoelAudio/sounds/136542/) | ELECTRIC_ZAP_001.wav | JoelAudio | CC0 1.0 | 0.75 | 6,521 |
+| `freeze.mp3` | [Freesound 723875](https://freesound.org/people/lori.mortimer/sounds/723875/) | Freeze | lori.mortimer | CC0 1.0 | 1.80 | 14,880 |
+| `geiger.mp3` | [Freesound 674113](https://freesound.org/people/Sanderboah/sounds/674113/) | Geiger counter (dry) | Sanderboah | CC0 1.0 | 0.12 | 1,505 |
+| `stamp.mp3` | [Freesound 470710](https://freesound.org/people/I.fekry/sounds/470710/) | traditional stamp.wav | I.fekry | CC0 1.0 | 0.60 | 5,267 |
+| `laugh1.mp3` | [Freesound 678669](https://freesound.org/people/mglennsound/sounds/678669/) | AF Crowd Small Laugh_2.wav | mglennsound | CC0 1.0 | 1.90 | 15,716 |
+| `laugh2.mp3` | [Freesound 678668](https://freesound.org/people/mglennsound/sounds/678668/) | AF Crowd Small Laugh.wav | mglennsound | CC0 1.0 | 1.64 | 13,626 |
+| `party.mp3` | [Freesound 332172](https://freesound.org/people/funisfun8/sounds/332172/) | Party Blower Sounds | funisfun8 | CC0 1.0 | 0.90 | 7,775 |
+| `drumroll.mp3` | [Freesound 197763](https://freesound.org/people/owowowwo/sounds/197763/) | drum roll | owowowwo | CC0 1.0 | 1.60 | 13,417 |
+| `tick.mp3` | [Freesound 534094](https://freesound.org/people/pbimal/sounds/534094/) | clock-tick-01.flac | pbimal | CC0 1.0 | 0.30 | 2,968 |
+| `howl.mp3` | [Freesound 370360](https://freesound.org/people/JohnLaVine333/sounds/370360/) | Wolf Square Howl.aif | JohnLaVine333 | CC0 1.0 | 3.00 | 24,493 |
+| `rooster.mp3` | [Freesound 582624](https://freesound.org/people/arelitron/sounds/582624/) | Rooster crow | arelitron | CC0 1.0 | 1.76 | 14,671 |
+| `scribble.mp3` | [Freesound 761665](https://freesound.org/people/JellyDaisies/sounds/761665/) | Pencil Scribble (9) | JellyDaisies | CC0 1.0 | 0.39 | 3,595 |
+| `buzzer.mp3` | [Freesound 650842](https://freesound.org/people/-Andreas/sounds/650842/) | Wrong Answer Buzzer | -Andreas | CC0 1.0 | 0.28 | 2,759 |
+| `sparkle.mp3` | [Freesound 880771](https://freesound.org/people/Qvantor/sounds/880771/) | Sparkle Burst | Qvantor | CC0 1.0 | 1.80 | 14,880 |
+| `slide.mp3` | [Freesound 517633](https://freesound.org/people/SamuelGremaud/sounds/517633/) | SLIDE WHISTLE - 1 | SamuelGremaud | CC0 1.0 | 1.50 | 12,581 |
+| `cork.mp3` | [Freesound 622150](https://freesound.org/people/milcahrawr/sounds/622150/) | Popping Cork | milcahrawr | CC0 1.0 | 0.25 | 2,550 |
+| `squeak.mp3` | [Freesound 861825](https://freesound.org/people/qubodup/sounds/861825/) | Squeaky Toy 7 | qubodup | CC0 1.0 | 0.20 | 2,132 |
+| `squeak2.mp3` | [Freesound 483922](https://freesound.org/people/Breviceps/sounds/483922/) | Squeaky Toy #4 | Breviceps | CC0 1.0 | 0.80 | 6,939 |
+| `boing.mp3` | [Freesound 510496](https://freesound.org/people/Slanted/sounds/510496/) | SpringBoing.wav | Slanted | CC0 1.0 | 1.00 | 8,611 |
+| `bell.mp3` | [Freesound 879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | CC0 1.0 | 1.60 | 13,417 |
+| `swish.mp3` | [Freesound 878248](https://freesound.org/people/Qvantor/sounds/878248/) | UI Hover Micro Swish | Qvantor | CC0 1.0 | 0.20 | 2,132 |
+| `click.mp3` | [Freesound 872341](https://freesound.org/people/SignatureSoundsOrg/sounds/872341/) | Click_9 | SignatureSoundsOrg | CC0 1.0 | 0.20 | 2,132 |
+| `press.mp3` | [Freesound 560549](https://freesound.org/people/Zanci19/sounds/560549/) | button_press.mp3 | Zanci19 | CC0 1.0 | 0.30 | 2,968 |
+| `flick.mp3` | [Mixkit 2002](https://mixkit.co/free-sound-effects/discover/card/) | Poker card flick | Mixkit | Mixkit Sound Effects Free License | 0.50 | 4,640 |
+| `place.mp3` | [Mixkit 2001](https://mixkit.co/free-sound-effects/discover/card/) | Poker card placement | Mixkit | Mixkit Sound Effects Free License | 0.50 | 4,640 |
+| `coins1.mp3` | [Mixkit 1993](https://mixkit.co/free-sound-effects/coin/) | Clinking coins | Mixkit | Mixkit Sound Effects Free License | 0.90 | 7,775 |
+| `coins2.mp3` | [Mixkit 1939](https://mixkit.co/free-sound-effects/coin/) | Coins handling | Mixkit | Mixkit Sound Effects Free License | 0.90 | 7,775 |
+| `bag.mp3` | [Mixkit 1989](https://mixkit.co/free-sound-effects/coin/) | Money bag drop | Mixkit | Mixkit Sound Effects Free License | 0.90 | 7,775 |
+| `payout.mp3` | [Mixkit 1996](https://mixkit.co/free-sound-effects/win/) | Slot machine payout alarm | Mixkit | Mixkit Sound Effects Free License | 2.20 | 18,224 |
+| `crowdwin.mp3` | [Mixkit 518](https://mixkit.co/free-sound-effects/applause/) | Small group cheer and applause | Mixkit | Mixkit Sound Effects Free License | 4.00 | 32,643 |
+| `crowdlaugh.mp3` | [Mixkit 424](https://mixkit.co/free-sound-effects/laugh/) | Crowd laugh | Mixkit | Mixkit Sound Effects Free License | 3.00 | 24,493 |
+| `woosh1.mp3` | [Mixkit 1490](https://mixkit.co/free-sound-effects/whoosh/) | Fast whoosh transition | Mixkit | Mixkit Sound Effects Free License | 0.70 | 6,103 |
+| `woosh2.mp3` | [Mixkit 1491](https://mixkit.co/free-sound-effects/whoosh/) | Arrow whoosh | Mixkit | Mixkit Sound Effects Free License | 0.60 | 5,267 |
+| `magic.mp3` | [Mixkit 2350](https://mixkit.co/free-sound-effects/whoosh/) | Magic sparkle whoosh | Mixkit | Mixkit Sound Effects Free License | 1.80 | 14,880 |
+| `pop1.mp3` | [Mixkit 2358](https://mixkit.co/free-sound-effects/pop/) | Long pop | Mixkit | Mixkit Sound Effects Free License | 0.40 | 3,804 |
+| `pop2.mp3` | [Mixkit 2364](https://mixkit.co/free-sound-effects/pop/) | Hard pop click | Mixkit | Mixkit Sound Effects Free License | 0.30 | 2,968 |
+| `deep.mp3` | [Mixkit 1143](https://mixkit.co/free-sound-effects/impact/) | Cinematic whoosh deep impact | Mixkit | Mixkit Sound Effects Free License | 2.20 | 18,224 |
+| `thud.mp3` | [Mixkit 2182](https://mixkit.co/free-sound-effects/impact/) | Wood hard hit | Mixkit | Mixkit Sound Effects Free License | 0.39 | 3,595 |
+| `bigboom.mp3` | [Mixkit 2782](https://mixkit.co/free-sound-effects/impact/) | Epic impact afar explosion | Mixkit | Mixkit Sound Effects Free License | 3.00 | 24,493 |
+| `glitter.mp3` | [Mixkit 867](https://mixkit.co/free-sound-effects/magic/) | Fairy glitter | Mixkit | Mixkit Sound Effects Free License | 1.40 | 11,745 |
+| `pick1.mp3` | [Freesound 233630](https://freesound.org/people/abstraktgeneriert/sounds/233630/) | Pickaxe #2.wav | abstraktgeneriert | CC0 1.0 | 0.50 | 4,640 |
+| `pick2.mp3` | [Freesound 760567](https://freesound.org/people/NoisyRedFox/sounds/760567/) | Pickaxe3 | NoisyRedFox | CC0 1.0 | 0.16 | 1,923 |
+| `pick3.mp3` | [Freesound 431019](https://freesound.org/people/CamoMano/sounds/431019/) | Stone hit | CamoMano | CC0 1.0 | 0.31 | 2,968 |
+
+## Music and cues
+
+Original compositions, written in `tools/make-music.py` and rendered with FluidSynth and the GeneralUser GS soundfont (its licence allows commercial use of rendered music).
+Each game has `audio/bed.mp3` (always playing) and `audio/hot.mp3` (tension layer, same length); `audio/music.json` holds the tempo, loop length and the 0.25 s wrap at each end.
+Cues in `shared/sfx`: `call.mp3`, `day.mp3`, `jackpot.mp3`, `judge.mp3`, `lose.mp3`, `night.mp3`, `reveal.mp3`, `set.mp3`, `sting.mp3`, `success.mp3`, `turn.mp3`, `win.mp3`.

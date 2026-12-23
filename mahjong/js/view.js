@@ -1,5 +1,7 @@
 import { t, getLang } from '../../shared/i18n.js';
-import { confetti, tilt, ui } from '../../shared/paper.js';
+import { ui } from '../../shared/paper.js';
+import { isDesk } from '../../shared/ff.js';
+import { ic } from '../../shared/icons.js';
 import { app, $, $$, esc, setHtml, P, rawName, nm, av, hooks, mySeat, physical, isHost, reduced, lowFx } from './state.js';
 import { tile, setTiles } from './tiles.js';
 import { counts, waits, sortTiles, RS } from './hand.js';
@@ -8,6 +10,7 @@ import { tileName, fanName, rsName } from './strings.js';
 import { initHurry } from '../../shared/hurry.js';
 import { initHScroll } from '../../shared/hscroll.js';
 import { openPeek } from '../../shared/peek.js';
+import { playEvents, snapshot, flow, winSlam, countFan, rushFlip, rushTake, rushSwap, rushReveal, slam, move, bigWin, setMood, setHeat } from './moves.js';
 
 const WINDS = ['東', '南', '西', '北'];
 const windName = (w) => t('wind' + w);
@@ -49,12 +52,13 @@ function seatHtml(T, s) {
   const pid = T.seats[s];
   const p = P(pid);
   const side = sideOf(T, s);
-  const turn = (T.stage === 'discard' || T.stage === 'claim') && T.turn === s && T.stage === 'discard';
+  const turn = T.turn === s && T.stage === 'discard';
   const sw = (s - T.dealer + T.n) % T.n;
   const melds = T.melds[s].map((m) => `<span class="ms">${setTiles(m, 'xs')}</span>`).join('');
   const fl = T.flowers[s].length ? `<span class="fl">${T.flowers[s].map((c) => tile(c, 'xs')).join('')}</span>` : '';
-  return `<div class="seat vt s-${side} ${turn ? 'turn' : ''} ${p && !p.on && !p.bot ? 'off' : ''}" data-pid="${esc(pid)}" data-seat="${s}" style="--c:${esc(p?.color || '#2e86de')};--tilt:${tilt(pid, 1.2).toFixed(2)}deg">
-    <div class="st-head">${av(p, 'sm')}<div class="st-nm"><b>${esc(rawName(p))}</b><small><span class="wd ${s === T.dealer ? 'dealer' : ''}">${WINDS[sw]}</span><span class="pt">${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</span><span class="hc" title="${esc(t('handCount'))}">${tile(-1, 'xs')}${T.hc[s]}</span>${T.idle?.[s] ? `<span class="afk">💤 ${esc(t('afkTag'))}</span>` : ''}</small></div></div>
+  return `<div class="seat vt s-${side} ${turn ? 'turn' : ''} ${p && !p.on && !p.bot ? 'off' : ''}" data-pid="${esc(pid)}" data-seat="${s}">
+    <div class="st-head">${av(p, 'sm')}<div class="st-nm"><b>${esc(rawName(p))}</b><small><span class="wd ${s === T.dealer ? 'dealer' : ''}">${WINDS[sw]}</span><span class="pt">${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</span><span class="hc" title="${esc(t('handCount'))}">${tile(-1, 'xs')}${T.hc[s]}</span>${T.idle?.[s] ? `<span class="afk" title="${esc(t('afkTag'))}">${ic('moon')}</span>` : ''}</small></div></div>
+    <div class="hb" aria-hidden="true">${'<i></i>'.repeat(T.hc[s])}</div>
     ${melds || fl ? `<div class="st-sets">${melds}${fl}</div>` : ''}
   </div>`;
 }
@@ -65,23 +69,25 @@ function pondHtml(T, s) {
   return `<div class="pond" data-seat="${s}">${pond.map((c, i) => tile(c, 'pd' + (isLast && i === pond.length - 1 ? ' last' : ''))).join('')}</div>`;
 }
 
+const ANG = { top: 0, right: 90, me: 180, left: 270 };
+let ptrAt = 0;
 function centerHtml(T) {
+  const live = T.stage === 'discard' || T.stage === 'claim';
+  const from = ptrAt;
+  const want = ANG[sideOf(T, T.turn)];
+  let d = (want - from) % 360;
+  if (d > 180) d -= 360;
+  if (d < -180) d += 360;
+  ptrAt = from + d;
   const lab = (s) => {
-    const side = sideOf(T, s);
     const sw = (s - T.dealer + T.n) % T.n;
-    return `<span class="cw cw-${side} ${T.turn === s && T.stage !== 'over' && T.stage !== 'done' ? 'on' : ''}">${WINDS[sw]}</span>`;
+    return `<span class="cw cw-${sideOf(T, s)} ${T.turn === s && live ? 'on' : ''}">${WINDS[sw]}</span>`;
   };
-  const turnP = P(T.seats[T.turn]);
-  let mid = '';
-  if (T.stage === 'claim' && T.claimOn) mid = `<div class="cc-claim">${tile(T.claimOn.c, 'md')}</div>`;
-  else if (T.stage === 'over' || T.stage === 'done') mid = `<div class="cc-big">${T.result?.kind === 'draw' ? esc(t('drawShort')) : '🀄'}</div>`;
-  else mid = `<div class="cc-big">${WINDS[T.wind % 4]}</div>`;
-  return `<div class="center pp-tape" data-n="${T.n}">${Array.from({ length: T.n }, (_, s) => lab(s)).join('')}
-    ${mid}
-    <div class="cc-l1">${esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}</div>
-    <div class="cc-l2">${esc(t('tilesLeft', { n: T.left }))}</div>
-    <div class="cc-l3">${T.stage === 'discard' ? esc(t('turnOfShort', { name: T.seats[T.turn] === app.me.key ? t('you') : rawName(turnP) })) : T.stage === 'claim' ? esc(t('claimWait')) : '&nbsp;'}</div>
-  </div>`;
+  let mid;
+  if (T.stage === 'claim' && T.claimOn) mid = tile(T.claimOn.c, 'cc-claim');
+  else if (T.result?.kind === 'draw') mid = `<b class="cc-big sm">${esc(t('drawShort'))}</b>`;
+  else mid = `<b class="cc-big">${WINDS[T.wind % 4]}</b>`;
+  return `<div class="dial ${live ? 'live' : ''}" title="${esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}"><i class="dl-ptr" data-from="${from}" style="rotate:${ptrAt}deg"></i>${Array.from({ length: T.n }, (_, s) => lab(s)).join('')}<div class="dl-in">${mid}<span class="dl-n ${T.left <= 10 ? 'low' : ''}" title="${esc(t('tilesLeft', { n: T.left }))}">${tile(-1, 'xs')}${T.left}</span></div></div>`;
 }
 
 function boardHtml(T) {
@@ -96,84 +102,85 @@ function boardHtml(T) {
   }
   if (physical()) {
     const last = T.last ? `<div class="phys-last">${tile(T.last.c, 'lg')}<small>${esc(t('lastBy', { name: nm(T.seats[T.last.s]) }))}</small></div>` : '';
-    return `<div class="phys"><div class="phys-seats">${T.seats.map((pid, s) => (pid === app.me.key ? '' : seatHtml(T, s))).join('')}</div><div class="phys-mid">${centerHtml(T)}${last}</div><p class="phys-note">${esc(t('physNote'))}</p></div>`;
+    return `<div class="phys-in" data-shake><div class="phys-seats">${T.seats.map((pid, s) => (pid === app.me.key ? '' : seatHtml(T, s))).join('')}</div><div class="phys-mid">${centerHtml(T)}${last}</div>${T.last ? '' : `<p class="phys-note">${esc(t('physNote'))}</p>`}</div>`;
   }
-  return `<div class="tbl n${T.n}">
+  return `<div class="tbl toy-table n${T.n}" data-shake>
     <div class="srow">${seat.left}${seat.top}${seat.right}</div>
     <div class="pt">${pond.top}</div>
     <div class="pl">${pond.left}</div>
     <div class="mid">${centerHtml(T)}</div>
     <div class="pr">${pond.right}</div>
-    <div class="pm">${seat.me || ''}${pond.me}</div>
+    <div class="pm">${pond.me}${seat.me || ''}</div>
   </div>`;
 }
 
 const vp = { w: innerWidth, h: innerHeight };
 addEventListener('resize', () => { vp.w = innerWidth; vp.h = innerHeight; });
 const landPhone = () => vp.w > vp.h && vp.h <= 540;
-
 const bigScreen = () => vp.w >= 1500 && vp.h >= 900;
 const hugeScreen = () => vp.w >= 2200 && vp.h >= 1250;
-const portraitPhone = () => vp.w < vp.h && vp.w <= 560;
+const portraitPhone = () => vp.w < vp.h && vp.w <= 760;
 
 function sizeBoard() {
   const b = $('#board');
   const T = app.tbl;
-  if (!b || !T) return;
+  const tb = b?.querySelector('.tbl');
+  if (!tb || !T) return;
   let longest = 0;
   for (let s = 0; s < T.n; s++) longest = Math.max(longest, T.ponds[s].length);
   const lp = landPhone();
-  const dock = $('#dock');
-  const bh = lp ? b.clientHeight : vp.h - (b.getBoundingClientRect().top + scrollY) - (dock && !dock.hidden ? dock.offsetHeight : 0) - 22;
-  const key = `${vp.w}x${vp.h}:${app.display}:${lp ? longest : Math.ceil(Math.max(18, longest) / 6)}:${Math.round(bh / 12)}`;
+  const up = portraitPhone();
+  const need = longest <= 8 ? 8 : longest <= 12 ? 12 : longest <= 18 ? 18 : longest;
+  const bh = b.clientHeight;
+  const top = b.querySelector('.s-top')?.offsetHeight || 0;
+  const seats = up ? b.querySelector('.srow')?.offsetHeight || 0 : top;
+  const mine = b.querySelector('.pm .seat')?.offsetHeight || 0;
+  const key = `${vp.w}x${vp.h}:${app.display}:${need}:${bh}:${seats}:${mine}:${T.n}`;
   if (b._k === key) return;
   b._k = key;
-  const w = b.clientWidth;
-  let pw;
-  let cols;
-  let mcols;
-  if (lp) {
-    const sideW = (w - 36) / 3.7;
-    const avail = bh - 88;
-    for (pw = Math.max(18, Math.min(22, Math.floor((vp.h - 110) / 9))); pw > 13; pw--) {
-      mcols = Math.max(8, Math.min(22, Math.floor((sideW * 1.7 - 8) / (pw + 1))));
-      if (2 * (Math.max(1, Math.ceil(longest / mcols)) * (pw * 1.5 + 2) + 8) <= avail) break;
-    }
-    mcols = Math.max(8, Math.min(22, Math.floor((sideW * 1.7 - 8) / (pw + 1))));
-    cols = Math.max(4, Math.min(10, Math.floor((sideW - 8) / (pw + 1))));
-  } else {
-    const center = Math.max(118, Math.min(hugeScreen() ? 270 : bigScreen() ? 210 : vp.w >= 900 && vp.h <= 900 ? 140 : 170, w * 0.3));
-    const side = (w - center - 40) / 2;
-    const cap = app.display ? 46 : hugeScreen() ? 60 : bigScreen() ? 46 : portraitPhone() ? 30 : 38;
-    const low = portraitPhone() ? 22 : 18;
-    const seatsH = b.querySelector('.srow')?.offsetHeight || 90;
-    const n = Math.max(18, longest);
-    for (pw = cap; pw > low; pw--) {
-      mcols = Math.max(6, Math.min(22, Math.floor(((w - 40) * 0.9) / (pw + 1))));
-      cols = Math.max(3, Math.min(8, Math.floor((side - 8) / (pw + 1))));
-      const row = pw * 1.5 + 3;
-      const midH = Math.max(center, Math.ceil(n / cols) * row + 8);
-      if (seatsH + midH + 2 * (Math.ceil(n / mcols) * row + 8) + 60 <= bh) break;
-    }
-    mcols = Math.max(6, Math.min(22, Math.floor(((w - 40) * 0.9) / (pw + 1))));
-    cols = Math.max(3, Math.min(8, Math.floor((side - 8) / (pw + 1))));
+  const cs = getComputedStyle(tb);
+  const gap = parseFloat(cs.rowGap) || 4;
+  const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) * 2;
+  const inner = tb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const sideW = up ? 0 : [...b.querySelectorAll('.s-left, .s-right')].reduce((a, e) => Math.max(a, e.offsetWidth), 0) + parseFloat(cs.columnGap);
+  const avail = bh - pad - seats - mine - gap * 4;
+  const w = inner - sideW * 2;
+  const cap = app.display ? 74 : hugeScreen() ? 64 : bigScreen() ? 50 : up ? 34 : lp ? 30 : 50;
+  const low = lp ? 16 : up ? 20 : 20;
+  let pw = cap;
+  let cols = 4;
+  let mcols = 8;
+  let dial = 100;
+  for (; pw >= low; pw--) {
+    const row = pw * 1.54 + 2;
+    dial = Math.max(lp ? 62 : up ? 104 : 116, Math.min(hugeScreen() ? 250 : bigScreen() ? 210 : up ? 112 : 170, row * (lp ? 2 : 3)));
+    mcols = Math.max(6, Math.min(lp ? 20 : 9, Math.floor(w / (pw + 2))));
+    const fit = Math.floor(((w - dial) / 2 - gap * 2) / (pw + 2));
+    cols = Math.max(3, Math.min(lp ? 7 : 6, fit));
+    if (fit < 3) continue;
+    const mid = Math.max(dial, Math.ceil(need / cols) * row);
+    if (mid + (T.n === 3 ? 1 : 2) * Math.ceil(need / mcols) * row <= avail) break;
   }
-  b.style.setProperty('--pw', pw + 'px');
+  b.style.setProperty('--pw', `${Math.max(low, pw)}px`);
   b.style.setProperty('--pcols', cols);
   b.style.setProperty('--mcols', mcols);
+  b.style.setProperty('--dial', `${Math.round(dial)}px`);
 }
 
-function sizeRack(count, gap) {
+function sizeRack(count, gaps, drawn) {
   const r = $('#rack');
-  if (!r) return;
-  const key = `${vp.w}x${vp.h}:${$('#myMelds')?.childElementCount}`;
   if (!r._hs) r._hs = initHScroll(r);
-  if (r._k !== key) { r._k = key; r._w = r.clientWidth - 6; }
-  const w = r._w;
-  const max = landPhone() ? Math.min(44, Math.floor(vp.h / 10)) : hugeScreen() ? 86 : bigScreen() ? 66 : vp.w > 900 ? 56 : 46;
-  const min = landPhone() ? 30 : portraitPhone() ? 32 : 26;
-  const tw = Math.max(min, Math.min(max, Math.floor((w - (gap ? 12 : 0)) / Math.max(1, count))));
-  if (r._tw !== tw) { r._tw = tw; r.style.setProperty('--tw', tw + 'px'); }
+  const two = portraitPhone() && count > 8;
+  const cols = two ? Math.ceil(count / 2) : count;
+  const key = `${vp.w}x${vp.h}:${$('#myMelds')?.offsetWidth}`;
+  if (r._k !== key) { r._k = key; r._w = r.offsetWidth - 28; }
+  const max = landPhone() ? Math.min(46, Math.floor(vp.h / 7.6)) : hugeScreen() ? 104 : bigScreen() ? 84 : vp.w > 900 ? 68 : 54;
+  const min = landPhone() ? 32 : 34;
+  const tw = Math.max(min, Math.min(max, Math.floor((r._w - (two ? 0 : gaps * 5 + (drawn ? 14 : 0))) / Math.max(1, cols)) - 2));
+  r.style.setProperty('--tw', `${tw}px`);
+  r.style.setProperty('--rcols', cols);
+  r.classList.toggle('two', two);
+  return two;
 }
 
 export function myHandState() {
@@ -242,17 +249,16 @@ function renderRack() {
   if (L && L.d && drawn == null) app.lift = null;
   const can = canDiscard();
   const tcls = (c, lifted) => `rt${lifted ? ' up' : ''}${hint?.by?.has(c) ? ' ting' : ''}${can ? ' can' : ''}`;
+  const suitOf = (c) => (c < 27 ? Math.floor(c / 9) : 3);
+  const gaps = new Set(sorted.map(suitOf)).size - 1;
+  const two = sizeRack(sorted.length + (drawn != null ? 1 : 0), gaps, drawn != null);
   let groups = '';
-  let prevSuit = -1;
   sorted.forEach((c, i) => {
-    const suit = c < 27 ? Math.floor(c / 9) : 3;
-    if (prevSuit >= 0 && suit !== prevSuit) groups += '<span class="gap"></span>';
-    prevSuit = suit;
+    if (!two && i && suitOf(c) !== suitOf(sorted[i - 1])) groups += '<span class="gap"></span>';
     groups += tile(c, tcls(c, liftedAt === i), `data-i="${i}" data-c="${c}"`);
   });
-  const dr = drawn != null ? `<span class="drawn-wrap">${tile(drawn, tcls(drawn, liftedAt === -2) + ' new', `data-i="d" data-c="${drawn}"`)}</span>` : '';
-  sizeRack(sorted.length + (drawn != null ? 1 : 0) + 0.6, drawn != null);
-  setHtml(rack, `<div class="rk">${groups}</div>${dr}`);
+  const dt = drawn != null ? tile(drawn, tcls(drawn, liftedAt === -2) + ' new', `data-i="d" data-c="${drawn}"`) : '';
+  setHtml(rack, two ? `<div class="rk">${groups}${dt}</div>` : `<div class="rk">${groups}</div>${dt ? `<span class="drawn-wrap">${dt}</span>` : ''}`);
   if (rack._hs) {
     rack._hs.update();
     const up = rack.querySelector('.rt.up');
@@ -398,6 +404,7 @@ export function timerTick() {
   if (!dur) { el.hidden = true; return; }
   el.hidden = false;
   const s = Math.ceil(rem / 1000);
+  if (s !== el._s) { el._s = s; if (s <= 5 && s > 0 && document.body.classList.contains('sh-my-turn')) { sfx.tick(); move(el, 'pop', { ms: 240 }); } }
   el.querySelector('b').textContent = s;
   el.querySelector('i').style.transform = `scaleX(${Math.min(1, rem / dur).toFixed(3)})`;
   el.classList.toggle('warn', rem < 4000);
@@ -423,20 +430,14 @@ function topBar() {
   }
   setHtml($('#phaseTitle'), esc(pub.phase === 'over' ? t('gameOver') : title));
   setHtml($('#phaseSub'), esc(sub));
-  const strip = $('#turnStrip');
   const [line, hot] = nowText();
   const mine = pub.phase === 'play' && hot;
   document.body.classList.toggle('sh-my-turn', mine && !app.display);
-  if (pub.phase !== 'play' || app.display) strip.hidden = true;
-  else if (pub.mode !== 'rush' && T && T.stage === 'discard') {
-    strip.hidden = false;
-    strip.className = 'sh-turn-strip' + (T.turn === mySeat() ? ' mine' : '');
-    const nx = T.seats[(T.turn + 1) % T.n];
-    setHtml(strip, T.turn === mySeat() ? esc(t('stripMine')) : `<span>${esc(t('stripTurn', { name: nm(T.seats[T.turn]) }))}</span><span>${esc(t('stripNext', { name: nm(nx) }))}</span>`);
-  } else strip.hidden = true;
   const now = $('#nowLine');
-  now.className = 'sh-now' + (hot ? '' : ' idle');
-  setHtml(now, esc(line));
+  now.className = 'sh-now' + (hot ? ' hot' : ' idle');
+  now.hidden = pub.phase === 'over';
+  const throwNow = hot && pub.mode !== 'rush' && line === t('nowDiscard');
+  setHtml(now, throwNow && !isDesk() ? `<b>${esc(app.tbl.handNo === 1 && app.tbl.ponds[mySeat()].length < 2 && !landPhone() ? line : t('stripMine'))}</b>` : throwNow ? `<b>${esc(t('stripMine'))}</b> <span>${esc(line)}</span>` : esc(line));
 }
 
 function rushHtml() {
@@ -446,85 +447,37 @@ function rushHtml() {
   const pub = app.pub;
   const people = pub.players.filter((p) => R.pts[p.id] != null);
   const rank = people.slice().sort((a, b) => (R.pts[b.id] || 0) - (R.pts[a.id] || 0));
-  const ic = { take: '✋', swap: '🔁', pass: '💨', win: '🀄' };
+  const did = { take: ic('hand'), swap: ic('swap'), pass: ic('skip'), win: ic('trophy') };
   const dots = Array.from({ length: R.maxBeats }, (_, i) => `<i class="${i < R.beat ? 'on' : ''}"></i>`).join('');
   let mid = '';
   if (R.stage === 'beat') {
     const acts = r ? `<div class="rr-acts">
-        <button class="pp-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>✋ ${esc(t('rrTake'))}</button>
-        <button class="pp-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>💨 ${esc(t('rrPass'))}</button>
+        <button class="pp-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>${ic('hand')} ${esc(t('rrTake'))}</button>
+        <button class="pp-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>${ic('skip')} ${esc(t('rrPass'))}</button>
         <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${esc(t('cl_win'))}!</button>
       </div>` : '';
     mid = `<div class="rr-flip"><div class="flip-card" data-rr="take">${tile(R.flip, 'xl')}</div><div class="beat"><i></i></div><small>${esc(t('rrFlipNo', { b: R.beat, m: R.maxBeats }))}</small></div>${acts}`;
     if (R.winners.length) mid += `<div class="rr-wins">${R.winners.map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}</div>`;
   } else if (R.stage === 'reveal' && R.last) {
     const L = R.last;
-    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.map((w) => `<div class="rv pp-card" style="--tilt:${tilt(w.pid, 1.4).toFixed(2)}deg"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${w.rank === 0 ? '🥇' : '🥈'}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${w.hand.map((c) => tile(c, 'sm' + (c === L.tile ? ' got' : ''))).join('')}</div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}</div></div>`).join('')}</div>`
+    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.map((w) => `<div class="rv pp-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${w.hand.map((c) => tile(c, 'sm' + (c === L.tile ? ' got' : ''))).join('')}</div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}</div></div>`).join('')}</div>`
       : `<div class="rr-reveal none pp-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join('、') }) : t('rushNobodyReady'))}</p></div>`;
   } else {
     mid = `<div class="rr-flip"><div class="flip-card wait">${tile(-1, 'xl')}</div><small>${esc(R.round ? t('rushNext') : t('rushFirst'))}</small></div>`;
   }
   return `<div class="rr-head"><span class="pp-chip on">${esc(t('rushTitle', { r: R.round || 1, n: R.rounds }))}</span><div class="rr-dots">${dots}</div></div>
     ${mid}
-    <div class="rr-board pp-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < (innerWidth > 900 ? 12 : 5) || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? ic[R.acted[p.id]] || '🤔' : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > (innerWidth > 900 ? 12 : 5) + 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`;
+    ${R.stage === 'beat' ? `<div class="rr-strip">${rank.slice(0, 14).map((p) => `<span class="rs vt ${R.acted[p.id] ? 'did' : ''}" data-pid="${esc(p.id)}" title="${esc(rawName(p))}">${av(p, 'xs')}<i>${did[R.acted[p.id]] || ''}</i></span>`).join('')}${rank.length > 14 ? `<b>+${rank.length - 14}</b>` : ''}</div>` : `<div class="rr-board pp-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < (innerWidth > 900 ? 12 : 5) || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? did[R.acted[p.id]] || ic('hourglass') : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > (innerWidth > 900 ? 12 : 5) + 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`}`;
 }
 
-function playTableEvents(T, fresh) {
-  const evs = fresh ? [] : T.log.filter((e) => e.n > app.lastLn);
+function takeEvents(T, fresh) {
+  const evs = fresh ? T.log.filter((e) => e.k === 'hand' && e.n === T.log[T.log.length - 1].n && !T.last) : T.log.filter((e) => e.n > app.lastLn);
   if (T.log.length) app.lastLn = Math.max(app.lastLn, T.log[T.log.length - 1].n);
-  for (const e of evs) {
-    const who = T.seats[e.s];
-    switch (e.k) {
-      case 'discard': sfx.clack(); break;
-      case 'pung': case 'chow': sfx.claim(); stampSeat(who, t('cl_' + e.k)); break;
-      case 'kong': sfx.kong(); stampSeat(who, t('cl_kong')); break;
-      case 'addkong': sfx.kong(); stampSeat(who, t('cl_kong')); break;
-      case 'flower': sfx.flower(); if (who === app.me.key) hooks.toast(t('gotFlower', { t: tileName(e.c) })); break;
-      case 'bite': sfx.bite(); hooks.toast(t('bite_' + e.what, { name: nm(who), v: e.v })); stampSeat(who, t('biteStamp')); break;
-      case 'hand': if (e.no > 1 || T.handNo === 1) titleCard({ icon: WINDS[e.wind % 4], title: t('roundLine', { w: windName(e.wind % 4), n: e.no }), sub: t('dealerIs', { name: nm(T.seats[e.dealer]) }) }); break;
-      case 'draw': sfx.draw0(); break;
-      default: break;
-    }
-  }
-}
-
-export function stampSeat(pid, text) {
-  if (lowFx()) return;
-  const el = pid === app.me.key ? $('#myMelds') : $(`#board .seat[data-pid="${CSS.escape(pid)}"]`);
-  if (!el) return;
-  const r = el.getBoundingClientRect();
-  const s = document.createElement('div');
-  s.className = 'act-stk';
-  s.textContent = text;
-  s.style.left = `${r.left + r.width / 2}px`;
-  s.style.top = `${r.top + Math.min(r.height / 2, 40)}px`;
-  $('#fly').appendChild(s);
-  setTimeout(() => s.remove(), 1200);
-}
-
-export function titleCard({ icon, title, sub = '', tone = '' }) {
-  const el = $('#titleCard');
-  el.className = 'pp-title ' + tone;
-  el.innerHTML = `<div class="in"><div class="ic">${esc(icon)}</div><div class="tt">${esc(title)}</div>${sub ? `<div class="ts">${esc(sub)}</div>` : ''}</div>`;
-  void el.offsetWidth;
-  el.classList.add('on');
-  ui('reveal');
-  clearTimeout(el._t);
-  el.onclick = () => el.classList.remove('on');
-  el._t = setTimeout(() => el.classList.remove('on'), 1200);
+  return evs;
 }
 
 function turnSplash() {
-  const el = $('#titleCard');
-  const me = P(app.me.key);
-  el.className = 'pp-title splash';
-  el.style.setProperty('--tc', me?.color || '#2e86de');
-  el.innerHTML = `<div class="in">${av(me, 'big')}<div class="tt">${esc(t('turnYou'))}</div><div class="ts">${esc(t('nowDiscard'))}</div></div>`;
-  void el.offsetWidth;
-  el.classList.add('on');
-  clearTimeout(el._t);
-  el.onclick = () => el.classList.remove('on');
-  el._t = setTimeout(() => el.classList.remove('on'), 900);
+  slam(t('turnYou'), { sub: t('nowDiscard'), art: av(P(app.me.key), 'big'), color: '#ff9340', ms: 900 });
 }
 
 function turnCue() {
@@ -535,7 +488,7 @@ function turnCue() {
   if (pub.mode === 'rush') {
     const R = pub.rush;
     key = R && R.stage === 'beat' && app.priv.rush ? `r${R.round}:${R.beat}` : '';
-    if (key && key !== app.turnKey) { sfx.draw(); if (physical()) buzz(60); }
+    if (key && key !== app.turnKey && physical()) buzz(60);
   } else {
     const mine = !!T && T.stage === 'discard' && T.turn === mySeat();
     if (mine && !app.wasMine) {
@@ -556,36 +509,34 @@ function winOverlay() {
   app.winShown = key;
   const r = T.result;
   const unit = r.unit === 'tai' ? 'taiN' : 'fanN';
-  const pays = T.seats.map((pid, s) => `<div class="py ${r.deltas[s] > 0 ? 'up' : r.deltas[s] < 0 ? 'down' : ''}" style="--i:${s}">${av(P(pid), 'xs')}<b>${esc(nm(pid))}</b><span>${r.deltas[s] > 0 ? '+' : ''}${r.deltas[s]}</span></div>`).join('');
+  const pays = T.seats.map((pid, s) => `<div class="py ${r.deltas[s] > 0 ? 'up' : r.deltas[s] < 0 ? 'down' : ''}" data-s="${s}">${av(P(pid), 'xs')}<b>${esc(nm(pid))}</b><span>${r.deltas[s] > 0 ? '+' : ''}${r.deltas[s]}</span></div>`).join('');
   let html;
   if (r.kind === 'win') {
     const wp = P(T.seats[r.s]);
     const hand = r.hand.slice();
     hand.splice(hand.lastIndexOf(r.tile), 1);
-    const items = r.items.map(([k, v], i) => `<li style="--i:${i}"><b>${esc(fanName(k))}</b><span>+${v}</span></li>`).join('');
-    const n = r.items.length;
+    const items = r.items.map(([k, v], i) => `<li><b>${esc(fanName(k))}</b><span>+${v}</span></li>`).join('');
     html = `<div class="win-card pp-card">
-      <div class="wc-head">${av(wp, 'big')}<div><h2>${esc(T.seats[r.s] === app.me.key ? t('youWin') : t('someoneWins', { name: rawName(wp) }))}</h2><p>${esc(r.self ? t('winSelf') : t('winFrom', { name: nm(T.seats[r.from]) }))}</p></div><span class="pp-stamp wc-stamp">${esc(t(r.self ? 'stampZimo' : 'stampHu'))}</span></div>
+      <div class="wc-head">${av(wp, 'big')}<div><h2>${esc(T.seats[r.s] === app.me.key ? t('youWin') : t('someoneWins', { name: rawName(wp) }))}</h2><p>${esc(r.self ? t('winSelf') : t('winFrom', { name: nm(T.seats[r.from]) }))}</p></div><span class="wc-num"><b>0</b><small>${esc(t(unit, { n: '' }).trim())}</small></span></div>
       <div class="wc-hand">${r.melds.map((m) => `<span class="ms">${setTiles(m, 'md')}</span>`).join('')}<span class="ms">${sortTiles(hand).map((c) => tile(c, 'md')).join('')}</span><span class="ms win-t">${tile(r.tile, 'md got')}</span></div>
       ${r.flowers.length ? `<div class="wc-fl">${r.flowers.map((c) => tile(c, 'sm')).join('')}</div>` : ''}
       <ul class="wc-items">${items}</ul>
-      <div class="wc-total" style="--i:${n}">${esc(t('totalN', { v: t(unit, { n: r.total }) }))}${r.limit ? ` <span class="lim">${esc(t('limitHit'))}</span>` : ''}</div>
-      <div class="wc-pay" style="--i:${n + 1}">${pays}</div>
+      <div class="wc-pay">${pays}</div>
       <div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="pp-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div>
     </div>`;
-    const step = lowFx() ? 0 : 380;
-    r.items.forEach((_, i) => setTimeout(() => ui('stamp'), 600 + i * step));
-    setTimeout(() => {
-      sfx.win();
-      if (T.seats[r.s] === app.me.key || !lowFx()) confetti(innerWidth / 2, innerHeight / 3, T.seats[r.s] === app.me.key ? 80 : 40);
-    }, 600 + n * step);
     if (T.seats[r.s] === app.me.key) buzz([60, 40, 120]);
   } else {
     html = `<div class="win-card pp-card draw"><div class="wc-head"><div class="draw-ic">${tile(-1, "md")}${tile(-1, "md")}</div><div><h2>${esc(t('drawTitle'))}</h2><p>${esc(t('drawSub'))}</p></div></div><div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="pp-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div></div>`;
   }
-  box.hidden = false;
-  box.classList.toggle('instant', lowFx());
+  box.hidden = true;
   setHtml(box, html);
+  const show = () => {
+    if (app.winShown !== key || app.tbl?.stage !== 'over') return;
+    box.hidden = false;
+    move(box.firstElementChild, 'pop', { ms: 320 });
+    if (r.kind === 'win') countFan(r, app.tbl, box.firstElementChild, key);
+  };
+  if (r.kind === 'win') winSlam(r, T, show); else setTimeout(show, reduced ? 0 : 1050);
 }
 
 export function renderGame() {
@@ -604,6 +555,11 @@ export function renderGame() {
     return;
   }
   res.hidden = true;
+  let evs = [];
+  let snap = {};
+  let fresh = false;
+  const rushFrom = $('#rush .flip-card .mt')?.getBoundingClientRect();
+  const hadTook = app.rushHad;
   $('#dock').hidden = app.display;
   if (pub.mode === 'rush') {
     $('#board').hidden = true;
@@ -613,10 +569,14 @@ export function renderGame() {
     setHtml($('#myMelds'), '');
     const key = pub.rush ? `${pub.rush.round}:${pub.rush.stage}` : '';
     if (key !== app.rushKey) {
-      if (pub.rush?.stage === 'reveal' && pub.rush.last?.winners.length) { sfx.win(); if (pub.rush.last.winners.some((w) => w.pid === app.me.key)) confetti(innerWidth / 2, innerHeight / 3, 70); }
-      if (pub.rush?.stage === 'beat' && pub.rush.beat === 1) titleCard({ icon: '🀄', title: t('rushTitle', { r: pub.rush.round, n: pub.rush.rounds }), sub: t('rushGo') });
+      if (pub.rush?.stage === 'reveal' && pub.rush.last) rushReveal(pub.rush.last);
+      if (pub.rush?.stage === 'beat' && pub.rush.beat === 1) slam(t('rushTitle', { r: pub.rush.round, n: pub.rush.rounds }), { sub: t('rushGo'), art: `<span class="sl-tiles">${tile(31, '', 'style="--w:84px"')}</span>`, color: '#f43f5e', ms: 900 });
       app.rushKey = key;
     }
+    const R = pub.rush;
+    const bk = R?.stage === 'beat' ? `${R.round}:${R.beat}` : '';
+    if (bk && bk !== app.rushBeat) { rushFlip(R); setMood(R.beat > R.maxBeats * 0.7 ? 'tension' : 'play'); setHeat(R.beat / R.maxBeats); }
+    app.rushBeat = bk;
     if (app.prefs.win && app.priv.rush?.canWin && !app.rushWinSent) { app.rushWinSent = true; hooks.act('win'); setTimeout(() => { app.rushWinSent = false; }, 800); }
   } else {
     $('#rush').hidden = true;
@@ -624,9 +584,10 @@ export function renderGame() {
     $('#board').hidden = !T;
     if (T) {
       if (app.lastTid !== T.id) { app.lastTid = T.id; app.lastLn = -1; }
-      sizeBoard();
+      fresh = app.lastLn < 0;
+      snap = snapshot();
       setHtml($('#board'), boardHtml(T));
-      playTableEvents(T, app.lastLn < 0);
+      evs = takeEvents(T, fresh);
       app.lastHand = `${T.id}:${T.handNo}`;
       winOverlay();
     }
@@ -637,7 +598,15 @@ export function renderGame() {
   renderHelper();
   turnCue();
   hurryCheck();
-  if (pub.mode !== 'rush' && app.tbl) sizeBoard();
+  if (pub.mode !== 'rush' && app.tbl) {
+    sizeBoard();
+    playEvents(evs, snap, hooks.toast);
+    flow({ ready: !!hintInfo()?.now, fresh, intro: evs.some((e) => e.k === 'hand'), canWin: app.priv.self?.win != null || app.priv.opts?.some((o) => o.a === 'win') });
+  } else if (pub.mode === 'rush') {
+    const took = app.priv.rush?.took ?? null;
+    if (took != null && hadTook == null) rushTake(took, rushFrom);
+    app.rushHad = took;
+  }
   timerTick();
 }
 
@@ -679,13 +648,14 @@ export function renderResults() {
   const res = $('#results');
   res.hidden = false;
   setHtml(res, `
-    <div class="pp-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? '<span class="crown">👑</span>' : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
-    <div class="sh-hero"><div class="hero-ic">🀄</div><h2>${esc(w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p></div>
+    <div class="pp-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
+    <div class="sh-hero"><h2>${esc(w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p></div>
     <div class="pp-card res-list"><h3>${esc(t('roomBoard'))}</h3>
-      ${rk.map((p, i) => `<div class="res-row ${i === 0 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `🀄 ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
+      ${rk.map((p, i) => `<div class="res-row ${i === 0 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `${ic('trophy')} ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
     </div>
     <div class="sh-actions">${isHost() ? `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
-  if (w) setTimeout(() => { if (app.pub?.phase === 'over') { sfx.win(); confetti(innerWidth / 2, innerHeight / 3, 70); } }, 1500);
+  if (w) setTimeout(() => { if (app.pub?.phase === 'over') { sfx.win(); bigWin($('#results .p1')); } }, 1500);
+  setMood('victory');
   window.scrollTo({ top: 0 });
 }
 
@@ -695,10 +665,13 @@ function rackTarget(e) { return e.target.closest?.('#rack .mt[data-i]'); }
 function throwTile(el, c) {
   const rush = app.pub?.mode === 'rush';
   if (!canDiscard()) { hooks.toast(t(rush ? 'rushTakeFirst' : 'notYourTurn')); sfx.bad(); return; }
-  if (el && !lowFx()) el.classList.add('throw');
+  const r = el?.getBoundingClientRect();
+  if (el) el.style.visibility = 'hidden';
   app.lift = null;
-  sfx.clack();
-  hooks.act(rush ? 'swap' : 'discard', { c });
+  app.thrown = { c, r, at: performance.now() };
+  if (rush) rushSwap(c, r);
+  const err = hooks.act(rush ? 'swap' : 'discard', { c });
+  if (el && (err || app.role === 'client')) setTimeout(() => { if (el.isConnected) el.style.visibility = ''; }, err ? 0 : 1600);
 }
 
 function peekTiles(nodes, caption) {
@@ -777,6 +750,7 @@ export function claimClick(b) {
   else if (k === 'kong' && b.dataset.c) hooks.act('kong', { c: Number(b.dataset.c) });
   else hooks.act(k);
   app.chowPick = false;
+  if (k === 'pass') sfx.toss();
   $('#claimBar').hidden = true;
 }
 
@@ -786,7 +760,7 @@ export function boardSheetHtml() {
   const rk = ranking();
   const rows = rk.map((p, i) => `<div class="res-row ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb"></span><span class="pts">${(tot[p.id] || 0) > 0 ? '+' : ''}${tot[p.id] || 0}</span></div>`).join('');
   const tables = pub.mode === 'rush' ? '' : pub.tables.map((T) => `<div class="tb-card ${app.tbl && app.tbl.id === T.id ? 'on' : ''}"><div class="tb-h"><b>${esc(t('tableN', { n: T.id + 1 }))}</b><small>${esc(rsName(T.rs))} · ${T.done ? esc(t('tableDoneShort')) : esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}</small><button class="pp-btn small ghost" data-watch="${T.id}">${esc(t('watch'))}</button></div><div class="tb-s">${T.seats.map((pid, s) => `<span>${av(P(pid), 'xs')}${esc(rawName(P(pid)))} <b>${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>`).join('')}</div></div>`).join('');
-  return `<h2>🏆 ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
+  return `<h2>${ic('trophy')} ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
 }
 
 export { getLang };

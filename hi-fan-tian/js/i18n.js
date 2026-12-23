@@ -20,9 +20,14 @@ export const onLang = (f) => listeners.push(f);
 
 export function t(key, vars) {
   let s = dict[lang][key] ?? dict.zh[key] ?? key;
-  if (typeof s === 'function') return s(vars || {});
-  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
-  return s;
+  if (typeof s === 'function') s = s(vars || {});
+  else if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  return lang === 'en' && vars ? tidyEn(String(s)) : s;
+}
+
+function tidyEn(s) {
+  return s.replace(/\bYou is\b/g, 'You are').replace(/\bYou was\b/g, 'You were').replace(/\bYou has\b/g, 'You have').replace(/\bYou['’]s\b/g, 'Your')
+    .replace(/\bYou (spin|win|lose|vote|pick|choose|hit|leave|speak|shoot|take|draw)s\b/g, 'You $1').replace(/\b1 (game|player|vote|point)s\b/g, '1 $1');
 }
 
 export function word(w, contentLang) {

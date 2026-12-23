@@ -1,12 +1,13 @@
 import { initVoice, isInCall, leaveCall } from '../../shared/voice.js';
-import { initQuality, qualityMode, setQualityMode } from '../../shared/perf.js';
+import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { initLobby } from '../../shared/lobby.js';
 import { qrSvg } from '../../shared/qr.js';
-import { isDesk, onFormFactor } from '../../shared/ff.js';
+import { onFormFactor } from '../../shared/ff.js';
 import { logo } from '../../shared/logos.js';
 import { t, getLang, toggleLang, onLang, applyI18n } from '../../shared/i18n.js';
-import { note, tilt, ui } from '../../shared/paper.js';
+import { note, ui } from '../../shared/paper.js';
+import { ic } from '../../shared/icons.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { MAX_PLAYERS, tableSizes, CAPS } from './room.js';
@@ -15,8 +16,9 @@ import { RULES, rsName, fanName, FAN_TABLE } from './strings.js';
 import { app, $, $$, esc, setHtml, P, isHost, rawName, nm, av, hooks, voiceAllowed } from './state.js';
 import { mountSprite, tile } from './tiles.js';
 import { renderRail } from './rail.js';
-import { renderGame, renderResults, timerTick, bindRack, claimClick, boardSheetHtml, titleCard } from './view.js';
-import { sfx, buzz, unlockAudio, getSfxVolume, setSfxVolume } from './fx.js';
+import { renderGame, renderResults, timerTick, bindRack, claimClick, boardSheetHtml } from './view.js';
+import { word, move, burst, setMood, setHeat } from './moves.js';
+import { sfx, buzz, unlockAudio } from './fx.js';
 import { initPwa, keepAwake } from './pwa.js';
 
 const EMOJI = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐨', '🐵', '🦉', '🐳'];
@@ -24,10 +26,10 @@ const COLORS = ['#2e86de', '#14b5d6', '#ff5c8a', '#ffd166', '#06d6a0', '#ff8c42'
 const NAMES_ZH = ['阿明', '小美', '阿强', '靓仔', '肥仔', '小龙', '阿花', '大头', '咸鱼', '奶茶', '榴莲', '拉茶', '阿杰', '小乐'];
 const NAMES_EN = ['Ah Ming', 'Mei Mei', 'Jason', 'Leng Zai', 'Durian', 'Teh Tarik', 'Kopi', 'Ah Boy', 'Milo', 'Roti', 'Cendol', 'Satay'];
 const PRESETS = [
-  { id: 'my', icon: '🌺', patch: { mode: 'classic', rs: 'my4', minFan: 3, cap: 10 } },
-  { id: 'hk', icon: '🀄', patch: { mode: 'classic', rs: 'hk', minFan: 3, cap: 10 } },
-  { id: 'tw', icon: '🀅', patch: { mode: 'classic', rs: 'tw', minFan: 0, cap: 0 } },
-  { id: 'rush', icon: '⚡', patch: { mode: 'rush' } },
+  { id: 'my', icon: () => tile(34) + tile(42), patch: { mode: 'classic', rs: 'my4', minFan: 3, cap: 10 } },
+  { id: 'hk', icon: () => tile(31) + tile(33), patch: { mode: 'classic', rs: 'hk', minFan: 3, cap: 10 } },
+  { id: 'tw', icon: () => tile(32) + tile(27), patch: { mode: 'classic', rs: 'tw', minFan: 0, cap: 0 } },
+  { id: 'rush', icon: () => ic('bolt', 'fill'), patch: { mode: 'rush' } },
 ];
 const LISTS = { minFan: [0, 1, 2, 3, 4, 5, 6, 8], cap: CAPS, claimSecs: [3, 4, 5, 6, 8, 10], turnSecs: [0, 10, 15, 20, 30, 45], rounds: [1, 2, 4], minutes: [15, 20, 30, 45, 60, 90], beatSecs: [4, 5, 6, 8, 10], rushRounds: [3, 5, 8, 10] };
 const params = new URLSearchParams(location.search);
@@ -65,8 +67,7 @@ function modal(html, { tag = null, wide = false } = {}) {
   back.className = 'pp-sheet-back mj-sheet';
   back.innerHTML = `<div class="pp-sheet ${wide ? 'wide' : ''}">${html}</div>`;
   const at = Date.now();
-  back.addEventListener('click', (e) => { if (e.target === back && Date.now() - at > 450) closeModal(); });
-  back.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal()));
+  back.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || (e.target === back && Date.now() - at > 450)) closeModal(); });
   document.body.appendChild(back);
   app.modal = { el: back, tag };
   ui('rustle');
@@ -104,28 +105,19 @@ function renderHow() {
     `<div class="hw-art"><span class="hw-btn">${esc(t('cl_pung'))}</span></div>`,
     `<div class="hw-art"><span class="hw-sticker">${esc(t('cl_win'))}</span></div>`,
   ];
-  setHtml($('#howto'), `<h2>${esc(t('howTitle'))}</h2><ol class="how-steps">${[1, 2, 3, 4].map((i) => `<li style="--tilt:${tilt('how' + i, 2).toFixed(2)}deg">${art[i - 1]}<div><b>${esc(t('how' + i))}</b><p>${esc(t('how' + i + 'd'))}</p></div></li>`).join('')}</ol>`);
+  setHtml($('#howto'), `<h2>${esc(t('howTitle'))}</h2><ol class="how-steps">${[1, 2, 3, 4].map((i) => `<li>${art[i - 1]}<div><b>${esc(t('how' + i))}</b><p>${esc(t('how' + i + 'd'))}</p></div></li>`).join('')}</ol>`);
 }
 
 function placeHomeHero() {
-  const grid = $('#home .sh-home-grid');
   const card = $('#home .home-card');
   let hero = $('#homeHero');
   if (!hero) {
     hero = document.createElement('div');
     hero.id = 'homeHero';
     hero.className = 'home-hero';
-    hero.innerHTML = '<div class="hh-fan" aria-hidden="true"></div>';
-    grid.prepend(hero);
+    card.before(hero);
+    hero.append($('#heroLogo'), $('#home .sh-gname'), $('#home .sh-tagline'));
   }
-  const parts = [$('#heroLogo'), $('#home .sh-gname'), $('#home .sh-tagline')];
-  const side = isDesk() || document.documentElement.classList.contains('ff-land');
-  const target = side ? hero : card;
-  if (parts[0].parentElement !== target) {
-    const ref = side ? hero.firstChild : card.firstChild;
-    parts.forEach((el) => target.insertBefore(el, ref));
-  }
-  setHtml(hero.querySelector('.hh-fan'), [5, 13, 22, 31, 41, 27, 33].map((c, i) => `<div class="lf" style="--i:${i - 3}">${tile(c, 'fan')}</div>`).join(''));
 }
 
 function renderHome() {
@@ -145,8 +137,7 @@ function renderHome() {
   renderHow();
 }
 
-addEventListener('resize', () => { if (!$('#home').hidden) placeHomeHero(); });
-onFormFactor(() => { placeHomeHero(); if (app.pub && app.pub.phase !== 'lobby') { renderGame(); renderRail(); } });
+onFormFactor(() => { if (app.pub && app.pub.phase !== 'lobby') { renderGame(); renderRail(); } });
 
 function saveMe(keepInput) {
   if (!keepInput) app.me.name = $('#nameIn').value.trim().slice(0, 20);
@@ -286,6 +277,7 @@ function leaveRoom(silent) {
   setUrl(null);
   applyStatic();
   renderHome();
+  setMood('lobby');
   show('home');
 }
 
@@ -330,16 +322,12 @@ hooks.modalTag = modalTag;
 
 function onFx(m) {
   if (m.k === 'react') {
-    const el = document.querySelector(`[data-pid="${CSS.escape(m.from)}"]`);
+    const el = [...document.querySelectorAll(`[data-pid="${CSS.escape(m.from)}"]`)].find((x) => x.offsetWidth);
     if (!el) return;
-    const r = el.getBoundingClientRect();
-    const f = document.createElement('div');
-    f.className = 'floater';
-    f.textContent = m.e;
-    f.style.left = `${Math.max(20, Math.min(innerWidth - 20, r.left + r.width / 2))}px`;
-    f.style.top = `${Math.max(60, r.top + 6)}px`;
-    $('#fly').appendChild(f);
-    setTimeout(() => f.remove(), 1500);
+    word(el, m.e, { size: 54, ms: 1500, rise: 90 });
+    move(el.querySelector('.pp-avatar') || el, 'pop');
+    burst(el, { n: 8, speed: 5, size: 7 });
+    sfx.react();
   }
   if (m.k === 'chat') toast(`${nm(m.from)}: ${m.text}`);
 }
@@ -351,6 +339,8 @@ function onPub(pub) {
     app.resultsFor = 0;
     app.tbl = null;
     $('#winBox').hidden = true;
+    setMood('lobby');
+    setHeat(0);
     show('lobby');
     renderLobby();
     refreshCustom();
@@ -362,10 +352,8 @@ function onPub(pub) {
     app.lastLn = -1;
     const me = P(app.me.key);
     if (me && !me.spectator) hit('game', { room: pub.code, players: pub.players.filter((p) => !p.bot && !p.spectator).length });
-    if (pub.phase === 'play') {
-      const sz = pub.tables.map((x) => x.n);
-      titleCard({ icon: pub.mode === 'rush' ? '⚡' : '🀄', title: pub.mode === 'rush' ? t('modeRush') : t('tcStart'), sub: pub.mode === 'rush' ? t('rushGo') : sz.length > 1 ? t('tcTables', { s: sz.join(' + ') }) : rsName(pub.tables[0]?.rs || pub.settings.rs) });
-    }
+    app.rushBeat = '';
+    app.rushHad = null;
   }
   if (app.modal && ['custom', 'invite'].includes(modalTag())) closeModal();
   if (modalTag() === 'board') { const el = app.modal.el.querySelector('.pp-sheet'); if (el) setHtml(el, boardSheetHtml()); }
@@ -397,7 +385,7 @@ function planText(n, st) {
 function renderLobby() {
   const p = app.pub;
   applyStatic();
-  $('#topCode').innerHTML = `<span class="${app.codeShown ? '' : 'blur'}">${esc(app.code || p.code)}</span> 👁`;
+  $('#topCode').innerHTML = `<span class="${app.codeShown ? '' : 'blur'}">${esc(app.code || p.code)}</span>`;
   const seated = p.players.filter((x) => !x.spectator && !x.fill);
   const n = seated.length;
   const st = p.settings;
@@ -405,24 +393,24 @@ function renderLobby() {
   const want = st.mode === 'rush' ? Math.max(6, n + 2) : Math.max(4, Math.ceil((n + 1) / 4) * 4);
   const empties = Math.max(0, Math.min(MAX_PLAYERS, want) - n);
   const hyb = st.play === 'hybrid';
-  setHtml($('#lobbyPlayers'), seated.map((x) => `<div class="sh-seat vt ${x.id === app.me.key ? 'me' : ''} ${!x.on && !x.bot ? 'off' : ''}" data-pid="${esc(x.id)}" style="--tilt:${tilt(x.id, 1.5).toFixed(2)}deg">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? '👑' : ''}${x.bot ? '🤖' : ''}${hyb && !x.bot ? (x.where === 'away' ? '🌐' : '📍') : ''}</span>${isHost() && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">✕</button>` : ''}</div>`).join('')
-    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">＋</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
+  setHtml($('#lobbyPlayers'), seated.map((x) => `<div class="sh-seat vt ${x.id === app.me.key ? 'me' : ''} ${!x.on && !x.bot ? 'off' : ''}" data-pid="${esc(x.id)}">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? ic('crown', 'fill') : ''}${x.bot ? ic('robot') : ''}${hyb && !x.bot ? ic(x.where === 'away' ? 'globe' : 'house') : ''}</span>${isHost() && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
+    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
   const sizes = st.mode === 'rush' ? [] : tableSizes(Math.max(1, n), st.fill3);
-  setHtml($('#tablePlan'), `<div class="tp-line">${esc(planText(Math.max(1, n), st))}</div>${sizes.length > 1 ? `<div class="tp-tables">${sizes.map((k, i) => `<span class="tp" style="--tilt:${tilt('tp' + i, 2).toFixed(2)}deg"><b>${i + 1}</b>${tile(-1, 'xs').repeat(k)}</span>`).join('')}</div>` : ''}${hyb ? `<div class="where-row"><span>${esc(t('whereQ'))}</span><button class="pp-chip ${P(app.me.key)?.where !== 'away' ? 'on' : ''}" data-where="here">📍 ${esc(t('whereHere'))}</button><button class="pp-chip ${P(app.me.key)?.where === 'away' ? 'on' : ''}" data-where="away">🌐 ${esc(t('whereAway'))}</button></div>` : ''}`);
+  setHtml($('#tablePlan'), `<div class="tp-line">${esc(planText(Math.max(1, n), st))}</div>${sizes.length > 1 ? `<div class="tp-tables">${sizes.map((k, i) => `<span class="tp"><b>${i + 1}</b>${tile(-1, 'xs').repeat(k)}</span>`).join('')}</div>` : ''}${hyb ? `<div class="where-row"><span>${esc(t('whereQ'))}</span><button class="pp-chip ${P(app.me.key)?.where !== 'away' ? 'on' : ''}" data-where="here">${ic('house')} ${esc(t('whereHere'))}</button><button class="pp-chip ${P(app.me.key)?.where === 'away' ? 'on' : ''}" data-where="away">${ic('globe')} ${esc(t('whereAway'))}</button></div>` : ''}`);
   const cur = curPreset(st);
   const ro = isHost() ? '' : 'ro';
-  setHtml($('#presets'), PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${pr.icon}</span><b>${esc(t('p_' + pr.id))}</b><small>${esc(t('p_' + pr.id + 'd'))}</small></button>`).join('')
-    + `<button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">⚙️</span><b>${esc(t('custom'))}</b><small>${esc(t(cur === 'custom' ? 'customOn' : 'customSub'))}</small></button>`);
-  const playIc = { online: '🌐', physical: '🏠', hybrid: '🔀' };
+  setHtml($('#presets'), PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${pr.icon()}</span><b>${esc(t('p_' + pr.id))}</b><small>${esc(t('p_' + pr.id + 'd'))}</small></button>`).join('')
+    + `<button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('custom'))}</b><small>${esc(t(cur === 'custom' ? 'customOn' : 'customSub'))}</small></button>`);
+  const playIc = { online: ic('globe'), physical: ic('house'), hybrid: ic('swap') };
   const chips = [`<button class="pp-chip on ${ro}" data-action="custom">${playIc[st.play]} ${esc(t('play_' + st.play))}</button>`];
   if (st.mode === 'classic') {
     chips.push(`<button class="pp-chip ${ro}" data-action="custom">${esc(rsName(st.rs))}</button>`);
     chips.push(`<button class="pp-chip ${ro}" data-action="custom">${esc(st.minFan ? t(st.rs === 'tw' ? 'minTai' : 'minFan', { n: st.minFan }) : t('noMin'))}${st.cap ? ' · ' + esc(t('capN', { n: st.cap })) : ''}</button>`);
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">⏱ ${esc(st.length === 'timer' ? t('lenTimer', { m: st.minutes }) : t('lenRounds' + st.rounds))}</button>`);
+    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${ic('clock')} ${esc(st.length === 'timer' ? t('lenTimer', { m: st.minutes }) : t('lenRounds' + st.rounds))}</button>`);
   } else {
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">⏱ ${esc(t('beatN', { s: st.beatSecs }))}</button>`, `<button class="pp-chip ${ro}" data-action="custom">${esc(t('roundsN', { n: st.rushRounds }))}</button>`);
+    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${ic('clock')} ${esc(t('beatN', { s: st.beatSecs }))}</button>`, `<button class="pp-chip ${ro}" data-action="custom">${esc(t('roundsN', { n: st.rushRounds }))}</button>`);
   }
-  if (p.displays) chips.push(`<span class="pp-chip">📺 ${esc(t('tvCount', { n: p.displays }))}</span>`);
+  if (p.displays) chips.push(`<span class="pp-chip">${ic('expand')} ${esc(t('tvCount', { n: p.displays }))}</span>`);
   setHtml($('#lobbyChips'), chips.join(''));
   setHtml($('#lobbyFan'), [0, 13, 22, 31, 41].map((c, i) => `<div class="lf" style="--i:${i - 2}">${tile(c, 'fan')}</div>`).join(''));
   const need = st.mode === 'rush' ? 2 : 1;
@@ -460,8 +448,8 @@ function lobbyUi() {
 function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
-  const card = modal(`<h2>🔗 ${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div id="invQr" class="qr"></div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><p class="sh-fine">📺 ${esc(t('tvHint'))} <button class="sh-link" data-m="copytv">${esc(t('copyTv'))}</button></p><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
-  try { card.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#fffdf6' }); } catch { /* qr failed */ }
+  const card = modal(`<h2>${ic('share')} ${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div id="invQr" class="qr"></div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><p class="sh-fine">${ic('expand')} ${esc(t('tvHint'))} <button class="sh-link" data-m="copytv">${esc(t('copyTv'))}</button></p><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
+  try { card.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#ffffff' }); } catch { /* qr failed */ }
 }
 
 function seg(key, opts, cur, ro) {
@@ -495,7 +483,7 @@ function customRows() {
   return html;
 }
 function openCustom() {
-  modal(`<h2>⚙️ ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom' });
+  modal(`<h2>${ic('gear')} ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom' });
 }
 function refreshCustom() {
   if (modalTag() !== 'custom') return;
@@ -517,7 +505,7 @@ function rules() {
   const rs = app.pub?.tables?.[0]?.rs || app.pub?.settings?.rs || 'my4';
   const mode = app.pub?.mode || app.pub?.settings?.mode || 'classic';
   const table = FAN_TABLE[rs].map(([k, v]) => `<span class="fr"><b>${esc(fanName(k))}</b><i>${esc(v === 'L' ? t('limitV') : String(v))}</i></span>`).join('');
-  modal(`<h2>❓ ${esc(t('rules'))}</h2><div class="rules">${RULES[getLang()]({ rs, rsName: rsName(rs), mode })}</div>${mode === 'rush' ? '' : `<h3 class="set-h">${esc(t('fanTable', { rs: rsName(rs) }))}</h3><div class="fan-table">${table}</div>`}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
+  modal(`<h2>${ic('question')} ${esc(t('rules'))}</h2><div class="rules">${RULES[getLang()]({ rs, rsName: rsName(rs), mode })}</div>${mode === 'rush' ? '' : `<h3 class="set-h">${esc(t('fanTable', { rs: rsName(rs) }))}</h3><div class="fan-table">${table}</div>`}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
 }
 
 function credits() {
@@ -525,24 +513,19 @@ function credits() {
 }
 
 function openMenu() {
-  const q = qualityMode();
   const pub = app.pub;
   const others = isHost() && pub ? pub.players.filter((p) => p.id !== app.me.key && !p.fill) : [];
   const tog = (k, on) => `<button class="sh-tog ${on ? 'on' : ''}" data-pref="${k}" aria-pressed="${on}"></button>`;
-  const card = modal(`<h2>☰ ${esc(t('menu'))}</h2>
+  const card = modal(`<h2>${ic('menu')} ${esc(t('menu'))}</h2>
     <div class="sh-set">
       <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="pp-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
-      <div class="sh-setrow"><span>${esc(t('sound'))}</span><input type="range" min="0" max="100" value="${Math.round(getSfxVolume() * 100)}" id="sVol" class="vol"></div>
-      <div class="sh-setrow"><span>${esc(t('music'))}<small>${esc(t('musicNone'))}</small></span><button class="sh-tog ro" aria-disabled="true"></button></div>
+      ${fxSettings()}
       <div class="sh-setrow"><span>${esc(t('hintToggle'))}<small>${esc(t('hintToggled'))}</small></span>${tog('hint', app.prefs.hint)}</div>
       <div class="sh-setrow"><span>${esc(t('autoWin'))}<small>${esc(t('autoWind'))}</small></span>${tog('win', app.prefs.win)}</div>
       <div class="sh-setrow"><span>${esc(t('autoPass'))}<small>${esc(t('autoPassd'))}</small></span>${tog('pass', app.prefs.pass)}</div>
-      <div><div class="sh-setrow" style="margin-bottom:6px"><span>${esc(t('quality'))}</span></div><div class="sh-seg">${['auto', 'low', 'med', 'high'].map((m) => `<button data-q="${m}" class="${q === m ? 'on' : ''}">${esc(t('q_' + m))}</button>`).join('')}</div></div>
     </div>
     ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="pp-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="pp-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
-    <div class="sh-actions"><button class="pp-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="pp-btn ghost" data-action="reactmenu">😂 ${esc(t('react'))}</button><button class="pp-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
-  card.querySelector('#sVol').addEventListener('input', (e) => setSfxVolume(e.target.value / 100));
-  card.querySelector('#sVol').addEventListener('change', () => sfx.clack());
+    <div class="sh-actions"><button class="pp-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="pp-btn ghost" data-action="reactmenu">${ic('laugh')} ${esc(t('react'))}</button><button class="pp-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
 }
 
 function confirmLeave() {
@@ -562,7 +545,7 @@ function openBoard() {
 }
 
 function openTvJoin() {
-  const card = modal(`<h2>📺 ${esc(t('tvTitle'))}</h2><p>${esc(t('tvBody'))}</p><div class="sh-row"><input id="tvCode" class="pp-input pp-code grow" maxlength="5" autocapitalize="characters" placeholder="ABCDE"><button class="pp-btn primary" data-m="tvgo">${esc(t('join'))}</button></div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'tv' });
+  const card = modal(`<h2>${ic('expand')} ${esc(t('tvTitle'))}</h2><p>${esc(t('tvBody'))}</p><div class="sh-row"><input id="tvCode" class="pp-input pp-code grow" maxlength="5" autocapitalize="characters" placeholder="ABCDE"><button class="pp-btn primary" data-m="tvgo">${esc(t('join'))}</button></div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'tv' });
   card.querySelector('#tvCode').value = $('#codeIn').value;
 }
 
@@ -591,10 +574,9 @@ document.addEventListener('click', (e) => {
   if (b.dataset.emoji) { app.me.emoji = b.dataset.emoji; saveMe(); renderHome(); ui('tap'); return; }
   if (b.dataset.col) { app.me.color = b.dataset.col; saveMe(); renderHome(); ui('tap'); return; }
   if (b.dataset.kick) { if (isHost()) { app.host.act({ a: 'kick', pid: b.dataset.kick }); if (modalTag() === 'menu') closeModal(); } return; }
-  if (b.dataset.preset) { if (isHost()) { const pr = PRESETS.find((x) => x.id === b.dataset.preset); app.host.act({ a: 'settings', patch: pr.patch }); ui('stamp'); } return; }
+  if (b.dataset.preset) { if (isHost()) { const pr = PRESETS.find((x) => x.id === b.dataset.preset); app.host.act({ a: 'settings', patch: pr.patch }); ui('stamp'); move($(`[data-preset="${pr.id}"]`), 'pop'); } return; }
   if (b.dataset.set) { changeSetting(b); return; }
   if (b.dataset.seg) { if (isHost()) { const k = b.dataset.seg; const v = b.dataset.v; const patch = { [k]: v }; if (k === 'rs') { patch.minFan = RS[v].minFan; patch.cap = RS[v].cap; } app.host.act({ a: 'settings', patch }); ui('tap'); } return; }
-  if (b.dataset.q) { setQualityMode(b.dataset.q); b.parentElement.querySelectorAll('[data-q]').forEach((x) => x.classList.toggle('on', x === b)); return; }
   if (b.dataset.react) { send({ t: 'react', e: b.dataset.react }); if (!isHost()) onFx({ k: 'react', from: app.me.key, e: b.dataset.react }); closeModal(); return; }
   if (b.dataset.cl) { claimClick(b); return; }
   if (b.dataset.pref) { setPref(b.dataset.pref); return; }
@@ -609,7 +591,8 @@ document.addEventListener('click', (e) => {
   if (b.dataset.rr) {
     const k = b.dataset.rr;
     if (k === 'take' && app.priv.rush && (app.priv.rush.acted || app.priv.rush.took != null)) return;
-    ui(k === 'win' ? 'stamp' : 'tap');
+    if (k === 'win') sfx.slam(); else if (k === 'pass') sfx.toss(); else ui('tap');
+    move(b, 'pop');
     act(k);
     return;
   }
@@ -658,7 +641,7 @@ document.addEventListener('click', (e) => {
     case 'custom': openCustom(); return;
     case 'togglecode': app.codeShown = !app.codeShown; if (app.pub) renderLobby(); return;
     case 'addbot': app.host?.act({ a: 'bot' }); ui('pop'); return;
-    case 'start': app.host?.act({ a: 'start' }); return;
+    case 'start': sfx.slam(); app.host?.act({ a: 'start' }); return;
     case 'tolobby': app.host?.act({ a: 'lobby' }); return;
     case 'again': app.resultsFor = 0; app.host?.act({ a: 'again' }); return;
     case 'reactmenu': reactMenu(); return;
@@ -699,11 +682,13 @@ applyStatic();
 renderHome();
 initPwa({ toast: (m) => toast(m) });
 hit('visit');
+const ownRoom = savedHost();
 const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
 if (roomParam && params.get('screen')) setTimeout(() => beginJoin(roomParam, true), 50);
+else if (ownRoom && ownRoom.code === roomParam && ownRoom.me?.key === app.me.key) beginHost(ownRoom);
 else if (roomParam && store('l', 'mj-me')?.name && !params.has('nojoin')) setTimeout(() => { if (!app.role) beginJoin(roomParam); }, 50);
 window.__mj = app;
 
 initFeedback({ game: 'mahjong' });
 initVoice({ talkSelector: '.vt', me: () => app.me.key, enabled: voiceAllowed, players: () => app.pub?.players || [], toast: (m) => toast(m) });
-initQuality();
+initToy('mahjong');

@@ -1,88 +1,60 @@
-import { ui, confetti, setUiVolume, uiVolume } from '../../shared/paper.js';
+import { hit, run, initAudio, ui } from '../../shared/audio.js';
+import { calmFx } from '../../shared/juice.js';
 
-let ctx = null;
-let muted = false;
-try { muted = localStorage.getItem('mmcc-muted') === '1'; } catch { /* storage unavailable */ }
+export const calm = calmFx;
 
-export const isMuted = () => muted;
-export function setMuted(v) {
-  muted = v;
-  try { localStorage.setItem('mmcc-muted', v ? '1' : '0'); } catch { /* storage unavailable */ }
-  if (v) setUiVolume(0);
-  else if (!uiVolume()) setUiVolume(0.7);
-}
-
-function ac() {
-  if (!ctx) {
-    const C = window.AudioContext || window.webkitAudioContext;
-    if (!C) return null;
-    ctx = new C();
-  }
-  if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-  return ctx;
-}
-
-function tone(freq, dur = 0.12, type = 'sine', vol = 0.12, when = 0, slide = 0) {
-  if (muted) return;
-  const a = ac();
-  if (!a) return;
-  const t = a.currentTime + when;
-  const o = a.createOscillator();
-  const g = a.createGain();
-  o.type = type;
-  o.frequency.setValueAtTime(freq, t);
-  if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), t + dur);
-  g.gain.setValueAtTime(0.0001, t);
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(a.destination);
-  o.start(t);
-  o.stop(t + dur + 0.02);
-}
-
-const paper = (k) => { if (!muted) ui(k); };
+const DEAL = ['deal1', 'deal2', 'deal3', 'deal4'];
+const SLAP = ['card1', 'card2', 'card3', 'card4'];
+const LAUGH = ['laugh1', 'laugh2'];
+initAudio({ game: 'mean-meme-card-club', keys: [DEAL, SLAP, LAUGH, 'flick', 'pop2', 'woosh1', 'woosh2', 'thud', 'slam', 'tick', 'turn', 'judge', 'gavel', 'drumroll', 'crowdlaugh', 'stamp', 'reveal', 'win', 'crowdwin', 'party', 'riffle', 'shuffle', 'coins1', 'swish'] });
 
 export const sfx = {
-  unlock: () => { if (!muted) ac(); },
-  deal: () => paper('rustle'),
-  flip: () => { paper('peel'); tone(520, 0.06, 'triangle', 0.04, 0.03); },
-  select: () => paper('tap'),
-  deselect: () => tone(380, 0.06, 'triangle', 0.05),
-  play: () => { paper('rustle'); tone(300, 0.1, 'triangle', 0.05, 0.02, 300); },
-  submitted: () => paper('tap'),
-  pop: () => paper('pop'),
-  tick: () => tone(1200, 0.03, 'square', 0.025),
-  judge: () => { tone(392, 0.15, 'triangle', 0.07); tone(523, 0.2, 'triangle', 0.07, 0.12); },
-  stamp: () => paper('stamp'),
-  win: () => paper('reveal'),
-  fanfare: () => [392, 523, 659, 784, 659, 784, 1047].forEach((f, i) => tone(f, 0.22, 'triangle', 0.06, i * 0.12)),
-  chat: () => paper('pop'),
-  title: () => paper('peel'),
+  deal: () => { hit('riffle', { vol: 0.4 }); run(DEAL, 7, 0.06, { vol: 0.42, at: 0.15 }); },
+  spread: (n) => run(SLAP, Math.min(10, n), 0.06, { vol: 0.38 }),
+  flip: () => { hit('flick', { vol: 0.65 }); hit(SLAP, { vol: 0.5, at: 0.09 }); },
+  select: () => { hit(DEAL, { vol: 0.42, rate: 1.15 }); hit('swish', { vol: 0.2 }); },
+  deselect: () => hit(DEAL, { vol: 0.3, rate: 0.9 }),
+  play: () => hit('woosh2', { vol: 0.45 }),
+  land: () => { hit(SLAP, { vol: 0.75 }); hit('thud', { vol: 0.45 }); },
+  submitted: () => hit(SLAP, { vol: 0.4 }),
+  pop: () => ui('pop'),
+  tick: () => hit('tick', { vol: 0.4 }),
+  turn: () => hit('turn', { vol: 0.55, vary: 0 }),
+  judge: () => hit('judge', { vol: 0.7, vary: 0, duck: 1300 }),
+  prompt: () => { hit('slam', { vol: 0.6 }); hit('thud', { vol: 0.7 }); },
+  drumroll: () => hit('drumroll', { vol: 0.55, duck: 1500, duckTo: 0.2 }),
+  laugh: () => hit(LAUGH, { vol: 0.42, max: 1 }),
+  crowd: () => hit('crowdlaugh', { vol: 0.6, vary: 0, max: 1 }),
+  crown: () => { hit('gavel', { vol: 0.8 }); hit('stamp', { vol: 0.8 }); hit('slam', { vol: 0.6 }); },
+  win: () => { hit('reveal', { vol: 0.75, vary: 0, duck: 2200, duckTo: 0.25 }); hit('crowdwin', { vol: 0.35, at: 0.5 }); },
+  point: () => hit('coins1', { vol: 0.5 }),
+  swap: () => { hit('shuffle', { vol: 0.6 }); hit('woosh1', { vol: 0.4 }); },
+  skip: () => hit('woosh2', { vol: 0.5, rate: 0.7 }),
+  leave: () => hit('woosh1', { vol: 0.4 }),
+  fanfare: () => { hit('win', { vol: 0.95, vary: 0 }); hit('crowdwin', { vol: 0.55, at: 0.7 }); hit('party', { vol: 0.3, at: 1.5 }); },
+  chat: () => hit('pop2', { vol: 0.35 }),
 };
 
 export function buzz(ms = 15) {
   try { if (navigator.vibrate && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate(ms); } catch { /* not supported */ }
 }
 
-export function burst(el, n = 40) {
-  const r = el && el.getBoundingClientRect ? el.getBoundingClientRect() : null;
-  confetti(r ? r.left + r.width / 2 : innerWidth / 2, r ? r.top + r.height / 3 : innerHeight / 3, n);
-}
-
-export function floatSticker(text, label, fromEl, cls = '') {
-  const layer = document.getElementById('floaters');
-  if (!layer) return;
+export function floatSticker(text, label, at) {
+  if (document.hidden) return;
+  const r = at && at.offsetParent !== null ? at.getBoundingClientRect() : { left: innerWidth * (0.25 + Math.random() * 0.5), top: innerHeight * 0.45, width: 0, height: 0 };
   const el = document.createElement('div');
-  el.className = 'floater ' + cls;
-  el.innerHTML = '<span class="fe"></span><span class="fl"></span>';
-  el.querySelector('.fe').textContent = text;
-  if (label) el.querySelector('.fl').textContent = label;
-  else el.querySelector('.fl').remove();
-  const r = fromEl && fromEl.offsetParent !== null ? fromEl.getBoundingClientRect() : null;
-  el.style.left = (r ? r.left + r.width / 2 : innerWidth * (0.2 + Math.random() * 0.6)) + 'px';
-  el.style.top = (r ? r.top : innerHeight - 120) + 'px';
-  el.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 120)}px`);
-  el.style.setProperty('--rot', `${Math.round((Math.random() - 0.5) * 40)}deg`);
-  layer.appendChild(el);
-  setTimeout(() => el.remove(), 1700);
+  el.className = 'floater';
+  el.innerHTML = '<span></span><b></b>';
+  el.firstChild.textContent = text;
+  if (label) el.lastChild.textContent = label; else el.lastChild.remove();
+  el.style.left = `${Math.max(40, Math.min(innerWidth - 40, r.left + r.width / 2))}px`;
+  el.style.top = `${r.top + r.height / 3}px`;
+  document.body.append(el);
+  const dx = (Math.random() - 0.5) * 80;
+  const up = r.top < 200 ? -1 : 1;
+  const k = (y, s, x = 0) => `translate(-50%,-50%) translate(${x}px,${y * up}px) scale(${s})`;
+  el.animate([
+    { transform: k(0, 0.2), opacity: 0 }, { transform: k(-26, 1.3), opacity: 1, offset: 0.12 }, { transform: k(-36, 1), offset: 0.24 },
+    { transform: k(-90, 1, dx), opacity: 1, offset: 0.75 }, { transform: k(-120, 0.8, dx), opacity: 0 },
+  ], { duration: 1700, easing: 'ease-out' }).onfinish = () => el.remove();
 }

@@ -1,8 +1,10 @@
 import { addStrings, t, getLang } from './i18n.js';
+import { audioCtx, holdAudio, duckWhile, getSfxVolume } from './audio.js';
+import { ic } from './icons.js';
 
 addStrings({
-  zh: { v_nosup: '这个浏览器不支持语音。', v_listen: '没有麦克风权限，你以旁听身份加入了通话。', v_allow: '允许麦克风权限才能说话。', v_noptt: '这个浏览器不支持按住说话。', v_blocked: '麦克风被拦截了，去浏览器设置里允许才能说话。', v_hold: '说话时要一直按住 🎙️。', v_long: '这条语音太长了。', v_aria: '语音：按住说话，点一下进通话', v_title: '按住说话 · 点一下进通话', v_cancel: '✕ 松手取消', v_send: '松手发送', v_drag: '滑开取消', v_name: '语音', v_talking: '{who} 在说话。', v_help: '在游戏里任何地方按住 🎙️ 就能发语音，松手前滑开就取消。', v_leave: '退出通话', v_unmute: '开麦', v_muteme: '闭麦', v_join: '加入通话', v_incall: '通话中', v_muted: '已静音', v_mute: '静音', v_alone: '还没有其他人。', v_done: '好了' },
-  en: { v_nosup: 'Voice is not supported in this browser.', v_listen: 'No microphone access, so you joined the call as a listener.', v_allow: 'Allow microphone access to talk.', v_noptt: 'Push-to-talk is not supported in this browser.', v_blocked: 'Microphone access was blocked. Allow it in your browser settings to talk.', v_hold: 'Hold the 🎙️ button while you talk.', v_long: 'That message was too long.', v_aria: 'Voice: hold to talk, tap for the live call', v_title: 'Hold to talk · tap for live call', v_cancel: '✕ Let go to cancel', v_send: 'let go to send', v_drag: 'drag away to cancel', v_name: 'Voice', v_talking: '{who} talking.', v_help: 'Hold the 🎙️ button anywhere in the game to send a voice message; drag away before letting go to cancel.', v_leave: 'Leave call', v_unmute: 'Unmute', v_muteme: 'Mute me', v_join: 'Join live call', v_incall: 'in call', v_muted: 'Muted', v_mute: 'Mute', v_alone: 'No one else is here yet.', v_done: 'Done' },
+  zh: { v_nosup: '这个浏览器不支持语音。', v_listen: '没有麦克风权限，你以旁听身份加入了通话。', v_allow: '允许麦克风权限才能说话。', v_noptt: '这个浏览器不支持按住说话。', v_blocked: '麦克风被拦截了，去浏览器设置里允许才能说话。', v_hold: '说话时要一直按住麦克风按钮。', v_long: '这条语音太长了。', v_aria: '语音：按住说话，点一下进通话', v_title: '按住说话 · 点一下进通话', v_cancel: '✕ 松手取消', v_send: '松手发送', v_drag: '滑开取消', v_name: '语音', v_talking: '{who} 在说话。', v_help: '在游戏里任何地方按住 麦克风按钮就能发语音，松手前滑开就取消。', v_leave: '退出通话', v_unmute: '开麦', v_muteme: '闭麦', v_join: '加入通话', v_incall: '通话中', v_muted: '已静音', v_mute: '静音', v_alone: '还没有其他人。', v_done: '好了' },
+  en: { v_nosup: 'Voice is not supported in this browser.', v_listen: 'No microphone access, so you joined the call as a listener.', v_allow: 'Allow microphone access to talk.', v_noptt: 'Push-to-talk is not supported in this browser.', v_blocked: 'Microphone access was blocked. Allow it in your browser settings to talk.', v_hold: 'Hold the mic button while you talk.', v_long: 'That message was too long.', v_aria: 'Voice: hold to talk, tap for the live call', v_title: 'Hold to talk · tap for live call', v_cancel: '✕ Let go to cancel', v_send: 'let go to send', v_drag: 'drag away to cancel', v_name: 'Voice', v_talking: '{who} talking.', v_help: 'Hold the mic button anywhere in the game to send a voice message; drag away before letting go to cancel.', v_leave: 'Leave call', v_unmute: 'Unmute', v_muteme: 'Mute me', v_join: 'Join live call', v_incall: 'in call', v_muted: 'Muted', v_mute: 'Mute', v_alone: 'No one else is here yet.', v_done: 'Done' },
 });
 
 const RATE = 16000;
@@ -41,7 +43,7 @@ export const stats = { tx: 0, rx: 0, played: 0, clipsTx: 0, clipsRx: 0, listenOn
 window.__ppVoice = stats;
 
 export function initVoice(opts) {
-  o = { toast: noop, onSpeaking: noop, onChange: noop, onClip: noop, duck: noop, hold: noop, sfx: {}, volume: () => 0.9, players: () => [], ...opts };
+  o = { toast: noop, onSpeaking: noop, onChange: noop, onClip: noop, duck: () => {}, hold: holdAudio, audioCtx, sfx: {}, volume: getSfxVolume, players: () => [], ...opts };
   mountUi();
 }
 
@@ -59,7 +61,7 @@ const send = (m) => { if (sendFn) sendFn(m); };
 const me = () => o.me();
 const sfx = (k) => { try { o.sfx[k]?.(); } catch { /* sound failed */ } };
 
-function audioCtx() {
+function talkCtx() {
   if (o.audioCtx) return o.audioCtx();
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return null;
@@ -88,7 +90,7 @@ export function toggleBlock(pid) {
 }
 
 function gainNode() {
-  const ctx = audioCtx();
+  const ctx = talkCtx();
   if (!ctx) return null;
   if (!voiceGain || voiceGain.context !== ctx) {
     voiceGain = ctx.createGain();
@@ -184,13 +186,14 @@ export async function joinCall() {
   if (inCall) return true;
   if (!voiceOn()) return false;
   if (!supported()) { o.toast(t('v_nosup'), 'bad'); return false; }
-  const ctx = audioCtx();
+  const ctx = talkCtx();
   if (!ctx) return false;
   let mic = true;
   try { await micStream(); } catch { mic = false; }
   stats.listenOnly = !mic;
   inCall = true;
   o.hold('voice', true);
+  duckWhile('call', true, 0.4);
   selfMuted = !mic;
   acc = new Float32Array(0);
   send({ t: 'vo', k: 'join', from: me() });
@@ -225,6 +228,7 @@ export function leaveCall(silent = false) {
   if (!inCall) return;
   inCall = false;
   o.hold('voice', false);
+  duckWhile('call', false);
   clearInterval(hereTimer);
   try { src && src.disconnect(); capNode && capNode.disconnect(); sink && sink.disconnect(); } catch { /* already disconnected */ }
   if (capNode && capNode.port) capNode.port.onmessage = null;
@@ -298,7 +302,7 @@ export const isRecording = () => !!rec;
 export const recElapsed = () => (rec ? Date.now() - recStart : 0);
 
 function playFrame(from, d, lv) {
-  const ctx = audioCtx();
+  const ctx = talkCtx();
   const g = gainNode();
   if (!ctx || !g) return;
   const bytes = fromB64(d);
@@ -325,9 +329,10 @@ function nextClip() {
   const { from, d, dur } = clipQueue.shift();
   clipPlaying = true;
   const a = new Audio(d);
+  duckWhile('clip', true);
   a.volume = Math.min(1, Math.max(0.6, o.volume() + 0.3));
   const pulse = setInterval(() => { speaking(from, 0.35 + Math.random() * 0.5); o.duck(0.2); }, 120);
-  const done = () => { clearInterval(pulse); clipPlaying = false; speaking(from, 0); setTimeout(nextClip, 150); };
+  const done = () => { duckWhile('clip', false); clearInterval(pulse); clipPlaying = false; speaking(from, 0); setTimeout(nextClip, 150); };
   a.onended = done;
   a.onerror = done;
   setTimeout(() => { if (clipPlaying && !a.ended) { a.pause(); done(); } }, (dur || CLIP_MAX_MS) + 2500);
@@ -388,36 +393,36 @@ function refresh() {
 const STYLE = `
 [data-ppv] { position: relative; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-ppv][hidden] { display: none !important; }
-[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: 1.5px solid var(--ink, #2b2a4c); background: var(--yellow, #ffd166); color: var(--ink, #2b2a4c); font: 800 10px/13px var(--display, "Baloo 2", system-ui, sans-serif); text-align: center; pointer-events: none; }
+[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: var(--line); background: var(--yellow, #ffd166); color: var(--ink, #3b2a78); font: 700 10px/13px var(--display, "Fredoka", system-ui, sans-serif); text-align: center; pointer-events: none; }
 [data-ppv].ppv-live .ppv-n { background: var(--green, #06d6a0); }
 [data-ppv] .ppv-m { position: absolute; bottom: -4px; right: -4px; font-size: 10px; line-height: 1; pointer-events: none; }
 [data-ppv].ppv-live { box-shadow: inset 0 0 0 3px var(--green, #06d6a0) !important; }
 [data-ppv].ppv-speak { box-shadow: inset 0 0 0 3px var(--green, #06d6a0), 0 0 0 3px rgba(6,214,160,.35) !important; }
 [data-ppv].ppv-rec { background: var(--red, #ef476f) !important; color: #fff !important; box-shadow: 0 0 0 4px rgba(239,71,111,.3) !important; }
-[data-ppv].ppv-rec.ppv-cancel { background: var(--ink-mute, #8d89ad) !important; box-shadow: none !important; }
+[data-ppv].ppv-rec.ppv-cancel { background: var(--ink-mute, #9a90c4) !important; box-shadow: none !important; }
 .ppv-talk { box-shadow: 0 0 0 3px var(--green, #06d6a0), 0 0 0 6px rgba(6,214,160,.3) !important; }
-.ppv-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 62px); transform: translateX(-50%); z-index: 1200; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 14px 9px; border-radius: 999px; background: var(--paper-2, #fffdf6); border: 2px solid var(--ink, #2b2a4c); color: var(--ink, #2b2a4c); font: 800 13px/1.2 var(--display, "Baloo 2", system-ui, sans-serif); white-space: nowrap; pointer-events: none; box-shadow: 3px 4px 0 rgba(43,42,76,.28); animation: ppvIn .15s ease-out; }
-.ppv-pill.cancel { background: var(--paper-3, #efe2c8); }
+.ppv-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 62px); transform: translateX(-50%); z-index: 1200; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 14px 9px; border-radius: 999px; background: var(--paper-2, #ffffff); border: var(--line); color: var(--ink, #3b2a78); font: 700 13px/1.2 var(--display, "Fredoka", system-ui, sans-serif); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow); animation: ppvIn .15s ease-out; }
+.ppv-pill.cancel { background: var(--paper-3, #efeaff); }
 .ppv-pill i { display: block; width: 100%; height: 3px; border-radius: 2px; background: var(--red, #ef476f); transform-origin: left; animation: ppvBar 10s linear forwards; }
 .ppv-pill.cancel i { visibility: hidden; }
 @keyframes ppvBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes ppvIn { from { opacity: 0; transform: translate(-50%, -6px); } }
-.ppv-sheet { position: fixed; inset: 0; z-index: 1100; background: rgba(43,42,76,.45); display: grid; place-items: center; padding: 16px; animation: ppvFade .15s ease-out; }
+.ppv-sheet { position: fixed; inset: 0; z-index: 1100; background: rgba(45, 22, 110, .55); display: grid; place-items: center; padding: 16px; animation: ppvFade .15s ease-out; }
 @keyframes ppvFade { from { opacity: 0; } }
-.ppv-card { width: min(380px, 100%); max-height: 80vh; overflow: auto; background: var(--paper-2, #fffdf6); color: var(--ink, #2b2a4c); border: 2px solid var(--ink, #2b2a4c); border-radius: 18px; padding: 16px; font: 14px/1.4 var(--body, Nunito, system-ui, sans-serif); box-shadow: 5px 7px 0 rgba(43,42,76,.28); }
-.ppv-card h3 { margin: 0 0 4px; font: 800 1.2rem/1.2 var(--display, "Baloo 2", system-ui, sans-serif); }
-.ppv-card p { margin: 0 0 12px; color: var(--ink-soft, #5e5b86); font-size: .85rem; }
+.ppv-card { width: min(380px, 100%); max-height: 80vh; overflow: auto; background: var(--paper-2, #ffffff); color: var(--ink, #3b2a78); border: var(--line); border-radius: 26px; padding: 20px; font: 14px/1.4 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-l); }
+.ppv-card h3 { margin: 0 0 4px; font: 700 1.2rem/1.2 var(--display, "Fredoka", system-ui, sans-serif); }
+.ppv-card p { margin: 0 0 12px; color: var(--ink-soft, #6c5fa3); font-size: .85rem; }
 .ppv-acts { display: flex; gap: 8px; margin-bottom: 12px; }
-.ppv-acts button { flex: 1; min-height: 48px; border-radius: 14px; border: 2px solid var(--ink, #2b2a4c); background: var(--paper-2, #fffdf6); color: var(--ink, #2b2a4c); font: 800 14px var(--display, "Baloo 2", system-ui, sans-serif); cursor: pointer; box-shadow: 3px 4px 0 rgba(43,42,76,.28); }
-.ppv-acts button:active, .ppv-close:active { transform: translate(2px, 3px); box-shadow: 1px 1px 0 rgba(43,42,76,.28); }
+.ppv-acts button { flex: 1; min-height: 48px; border-radius: 16px; border: 0; background: var(--paper-3, #ece6ff); color: var(--ink, #3b2a78); font: 700 14px var(--display, "Fredoka", system-ui, sans-serif); cursor: pointer; box-shadow: var(--shadow); }
+.ppv-acts button:active, .ppv-close:active { translate: 0 3px; box-shadow: none; }
 .ppv-acts .go { background: var(--green, #06d6a0); }
 .ppv-acts .off { background: var(--red, #ef476f); color: #fff; }
-.ppv-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-top: 2px dashed rgba(43,42,76,.18); }
+.ppv-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-top: 2px solid var(--paper-3, #ece6ff); }
 .ppv-row b { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ppv-row i { font-style: normal; font-size: .75rem; font-weight: 700; color: #079b75; }
-.ppv-row button, .ppv-close { border: 2px solid var(--ink, #2b2a4c); background: var(--paper-2, #fffdf6); color: var(--ink, #2b2a4c); border-radius: 12px; padding: 7px 12px; min-height: 44px; font: 800 13px var(--display, "Baloo 2", system-ui, sans-serif); cursor: pointer; }
+.ppv-row button, .ppv-close { border: 0; background: var(--paper-3, #ece6ff); color: var(--ink, #3b2a78); border-radius: 12px; padding: 7px 12px; min-height: 44px; font: 700 13px var(--display, "Fredoka", system-ui, sans-serif); cursor: pointer; }
 .ppv-row button.x { background: var(--red, #ef476f); color: #fff; }
-.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: 15px; background: var(--yellow, #ffd166); box-shadow: 3px 4px 0 rgba(43,42,76,.28); }
+.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: 15px; background: var(--yellow, #ffd166); box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) { .ppv-pill, .ppv-sheet { animation: none; } .ppv-pill i { animation-duration: 0s; } }
 `;
 
@@ -464,7 +469,7 @@ function onDown(e) {
   if (!b || gesture || (e.pointerType === 'mouse' && e.button !== 0)) return;
   e.preventDefault();
   e.stopPropagation();
-  audioCtx();
+  talkCtx();
   try { b.setPointerCapture(e.pointerId); } catch { /* not capturable */ }
   const g = { id: e.pointerId, x: e.clientX, y: e.clientY, mode: 'pending', cancel: false, released: false, el: b };
   gesture = g;
@@ -518,7 +523,7 @@ function renderButtons() {
   const n = on ? inCallSet().size : 0;
   const speak = [...talking.keys()].some((pid) => pid !== me());
   const cancel = !!(gesture && gesture.cancel);
-  const inner = (n && (!inCall || n > 1) ? `<span class="ppv-n">${n}</span>` : '') + (inCall && selfMuted ? '<span class="ppv-m">🔇</span>' : '');
+  const inner = (n && (!inCall || n > 1) ? `<span class="ppv-n">${n}</span>` : '') + (inCall && selfMuted ? '<span class="ppv-m">×</span>' : '');
   for (const b of buttons()) {
     if (b.hidden === on) b.hidden = !on;
     if (!on) continue;
@@ -576,7 +581,7 @@ function openSheet() {
     const calls = inCallSet();
     const ps = o.players().filter((p) => p.id !== me());
     const talkers = [...talking.keys()].filter((pid) => pid !== me()).map(nameOf);
-    const h = `<div class="ppv-card" role="dialog" aria-modal="true" aria-label="${t('v_name')}"><h3>🎙️ ${t('v_name')}</h3><p>${talkers.length ? `🔊 ${t('v_talking', { who: esc(talkers.join(', ')) })} ` : ''}${t('v_help')}</p><div class="ppv-acts">${inCall ? `<button type="button" data-a="call" class="off">📵 ${t('v_leave')}</button><button type="button" data-a="mute" class="${selfMuted ? 'off' : ''}">${selfMuted ? '🔇 ' + t('v_unmute') : '🎤 ' + t('v_muteme')}</button>` : `<button type="button" data-a="call" class="go">📞 ${t('v_join')}${calls.size ? ` (${calls.size})` : ''}</button>`}</div>${ps.map((p) => `<div class="ppv-row"><b>${esc(p.name)}</b>${calls.has(p.id) ? `<i>● ${t('v_incall')}</i>` : ''}<button type="button" data-b="${esc(p.id)}" class="${blocked.has(p.id) ? 'x' : ''}">${blocked.has(p.id) ? '🔇 ' + t('v_muted') : '🔊 ' + t('v_mute')}</button></div>`).join('') || `<p>${t('v_alone')}</p>`}<button type="button" class="ppv-close">${t('v_done')}</button></div>`;
+    const h = `<div class="ppv-card" role="dialog" aria-modal="true" aria-label="${t('v_name')}"><h3>${ic("mic")} ${t('v_name')}</h3><p>${talkers.length ? `${ic('sound')} ${t('v_talking', { who: esc(talkers.join(', ')) })} ` : ''}${t('v_help')}</p><div class="ppv-acts">${inCall ? `<button type="button" data-a="call" class="off">${ic('phone')} ${t('v_leave')}</button><button type="button" data-a="mute" class="${selfMuted ? 'off' : ''}">${selfMuted ? t('v_unmute') : t('v_muteme')}</button>` : `<button type="button" data-a="call" class="go">${ic('phone')} ${t('v_join')}${calls.size ? ` (${calls.size})` : ''}</button>`}</div>${ps.map((p) => `<div class="ppv-row"><b>${esc(p.name)}</b>${calls.has(p.id) ? `<i>● ${t('v_incall')}</i>` : ''}<button type="button" data-b="${esc(p.id)}" class="${blocked.has(p.id) ? 'x' : ''}">${blocked.has(p.id) ? t('v_muted') : t('v_mute')}</button></div>`).join('') || `<p>${t('v_alone')}</p>`}<button type="button" class="ppv-close">${t('v_done')}</button></div>`;
     if (back._h !== h) { back.innerHTML = h; back._h = h; }
   };
   back._draw();

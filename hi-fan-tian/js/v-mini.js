@@ -1,9 +1,10 @@
+import { burst } from './moves.js';
 import { t, addStrings } from './i18n.js';
 import { esc, patch, avatar, pop } from './ui.js';
 
-export const MINI_ICON = { react: '⚡', taps: '👆', rps: '✊', dice: '🎲' };
-const RPS = { r: '✊', p: '✋', s: '✌️' };
-const DIE = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+import { ic, die, RPS_ART as RPS } from './art.js';
+
+export const MINI_ICON = { react: ic('bolt'), taps: ic('hand'), rps: '<span>✊</span>', dice: die(5) };
 const st = { key: '', sent: false, green: false, t0: 0, taps: 0, timers: [] };
 
 const clear = () => { st.timers.forEach(clearTimeout); st.timers = []; };
@@ -13,7 +14,7 @@ export const miniName = (type) => t('mi_' + type);
 export function miniTitle(c) {
   const m = c.g.mini;
   if (m.phase === 'result' || m.phase === 'done') return t('mi_tLoser', { name: c.name(m.loser) });
-  return `${MINI_ICON[m.type]} ${miniName(m.type)}${m.round > 1 ? ' · ' + t('mi_round', { n: m.round }) : ''}`;
+  return `${miniName(m.type)}${m.round > 1 ? ' · ' + t('mi_round', { n: m.round }) : ''}`;
 }
 
 function keyOf(m) { return `${m.type}:${m.round}:${m.goAt}:${m.phase}`; }
@@ -77,12 +78,15 @@ function setupTaps(c, m, el) {
     if (!st.green || st.sent) return;
     st.taps++;
     lab.textContent = String(st.taps);
+    c.sfx('tap');
+    burst({ x: e.clientX, y: e.clientY }, { n: 5, size: 9, speed: 7, life: 380 });
   });
 }
 
 function playHtml(c, m) {
   const mine = m.alive.includes(c.me);
   const done = m.done.includes(c.me);
+  if (c.display) return `<div class="miniintro"><div class="mi">${MINI_ICON[m.type]}</div><div class="mn">${esc(miniName(m.type))}</div><div class="hint">${t('mi_how_' + m.type)}</div><div class="hint">${t('everyoneIn', { n: m.done.length, m: m.alive.length })}</div></div>`;
   if (!mine) return `<div class="big-msg">${t('mi_safe')}</div><div class="hint">${t('everyoneIn', { n: m.done.length, m: m.alive.length })}</div>`;
   if (m.type === 'react') return `<div class="minipad react" id="miniPad"><b>${t('mi_wait')}</b><small>${t('mi_how_react')}</small></div>`;
   if (m.type === 'taps') return `<div class="minipad taps" id="miniPad"><b>${t('mi_ready')}</b><small>${t('mi_how_taps')}</small></div>`;
@@ -92,9 +96,9 @@ function playHtml(c, m) {
   }
   if (done) {
     const d = m.sub?.[c.me];
-    return `<div class="dice">${d ? `${DIE[d[0]]}${DIE[d[1]]}` : ''}</div><div class="big-msg">${d ? d[0] + d[1] : ''}</div><div class="hint">${t('everyoneIn', { n: m.done.length, m: m.alive.length })}</div>`;
+    return `<div class="dice">${d ? `${die(d[0], 'big roll')}${die(d[1], 'big roll')}` : ''}</div><div class="big-msg">${d ? d[0] + d[1] : ''}</div><div class="hint">${t('everyoneIn', { n: m.done.length, m: m.alive.length })}</div>`;
   }
-  return `<div class="dice idle">⚂⚄</div><div class="actions ctl"><button class="btn big gold" data-a="mi:roll">🎲 ${t('mi_roll')}</button></div>`;
+  return `<div class="dice idle">${die(3, 'big')}${die(4, 'big')}</div><div class="actions ctl"><button class="btn big gold" data-a="mi:roll">${ic('dice')}${t('mi_roll')}</button></div>`;
 }
 
 function revealHtml(c, m) {
@@ -114,7 +118,7 @@ function rankHtml(c, m, L) {
     const v = L.sub[x];
     if (m.type === 'react') return v < 0 ? t('mi_foulShort') : v >= 5000 ? '—' : `${v} ms`;
     if (m.type === 'taps') return String(v);
-    if (m.type === 'dice') return `${DIE[v[0]]}${DIE[v[1]]} ${v[0] + v[1]}`;
+    if (m.type === 'dice') return `${die(v[0])}${die(v[1])} ${v[0] + v[1]}`;
     return RPS[v];
   };
   const score = (x) => {
@@ -125,7 +129,7 @@ function rankHtml(c, m, L) {
     return 0;
   };
   const rows = [...L.alive].sort((a, b) => score(a) - score(b));
-  return `<div class="ptlist minirank">${rows.map((x) => `<div class="${x === m.loser ? 'lose' : ''}">${avatar(c.P(x))}<span class="nm">${esc(c.name(x))}</span><span class="pt">${esc(val(x))}</span></div>`).join('')}</div>`;
+  return `<div class="ptlist minirank">${rows.map((x) => `<div class="${x === m.loser ? 'lose' : ''}">${avatar(c.P(x))}<span class="nm">${esc(c.name(x))}</span><span class="pt">${val(x)}</span></div>`).join('')}</div>`;
 }
 
 export function renderMini(c, s) {
@@ -155,12 +159,12 @@ export function renderMini(c, s) {
   }
   c.timer(0);
   if (m.phase === 'reveal') {
-    if (patch(s.top, `<div class="big-msg">${MINI_ICON[m.type]} ${t('mi_round', { n: m.round - 1 })}</div>${revealHtml(c, m)}`)) pop(s.top.firstChild);
+    if (patch(s.top, `<div class="big-msg">${t('mi_round', { n: m.round - 1 })}</div>${revealHtml(c, m)}`)) pop(s.top.firstChild);
     patch(s.mid, '');
     return;
   }
   const html = `<div class="result-hero lose-hero">${avatar(c.P(m.loser), 'ts-av')}<div class="rh">${t('mi_loserIs', { name: esc(c.name(m.loser)) })}</div><div class="rs">${t('mi_punish')}</div></div>${rankHtml(c, m, m.last)}`;
-  if (patch(s.top, html)) { pop(s.top.firstChild); if (m.loser === c.me) { c.sfx('bad'); c.buzz([120, 60, 200]); } else c.sfx('reveal'); }
+  if (patch(s.top, html)) { pop(s.top.firstChild); if (m.loser === c.me) c.buzz([120, 60, 200]); }
   patch(s.mid, '');
 }
 
@@ -188,7 +192,7 @@ addStrings({
     mi_how_taps: '倒数后 5 秒内疯狂点，点最少的人输。',
     mi_how_rps: '大家一起出拳，每轮输的人继续，直到剩下最后一个。',
     mi_how_dice: '摇两颗骰子，点数最小的人输，平手再摇。',
-    mi_loserDoes: '输的人要接受真心话或大冒险 😈',
+    mi_loserDoes: '输的人要接受真心话或大冒险',
     mi_round: '第 {n} 轮',
     mi_wait: '等绿灯…',
     mi_tapNow: '点！',
@@ -196,7 +200,7 @@ addStrings({
     mi_foulShort: '偷跑',
     mi_ready: '准备…',
     mi_tapTap: '点点点！',
-    mi_safe: '你安全了，看其他人 😎',
+    mi_safe: '你安全了，看其他人',
     mi_throw: '出拳！',
     mi_thrown: '已出拳，等其他人…',
     mi_rps_r: '石头',
@@ -227,7 +231,7 @@ addStrings({
     mi_how_taps: 'After the countdown, tap like crazy for 5 seconds. Fewest taps loses.',
     mi_how_rps: 'Everyone throws at once. Each round’s losers play on until one is left.',
     mi_how_dice: 'Roll two dice. Lowest total loses; ties roll again.',
-    mi_loserDoes: 'The loser takes a truth or dare 😈',
+    mi_loserDoes: 'The loser takes a truth or dare',
     mi_round: 'Round {n}',
     mi_wait: 'Wait for green…',
     mi_tapNow: 'TAP!',
@@ -235,7 +239,7 @@ addStrings({
     mi_foulShort: 'Jumped',
     mi_ready: 'Get ready…',
     mi_tapTap: 'TAP TAP TAP!',
-    mi_safe: 'You’re safe. Watch the others 😎',
+    mi_safe: 'You’re safe. Watch the others',
     mi_throw: 'Throw!',
     mi_thrown: 'Thrown. Waiting for others…',
     mi_rps_r: 'Rock',

@@ -1,15 +1,15 @@
 export const GROUPS = [
-  { id: 'af', name: 'Africa', color: '#a0673f', size: 2, rent: [1, 2], v: 1, cities: ['Lagos', 'Cairo'] },
-  { id: 'sa', name: 'South America', color: '#5bc0eb', size: 3, rent: [1, 2, 3], v: 1, cities: ['Lima', 'Bogotá', 'Buenos Aires'] },
-  { id: 'si', name: 'South Asia', color: '#e056a0', size: 3, rent: [1, 2, 4], v: 2, cities: ['Dhaka', 'Mumbai', 'Delhi'] },
-  { id: 'se', name: 'Southeast Asia', color: '#f79824', size: 3, rent: [1, 3, 5], v: 2, cities: ['Manila', 'Jakarta', 'Bangkok'] },
-  { id: 'me', name: 'Middle East', color: '#e63946', size: 3, rent: [2, 3, 6], v: 3, cities: ['Istanbul', 'Doha', 'Dubai'] },
-  { id: 'ce', name: 'Central Europe', color: '#f4d03f', size: 3, rent: [2, 4, 6], v: 3, cities: ['Warsaw', 'Prague', 'Vienna'] },
-  { id: 'oc', name: 'Oceania', color: '#2ec4b6', size: 3, rent: [2, 4, 7], v: 4, cities: ['Auckland', 'Melbourne', 'Sydney'] },
-  { id: 'ea', name: 'East Asia', color: '#8338ec', size: 3, rent: [3, 5, 8], v: 4, cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
-  { id: 'ge', name: 'Global Elite', color: '#22304a', size: 2, rent: [3, 8], v: 4, cities: ['Zurich', 'London'] },
-  { id: 'ap', name: 'Airports', color: '#6b7a8f', size: 4, rent: [1, 2, 3, 4], v: 2, cities: ['North Gate', 'East Bay', 'South Port', 'West Wind'], noUp: true },
-  { id: 'ut', name: 'Utilities', color: '#9bb53a', size: 2, rent: [1, 2], v: 2, cities: ['Power Grid', 'Waterworks'], noUp: true },
+  { id: 'af', name: 'Africa', color: '#b5703c', size: 2, rent: [1, 2], v: 1, cities: ['Lagos', 'Cairo'] },
+  { id: 'sa', name: 'South America', color: '#39b3ee', size: 3, rent: [1, 2, 3], v: 1, cities: ['Lima', 'Bogotá', 'Buenos Aires'] },
+  { id: 'si', name: 'South Asia', color: '#ea4c9d', size: 3, rent: [1, 2, 4], v: 2, cities: ['Dhaka', 'Mumbai', 'Delhi'] },
+  { id: 'se', name: 'Southeast Asia', color: '#fb8b1e', size: 3, rent: [1, 3, 5], v: 2, cities: ['Manila', 'Jakarta', 'Bangkok'] },
+  { id: 'me', name: 'Middle East', color: '#ef4050', size: 3, rent: [2, 3, 6], v: 3, cities: ['Istanbul', 'Doha', 'Dubai'] },
+  { id: 'ce', name: 'Central Europe', color: '#f7c52b', size: 3, rent: [2, 4, 6], v: 3, cities: ['Warsaw', 'Prague', 'Vienna'] },
+  { id: 'oc', name: 'Oceania', color: '#12bfa8', size: 3, rent: [2, 4, 7], v: 4, cities: ['Auckland', 'Melbourne', 'Sydney'] },
+  { id: 'ea', name: 'East Asia', color: '#8b4df5', size: 3, rent: [3, 5, 8], v: 4, cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
+  { id: 'ge', name: 'Global Elite', color: '#34358f', size: 2, rent: [3, 8], v: 4, cities: ['Zurich', 'London'] },
+  { id: 'ap', name: 'Airports', color: '#7486ad', size: 4, rent: [1, 2, 3, 4], v: 2, cities: ['North Gate', 'East Bay', 'South Port', 'West Wind'], noUp: true },
+  { id: 'ut', name: 'Utilities', color: '#7cba2c', size: 2, rent: [1, 2], v: 2, cities: ['Power Grid', 'Waterworks'], noUp: true },
 ];
 export const G = Object.fromEntries(GROUPS.map((g) => [g.id, g]));
 

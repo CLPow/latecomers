@@ -1,23 +1,25 @@
 import { initVoice } from '../../shared/voice.js';
-import { initQuality, qualityMode, setQualityMode } from '../../shared/perf.js';
+import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { initHurry } from '../../shared/hurry.js';
-import { openPeek, bindPeek, peekOpen } from '../../shared/peek.js';
+import { bindPeek, peekOpen } from '../../shared/peek.js';
 import { initHScroll } from '../../shared/hscroll.js';
 import { initLobby } from '../../shared/lobby.js';
 import { mountChat } from '../../shared/chat.js';
 import { qrSvg } from '../../shared/qr.js';
 import '../../shared/ff.js';
 import { logo } from '../../shared/logos.js';
-import { note, sheet, confetti, tilt, ui } from '../../shared/paper.js';
+import { sheet, ui } from '../../shared/paper.js';
+import * as J from '../../shared/juice.js';
+import { ic } from '../../shared/icons.js';
 import { setLang, onLang, applyI18n, t as st } from '../../shared/i18n.js';
 import { t, getLang, cardName, cardRule, roleName, roleDesc, packName, packDesc, toolName, quickLines, botLine, botName } from './strings.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import * as R from './rules.js';
-import { Board, tileSvg, actionArt } from './board.js';
-import { sfx, unlockAudio, getSfxVolume, setSfxVolume, burst, center, floatText, shake, onSfx } from './fx.js';
-import { setMood, kickMusic, getMusicVolume, setMusicVolume, duck } from './music.js';
+import { Board, tileSvg, actionArt, ART, TOOL_ART, ROLE_ART, deco, strip } from './board.js';
+import { sfx, unlockAudio, center } from './fx.js';
+import { setMood, setHeat, kickMusic, duck } from './music.js';
 import { initPwa, keepAwake } from './pwa.js';
 
 const AVATARS = ['⛏️', '🧔', '👷', '👩‍🔧', '🧑‍🚒', '🤠', '🦫', '🐀', '🦡', '🐻', '🦉', '🐸', '👹', '🧌', '🧙', '🥷', '🕵️', '🤖', '👽', '💀', '🦝', '🐲', '🧛', '🧟'];
@@ -74,8 +76,19 @@ function hit(kind, extra = {}) {
   try { fetch(RELAY_URL + '/hit', { method: 'POST', body: JSON.stringify({ game: 'tunnel-traitors', kind, name: app.me.name || '', wd: navigator.webdriver ? 1 : 0, ...extra }), keepalive: true, mode: 'cors' }).catch(() => {}); } catch { /* offline */ }
 }
 
+function say(msg) {
+  let box = $('.pp-toasts');
+  if (!box) { box = document.createElement('div'); box.className = 'pp-toasts'; document.body.append(box); }
+  const d = document.createElement('div');
+  d.className = 'pp-note';
+  d.textContent = msg;
+  box.append(deco(d));
+  while (box.children.length > 3) box.firstElementChild.remove();
+  setTimeout(() => { d.classList.add('out'); setTimeout(() => d.remove(), 260); }, 2800);
+}
+
 function toast(msg, kind = '') {
-  note(t(msg));
+  say(t(msg));
   if (kind === 'bad') ui('error');
 }
 
@@ -84,6 +97,7 @@ function openSheet(html, { sticky = false, cls = '', onClose } = {}) {
   closeSheet();
   const s = sheet(html, { onClose: () => { if (cur === s) cur = null; onClose?.(); } });
   if (cls) s.el.classList.add(...cls.split(' '));
+  deco(s.el);
   s.sticky = sticky;
   const back = s.el.parentElement;
   if (sticky) back.addEventListener('click', (e) => { if (e.target === back) e.stopImmediatePropagation(); }, true);
@@ -133,7 +147,7 @@ function show(screen) {
     const el = document.getElementById(id);
     el.hidden = id !== screen;
   }
-  if (screen !== 'game') { document.body.classList.remove('sh-my-turn', 'tt-over'); $('#splash').hidden = true; }
+  if (screen !== 'game') { document.body.classList.remove('sh-my-turn', 'tt-over'); J.clearSlam(); }
   keepAwake(screen !== 'home');
   setMood(screen === 'game' ? 'play' : 'lobby');
 }
@@ -150,6 +164,8 @@ function langLabel() { return getLang() === 'zh' ? 'EN' : '中文'; }
 
 function applyStatic() {
   applyI18n();
+  deco($('#home'));
+  $$('#lobby .sh-icon, #game .sh-icon, .sh-foot .pp-btn, #lobby [data-t], .tt-dock-btns .pp-btn').forEach(deco);
   $$('[data-langbtn]').forEach((b) => { b.textContent = langLabel(); });
   document.title = t('docTitle');
   $('#heroLogo').setAttribute('aria-label', t('gameName'));
@@ -158,22 +174,16 @@ function applyStatic() {
 }
 
 function renderHowto() {
-  const steps = [
-    { art: tileSvg('back'), em: '🗡️', k: 1 },
-    { art: tileSvg('p10', 0), em: '⛏️', k: 2 },
-    { art: tileSvg('back'), em: '🔍', k: 3 },
-    { art: tileSvg('gold'), em: '🎉', k: 4 },
-  ];
-  $('#howto').innerHTML = `<h2>${esc(t('howTitle'))}</h2><div class="tt-steps">${steps.map((s) => `<div class="tt-step"><div class="art" style="--tilt:${tilt('how' + s.k, 5).toFixed(1)}deg">${s.art}<span class="em">${s.em}</span></div><div><b><span class="no">${s.k}</span>${esc(t('how' + s.k + 't'))}</b><small>${esc(t('how' + s.k + 's'))}</small></div></div>`).join('')}</div>`;
+  const steps = [ART.knife, ART.d, ART.mag, ART.gold];
+  $('#howto').innerHTML = `<h2>${esc(t('howTitle'))}</h2><div class="tt-steps">${steps.map((a, i) => `<div class="tt-step"><span class="art">${a}</span><div><b>${esc(t('how' + (i + 1) + 't'))}</b><small>${esc(t('how' + (i + 1) + 's'))}</small></div></div>`).join('')}</div>`;
 }
 
 function renderHome() {
   $('#heroLogo').innerHTML = logo('tunnel-traitors');
-  $$('[data-minilogo]').forEach((e) => { if (!e.innerHTML) e.innerHTML = logo('tunnel-traitors'); });
   $('#nameIn').value = app.me.name;
   const av = $('#meAv');
   av.style.setProperty('--c', app.me.color);
-  av.innerHTML = `${esc(app.me.avatar)}<i>🔄</i>`;
+  av.innerHTML = `${esc(app.me.avatar)}<i>${ic('rotate')}</i>`;
   const code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code) $('#codeIn').value = code;
   const saved = savedHost();
@@ -196,7 +206,7 @@ function needName() {
   if (app.me.name) return true;
   toast('needName', 'bad');
   $('#nameIn').focus();
-  shake($('#nameIn'));
+  J.move($('#nameIn'), 'wobble');
   return false;
 }
 
@@ -321,8 +331,11 @@ function send(m) {
 function playCard(extra) {
   const p = app.pub;
   const m = { t: 'act', a: 'play', ctx: p.roundId + ':' + p.turnNo, ...extra };
+  const src = document.querySelector(`#hand .tcard[data-id="${extra.id}"]`);
+  app.src = src ? { at: performance.now(), rect: app.dropRect || src.getBoundingClientRect(), html: src.outerHTML } : null;
+  app.dropRect = null;
   const res = send(m);
-  if (res) { errToast(res); return; }
+  if (res) { errToast(res); J.move(src, 'wobble'); return; }
   clearSel();
   if (app.role === 'client') {
     clearTimeout(app.retry);
@@ -349,10 +362,10 @@ function onPriv(priv) {
   if (prev && priv.rid === prev.rid) {
     for (const [pid, role] of Object.entries(priv.intel)) {
       if (prev.intel[pid] !== role) {
-        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>🕵️ ${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front"><div class="ric">${R.ROLES[role].icon}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div></div></div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`);
+        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front"><div class="ric">${ROLE_ART[role]}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div></div></div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`);
       }
     }
-    for (const gi of Object.keys(priv.peeks)) if (prev.peeks[gi] === undefined) sfx.peek();
+    for (const gi of Object.keys(priv.peeks)) if (prev.peeks[gi] === undefined) { sfx.scan(); app.board?.scan(gi); }
   }
 }
 
@@ -362,7 +375,7 @@ function onPub(raw) {
   const pub = localize(raw);
   app.pub = pub;
   app.recvAt = performance.now();
-  if (pub.hurried && (pub.await ? pub.await.pid : pub.turn) === app.me.key && app.hurryNote !== pub.hurried) { app.hurryNote = pub.hurried; note(st('hurry_you')); ui('error'); }
+  if (pub.hurried && (pub.await ? pub.await.pid : pub.turn) === app.me.key && app.hurryNote !== pub.hurried) { app.hurryNote = pub.hurried; say(st('hurry_you')); ui('error'); }
   if (pub.phase === 'lobby') {
     app.inGame = false;
     app.resultsView = false;
@@ -398,10 +411,11 @@ function onPub(raw) {
   const fresh = pub.log.filter((e) => e.i > app.lastLog);
   if (fresh.length) app.lastLog = fresh[fresh.length - 1].i;
   if (fresh.length > 12) fresh.splice(0, fresh.length - 12);
+  fresh.forEach((e) => { if (e.a === 'place') { const el = app.board.tileAt(e.x, e.y); if (el) app.board.hold(el); } });
   fresh.forEach((e, i) => setTimeout(() => animateLog(e), i * 120));
   if (pub.phase === 'play' && pub.turn === app.me.key && app.lastTurnNo !== pub.turnNo) {
     sfx.turn();
-    if (!sheetOpen()) splash();
+    if (!sheetOpen()) callTurn();
     try { navigator.vibrate?.([20, 40, 20]); } catch { /* not supported */ }
   }
   if (app.lastTurnNo !== pub.turnNo) requestAnimationFrame(() => $('#players .pl.turn')?.scrollIntoView({ block: 'nearest' }));
@@ -411,10 +425,18 @@ function onPub(raw) {
   if ((pub.phase === 'end' || pub.phase === 'over') && app.endShown !== pub.roundId) {
     app.endShown = pub.roundId;
     const goldHit = fresh.some((e) => e.a === 'reveal' && e.gold);
-    setTimeout(() => roundOver(), goldHit ? 1700 : 500);
+    setTimeout(() => roundOver(), goldHit ? 2300 : 700);
   }
   const nearGold = pub.phase === 'play' && (pub.goals.some((g) => g.open) || pub.deck < pub.order.length);
   setMood(pub.phase === 'play' ? (nearGold ? 'tension' : 'play') : pub.phase === 'over' ? 'victory' : 'play');
+  setHeat(pub.phase === 'play' ? heatOf(pub) : 0);
+}
+
+function heatOf(pub) {
+  const gx = Math.max(1, ...pub.goals.map((g) => g.x));
+  const far = Math.max(0, ...pub.board.map(([k]) => Number(k.split(',')[0]))) / gx;
+  const dry = pub.deck < pub.order.length * 2 ? 1 - pub.deck / Math.max(1, pub.order.length * 2) : 0;
+  return Math.min(1, Math.max(dry, (far - 0.35) * 1.2, 0));
 }
 
 function maybeShowRole() {
@@ -445,7 +467,7 @@ function openClaim() {
         <div><h3>${esc(t('claimTitle', { n }))}</h3><p>${esc(t('claimSaw'))} <span class="saw">${esc(saw ? t('cbGold') : t('cbRock'))}</span></p><p class="req">${esc(t('claimHint'))}</p></div></div>
       <div class="sh-seg"><button data-says="gold">${esc(t('claimGold'))}</button><button data-says="rock">${esc(t('claimRock'))}</button></div>
       <div class="quick" id="cQuick"></div>
-      <div class="inrow"><input id="cText" class="pp-input" maxlength="160" placeholder="${esc(t('claimPh'))}" autocomplete="off"><button class="pp-btn ghost mic" id="cMic" type="button">🎤</button></div>
+      <div class="inrow"><input id="cText" class="pp-input" maxlength="160" placeholder="${esc(t('claimPh'))}" autocomplete="off"><button class="pp-btn ghost mic" id="cMic" type="button">${ic('mic')}</button></div>
       <div class="vrow" id="cVoice" hidden><button class="pp-btn small ghost" id="cPlay" type="button">${esc(t('claimPlay'))}</button><span id="cVLen"></span><button class="pp-btn small danger" id="cDel" type="button">${esc(t('claimDel'))}</button></div>
       <p class="req">${esc(t('claimReq'))} <span id="cLeft"></span></p>
       <div class="tt-acts"><button class="pp-btn primary big" id="cSend" disabled>${esc(t('claimSend'))}</button></div>
@@ -485,13 +507,13 @@ function openClaim() {
     const t0 = Date.now();
     st.rec = rec;
     rec.ondataavailable = (e) => { if (e.data.size) chunks.push(e.data); };
-    const tick = setInterval(() => { mic.textContent = `⏹ ${Math.ceil((Date.now() - t0) / 1000)}`; }, 250);
+    const tick = setInterval(() => { mic.textContent = `${Math.ceil((Date.now() - t0) / 1000)}`; }, 250);
     const cap = setTimeout(stopRec, 12000);
     rec.onstop = () => {
       clearInterval(tick);
       clearTimeout(cap);
       stream.getTracks().forEach((x) => x.stop());
-      mic.textContent = '🎤';
+      mic.innerHTML = ic('mic');
       mic.classList.remove('rec');
       const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
       const fr = new FileReader();
@@ -519,7 +541,7 @@ function openClaim() {
     }
     const rem = Math.max(0, app.pub.left - (performance.now() - app.recvAt));
     const el = card.querySelector('#cLeft');
-    if (el) el.textContent = t('claimLeft', { s: Math.ceil(rem / 1000) });
+    if (el) el.textContent = rem ? t('claimLeft', { s: Math.ceil(rem / 1000) }) : '';
   }, 300);
   sendBtn.addEventListener('click', () => {
     if (sendBtn.disabled) return;
@@ -551,12 +573,17 @@ function claimBubble(e) {
   const verdict = e.auto ? t('cbSilent') : e.says === 'gold' ? t('cbGold') : t('cbRock');
   const text = e.auto ? '' : claimText(e);
   b.innerHTML = `<div class="h">${avatar(p)}<b>${esc(p.name)}</b><span class="v">${esc(verdict)}</span><span class="n">${esc(t('cbVein', { n: e.goal + 1 }))}</span></div>${text ? `<div class="tx">“${esc(text)}”</div>` : ''}${e.voice ? `<button data-voice="${esc(e.pid)}:${e.goal}">${esc(t('cbPlay'))}</button>` : ''}`;
+  deco(b);
   document.body.append(b);
   const w = b.offsetWidth, h = b.offsetHeight;
   const x = c ? Math.max(10, Math.min(innerWidth - w - 10, c.x - w - c.size * 0.6)) : (innerWidth - w) / 2;
   const y = c ? Math.max(70, Math.min(innerHeight - h - 180, c.y - h / 2)) : innerHeight * 0.3;
   b.style.left = x + 'px';
   b.style.top = y + 'px';
+  if (c) {
+    J.wave(c, { color: e.auto ? '#c9bdf2' : e.says === 'gold' ? '#ffcf3f' : '#b9b5cb', size: c.size * 1.2 });
+    if (!e.auto) J.stream(b, c, { n: 5, kind: e.says === 'gold' ? 'coin' : 'cube', color: e.says === 'gold' ? '#ffc02e' : '#a79ec9', size: 11, dur: 420, arc: 50 });
+  }
   const life = e.voice ? 9000 : 6500;
   setTimeout(() => b.classList.add('out'), life);
   setTimeout(() => b.remove(), life + 500);
@@ -571,52 +598,40 @@ function playVoice(k) {
 function showRoleCard(sub) {
   const role = app.priv?.role;
   if (!role) return;
-  const r = R.ROLES[role];
-  const pub = app.pub;
+    const pub = app.pub;
   const inPlay = pub.rolesInPlay;
   const s = openSheet(`<div class="tt-rolewrap role-${role}">
       <p class="sh-fine">${esc(sub)}</p>
       <div class="tt-rolecard" id="roleCard"><div class="flip">
         <div class="face back"><span class="tt-mini">${logo('tunnel-traitors')}</span><b>${esc(t('roleBack'))}</b></div>
-        <div class="face front"><div class="ric">${r.icon}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div>
+        <div class="face front"><div class="ric">${ROLE_ART[role]}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div>
       </div></div>
       <p class="sh-fine">${inPlay ? esc(t('roleHidden', { t: inPlay.traitors, n: pub.order.length })) : ''}</p>
       <div class="tt-acts"><button class="pp-btn primary big" data-close>${esc(t('roleGo'))}</button></div>
     </div>`);
   sfx.reveal();
   const rc = s.el.querySelector('#roleCard');
-  setTimeout(() => { rc.classList.add('on'); ui('peel'); }, calm() ? 0 : 450);
+  setTimeout(() => {
+    if (!rc.isConnected) return;
+    rc.classList.add('on');
+    sfx.flip();
+    setTimeout(() => {
+      if (!rc.isConnected) return;
+      const col = getComputedStyle(rc).getPropertyValue('--rc').trim() || '#ffcf3f';
+      J.wave(rc, { color: col, size: 280, width: 26 });
+      J.burst(rc, { n: 34, colors: [col, '#ffffff', '#ffcf3f'], kinds: ['star', 'ball', 'shard'], speed: 13 });
+      J.move(rc, 'thud');
+    }, 380);
+  }, calm() ? 0 : 620);
 }
 
-function titleCard({ icon = '', title = '', sub = '', cls = '', extra = '', ms = 1500 }) {
-  let el = document.getElementById('ttTitle');
-  if (!el) {
-    el = document.createElement('div');
-    el.id = 'ttTitle';
-    el.addEventListener('click', () => el.classList.remove('on'));
-    document.body.append(el);
-  }
-  el.className = 'pp-title ' + cls;
-  el.innerHTML = `<div class="in"><div class="ic">${icon}</div><div class="tt">${esc(title)}</div>${sub ? `<div class="ts">${esc(sub)}</div>` : ''}${extra}</div>`;
-  void el.offsetWidth;
-  el.classList.add('on');
-  clearTimeout(el._t);
-  el._t = setTimeout(() => el.classList.remove('on'), ms);
-  return new Promise((res) => {
-    const iv = setInterval(() => { if (!el.classList.contains('on')) { clearInterval(iv); res(); } }, 100);
-  });
+function callTurn() {
+  const c = center($('#board'));
+  J.word({ x: c.x, y: c.y - 40 }, t('turnYou'), { color: '#ff4f7b', size: isPhoneUi() ? 38 : 60, ms: 850, rise: 34, tilt: -3 });
+  $$('#hand .tcard').forEach((x, i) => J.move(x, 'pop', { ms: 300, delay: i * 35 }));
 }
-
-function splash() {
-  const el = $('#splash');
-  const me = meP();
-  el.innerHTML = `<div class="in">${avatar(me)}<b>${esc(t('turnYou'))}</b><small>${esc(t('turnSplashSub'))}</small></div>`;
-  el.hidden = false;
-  ui('stamp');
-  clearTimeout(el._t);
-  el.onclick = () => { el.hidden = true; };
-  el._t = setTimeout(() => { el.hidden = true; }, 1100);
-}
+const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+const isPhoneUi = () => window.matchMedia('(max-width: 820px), (orientation: landscape) and (max-height: 560px)').matches;
 
 async function roundOver() {
   const pub = app.pub;
@@ -625,11 +640,19 @@ async function roundOver() {
   if (res.roles) {
     const trs = pub.order.filter((id) => res.roles[id] === 'traitor').map(P).filter(Boolean);
     sfx.sting();
-    await titleCard({
-      icon: '🗡️', cls: 'traitor', ms: 1600,
-      title: trs.length ? t('revealTitle') : t('revealNone'),
-      extra: trs.length ? `<div class="tt-tr-list">${trs.map((p, i) => `<span style="animation-delay:${250 + i * 90}ms">${avatar(p)}${esc(p.name)}</span>`).join('')}</div>` : '',
+    J.flash('#2a0f4e', 0.75, 420);
+    J.shake(0.6);
+    trs.forEach((p, i) => setTimeout(() => {
+      const row = rowCenter(p.id);
+      if (!row) return;
+      J.move(rowOf(p.id), 'hit');
+      J.burst(row, { n: 12, colors: ['#f4335f', '#2c2350'], kinds: ['shard'] });
+    }, 300 + i * 90));
+    J.slam(trs.length ? t('revealTitle') : t('revealNone'), {
+      color: '#f4335f', ms: 1500, sub: trs.length > 6 ? t('revealMore', { n: trs.length }) : trs.map((p) => p.name).join(', '),
+      art: trs.length ? `<div class="tt-tr-list n${Math.min(6, trs.length)}">${trs.slice(0, 6).map((p) => `<span>${avatar(p)}<i>${ART.knife}</i></span>`).join('')}</div>` : ART.d,
     });
+    await wait(1650);
   }
   if (!app.pub || app.pub.roundId !== pub.roundId) return;
   if (app.pub.phase === 'over') showFinal();
@@ -643,7 +666,7 @@ function resultRows(res) {
     if (!p) return '';
     const role = res.roles?.[id];
     const got = res.pay[id] || 0;
-    return `<div class="tt-rrow ${id === app.me.key ? 'me' : ''}">${avatar(p)}<div class="nm">${esc(p.name)}${role ? `<small class="role-${role}">${R.ROLES[role].icon} ${esc(roleName(role))}</small>` : ''}</div><div class="got ${got ? 'yes' : ''}">${got ? '+' + got + ' 💰' : '—'}</div><div class="tot">${p.gold}</div></div>`;
+    return `<div class="tt-rrow ${id === app.me.key ? 'me' : ''}">${avatar(p)}<div class="nm">${esc(p.name)}${role ? `<small class="role-${role}"><i class="tart">${ROLE_ART[role]}</i> ${esc(roleName(role))}</small>` : ''}</div><div class="got ${got ? 'yes' : ''}">${got ? '+' + got + ' 💰' : '—'}</div><div class="tot">${p.gold}</div></div>`;
   }).join('');
 }
 
@@ -667,8 +690,13 @@ function showResult() {
       <div class="tt-acts">${isHost() ? `<button class="pp-btn primary" data-action="next">${esc(t('nextNow'))}</button>` : ''}<button class="pp-btn ghost" data-close>${esc(t('seeBoard'))}</button></div>`, { cls: 'tt-resultsheet' });
   s.el.querySelectorAll('.tt-rrow:not(.head)').forEach((r, i) => { r.style.animationDelay = i * 35 + 'ms'; });
   const meGot = res.pay[app.me.key] || 0;
-  if (dig) { sfx.gold(); confetti(innerWidth / 2, innerHeight * 0.25, 40); } else sfx.fail();
-  if (meGot) setTimeout(() => { sfx.coin(); floatText(innerWidth / 2, innerHeight / 2, `+${meGot} 💰`, { size: 40 }); }, 600);
+  if (dig) { sfx.gold(); J.burst(s.el, { n: 50, kinds: ['coin', 'star'], colors: ['#ffc02e', '#ffe98f'], speed: 17, cone: Math.PI }); } else { sfx.fail(); J.smoke(s.el, { n: 20, size: 70, color: '#5a3dbb', speed: 8 }); }
+  if (meGot) setTimeout(() => {
+    const mine = s.el.querySelector('.tt-rrow.me .tot');
+    if (!mine) return;
+    J.stream({ x: innerWidth / 2, y: innerHeight * 0.2 }, mine, { n: Math.min(12, 3 + meGot * 2), onHit: () => { sfx.coin(); J.move(mine, 'pop', { ms: 200 }); } });
+    J.word(mine, `+${meGot}`, { color: '#e08700', size: 38 });
+  }, 500);
   updateResultTimer();
 }
 
@@ -681,7 +709,14 @@ function showFinal() {
   closeSheet();
   renderFinal();
   sfx.fanfare();
-  setTimeout(() => confetti(innerWidth / 2, innerHeight * 0.3, 60), 1500);
+  setTimeout(() => {
+    const top = $('#results .p1');
+    if (!top || $('#results').hidden) return;
+    J.move(top.querySelector('.pp-avatar'), 'thud');
+    J.wave(top, { color: '#ffcf3f', size: 260, width: 26 });
+    J.toys(top, { n: isPhoneUi() ? 30 : 60 });
+    J.fireworks(isPhoneUi() ? 2 : 4);
+  }, 1650);
 }
 
 function heroLine(pod) {
@@ -699,13 +734,13 @@ function renderFinal() {
   const cell = (x, rank) => {
     if (!x) return '';
     const p = P(x.id);
-    return `<div class="pd p${rank}">${rank === 1 ? '<span class="crown">👑</span>' : ''}${avatar(p)}<span class="nm">${esc(p.name)}</span><span class="g">${esc(t('goldN', { n: x.gold }))}</span><div class="blk">${rank}</div></div>`;
+    return `<div class="pd p${rank}">${rank === 1 ? `<span class="crown">${ic('crown')}</span>` : ''}${avatar(p)}<span class="nm">${esc(p.name)}</span><span class="g">${esc(t('goldN', { n: x.gold }))}</span><div class="blk">${rank}</div></div>`;
   };
   const win = top[0] ? P(top[0].id) : null;
   const list = pod.map((x, i) => {
     const p = P(x.id);
     const role = res?.roles?.[x.id];
-    return `<div class="tt-rrow ${x.id === app.me.key ? 'me' : ''}" style="animation-delay:${i * 35}ms">${avatar(p)}<div class="nm">${i + 1}. ${esc(p.name)}${role ? `<small class="role-${role}">${R.ROLES[role].icon} ${esc(roleName(role))}</small>` : ''}</div><div class="got ${res?.pay[x.id] ? 'yes' : ''}">${res?.pay[x.id] ? '+' + res.pay[x.id] : ''}</div><div class="tot">${x.gold}</div></div>`;
+    return `<div class="tt-rrow ${x.id === app.me.key ? 'me' : ''}" style="animation-delay:${i * 35}ms">${avatar(p)}<div class="nm">${i + 1}. ${esc(p.name)}${role ? `<small class="role-${role}"><i class="tart">${ROLE_ART[role]}</i> ${esc(roleName(role))}</small>` : ''}</div><div class="got ${res?.pay[x.id] ? 'yes' : ''}">${res?.pay[x.id] ? '+' + res.pay[x.id] : ''}</div><div class="tot">${x.gold}</div></div>`;
   }).join('');
   const html = `<div class="sh-results">
     <div class="pp-podium">${cell(top[1], 2)}${cell(top[0], 1)}${cell(top[2], 3)}</div>
@@ -717,7 +752,7 @@ function renderFinal() {
   </div>`;
   const el = $('#results');
   el.hidden = false;
-  setHtml(el, html);
+  if (setHtml(el, html)) deco(el);
 }
 
 function updateResultTimer() {
@@ -769,6 +804,7 @@ function feed(e) {
   const d = document.createElement('div');
   d.className = 'fl ' + e.a;
   d.innerHTML = line;
+  deco(d);
   box.append(d);
   while (box.children.length > 4) box.firstElementChild.remove();
   sideLog(e.a, line);
@@ -782,85 +818,225 @@ function sideLog(cls, html) {
   else { sideLines.push({ cls, html }); if (sideLines.length > 80) sideLines.shift(); }
   const box = $('#sideLog');
   if (!box) return;
+  box.innerHTML = '';
   box.innerHTML = sideLines.length ? [...sideLines].reverse().map((l) => `<div class="fl ${esc(l.cls || '')}">${l.html}</div>`).join('') : `<p class="sh-fine">${esc(t('logEmpty'))}</p>`;
+  deco(box);
 }
 
 function sideTitles() {
-  $('#sideLogH').textContent = `📜 ${t('logTitle')}`;
-  $('#sideChatH').textContent = `💬 ${st('ch_title')}`;
+  $('#sideLogH').textContent = t('logTitle');
+  $('#sideChatH').textContent = st('ch_title');
 }
 
 const rowOf = (pid) => document.querySelector(`.pl[data-pid="${CSS.escape(pid || '')}"]`);
-const rowCenter = (pid) => { const r = rowOf(pid); return r && r.offsetParent ? center(r) : null; };
+const rowCenter = (pid) => {
+  const row = rowOf(pid);
+  if (!row || !row.offsetParent) return null;
+  const c = center(row.querySelector('.pp-avatar') || row);
+  return c.x > 0 && c.x < innerWidth && c.y > 0 && c.y < innerHeight ? c : null;
+};
+const seatOf = (pid) => {
+  const row = rowCenter(pid);
+  if (row) return row;
+  if (pid === app.me.key) return center($('#roleChip').hidden ? $('#hand') : $('#roleChip'));
+  const strip = $('#turnStrip');
+  return strip.offsetParent ? center(strip) : { x: innerWidth / 2, y: 60 };
+};
+
+function stand(pid) {
+  const row = rowCenter(pid);
+  if (row) return row;
+  const p = P(pid);
+  const box = $('#board').getBoundingClientRect();
+  const at = { x: box.left + box.width / 2, y: box.top + box.height * 0.36 };
+  if (!p) return at;
+  $('.fx-stand')?.remove();
+  const d = document.createElement('div');
+  d.className = 'fx-stand';
+  d.innerHTML = `${avatar(p)}<b>${esc(p.name)}</b>`;
+  d.style.left = at.x + 'px';
+  d.style.top = at.y + 'px';
+  document.body.append(d);
+  d.animate([{ opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.1, offset: 0.12 }, { opacity: 1, scale: 1, offset: 0.85 }, { opacity: 0, scale: 0.8 }], { duration: 1500, easing: 'ease-out' }).onfinish = () => d.remove();
+  return at;
+}
+const actChip = (k) => { const a = actionArt(k); return `<div class="fx-act ${a.tone}"><span>${a.icon}</span></div>`; };
 
 function animateLog(e) {
   feed(e);
   const b = app.board;
-  const at = (x, y) => (b ? b.screenOf(x, y) : null);
+  if (!b) return;
+  const at = (x, y) => b.screenOf(x, y);
+  const mine = e.pid === app.me.key && app.src && performance.now() - app.src.at < 5000 ? app.src : null;
+  const from = mine ? mine.rect : e.pid ? seatOf(e.pid) : null;
+  if (mine && e.a !== 'claim' && e.a !== 'reveal') app.src = null;
+  const send = (k, to, onLand, opt = {}) => {
+    sfx.throwCard();
+    J.fly(actChip(k), from, to, { dur: 340, spin: 360, scale: 0.9, onLand, ...opt });
+  };
+  const deck = center($('#phaseSub'));
   switch (e.a) {
     case 'place': {
-      sfx.dig();
-      const el = b.tileAt(e.x, e.y);
-      if (el) b.dropIn(el);
       b.ensureVisible(e.x, e.y);
       const c = at(e.x, e.y);
-      if (c) setTimeout(() => burst(c.x, c.y + c.size * 0.3, { n: 8, spread: 40 }), 260);
+      const el = b.tileAt(e.x, e.y);
+      if (!c || !el) { if (el) el.style.visibility = ''; sfx.dig(); break; }
+      const land = () => { sfx.dig(); b.slam(e.x, e.y); J.shake(0.24); };
+      if (calm()) { el.style.visibility = ''; sfx.dig(); break; }
+      sfx.throwCard();
+      const s = Math.round(c.size);
+      J.fly(`<div class="fx-tile" style="width:${s}px;height:${s}px">${el.innerHTML}</div>`, from, c, { dur: mine ? 260 : 360, from: mine ? 1.2 : 0.4, scale: 1, spin: mine ? 0 : 360, arc: 90, onLand: land });
+      setTimeout(() => { el.style.visibility = ''; }, 900);
       break;
     }
-    case 'discard': ui('peel'); break;
+    case 'discard':
+      sfx.throwCard();
+      J.fly('<div class="fx-back"></div>', from, deck, { dur: 420, spin: -300, scale: 0.35, onLand: () => { sfx.select(); J.move($('#phaseSub'), 'pop'); } });
+      break;
     case 'break': {
-      sfx.clank();
-      const r = rowOf(e.target);
-      if (r) shake(r);
-      const c = rowCenter(e.target);
-      if (c) floatText(c.x, c.y, '💥' + R.TOOL_ICON[e.tool], { size: 28 });
+      const to = stand(e.target);
+      send(e.k || 'brk-' + e.tool, to, () => {
+        sfx.smash();
+        J.shake(e.target === app.me.key ? 0.6 : 0.3);
+        if (e.target === app.me.key) J.flash('#f4335f', 0.4);
+        J.move(rowOf(e.target), 'hit');
+        J.sparks(to, { n: 24, color: e.tool === 'l' ? '#ffcf3f' : '#ffffff' });
+        J.burst(to, { n: 20, kinds: ['shard', 'cube'], colors: e.tool === 'l' ? ['#ffcf3f', '#fff3b8', '#ff9340'] : ['#c9d1f3', '#8a5a2b', '#ff9340'], speed: 12 });
+        if (e.tool === 'l') J.smoke(to, { n: 8, color: '#2c2350', size: 30 });
+        J.wave(to, { color: '#f4335f', size: 120 });
+        J.word(to, t('fxBroken', { tool: toolName(e.tool) }), { color: '#f4335f', size: 26 });
+      });
       break;
     }
     case 'fix': {
-      sfx.fix();
-      const c = rowCenter(e.target);
-      if (c) floatText(c.x, c.y, '✨' + R.TOOL_ICON[e.tool], { size: 26 });
+      const to = stand(e.target);
+      send(e.k || 'fix-' + e.tool, to, () => {
+        sfx.fix();
+        J.move(rowOf(e.target), 'pop');
+        J.wave(to, { color: '#2ecf8f', size: 130 });
+        J.burst(to, { n: 18, kinds: ['star', 'ball'], colors: ['#2ecf8f', '#ffffff', '#ffcf3f'], speed: 9 });
+        J.word(to, t('fxFixed', { tool: toolName(e.tool) }), { color: '#0b9a66', size: 26 });
+      });
       break;
     }
     case 'cave': {
-      sfx.rumble();
-      ui('peel');
       const c = at(e.x, e.y);
-      if (c) burst(c.x, c.y, { colors: ['#c9a46e', '#7b746b', '#f4ead8'], n: 14, spread: 60 });
-      shake($('#board'));
+      if (!c) { sfx.rumble(); break; }
+      send('cave', c, () => {
+        sfx.rumble();
+        b.crack(e.x, e.y, true);
+        J.shake(0.7);
+        J.boom(c, { color: '#a28be6', power: 0.6 });
+        J.burst({ x: c.x, y: c.y - c.size * 2 }, { n: 22, kinds: ['cube', 'shard'], colors: ['#a28be6', '#7b62c9', '#cfc1ff'], speed: 5, gravity: 0.7, size: 16 });
+        J.word(c, strip(t('fxCave')), { color: '#ff9340', size: 40 });
+      }, { dur: 260 });
       break;
     }
     case 'dyn': {
-      sfx.boom();
       const c = at(e.x, e.y);
-      if (c) burst(c.x, c.y, { colors: ['#ff8c42', '#ffd166', '#f4ead8', '#7b746b'], n: 24, spread: 120 });
-      shake($('#board'));
+      if (!c) { sfx.boom(); break; }
+      send('dyn', c, () => {
+        sfx.boom();
+        b.crack(e.x, e.y, true);
+        J.boom(c, { color: '#ff8b3d', power: 1.4 });
+        J.slam(strip(t('fxBoom')), { art: ART.dyn, color: '#ff7a1c', ms: 900, sub: nm(e.pid) });
+      }, { dur: 300, spin: 720 });
       break;
     }
-    case 'flood': case 'pump': sfx.splash(); break;
-    case 'survey': if (e.pid !== app.me.key) sfx.peek(); break;
+    case 'flood': case 'pump': {
+      const c = at(e.x, e.y);
+      if (!c) { sfx.splash(); break; }
+      send(e.a, c, () => {
+        sfx.splash();
+        J.wave(c, { color: '#7fd8ff', size: c.size * 1.6, squash: 0.6 });
+        J.burst(c, { n: 24, kinds: ['ball'], colors: ['#35b4f5', '#bfeaff', '#ffffff'], speed: 10, cone: Math.PI });
+      });
+      break;
+    }
+    case 'survey': {
+      const g = app.pub.goals[e.goal];
+      const c = g && at(g.x, g.y);
+      if (!c) break;
+      send('survey', c, () => {
+        sfx.scan();
+        b.scan(e.goal);
+        J.wave(c, { color: '#8fd6ff', size: c.size * 1.7 });
+        J.wave(c, { color: '#3f8cff', size: c.size * 1.2, delay: 160 });
+        J.word({ x: c.x, y: c.y - c.size * 0.6 }, t('fxScan'), { color: '#3f8cff', size: 26 });
+      });
+      break;
+    }
     case 'claim': sfx.chat(); claimBubble(e); break;
     case 'reveal': {
       const g = app.pub.goals[e.goal];
       const c = g && at(g.x, g.y);
       if (e.gold) {
         sfx.gold();
-        if (c) confetti(c.x, c.y, 50);
-        titleCard({ icon: '💰', title: t('goldTitle'), sub: t('goldSub', { name: nm(e.pid) }), cls: 'gold', ms: 1500 });
+        if (c) {
+          J.boom(c, { color: '#ffc02e', power: 0.8 });
+          J.burst(c, { n: 60, kinds: ['coin', 'star'], colors: ['#ffc02e', '#ffe98f', '#ffcf3f'], speed: 20, cone: Math.PI * 0.8, size: 16, life: 90 });
+          for (let k = 1; k < 5; k++) setTimeout(() => J.burst(c, { n: 20, kinds: ['coin'], colors: ['#ffc02e'], speed: 17, cone: Math.PI * 0.6, size: 15, life: 80 }), k * 170);
+        }
+        J.slam(strip(t('goldTitle')), { sub: t('goldSub', { name: P(e.pid)?.name || t('someone') }), art: ART.gold, color: '#ff9f1c', ms: 1300 });
+        J.fireworks(3);
       } else {
         sfx.rock();
-        if (c) floatText(c.x, c.y - 20, t('rockFloat'), { size: 20 });
+        if (!c) break;
+        J.shake(0.35);
+        b.crack(g.x, g.y);
+        J.smoke(c, { n: 14, color: '#b9b5cb', size: 34 });
+        J.burst(c, { n: 16, kinds: ['cube', 'shard'], colors: ['#938da9', '#d9d3ec', '#6b6190'], speed: 9 });
+        J.word({ x: c.x, y: c.y - 20 }, strip(t('rockFloat')), { color: '#6f698a', size: 32 });
       }
       break;
     }
-    case 'bats': { sfx.bats(); const c = rowCenter(e.target); if (c) floatText(c.x, c.y, '🦇🦇', { size: 28 }); break; }
-    case 'shack': case 'free': case 'handsoff': case 'pick': case 'interro': case 'badge': case 'hswap': {
-      sfx.whoosh();
-      const c = rowCenter(e.target || e.pid);
-      if (c) floatText(c.x, c.y, actionArt(e.k).icon, { size: 28 });
+    case 'bats': {
+      const to = stand(e.target);
+      sfx.bats();
+      for (let k = 0; k < 6; k++) J.fly(`<div class="fx-bat">${ART.bat}</div>`, from, { x: to.x + (k % 3 - 1) * 34, y: to.y + (k % 2 ? 22 : -18) }, { dur: 420 + k * 40, delay: k * 45, arc: 60 + k * 26 });
+      setTimeout(() => {
+        J.move(rowOf(e.target), 'wobble');
+        J.fly('<div class="fx-back"></div>', to, { x: to.x + 60, y: innerHeight + 80 }, { dur: 620, spin: 540, arc: 120 });
+        J.burst(to, { n: 12, colors: ['#4b2f9e', '#8a63ff'], kinds: ['shard'] });
+      }, 480);
       break;
     }
-    case 'round': sfx.deal(); break;
+    case 'shack': case 'free': {
+      const to = stand(e.target);
+      send(e.a, to, () => {
+        sfx.chain();
+        J.move(rowOf(e.target), e.a === 'shack' ? 'thud' : 'pop');
+        J.wave(to, { color: e.a === 'shack' ? '#5a68c8' : '#ffcf3f', size: 130, width: 20 });
+        J.burst(to, { n: 16, kinds: e.a === 'shack' ? ['ring'] : ['shard', 'ring'], colors: ['#c9d1f3', '#8b98d2'], speed: 9 });
+        J.word(to, t(e.a === 'shack' ? 'fxLocked' : 'fxFree'), { color: e.a === 'shack' ? '#5a68c8' : '#0b9a66', size: 30 });
+        if (e.a === 'shack') J.shake(0.3);
+      });
+      break;
+    }
+    case 'hswap': {
+      const to = stand(e.target);
+      sfx.deal();
+      for (let k = 0; k < 4; k++) {
+        J.fly('<div class="fx-back"></div>', from, to, { dur: 460, delay: k * 60, spin: 200, arc: 120 });
+        J.fly('<div class="fx-back"></div>', to, from, { dur: 460, delay: k * 60, spin: -200, arc: -90 });
+      }
+      break;
+    }
+    case 'pick': case 'handsoff': case 'interro': case 'badge': {
+      const to = stand(e.target || e.pid);
+      send(e.k || e.a, to, () => {
+        if (e.a === 'pick') sfx.coin(); else if (e.a === 'interro') sfx.scan(); else sfx.flip();
+        J.move(rowOf(e.target || e.pid), 'pop');
+        J.wave(to, { color: '#8a63ff', size: 120 });
+        J.sparks(to, { n: 14, color: '#c39bff' });
+      });
+      break;
+    }
+    case 'round':
+      sfx.deal();
+      $$('#hand .tcard').forEach((c, i) => J.fly('<div class="fx-back"></div>', deck, c, { dur: 380, delay: i * 60, spin: 180 }));
+      J.slam(t('round', { r: e.round, n: app.pub.settings.rounds }), { art: ART.d, color: '#ff9340', ms: 700, rays: false });
+      break;
     default: break;
   }
 }
@@ -877,7 +1053,7 @@ function onFx(m) {
     return;
   }
   const c = rowCenter(m.from) || { x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight - 160 };
-  if (m.k === 'react') { floatText(c.x, c.y, m.e, { size: 34 }); return; }
+  if (m.k === 'react') { sfx.pop(); J.word(c, m.e, { size: 46, tilt: 8, rise: 110 }); J.move(rowOf(m.from)?.querySelector('.pp-avatar'), 'pop'); return; }
   if (m.k === 'chat') {
     sfx.chat();
     const b = document.createElement('div');
@@ -924,25 +1100,26 @@ function renderLobby() {
   if (!p) return;
   const host = isHost();
   $$('.host-only').forEach((e) => { e.hidden = !host; });
-  setHtml($('#topCode'), `<span class="${app.codeShown ? '' : 'blur'}">${esc(p.code || app.code)}</span> 👁`);
+  setHtml($('#topCode'), `<span class="${app.codeShown ? '' : 'blur'}">${esc(p.code || app.code)}</span> 👁`) && deco($('#topCode'));
   const n = seatedN(p);
   $('#playerCount').textContent = `${n}/${R.MAX_SEATS}`;
   const want = Math.min(R.MAX_SEATS, Math.max(6, n + 2));
   const empties = Math.max(0, want - p.players.length);
-  const seats = p.players.map((x) => `<div class="sh-seat ${x.id === app.me.key ? 'me' : ''} ${x.on || x.bot ? '' : 'off'}" data-pid="${esc(x.id)}">${avatar(x, 'tt-seat-av')}<span class="nm">${esc(x.name)}${x.id === app.me.key ? ` (${esc(t('you'))})` : ''}</span><span class="tg">${x.id === p.hostId ? '👑' : ''}${x.bot ? '🤖' : ''}${x.spectator ? '👀' : ''}</span>${host && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">✕</button>` : ''}</div>`).join('')
-    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar tt-seat-av" style="--c:transparent">＋</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join('');
-  setHtml($('#lobbyPlayers'), seats);
+  const seats = p.players.map((x) => `<div class="sh-seat ${x.id === app.me.key ? 'me' : ''} ${x.on || x.bot ? '' : 'off'}" data-pid="${esc(x.id)}">${avatar(x, 'tt-seat-av')}<span class="nm">${esc(x.name)}${x.id === app.me.key ? ` (${esc(t('you'))})` : ''}</span><span class="tg">${x.id === p.hostId ? '👑' : ''}${x.bot ? '🤖' : ''}${x.spectator ? '👀' : ''}</span>${host && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
+    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar tt-seat-av" style="--c:transparent">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join('');
+  if (setHtml($('#lobbyPlayers'), seats)) deco($('#lobbyPlayers'));
   const s = p.settings;
   const curP = presetOf(s);
   const ro = host ? '' : 'sh-ro';
-  setHtml($('#setPanel'), `<div class="tt-set-head"><h2>${esc(t('presets'))}</h2><button class="pp-btn small ghost" data-action="rules">${esc(t('rulesLink'))}</button></div>
+  const drew = setHtml($('#setPanel'), `<div class="tt-set-head"><h2>${esc(t('presets'))}</h2><button class="pp-btn small ghost" data-action="rules">${esc(t('rulesLink'))}</button></div>
     <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${curP === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${pr.icon}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + '_d'))}</small></button>`).join('')}<button class="sh-pre custom ${curP === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">⚙️</span><b>${esc(t('custom'))}</b><small>${esc(curP === 'custom' ? t('customOn') : t('customSub'))}</small></button></div>
     <div class="tt-sub">${esc(t('packsTitle'))}</div>
     <div class="sh-chips ${host ? '' : 'ro'}">${R.PACKS.map((pk) => `<button class="pp-chip ${s.packs.includes(pk.id) ? 'on' : ''}" data-pack="${pk.id}" title="${esc(packDesc(pk.id))}">${pk.icon} ${esc(packName(pk.id))}</button>`).join('')}</div>
     <p class="tt-preview">${esc(previewLine(p))}</p>
     <p class="sh-fine">${esc(host ? t('joinMid') : t('onlyHost'))}</p>`);
+  if (drew) deco($('#setPanel'));
   const sb = $('#startBtn');
-  if (!sb.dataset.busy) sb.textContent = t('start');
+  if (!sb.dataset.busy) { sb.textContent = t('start'); deco(sb); }
   sb.disabled = n < 3;
   $('#startWhy').textContent = host ? (n < 3 ? t('needMore', { n: 3 - n }) : t('readyGo', { n })) : t('waitHost');
   refreshCustom();
@@ -992,7 +1169,7 @@ function openCustom() {
 
 function refreshCustom() {
   const box = document.getElementById('customSets');
-  if (box && app.pub?.phase === 'lobby') setHtml(box, customRows());
+  if (box && app.pub?.phase === 'lobby' && setHtml(box, customRows())) deco(box);
 }
 
 function changeSetting(k, d) {
@@ -1017,9 +1194,9 @@ function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
   const s = openSheet(`<div class="tt-inv"><h3>${esc(t('inviteTitle'))}</h3><div class="code">${esc(app.code)}</div><div class="tt-qr" id="invQr"></div>
-    <div class="tt-acts"><a class="pp-btn" style="background:#25d366" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
+    <div class="tt-acts"><a class="pp-btn" style="background:#12944a;color:#fff" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
     <div class="tt-acts"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div></div>`);
-  try { s.el.querySelector('#invQr').innerHTML = qrSvg(url, { dark: '#2b1d12' }); } catch { /* qr failed */ }
+  try { s.el.querySelector('#invQr').innerHTML = qrSvg(url, { dark: '#2b2170' }); } catch { /* qr failed */ }
 }
 
 function copyInvite() {
@@ -1095,10 +1272,11 @@ function updateSelection() {
   $('#discBtn').hidden = !sel || !myTurn();
   $('#cancelBtn').hidden = !sel;
   if (b) { b.highlight([]); if (!app.pending) b.preview(null); }
+  deco(info);
   if (!sel || !pub || pub.phase !== 'play') { info.innerHTML = ''; app.pending = null; b?.preview(null); return; }
   const c = R.CARDS[sel.k];
   const turn = myTurn();
-  const head = `<b>${c.type === 'act' ? actionArt(sel.k).icon + ' ' : ''}${esc(cardName(sel.k, R.CARDS))}</b>`;
+  const head = `<b>${esc(cardName(sel.k, R.CARDS))}</b>`;
   if (c.type === 'path') {
     $('#rotBtn').hidden = false;
     const me = meP();
@@ -1198,6 +1376,7 @@ function setupHandDrag() {
     if (!c.on) return;
     c.card.classList.remove('lifted');
     $$('.pl.drop').forEach((x) => x.classList.remove('drop'));
+    app.dropRect = c.drop ? c.ghost.getBoundingClientRect() : null;
     c.ghost.remove();
     if (c.drop && app.sel) {
       if (c.drop.pid) onPlayerTap(c.drop.pid);
@@ -1224,7 +1403,7 @@ async function onPlayerTap(pid) {
     if (opts.length > 1) {
       tool = await new Promise((resolve) => {
         let done = false;
-        const s = openSheet(`<h3>${esc(t('fixWhich'))}</h3><div class="tt-acts">${opts.map((x) => `<button class="pp-btn primary" data-tool="${x}">${R.TOOL_ICON[x]} ${esc(toolName(x))}</button>`).join('')}</div>`, { onClose: () => { if (!done) resolve(null); } });
+        const s = openSheet(`<h3>${esc(t('fixWhich'))}</h3><div class="tt-acts">${opts.map((x) => `<button class="pp-btn primary" data-tool="${x}"><i class="tart">${TOOL_ART[x]}</i> ${esc(toolName(x))}</button>`).join('')}</div>`, { onClose: () => { if (!done) resolve(null); } });
         s.el.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { done = true; closeSheet(); resolve(b.dataset.tool); }));
       });
       if (!tool) return true;
@@ -1275,8 +1454,8 @@ function onGoal(gi) {
 }
 
 function toolBadges(p) {
-  const tl = Object.keys(R.TOOLS).map((k) => `<span class="tool ${p.tools?.[k] ? 'broken' : ''}" title="${esc(toolName(k))}${p.tools?.[k] ? ' · ' + esc(t('broken')) : ''}">${R.TOOL_ICON[k]}</span>`).join('');
-  return `${tl}${p.shack ? `<span class="tool broken" title="${esc(t('shackled'))}">⛓️</span>` : ''}${p.pick ? `<span class="tool pick" title="${esc(t('pickReady'))}">🫳${p.pick > 1 ? p.pick : ''}</span>` : ''}`;
+  const tl = Object.keys(R.TOOLS).map((k) => `<span class="tool ${p.tools?.[k] ? 'broken' : ''}" title="${esc(toolName(k))}${p.tools?.[k] ? ' · ' + esc(t('broken')) : ''}">${TOOL_ART[k]}</span>`).join('');
+  return `${tl}${p.shack ? `<span class="tool broken" title="${esc(t('shackled'))}">${ic('lock')}</span>` : ''}${p.pick ? `<span class="tool pick" title="${esc(t('pickReady'))}">${ic('hand')}${p.pick > 1 ? p.pick : ''}</span>` : ''}`;
 }
 
 function upcoming(k) {
@@ -1305,12 +1484,12 @@ function renderPlayers() {
     const truths = (pub.claims || []).filter((c) => c.pid === p.id && c.lie === false).length;
     return `<div class="pl ${turn ? 'turn' : ''} ${p.id === app.me.key ? 'me' : ''} ${p.on || p.bot ? '' : 'off'} ${p.wait || p.spectator ? 'wait' : ''}" data-pid="${esc(p.id)}">
       ${avatar(p)}
-      <div style="min-width:0"><div class="pn">${esc(p.name)}${p.id === pub.hostId ? ' 👑' : ''}${p.bot ? ` <small>${esc(t('bot'))}</small>` : ''}${known ? ` <span class="rk role-${known}" title="${esc(roleName(known))}">${R.ROLES[known].icon}</span>` : ''}${lies ? ` <span class="badge" title="${esc(t('liar'))}">🤥${lies > 1 ? lies : ''}</span>` : ''}${truths ? ` <span class="badge" title="${esc(t('honest'))}">✅${truths > 1 ? truths : ''}</span>` : ''}${state}</div>
-        <div class="ps">${p.spectator ? `<small>${esc(t('pst_watch'))}</small>` : p.wait ? `<small>${esc(t('pst_wait'))}</small>` : `${toolBadges(p)}<span class="cards" title="${esc(t('cardsInHand', { n: p.cards }))}">🂠 ${p.cards}</span>`}</div></div>
+      <div style="min-width:0"><div class="pn">${esc(p.name)}${p.id === pub.hostId ? ` ${ic('crown')}` : ''}${p.bot ? ` <small>${esc(t('bot'))}</small>` : ''}${known ? ` <span class="rk role-${known}" title="${esc(roleName(known))}">${ROLE_ART[known]}</span>` : ''}${lies ? ` <span class="badge" title="${esc(t('liar'))}">${ic('warn')}${lies > 1 ? lies : ''}</span>` : ''}${truths ? ` <span class="badge" title="${esc(t('honest'))}">${ic('check')}${truths > 1 ? truths : ''}</span>` : ''}${state}</div>
+        <div class="ps">${p.spectator ? `<small>${esc(t('pst_watch'))}</small>` : p.wait ? `<small>${esc(t('pst_wait'))}</small>` : `${toolBadges(p)}<span class="cards" title="${esc(t('cardsInHand', { n: p.cards }))}">${ic('cards')} ${p.cards}</span>`}</div></div>
       <div class="goldc" title="${esc(t('goldCount', { n: p.gold }))}">${p.gold}</div>
     </div>`;
   }).join('');
-  if (setHtml($('#players'), rows)) updateSelection();
+  if (setHtml($('#players'), rows)) { deco($('#players')); updateSelection(); }
 }
 
 function renderHand() {
@@ -1337,7 +1516,7 @@ function renderHand() {
     const d = R.CARDS[c.k];
     const o = i - mid;
     const fresh = hadAny && !prevIds.has(c.id) ? ' new' : '';
-    const st = `style="--rot:${Math.max(-9, Math.min(9, o * 3)).toFixed(1)}deg;--dy:${Math.min(8, o * o * 2).toFixed(1)}px"`;
+    const st = `style="--rot:${Math.max(-6, Math.min(6, o * 2)).toFixed(1)}deg;--dy:${Math.min(8, o * o * 1.4).toFixed(1)}px;--i:${i}"`;
     const name = esc(cardName(c.k, R.CARDS));
     const rule = esc(cardRule(c.k, R.CARDS));
     if (d.type === 'path') return `<button class="tcard path ${d.dead ? 'dead' : ''}${fresh}" data-id="${c.id}" ${st} title="${rule}"><span class="art">${tileSvg(c.k, 0)}</span><span class="cn">${name}</span><span class="cr">${rule}</span></button>`;
@@ -1372,10 +1551,10 @@ function renderRoleChip() {
   chip.hidden = false;
   if (app.showRole) {
     chip.className = 'tt-role shown role-' + role;
-    chip.innerHTML = `${R.ROLES[role].icon} ${esc(roleName(role))} <small>${esc(t('tapHide'))}</small>`;
+    chip.innerHTML = `<i class="tart">${ROLE_ART[role]}</i> ${esc(roleName(role))} <small>${esc(t('tapHide'))}</small>`;
   } else {
     chip.className = 'tt-role';
-    chip.innerHTML = `🕵️ ${esc(t('yourRole'))} <small>${esc(t('tapPeek'))}</small>`;
+    chip.innerHTML = `${ic('eye')} ${esc(t('yourRole'))} <small>${esc(t('tapPeek'))}</small>`;
   }
 }
 
@@ -1399,14 +1578,14 @@ function renderStatus() {
     } else if (who) line = esc(me?.spectator ? t('now_watch') : me?.wait ? t('now_next') : t(who.bot ? 'now_waitBot' : 'now_wait', { name: who.name }));
   } else if (pub.phase === 'end') line = `${esc(t('now_end'))} <button class="sh-link" data-action="result">${esc(t('seeResults'))}</button>`;
   else if (pub.phase === 'over') line = `${esc(t('now_over'))} <button class="sh-link" data-action="final">${esc(t('finalResults'))}</button>`;
-  setHtml(now, line);
+  if (setHtml(now, line)) deco(now);
   now.classList.toggle('idle', !mine);
   document.body.classList.toggle('sh-my-turn', mine && !calm());
   if (pub.phase === 'play' && who) {
     const next = upcoming(1)[0];
     strip.hidden = false;
     strip.className = 'sh-turn-strip' + (mine ? ' mine' : '');
-    setHtml(strip, mine ? `<span>🔔 ${esc(t('turnYou'))}</span>` : `<span>${esc(who.avatar)} ${esc(t('turnOf', { name: who.name }))}</span>${next ? `<span>${esc(next === app.me.key ? t('nextYou') : t('nextUp', { name: P(next)?.name || '?' }))}</span>` : ''}`);
+    setHtml(strip, mine ? `<span>${esc(t('turnYou'))}</span>` : `<span class="tw">${avatar(who)}${esc(t('turnOf', { name: who.name }))}</span>${next ? `<span>${esc(next === app.me.key ? t('nextYou') : t('nextUp', { name: P(next)?.name || '?' }))}</span>` : ''}`);
   } else strip.hidden = true;
   const ttl = mine ? `● ${t('turnYou')} ${t('docTitle')}` : t('docTitle');
   if (document.title !== ttl) document.title = ttl;
@@ -1420,7 +1599,7 @@ function renderGame() {
   if (!pub || pub.phase === 'lobby') return;
   if (!app.board) app.board = new Board($('#board'), { onCell, onGoal, onHover });
   $('#phaseTitle').textContent = t('round', { r: pub.round, n: pub.settings.rounds });
-  $('#phaseSub').textContent = `🂠 ${t('deckLeft', { n: pub.deck })} · ${t('roomSub', { code: pub.code || app.code })}`;
+  setHtml($('#phaseSub'), `${ic('cards')} ${esc(t('deckLeft', { n: pub.deck }))} · ${esc(t('roomSub', { code: pub.code || app.code }))}`);
   $('#phaseSub').title = t('deckTitle', { n: pub.deck });
   const lit = new Set([...R.reach(boardState())].map((id) => id.split('#')[0]));
   app.board.render(pub, app.priv, { lit, claims: pub.claims || [] });
@@ -1459,7 +1638,7 @@ function timerLoop() {
   el.querySelector('i').style.transform = `scaleX(${p.dur ? Math.min(1, rem / p.dur).toFixed(3) : 0})`;
   const urgent = sec <= 8 && (myTurn() || p.await?.pid === app.me.key);
   el.classList.toggle('warn', sec <= 8);
-  if (urgent && sec !== app.lastTickSec && sec > 0) { app.lastTickSec = sec; sfx.tick(); }
+  if (urgent && sec !== app.lastTickSec && sec > 0) { app.lastTickSec = sec; sfx.tick(); J.move(el, 'pop', { ms: 260 }); }
 }
 setInterval(timerLoop, 250);
 
@@ -1468,22 +1647,19 @@ function openScore() {
   if (!pub) return;
   const list = pub.players.filter((p) => !p.spectator).slice().sort((a, b) => b.gold - a.gold);
   const any = list.some((p) => p.gold);
-  openSheet(`<h3>🏆 ${esc(t('scoreboard'))}</h3>${any ? '' : `<p class="sh-fine">${esc(t('noScores'))}</p>`}<div class="tt-score">${list.map((p, i) => `<div class="row"><span class="rk">${i === 0 && p.gold ? '👑' : i + 1}</span>${avatar(p)}<b>${esc(p.name)}</b><span class="sc">${p.gold} 💰</span></div>`).join('')}</div>
+  openSheet(`<h3>🏆 ${esc(t('scoreboard'))}</h3>${any ? '' : `<p class="sh-fine">${esc(t('noScores'))}</p>`}<div class="tt-score">${list.map((p, i) => `<div class="row"><span class="rk">${i === 0 && p.gold ? ic('crown') : i + 1}</span>${avatar(p)}<b>${esc(p.name)}</b><span class="sc">${p.gold} 💰</span></div>`).join('')}</div>
     ${(pub.hist || []).length ? `<div class="tt-hist">${pub.hist.map((h) => `<span>${h.round}. ${h.side === 'dig' ? '💰 ' + esc(t('histDig')) : '🗡️ ' + esc(t('histTrt'))}</span>`).join('')}</div>` : ''}
     <div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`);
 }
 
 function menuHtml() {
   const p = app.pub;
-  const q = qualityMode();
   const others = p ? p.players.filter((x) => x.id !== app.me.key) : [];
   const host = isHost() && p;
-  return `<div class="tt-menu"><h3>☰ ${esc(t('menu'))}</h3>
+  return `<div class="tt-menu"><h3>${esc(t('menu'))}</h3>
     <div class="sh-set">
       <div class="sh-setrow"><span>${esc(t('menuLang'))}</span><div class="sh-seg"><button data-m="zh" class="${getLang() === 'zh' ? 'on' : ''}">中文</button><button data-m="en" class="${getLang() === 'en' ? 'on' : ''}">English</button></div></div>
-      <div class="sh-setrow"><span>${esc(t('menuSound'))}</span><button class="sh-tog ${getSfxVolume() > 0 ? 'on' : ''}" data-m="sfx"></button></div>
-      <div class="sh-setrow"><span>${esc(t('menuMusic'))}</span><button class="sh-tog ${getMusicVolume() > 0 ? 'on' : ''}" data-m="music"></button></div>
-      <div><div class="sh-setrow" style="margin-bottom:6px"><span>${esc(t('menuQuality'))}</span></div><div class="sh-seg">${['auto', 'high', 'med', 'low'].map((m) => `<button data-q="${m}" class="${q === m ? 'on' : ''}">${esc(t('q_' + m))}</button>`).join('')}</div></div>
+      ${fxSettings()}
     </div>
     ${host && p.phase !== 'lobby' ? `<div class="tt-h">${esc(t('hostTools'))}</div><div class="tt-hbtns">
       ${p.phase === 'end' ? `<button class="pp-btn small primary" data-h="next">${esc(t('h_next'))}</button>` : ''}
@@ -1500,12 +1676,8 @@ function openMenu() {
   const s = openSheet(menuHtml(), { cls: 'tt-menusheet' });
   s.el.addEventListener('click', async (e) => {
     const m = e.target.closest('[data-m]')?.dataset.m;
-    const q = e.target.closest('[data-q]')?.dataset.q;
     const h = e.target.closest('[data-h]')?.dataset.h;
     if (m === 'zh' || m === 'en') setLang(m);
-    else if (m === 'sfx') setSfxVolume(getSfxVolume() > 0 ? 0 : 0.9);
-    else if (m === 'music') { setMusicVolume(getMusicVolume() > 0 ? 0 : 0.45); kickMusic(); }
-    else if (q) setQualityMode(q);
     else if (h === 'next') { closeSheet(); app.host.act({ a: 'next' }); return; }
     else if (h === 'skip') { closeSheet(); app.host.act({ a: 'skip' }); return; }
     else if (h === 'addbot') { app.host.act({ a: 'bot' }); toast(t('h_bot')); }
@@ -1515,12 +1687,12 @@ function openMenu() {
       return;
     } else return;
     ui('tap');
-    if (cur === s) s.el.innerHTML = menuHtml();
+    if (cur === s) { s.el.innerHTML = menuHtml(); deco(s.el); }
   });
 }
 
 function rulesSheet() {
-  const pk = R.PACKS.map((p) => `<li><b>${p.icon} ${esc(packName(p.id))}</b>: ${esc(packDesc(p.id))}</li>`).join('');
+  const pk = R.PACKS.map((p) => `<li><span class="li-ic">${p.icon}</span><span><b>${esc(packName(p.id))}</b><br>${esc(packDesc(p.id))}</span></li>`).join('');
   openSheet(`<div class="tt-rules"><h3>${esc(t('rulesTitle'))}</h3>
     <p>${t('rules1')}</p>
     <h4>${esc(t('rulesTurn'))}</h4><ol><li>${t('rulesT1')}</li><li>${t('rulesT2')}</li><li>${t('rulesT3')}</li></ol>
@@ -1586,7 +1758,7 @@ document.addEventListener('click', async (e) => {
   const react = e.target.closest('[data-react]');
   if (react) {
     send({ t: 'react', e: react.dataset.react });
-    if (app.role === 'client') { const c = center(react); floatText(c.x, c.y, react.dataset.react, { size: 30 }); }
+    if (app.role === 'client') { const c = center(react); J.word(c, react.dataset.react, { size: 46, tilt: 8, rise: 110 }); }
     return;
   }
   const handCard = e.target.closest('#hand .tcard');
@@ -1625,6 +1797,7 @@ document.addEventListener('click', async (e) => {
       b.disabled = true;
       b.dataset.busy = '1';
       b.textContent = t('dealing');
+      deco(b);
       ui('stamp');
       const err = await app.host.act({ a: 'start' });
       delete b.dataset.busy;
@@ -1635,7 +1808,7 @@ document.addEventListener('click', async (e) => {
     case 'next': closeSheet(); app.host.act({ a: 'next' }); break;
     case 'again': app.host.act({ a: 'lobby' }); app.host.act({ a: 'start' }); break;
     case 'tolobby': app.host.act({ a: 'lobby' }); break;
-    case 'seeboard': app.resultsView = false; $('#results').hidden = true; document.body.classList.remove('tt-over'); app.board?.fit(true); break;
+    case 'seeboard': app.resultsView = false; $('#results').hidden = true; document.body.classList.remove('tt-over'); app.board?.fit(true, null, true); break;
     case 'result': showResult(); break;
     case 'final': showFinal(); break;
     case 'board': openScore(); break;
@@ -1646,7 +1819,7 @@ document.addEventListener('click', async (e) => {
     case 'cancel': clearSel(); break;
     case 'playself': if (app.sel && myTurn()) playCard({ id: app.sel.id }); break;
     case 'discard': if (app.sel && myTurn()) playCard({ id: app.sel.id, discard: true }); break;
-    case 'fit': app.board?.fit(true); break;
+    case 'fit': app.board?.toggleFit(); break;
     case 'zin': app.board?.zoom(1.25); break;
     case 'zout': app.board?.zoom(0.8); break;
     case 'players': $('#players').classList.toggle('open'); break;
@@ -1664,7 +1837,7 @@ $('#nameIn').addEventListener('change', saveMe);
 window.addEventListener('beforeunload', (e) => {
   if (isHost() && app.pub && app.pub.players.some((p) => p.on && !p.bot && p.id !== app.me.key)) { e.preventDefault(); e.returnValue = ''; }
 });
-window.addEventListener('resize', () => { if (app.board && app.pub && app.pub.phase !== 'lobby' && Date.now() - app.board.lastUser > 3000) app.board.fit(false); });
+window.addEventListener('resize', () => { if (app.board && app.pub && app.pub.phase !== 'lobby' && Date.now() - app.board.lastUser > 3000) app.board.fit(false, null, app.board.wide); });
 
 onLang(() => {
   applyStatic();
@@ -1675,11 +1848,10 @@ onLang(() => {
     if (app.pub.phase === 'lobby') renderLobby();
     else renderGame();
   }
-  if (cur && cur.el.classList.contains('tt-menusheet')) cur.el.innerHTML = menuHtml();
+  if (cur && cur.el.classList.contains('tt-menusheet')) { cur.el.innerHTML = menuHtml(); deco(cur.el); }
   else if (cur && cur.el.classList.contains('tt-customsheet')) openCustom();
 });
 
-onSfx(duck);
 applyStatic();
 initPwa({ toast });
 applyStatic();
@@ -1700,4 +1872,4 @@ window.__tt = app;
 
 initFeedback({ game: 'tunnel-traitors' });
 initVoice({ talkSelector: '.pl', me: () => app.me.key, enabled: () => !!app.pub && !!(app.host || app.client), players: () => app.pub?.players || [], toast });
-initQuality({ key: 'tt-quality' });
+initToy('tunnel-traitors', { low: ['lite'] });

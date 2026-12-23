@@ -1,6 +1,6 @@
 export const LIGHT = ['r', 'y', 'g', 'b'];
 export const DARK = ['p', 't', 'o', 'v'];
-export const HEX = { r: '#e8453c', y: '#f5c02b', g: '#2fa84f', b: '#2f78d6', p: '#e7469a', t: '#16b3a6', o: '#f08a24', v: '#7b4fd6', w: '#2b2a4c' };
+export const HEX = { r: '#e33b3b', y: '#f4b81e', g: '#1fa860', b: '#2478e0', p: '#f0459c', t: '#14b8ab', o: '#f58320', v: '#8a5cf0', w: '#1b1a2c' };
 
 export const SYM = {
   skip: { t: 'act', pts: 20, ic: '⊘' },
@@ -214,23 +214,23 @@ function mini() {
 const showdown = () => classic().concat(LIGHT.map((c) => `${c}:show`));
 
 export const EDITIONS = [
-  { id: 'classic', wave: 1, icon: '🎴', deck: (o) => classic(o), hand: 7, target: 500, opts: ['swap', 'events'] },
-  { id: 'flip', wave: 1, icon: '🌗', deck: (o, rng) => flipPairs(rng), hand: 7, target: 500, flip: true },
-  { id: 'merciless', wave: 1, icon: '💀', deck: (o) => merciless(o), hand: 7, target: 1000, opts: ['exp'] },
-  { id: 'launcher', wave: 1, icon: '🚀', deck: (o) => launcher(o), hand: 7, target: 500, opts: ['gen', 'temper'], launcher: true },
-  { id: 'allwild', wave: 1, icon: '🌈', deck: () => allwild(), hand: 7, target: 500, allWild: true },
-  { id: 'flex', wave: 2, icon: '🔀', deck: () => flex(), hand: 7, target: 500, flex: true },
-  { id: 'dos', wave: 2, icon: '✌️', deck: (o) => dos(o), hand: 7, target: 500, opts: ['mode'], dos: true },
-  { id: 'spin', wave: 2, icon: '🎡', deck: (o) => spin(o),hand: 7, target: 500, opts: ['wheel'] },
-  { id: 'dare', wave: 2, icon: '🎭', deck: () => dare(), hand: 7, target: 500, opts: ['list'] },
-  { id: 'teams', wave: 2, icon: '🤝', deck: () => teams(), hand: 7, target: 500, teams: true },
-  { id: 'party', wave: 2, icon: '🎉', deck: () => party(), hand: 7, target: 500 },
-  { id: 'splash', wave: 3, icon: '☔', deck: () => splash(), hand: 7, target: 500 },
-  { id: 'kart', wave: 3, icon: '🏎️', deck: () => kart(), hand: 7, target: 500 },
-  { id: 'rulemaker', wave: 3, icon: '✍️', deck: () => rulemaker(), hand: 7, target: 500 },
-  { id: 'liars', wave: 3, icon: '🤥', deck: () => liars(), hand: 7, target: 500, liars: true },
-  { id: 'mini', wave: 3, icon: '🃏', deck: () => mini(), hand: 5, target: 250, size: 56 },
-  { id: 'showdown', wave: 3, icon: '⚡', deck: () => showdown(), hand: 7, target: 500 },
+  { id: 'classic', wave: 1, deck: (o) => classic(o), hand: 7, target: 500, opts: ['swap', 'events'] },
+  { id: 'flip', wave: 1, deck: (o, rng) => flipPairs(rng), hand: 7, target: 500, flip: true },
+  { id: 'merciless', wave: 1, deck: (o) => merciless(o), hand: 7, target: 1000, opts: ['exp'] },
+  { id: 'launcher', wave: 1, deck: (o) => launcher(o), hand: 7, target: 500, opts: ['gen', 'temper'], launcher: true },
+  { id: 'allwild', wave: 1, deck: () => allwild(), hand: 7, target: 500, allWild: true },
+  { id: 'flex', wave: 2, deck: () => flex(), hand: 7, target: 500, flex: true },
+  { id: 'dos', wave: 2, deck: (o) => dos(o), hand: 7, target: 500, opts: ['mode'], dos: true },
+  { id: 'spin', wave: 2, deck: (o) => spin(o),hand: 7, target: 500, opts: ['wheel'] },
+  { id: 'dare', wave: 2, deck: () => dare(), hand: 7, target: 500, opts: ['list'] },
+  { id: 'teams', wave: 2, deck: () => teams(), hand: 7, target: 500, teams: true },
+  { id: 'party', wave: 2, deck: () => party(), hand: 7, target: 500 },
+  { id: 'splash', wave: 3, deck: () => splash(), hand: 7, target: 500 },
+  { id: 'kart', wave: 3, deck: () => kart(), hand: 7, target: 500 },
+  { id: 'rulemaker', wave: 3, deck: () => rulemaker(), hand: 7, target: 500 },
+  { id: 'liars', wave: 3, deck: () => liars(), hand: 7, target: 500, liars: true },
+  { id: 'mini', wave: 3, deck: () => mini(), hand: 5, target: 250, size: 56 },
+  { id: 'showdown', wave: 3, deck: () => showdown(), hand: 7, target: 500 },
 ];
 export const ED = Object.fromEntries(EDITIONS.map((e) => [e.id, e]));
 

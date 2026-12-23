@@ -1,16 +1,18 @@
 import { t, addStrings } from './i18n.js';
 import { esc, patch, slots, onPick, onAct, pop, ring } from './ui.js';
 
-export const icon = '💣';
-export const color = '#ff7a45';
+import { ic, GART } from './art.js';
+
+export const icon = GART.bomb;
+export const color = '#e8590c';
 export const name = () => t('bo_name');
 export const blurb = () => t('bo_blurb');
 
 export const presets = (n) => [
-  { id: 'one', icon: '💥', name: t('bop_one'), desc: t('bopd_one'), patch: { lives: 1, endAfter: 1, max: 100 } },
-  { id: 'three', icon: '💣', name: t('bop_three'), desc: t('bopd_three'), patch: { lives: 1, endAfter: 3, max: 100 } },
-  { id: 'lives', icon: '❤️', name: t('bop_lives'), desc: t('bopd_lives'), patch: { lives: 3, endAfter: 0, max: 100 } },
-  { id: 'big', icon: '🔢', name: t('bop_big'), desc: t('bopd_big'), patch: { lives: 1, endAfter: 3, max: 1000 } },
+  { id: 'one', icon: ic('bomb'), name: t('bop_one'), desc: t('bopd_one'), patch: { lives: 1, endAfter: 1, max: 100 } },
+  { id: 'three', icon: ic('fire'), name: t('bop_three'), desc: t('bopd_three'), patch: { lives: 1, endAfter: 3, max: 100 } },
+  { id: 'lives', icon: ic('heart', 'fill'), name: t('bop_lives'), desc: t('bopd_lives'), patch: { lives: 3, endAfter: 0, max: 100 } },
+  { id: 'big', icon: ic('target'), name: t('bop_big'), desc: t('bopd_big'), patch: { lives: 1, endAfter: 3, max: 1000 } },
 ];
 
 let entry = '';
@@ -51,44 +53,27 @@ export function onPhase(c) {
   if (g.phase === 'turn') {
     entry = '';
     picking = false;
-    if (g.cur === c.me) { c.sfx('turn'); c.buzz(50); } else c.sfx('tap');
+    if (g.cur === c.me) c.buzz(50);
   }
   if (g.phase === 'boom') {
     const k = `${g.round}:${g.boom.id}`;
     if (lastBoom !== k) {
       lastBoom = k;
-      c.sfx('boom');
       c.buzz([80, 40, 160]);
-      explode();
     }
   }
 }
 
-function explode() {
-  const gsap = window.gsap;
-  const low = document.body.classList.contains('q-low');
-  const wrap = document.createElement('div');
-  wrap.className = 'boom';
-  wrap.innerHTML = '<div class="bx">💥</div>';
-  document.body.appendChild(wrap);
-  let fl = null;
-  if (!low) { fl = document.createElement('div'); fl.className = 'flash'; document.body.appendChild(fl); }
-  if (!gsap) { setTimeout(() => { wrap.remove(); fl?.remove(); }, 1200); return; }
-  gsap.fromTo(wrap.firstChild, { scale: 0.2, opacity: 1 }, { scale: 1.6, opacity: 0, duration: 1.1, ease: 'power2.out', onComplete: () => wrap.remove() });
-  if (fl) gsap.fromTo(fl, { opacity: 1 }, { opacity: 0, duration: 0.7, onComplete: () => fl.remove() });
-  if (!low) gsap.fromTo('#stage', { x: -8 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.3)' });
-}
-
 function trail(g) {
   const nums = g.log.filter((e) => e.k === 'n').slice(-8).map((e) => e.n);
-  return nums.length ? `<div class="trail">${nums.map((n) => `<span>${n}</span>`).join('<i>→</i>')}${g.phase === 'boom' ? '<i>💥</i>' : ''}</div>` : '';
+  return nums.length ? `<div class="trail">${nums.map((n) => `<span>${n}</span>`).join('')}</div>` : '';
 }
 
 function hearts(g, id) {
   const h = g.hearts?.[id] ?? 0;
   const max = g.set.lives;
-  if (!g.order.includes(id)) return '💀';
-  return max > 1 ? '❤️'.repeat(h) + '🖤'.repeat(Math.max(0, max - h)) : '';
+  if (!g.order.includes(id)) return ic('skull');
+  return max > 1 ? `<span class="hearts">${ic('heart', 'fill').repeat(h)}<s>${ic('heart', 'fill').repeat(Math.max(0, max - h))}</s></span>` : '';
 }
 
 function centerHtml(c) {
@@ -97,8 +82,8 @@ function centerHtml(c) {
   const idx = g.ids.indexOf(g.phase === 'boom' ? g.boom.id : g.cur);
   const ang = (idx / g.ids.length) * 360;
   const arrow = g.ids.length <= 12 ? `<div class="bomb-arrow" style="--a:${ang}deg"></div>` : '';
-  if (g.phase === 'boom') return `${arrow}<div class="bomb-core boom">💥<b>${g.bomb}</b></div><div class="ctr-title">${esc(c.name(g.boom.id))}</div>`;
-  return `${arrow}<div class="bomb-core ${span <= 5 ? 'hot' : ''}"><span class="fuse"></span><b>${g.lo + 1}<small>~</small>${g.hi - 1}</b></div><div class="ctr-sub">${t('bo_left', { n: span })}</div>${trail(g)}`;
+  if (g.phase === 'boom') return `${arrow}<div class="bomb-core boom"><b>${g.bomb}</b></div><div class="ctr-title">${esc(c.name(g.boom.id))}</div>`;
+  return `${arrow}<div class="bomb-core ${span <= 5 ? 'hot' : ''}"><span class="fuse" style="--f:${Math.max(0.12, Math.min(1, Math.log(span + 1) / Math.log(g.set.max + 1))).toFixed(2)}"><i></i></span><b>${g.lo + 1}<small>~</small>${g.hi - 1}</b></div><div class="ctr-sub">${t('bo_left', { n: span })}</div>${trail(g)}`;
 }
 
 function keypad(g) {
@@ -106,14 +91,14 @@ function keypad(g) {
   const ok = entry && n > g.lo && n < g.hi;
   const bad = entry && !ok && entry.length >= String(g.hi - 1).length;
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'del', '0', 'ok'];
-  return `<div class="keypad ctl"><div class="disp ${bad ? 'bad' : ok ? 'ok' : ''}">${esc(entry || '—')}<small>${g.lo + 1} ~ ${g.hi - 1}</small></div>${keys.map((k) => `<button data-a="k${k}" class="${k === 'ok' ? 'ok' : ''}" ${k === 'ok' && !ok ? 'disabled' : ''}>${k === 'del' ? '⌫' : k === 'ok' ? '💣' : k}</button>`).join('')}</div>`;
+  return `<div class="keypad ctl"><div class="disp ${bad ? 'bad' : ok ? 'ok' : ''}">${esc(entry || '—')}<small>${g.lo + 1} ~ ${g.hi - 1}</small></div>${keys.map((k) => `<button data-a="k${k}" class="${k === 'ok' ? 'ok' : ''}" ${k === 'ok' && !ok ? 'disabled' : ''}>${k === 'del' ? ic('x') : k === 'ok' ? ic('bomb') : k}</button>`).join('')}</div>`;
 }
 
 function cardsHtml(g, me) {
   const c = g.cards[me];
   if (!c || !g.set.cards) return '';
   if (g.chain) return `<div class="hint">${t('bo_noChain')}</div>`;
-  return `<div class="cardrow ctl"><button class="btn small ${c.skip ? 'cool' : 'ghost'}" data-a="skip" ${c.skip ? '' : 'disabled'}>⏭️ ${t('bo_skip')}</button><button class="btn small ${c.rev ? 'cool' : 'ghost'}" data-a="rev" ${c.rev ? '' : 'disabled'}>🔄 ${t('bo_rev')}</button><button class="btn small ${picking ? 'gold' : c.pick ? 'cool' : 'ghost'}" data-a="pick" ${c.pick ? '' : 'disabled'}>👉 ${t('bo_pick')}</button></div>`;
+  return `<div class="cardrow ctl"><button class="btn small ${c.skip ? 'cool' : 'ghost'}" data-a="skip" ${c.skip ? '' : 'disabled'}>${ic('skip')}${t('bo_skip')}</button><button class="btn small ${c.rev ? 'cool' : 'ghost'}" data-a="rev" ${c.rev ? '' : 'disabled'}>${ic('rotate')}${t('bo_rev')}</button><button class="btn small ${picking ? 'gold' : c.pick ? 'cool' : 'ghost'}" data-a="pick" ${c.pick ? '' : 'disabled'}>${ic('hand')}${t('bo_pick')}</button></div>`;
 }
 
 let liveTyped = { id: null, v: '' };
@@ -181,7 +166,7 @@ function act(c, a) {
 
 export function resultHero(c, r) {
   const losers = r.losers.map((id) => esc(c.name(id))).join('、');
-  return `<div class="rh">💣 ${losers ? t('bo_loser', { names: losers }) : t('bo_noLoser')}</div><div class="rs">${r.booms.map((b) => `${esc(c.name(b.id))} 💥 ${b.n}`).join(' · ')}</div>`;
+  return `<div class="rh">${losers ? t('bo_loser', { names: losers }) : t('bo_noLoser')}</div><div class="rs">${r.booms.map((b) => `${esc(c.name(b.id))} ${ic('bomb')} ${b.n}`).join(' · ')}</div>`;
 }
 
 addStrings({
@@ -204,24 +189,24 @@ addStrings({
     bo_cards: '功能卡',
     bo_cardsSub: '每人每局各一张：跳过、反转、指定',
     bo_sub: '第 {r}/{n} 局',
-    bo_tBoom: '💥 {name} 踩中炸弹！',
+    bo_tBoom: '{name} 踩中炸弹！',
     bo_tYou: '轮到你！',
     bo_tTurn: '轮到 {name}',
     bo_boomMsg: '{name} 踩中了炸弹！炸弹是 <b>{n}</b>',
     bo_left: '还剩 {n} 个数字',
     bo_yourTurn: '选一个数字，或者用功能卡',
     bo_pickWho: '点一个人，让他接下一棒',
-    bo_thinking: '正在选数字… 😰',
+    bo_thinking: '正在选数字…',
     bo_skip: '跳过',
     bo_sub2: '已炸 {n}/{m} 人',
-    bo_out: '你被炸出局了，看大家继续 💀',
+    bo_out: '你被炸出局了，看大家继续',
     bo_waitTurn: '轮到 {name}，炸到 {goal} 人结束（已炸 {n}）',
     bo_noChain: '上一个人刚用了功能卡，你必须猜数字！',
     bo_rev: '反转',
     bo_pick: '指定',
     bo_loser: '{names} 被炸最多次！',
     bo_noLoser: '没人被炸？太神了',
-    bo_rules: `<h3>玩法</h3><p>大家围成一圈，炸弹里藏着一个数字。箭头指到谁，谁就猜一个范围内的数字：猜大了上限变小，猜小了下限变大，范围越来越小。<b>刚好猜中炸弹的人被炸！</b></p><h3>命和结束</h3><p>每人有几颗心（看玩法），被炸一次少一颗，没心就出局。炸到设定的人数（例如 3 人）游戏就结束，被炸的人接受惩罚。</p><h3>功能卡</h3><ul><li>⏭️ <b>跳过</b>：不猜，传给下一个。</li><li>🔄 <b>反转</b>：改变方向。</li><li>👉 <b>指定</b>：点名谁接下一棒。</li></ul><p>每人每轮各一张。上一个人刚用了卡，下一个人就必须猜。</p><h3>看得见的紧张</h3><p>轮到的人输入数字时，大家都能看到他正在打什么 😱</p>`,
+    bo_rules: `<h3>玩法</h3><p>大家围成一圈，炸弹里藏着一个数字。箭头指到谁，谁就猜一个范围内的数字：猜大了上限变小，猜小了下限变大，范围越来越小。<b>刚好猜中炸弹的人被炸！</b></p><h3>命和结束</h3><p>每人有几颗心（看玩法），被炸一次少一颗，没心就出局。炸到设定的人数（例如 3 人）游戏就结束，被炸的人接受惩罚。</p><h3>功能卡</h3><ul><li><b>跳过</b>：不猜，传给下一个。</li><li><b>反转</b>：改变方向。</li><li><b>指定</b>：点名谁接下一棒。</li></ul><p>每人每轮各一张。上一个人刚用了卡，下一个人就必须猜。</p><h3>看得见的紧张</h3><p>轮到的人输入数字时，大家都能看到他正在打什么</p>`,
   },
   en: {
     bo_name: 'Number Bomb',
@@ -242,23 +227,23 @@ addStrings({
     bo_cards: 'Power cards',
     bo_cardsSub: 'One each per round: Skip, Reverse, Pick',
     bo_sub: 'Round {r}/{n}',
-    bo_tBoom: '💥 {name} hit the bomb!',
+    bo_tBoom: '{name} hit the bomb!',
     bo_tYou: 'Your turn!',
     bo_tTurn: '{name}’s turn',
     bo_boomMsg: '{name} hit the bomb! It was <b>{n}</b>',
     bo_left: '{n} numbers left',
     bo_yourTurn: 'Pick a number, or play a card',
     bo_pickWho: 'Tap who goes next',
-    bo_thinking: 'Picking a number… 😰',
+    bo_thinking: 'Picking a number…',
     bo_skip: 'Skip',
     bo_sub2: '{n}/{m} blown up',
-    bo_out: 'You blew up. Watch the rest 💀',
+    bo_out: 'You blew up. Watch the rest',
     bo_waitTurn: '{name}’s turn. Ends after {goal} blasts ({n} so far)',
     bo_noChain: 'The last player used a card, so you must guess!',
     bo_rev: 'Reverse',
     bo_pick: 'Pick',
     bo_loser: '{names} got blown up the most!',
     bo_noLoser: 'Nobody exploded? Legendary',
-    bo_rules: `<h3>How to play</h3><p>Everyone sits around a bomb hiding a secret number. Whoever the arrow points at guesses a number in range: too high and the top drops, too low and the bottom rises. <b>Hit the bomb exactly and you blow up!</b></p><h3>Lives and the end</h3><p>Each player has some hearts (depends on the preset). A blast costs one; no hearts means you are out. The game ends after the set number of blasts (e.g. 3), and those players take the penalty.</p><h3>Power cards</h3><ul><li>⏭️ <b>Skip</b>: pass without guessing.</li><li>🔄 <b>Reverse</b>: flip the direction.</li><li>👉 <b>Pick</b>: choose who goes next.</li></ul><p>One of each per round. After a card, the next player must guess.</p><h3>Visible tension</h3><p>Everyone sees the active player’s number as they type it 😱</p>`,
+    bo_rules: `<h3>How to play</h3><p>Everyone sits around a bomb hiding a secret number. Whoever the arrow points at guesses a number in range: too high and the top drops, too low and the bottom rises. <b>Hit the bomb exactly and you blow up!</b></p><h3>Lives and the end</h3><p>Each player has some hearts (depends on the preset). A blast costs one; no hearts means you are out. The game ends after the set number of blasts (e.g. 3), and those players take the penalty.</p><h3>Power cards</h3><ul><li><b>Skip</b>: pass without guessing.</li><li><b>Reverse</b>: flip the direction.</li><li><b>Pick</b>: choose who goes next.</li></ul><p>One of each per round. After a card, the next player must guess.</p><h3>Visible tension</h3><p>Everyone sees the active player’s number as they type it</p>`,
   },
 });

@@ -3,7 +3,7 @@ const CSS = `
 .pp-peek-box { position: relative; transform-origin: center; animation: ppPeekIn .2s cubic-bezier(.2,.9,.3,1.2) both; pointer-events: none; }
 .pp-peek-box > * { margin: 0 !important; transform: none !important; rotate: none !important; translate: none !important; position: static !important; opacity: 1 !important; filter: none !important; }
 .pp-peek-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 92vw; }
-.pp-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 800 13px var(--display, "Baloo 2", system-ui, sans-serif); opacity: .85; pointer-events: none; }
+.pp-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, "Fredoka", system-ui, sans-serif); opacity: .85; pointer-events: none; }
 @keyframes ppPeekFade { from { opacity: 0; } }
 @keyframes ppPeekIn { from { opacity: 0; scale: .7; } }
 `;
@@ -106,7 +106,8 @@ export function bindPeek(root, selector, { delay = 420, pick = (el) => el, opts 
     start = { x: e.clientX, y: e.clientY };
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const src = pick(el);
+      const top = start && document.elementFromPoint(start.x, start.y);
+      const src = start && el.isConnected && root.contains(top) && pick(el);
       if (!src) return;
       fired = true;
       if (navigator.vibrate) try { navigator.vibrate(12); } catch { /* ignore */ }
@@ -117,7 +118,8 @@ export function bindPeek(root, selector, { delay = 420, pick = (el) => el, opts 
     if (!start) return;
     if (Math.abs(e.clientX - start.x) > 9 || Math.abs(e.clientY - start.y) > 9) cancel();
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((ev) => root.addEventListener(ev, cancel));
+  root.addEventListener('pointerleave', cancel);
+  ['pointerup', 'pointercancel', 'blur'].forEach((ev) => addEventListener(ev, cancel, true));
   root.addEventListener('scroll', cancel, true);
   root.addEventListener('click', (e) => {
     if (!fired) return;

@@ -2,6 +2,7 @@ import { addStrings, t, getLang } from '../../shared/i18n.js';
 
 addStrings({
   zh: {
+    fxBroken: '{tool}坏了！', fxFixed: '{tool}修好了！', fxCave: '塌方！', fxBoom: '轰！', fxScan: '勘探中', fxLocked: '铐住了！', fxFree: '自由了！', revealMore: '一共 {n} 个叛徒', factPlayers: '3–32 人', factTime: '1–5 轮', factVoice: '内置语音',
     gameName: '矿道叛徒',
     docTitle: '矿道叛徒 Tunnel Traitors',
     tagline: '一起挖去金矿，但里面有叛徒。3–32 人，免注册。',
@@ -65,7 +66,6 @@ addStrings({
     preview: '{n} 人：{tr} 个叛徒，{gc} 条矿脉（{gold} 条金），每人 {hand} 张牌',
     previewFew: '至少要 3 人，机器人也算。',
     tapToShow: '点一下显示房间码',
-    opening: '开矿中…',
     open: '矿开好了，把房间码发出去！',
     netTrouble: '连不上游戏服务器，检查一下网络。',
 
@@ -133,7 +133,6 @@ addStrings({
     turnOf: '{name} 的回合',
     nextUp: '下一个：{name}',
     nextYou: '⚡ 下一个就是你',
-    turnSplashSub: '挖 · 搞破坏 · 弃牌',
 
     sel_cantDig: '{why}，这张只能弃掉。',
     why_shack: '你被铐住了',
@@ -285,9 +284,6 @@ addStrings({
     noScores: '还没有人拿到金子。',
 
     menuLang: '语言',
-    menuSound: '音效',
-    menuMusic: '音乐',
-    menuQuality: '画面',
     q_auto: '自动',
     q_high: '高',
     q_med: '中',
@@ -398,6 +394,7 @@ addStrings({
     'That message was too long.': '这段太长了。',
   },
   en: {
+    fxBroken: '{tool} broken!', fxFixed: '{tool} fixed!', fxCave: 'Cave-in!', fxBoom: 'Kaboom!', fxScan: 'Scanning', fxLocked: 'Locked up!', fxFree: 'Free!', revealMore: '{n} traitors in total', factPlayers: '3–32 players', factTime: '1–5 rounds', factVoice: 'Built-in voice',
     gameName: 'Tunnel Traitors',
     docTitle: 'Tunnel Traitors 矿道叛徒',
     tagline: 'Dig to the gold together, but someone is a traitor. 3–32 players, no sign-up.',
@@ -461,7 +458,6 @@ addStrings({
     preview: '{n} miners: {tr} traitors, {gc} veins ({gold} gold), {hand} cards each',
     previewFew: 'You need at least 3 miners. Bots count.',
     tapToShow: 'Tap to show the code',
-    opening: 'Opening the mine…',
     open: 'The mine is open. Share the code!',
     netTrouble: 'Could not reach the game servers. Check your connection.',
 
@@ -529,7 +525,6 @@ addStrings({
     turnOf: '{name}\'s turn',
     nextUp: 'Next: {name}',
     nextYou: '⚡ You\'re next',
-    turnSplashSub: 'Dig · Sabotage · Discard',
 
     sel_cantDig: '{why}: you can only discard it.',
     why_shack: 'You are shackled',
@@ -681,9 +676,6 @@ addStrings({
     noScores: 'Nobody has struck gold yet.',
 
     menuLang: 'Language',
-    menuSound: 'Sound effects',
-    menuMusic: 'Music',
-    menuQuality: 'Graphics',
     q_auto: 'Auto',
     q_high: 'High',
     q_med: 'Medium',

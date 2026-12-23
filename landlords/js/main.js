@@ -1,5 +1,5 @@
 import { initVoice } from '../../shared/voice.js';
-import { initQuality } from '../../shared/perf.js';
+import { initToy } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { hurryDeadline } from '../../shared/hurry.js';
 import { newState, addPlayer, removePlayer, startGame, act, tick, endNow, P, MAX_PLAYERS, StaleAction, TURN_ACTS, actCtx } from './rules.js';
@@ -47,6 +47,34 @@ function errText(e) {
 
 /* ---------- host ---------- */
 
+const SAVE_KEY = 'landlords-host';
+const TAB_KEY = 'landlords-tab';
+
+function savedHost() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+    if (raw && raw.s && Date.now() - raw.at < 3 * 3600e3) return raw;
+  } catch { /* storage unavailable */ }
+  return null;
+}
+
+function clearSavedHost() {
+  try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
+}
+
+let saveAt = 0;
+let left = false;
+function saveHost(force) {
+  const now = Date.now();
+  if (left || app.role !== 'host' || !app.state || (!force && now - saveAt < 1500)) return;
+  saveAt = now;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: app.code, s: app.state, keys: app.keys, me: app.me, seq, at: now })); } catch { /* quota */ }
+}
+
+const markTab = (role, code) => { try { sessionStorage.setItem(TAB_KEY, `${role}:${code}`); } catch { /* storage unavailable */ } };
+const tabRole = (code) => { try { return (sessionStorage.getItem(TAB_KEY) || '').split(':' + code)[0]; } catch { return ''; } };
+window.addEventListener('pagehide', () => saveHost(true));
+
 let pendingEv = null;
 let lastLogSent = 0;
 let seq = 0;
@@ -70,6 +98,7 @@ function flush() {
   seq++;
   app.net.broadcast({ t: 'state', seq, s: slim, lg, ev, now: Date.now() });
   ui.pushUpdate(full, ev);
+  saveHost();
 }
 
 function sendFullState(id, everywhere = false) {
@@ -154,22 +183,39 @@ function handleHostMsg(id, msg) {
   }
 }
 
-function host({ name, emoji }) {
-  const code = randomCode();
+function restore(saved) {
+  const now = Date.now();
+  const s = saved.s;
+  app.state = s;
+  app.keys = saved.keys || {};
+  seq = (saved.seq || 0) + 1000;
+  lastLogSent = s.logId;
+  for (const p of s.players) if (!p.bot) p.connected = p.id === saved.me;
+  if (s.phase === 'playing' && s.stage !== 'auction') {
+    const p = s.players[s.turn];
+    if (!p.connected && !p.bot) s.turnEnds = now + 20000;
+  }
+  return P(s, saved.me);
+}
+
+function host({ name, emoji }, saved = null) {
+  left = false;
+  const code = saved ? saved.code : randomCode();
   ui.setHomeStatus(t('opening'), 'busy');
   app.net = createHost(code, {
     onReady() {
       if (app.role) return;
       app.role = 'host';
       app.code = code;
-      app.state = newState();
-      const p = addPlayer(app.state, { name, emoji });
+      const p = saved ? restore(saved) : addPlayer(app.state = newState(), { name, emoji });
       app.me = p.id;
       app.hostPid = p.id;
       app.myName = p.name;
-      hit('host', { name: p.name, room: code });
+      markTab('host', code);
+      if (saved) gameHit = app.state.phase === 'playing';
+      else hit('host', { name: p.name, room: code });
       history.replaceState(null, '', `?room=${code}`);
-      const bots = Math.min(MAX_PLAYERS - 1, Number(params.get('bots')) || 0);
+      const bots = saved ? 0 : Math.min(MAX_PLAYERS - 1, Number(params.get('bots')) || 0);
       for (let i = 0; i < bots; i++) addBot();
       commit([]);
       setInterval(hostTick, 250);
@@ -265,6 +311,7 @@ function join({ code, name, emoji }) {
           }
           history.replaceState(null, '', `?room=${code}`);
           ui.rememberRoom(code);
+          markTab('guest', code);
           if (!msg.you) ui.toast(t('spectateNow'));
           if (app.state) ui.pushUpdate(app.state, []);
           break;
@@ -319,6 +366,13 @@ function join({ code, name, emoji }) {
 ui.initUI({
   onCreate: host,
   onJoin: join,
+  savedHost,
+  resumeHost() { const s = savedHost(); if (s) host({}, s); },
+  forget() {
+    left = true;
+    clearSavedHost();
+    try { sessionStorage.removeItem(TAB_KEY); } catch { /* storage unavailable */ }
+  },
   send(a) {
     if (app.role === 'host') runAct(app.me, a);
     else if (app.net) sendAct(a);
@@ -409,4 +463,11 @@ hit('visit');
 
 initFeedback({ game: 'landlords' });
 initVoice({ talkSelector: '.prow', me: () => app.me, enabled: () => !!app.state && !!app.net, players: () => app.state?.players || [], toast: ui.toast });
-initQuality({ low: ['lite'] });
+initToy('landlords', { low: ['lite'] });
+
+const back = (params.get('room') || '').toUpperCase();
+if (back) {
+  const role = tabRole(back);
+  if (role === 'host' && savedHost()?.code === back) host({}, savedHost());
+  else if (role === 'guest') ui.rejoinNow();
+}

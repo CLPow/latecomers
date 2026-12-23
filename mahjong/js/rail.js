@@ -2,6 +2,7 @@ import { t, addStrings } from '../../shared/i18n.js';
 import { mountChat } from '../../shared/chat.js';
 import { isDesk } from '../../shared/ff.js';
 import { app, $, esc, setHtml, P, rawName, av } from './state.js';
+import { ic } from '../../shared/icons.js';
 import { tile } from './tiles.js';
 import { tileName } from './strings.js';
 import { ranking } from './view.js';
@@ -61,9 +62,9 @@ export function renderRail() {
   const T = app.tbl;
   const heads = r.querySelectorAll('.rl-h');
   const rushy = pub.mode === 'rush' || !T;
-  heads[0].textContent = rushy ? `🏆 ${t('rl_room')}` : `🀄 ${t('rl_table')}`;
-  heads[1].textContent = `📜 ${t('rl_log')}`;
-  heads[2].textContent = `💬 ${t('rl_chat')}`;
+  setHtml(heads[0], ic('trophy') + esc(t(rushy ? 'rl_room' : 'rl_table')));
+  setHtml(heads[1], ic('book') + esc(t('rl_log')));
+  setHtml(heads[2], ic('chat') + esc(t('rl_chat')));
   r.querySelector('.rl-logbox').hidden = rushy;
   if (rushy) {
     const tot = pub.totals || {};

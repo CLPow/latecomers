@@ -1,4 +1,5 @@
 import { getNarrate, narrate as ttsNarrate } from './fx.js';
+import { duckWhile } from '../../shared/audio.js';
 
 const cache = new Map();
 let queue = [];
@@ -36,9 +37,10 @@ function showSub(text) {
 function next(g) {
   if (g !== gen) return;
   const item = queue.shift();
-  if (!item) { playing = null; return; }
+  if (!item) { playing = null; duckWhile('narrator', false); return; }
   const a = item.audio;
   playing = a;
+  duckWhile('narrator', true);
   a.currentTime = 0;
   a.onended = () => next(g);
   a.onerror = () => next(g);
@@ -51,6 +53,7 @@ export function stop() {
   queue = [];
   if (playing) { try { playing.pause(); } catch { /* ignore */ } }
   playing = null;
+  duckWhile('narrator', false);
   try { speechSynthesis.cancel(); } catch { /* unsupported */ }
 }
 

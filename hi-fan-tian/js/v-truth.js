@@ -1,17 +1,19 @@
 import { t, addStrings } from './i18n.js';
 import { esc, patch, slots, seat, onAct, pop, avatar } from './ui.js';
+import { ic, GART } from './art.js';
+import * as mv from './moves.js';
 import { MINI_ICON, miniName, miniTitle, renderMini, miniAct, miniSeat } from './v-mini.js';
 
-export const icon = '🎡';
-export const color = '#9b6bff';
+export const icon = GART.truth;
+export const color = '#d6249f';
 export const name = () => t('td_name');
 export const blurb = () => t('td_blurb');
 
 export const presets = () => [
-  { id: 'mini', icon: '🎮', name: t('tdp_mini'), desc: t('tdpd_mini'), patch: { picker: 'mini', source: 'players', level: 'mild' } },
-  { id: 'wheel', icon: '🎡', name: t('tdp_wheel'), desc: t('tdpd_wheel'), patch: { picker: 'wheel', source: 'players', level: 'mild' } },
-  { id: 'cards', icon: '🃏', name: t('tdp_cards'), desc: t('tdpd_cards'), patch: { picker: 'mini', source: 'deck', level: 'mild' } },
-  { id: 'spicy', icon: '🌶️', name: t('tdp_spicy'), desc: t('tdpd_spicy'), patch: { picker: 'mini', source: 'deck', level: 'spicy' } },
+  { id: 'mini', icon: ic('bolt'), name: t('tdp_mini'), desc: t('tdpd_mini'), patch: { picker: 'mini', source: 'players', level: 'mild' } },
+  { id: 'wheel', icon: ic('target'), name: t('tdp_wheel'), desc: t('tdpd_wheel'), patch: { picker: 'wheel', source: 'players', level: 'mild' } },
+  { id: 'cards', icon: ic('cards'), name: t('tdp_cards'), desc: t('tdpd_cards'), patch: { picker: 'mini', source: 'deck', level: 'mild' } },
+  { id: 'spicy', icon: ic('fire'), name: t('tdp_spicy'), desc: t('tdpd_spicy'), patch: { picker: 'mini', source: 'deck', level: 'spicy' } },
 ];
 
 let spunKey = '';
@@ -19,10 +21,10 @@ let spunKey = '';
 export function settingsUI(s) {
   return [
     { k: 'picker', type: 'seg', label: t('td_picker'), opts: [['mini', t('td_pickMini')], ['wheel', t('td_pickWheel')]], val: s.picker },
-    ...(s.picker === 'mini' ? [{ k: 'minis', type: 'chips', label: t('td_minis'), opts: Object.keys(MINI_ICON).map((k) => [k, `${MINI_ICON[k]} ${miniName(k)}`]), val: s.minis }] : []),
+    ...(s.picker === 'mini' ? [{ k: 'minis', type: 'chips', label: t('td_minis'), opts: Object.keys(MINI_ICON).map((k) => [k, miniName(k)]), val: s.minis }] : []),
     { k: 'source', type: 'seg', label: t('td_source'), sub: t('td_sourceSub'), opts: [['players', t('td_srcPlayers')], ['deck', t('td_srcDeck')]], val: s.source },
     { k: 'rounds', type: 'step', label: t('td_rounds'), min: 1, max: 40, val: s.rounds, fmt: (v) => t('rounds', { n: v }) },
-    { k: 'level', type: 'seg', label: t('td_level'), opts: [['mild', '🙂 ' + t('td_lvMild')], ['spicy', '🌶️ ' + t('td_lvSpicy')]], val: s.level },
+    { k: 'level', type: 'seg', label: t('td_level'), opts: [['mild', t('td_lvMild')], ['spicy', t('td_lvSpicy')]], val: s.level },
     ...(s.source === 'deck' ? [{ k: 'swaps', type: 'step', label: t('td_swaps'), sub: t('td_swapsSub'), min: 0, max: 3, val: s.swaps, fmt: (v) => (v ? v : t('off')) }] : []),
     { k: 'chooseSecs', type: 'step', label: t('td_chooseT'), sub: t('td_offSub'), list: [0, 10, 15, 20, 30], val: s.chooseSecs, fmt: (v) => (v ? t('secs', { n: v }) : t('uc_noTimer')) },
     { k: 'judgeSecs', type: 'step', label: t('td_judge'), sub: t('td_offSub'), list: [0, 10, 15, 20, 30, 40], val: s.judgeSecs, fmt: (v) => (v ? t('secs', { n: v }) : t('uc_noTimer')) },
@@ -60,8 +62,7 @@ export function turnOf(c) {
 export function onPhase(c) {
   const g = c.g;
   if (g.phase === 'spinning') c.sfx('spin');
-  if (g.phase === 'choose' && g.target === c.me) { c.sfx('turn'); c.buzz(80); }
-  if (g.phase === 'verdict') c.sfx(g.verdict?.pass ? 'good' : 'bad');
+  if (g.phase === 'choose' && g.target === c.me) c.buzz(80);
 }
 
 const WHEEL_COLORS = ['#ff3d7f', '#ffb020', '#3ddc84', '#22d3ee', '#9b6bff', '#ff7a45', '#f4d03f', '#2ec4b6', '#e05cff', '#5b8cff'];
@@ -75,9 +76,9 @@ function wheel(g, c) {
     const a = ((i + 0.5) * seg * Math.PI) / 180;
     const x = 50 + 36 * Math.sin(a);
     const y = 50 - 36 * Math.cos(a);
-    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);font-size:${n > 10 ? 18 : 26}px;line-height:1">${esc(c.P(id)?.emoji || '?')}</span>`;
+    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);font-size:${n > 10 ? 20 : 34}px;line-height:1">${esc(c.P(id)?.emoji || '?')}</span>`;
   }).join('') : '';
-  return `<div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(${stops});position:relative">${labels}</div><div class="wheel-hub">🎯</div></div>`;
+  return `<div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(${stops});position:relative">${labels}</div><div class="wheel-hub"></div></div>`;
 }
 
 function spinTo(g) {
@@ -105,11 +106,11 @@ function cardHtml(c) {
   if (!g.card) return '';
   const fx = g.card.fx;
   let fxl = '';
-  if (fx?.badge) fxl = `🏷️ ${esc(c.L(fx.badge))}`;
+  if (fx?.badge) fxl = `${esc(c.L(fx.badge))}`;
   if (fx?.emoji) fxl = `${esc(fx.emoji)} ${t('td_fxEmoji')}`;
-  if (fx?.rename) fxl = `✏️ ${t('td_fxRename')}`;
+  if (fx?.rename) fxl = `${t('td_fxRename')}`;
   if (g.card.custom) return `<div class="tdcard ${g.card.kind}"><div class="tk">${g.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}</div><div class="tt">${t('td_customCard')}</div></div>`;
-  return `<div class="tdcard ${g.card.kind}"><div class="tk">${g.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')} · ${g.card.lvl === 'spicy' ? '🌶️' : '🙂'}</div><div class="tt">${esc(c.L(g.card))}</div>${fxl ? `<div class="tf">${fxl} · ${t('td_fxNote')}</div>` : ''}</div>`;
+  return `<div class="tdcard ${g.card.kind}"><div class="tk">${g.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}${g.card.lvl === 'spicy' ? ` · ${t('td_lvSpicy')}` : ''}</div><div class="tt">${esc(c.L(g.card))}</div>${fxl ? `<div class="tf">${fxl} · ${t('td_fxNote')}</div>` : ''}</div>`;
 }
 
 export function render(c) {
@@ -124,23 +125,23 @@ export function render(c) {
   } else if (g.phase === 'ask') {
     const p = c.P(g.target);
     patch(s.top, `<div class="spot-card">${avatar(p)}<div class="grow"><div class="who">${esc(c.name(g.target))}</div><div class="what">${g.kind === 'truth' ? t('td_truthK') : t('td_dareK')}</div></div></div><div class="big-msg">${isT ? (g.kind === 'truth' ? t('td_askYouT') : t('td_askYouD')) : (g.kind === 'truth' ? t('td_askT', { name: esc(c.name(g.target)) }) : t('td_askD', { name: esc(c.name(g.target)) }))}</div><div class="hint">${c.mode === 'online' ? t('td_askVoice') : t('td_askRoom')}</div>${g.card ? cardHtml(c) : ''}`);
-    patch(s.mid, `<div class="actions ctl"><button class="btn big hot" data-a="asked">${t('td_asked')}</button><button class="btn ghost" data-a="inspire">💡 ${g.card ? t('td_inspire2') : t('td_inspire')}</button></div>`);
+    patch(s.mid, `<div class="actions ctl"><button class="btn big hot" data-a="asked">${t('td_asked')}</button><button class="btn ghost" data-a="inspire">${ic('spark')}${g.card ? t('td_inspire2') : t('td_inspire')}</button></div>`);
   } else if (g.phase === 'spin' || g.phase === 'spinning') {
     const canSpin = g.phase === 'spin' && (g.spinner === me || c.host);
     patch(s.top, wheel(g, c));
-    patch(s.mid, g.phase === 'spin' ? (canSpin ? `<div class="actions ctl"><button class="btn big gold" data-a="spin">🎡 ${t('td_spin')}</button></div>` : `<div class="hint">${t('td_waitSpin', { name: esc(c.name(g.spinner)) })}</div>`) : `<div class="big-msg" id="spinRes"></div>`);
+    patch(s.mid, g.phase === 'spin' ? (canSpin ? `<div class="actions ctl"><button class="btn big gold" data-a="spin">${ic('rotate')}${t('td_spin')}</button></div>` : `<div class="hint">${t('td_waitSpin', { name: esc(c.name(g.spinner)) })}</div>`) : `<div class="big-msg" id="spinRes"></div>`);
     if (g.phase === 'spinning') {
       spinTo(g);
       const res = document.getElementById('spinRes');
       if (res && !res._set) {
         res._set = true;
-        setTimeout(() => { if (res.isConnected) { res.innerHTML = `🎯 ${esc(c.name(g.target))}`; pop(res); } }, 3700);
+        setTimeout(() => { if (res.isConnected) { res.textContent = c.name(g.target); mv.wheelLand(c, g.target); } }, 3700);
       }
     }
   } else if (g.phase === 'choose') {
     const p = c.P(g.target);
     patch(s.top, `<div class="spot-card">${avatar(p)}<div class="grow"><div class="who">${esc(c.name(g.target))}</div><div class="what">${isT ? t('td_youChoose') : t('td_choosing')}</div></div></div>`);
-    patch(s.mid, isT ? `<div class="choose2 ctl"><button class="btn cool" data-a="truth"><span>💬</span>${t('td_truthK')}</button><button class="btn hot" data-a="dare"><span>🔥</span>${t('td_dareK')}</button></div>` : '');
+    patch(s.mid, isT ? `<div class="choose2 ctl"><button class="btn cool" data-a="truth"><span>${ic('chat')}</span>${t('td_truthK')}</button><button class="btn hot" data-a="dare"><span>${ic('fire')}</span>${t('td_dareK')}</button></div>` : '');
   } else if (g.phase === 'perform') {
     const renaming = g.card?.fx?.rename && !isT;
     patch(s.top, `${cardHtml(c)}<div class="hint">${isT ? (g.kind === 'truth' ? t('td_youTruth') : t('td_youDare')) : t('td_watch', { name: esc(c.name(g.target)) })}</div>`);
@@ -148,19 +149,19 @@ export function render(c) {
     if (s.mid._k !== key) {
       s.mid._k = key;
       let html = '';
-      if (isT) html = `<div class="actions ctl"><button class="btn big good" data-a="done">${t('td_done')}</button>${g.swapsLeft[me] ? `<button class="btn ghost" data-a="swap">🔁 ${t('td_swap', { n: g.swapsLeft[me] })}</button>` : ''}</div>`;
+      if (isT) html = `<div class="actions ctl"><button class="btn big good" data-a="done">${t('td_done')}</button>${g.swapsLeft[me] ? `<button class="btn ghost" data-a="swap">${ic('swap')}${t('td_swap', { n: g.swapsLeft[me] })}</button>` : ''}</div>`;
       else if (renaming && !g.nick) html = `<div class="inputrow ctl"><input id="nickIn" maxlength="14" placeholder="${esc(t('td_nickPh'))}" autocomplete="off"><button class="btn hot" data-a="nick">${t('td_nickGo')}</button></div>`;
-      else if (renaming && g.nick) html = `<div class="hint">✏️ ${esc(g.nick)}</div>`;
+      else if (renaming && g.nick) html = `<div class="hint">${esc(g.nick)}</div>`;
       if (c.host && !isT) html += `<div class="actions"><button class="btn small ghost" data-a="done">${t('td_hostDone')}</button></div>`;
       patch(s.mid, html);
     }
   } else if (g.phase === 'judge') {
     const mine = c.priv.judge;
     patch(s.top, `${cardHtml(c)}<div class="big-msg">${isT ? t('td_waitJudge') : t('td_judgeQ', { name: esc(c.name(g.target)) })}</div><div class="hint">${t('everyoneIn', { n: g.judged.length, m: g.ids.length - 1 })}</div>`);
-    patch(s.mid, !isT && g.ids.includes(me) ? `<div class="choose2 ctl"><button class="btn ${mine === 1 ? 'good' : 'ghost'}" data-a="yes"><span>👍</span>${t('td_yes')}</button><button class="btn ${mine === 0 ? 'bad' : 'ghost'}" data-a="no"><span>👎</span>${t('td_no')}</button></div>` : '');
+    patch(s.mid, !isT && g.ids.includes(me) ? `<div class="choose2 ctl"><button class="btn ${mine === 1 ? 'good' : 'ghost'}" data-a="yes"><span>${ic('check')}</span>${t('td_yes')}</button><button class="btn ${mine === 0 ? 'bad' : 'ghost'}" data-a="no"><span>${ic('x')}</span>${t('td_no')}</button></div>` : '');
   } else if (g.phase === 'verdict') {
     const v = g.verdict;
-    patch(s.top, `${cardHtml(c)}<div class="big-msg">${v.pass ? t('td_passMsg', { name: esc(c.name(g.target)) }) : t('td_failMsg', { name: esc(c.name(g.target)) })}</div><div class="hint">👍 ${v.yes} · 👎 ${v.no}</div>`);
+    patch(s.top, `${cardHtml(c)}<div class="big-msg">${v.pass ? t('td_passMsg', { name: esc(c.name(g.target)) }) : t('td_failMsg', { name: esc(c.name(g.target)) })}</div><div class="hint">${ic('check')} ${v.yes} &nbsp; ${ic('x')} ${v.no}</div>`);
     patch(s.mid, c.host ? `<div class="actions"><button class="btn ghost" data-a="next">${t('next')}</button></div>` : '');
   }
   const ids = g.ids;
@@ -194,9 +195,9 @@ function act(c, a) {
 }
 
 export function resultHero(c, r) {
-  if (r.penalty) return `<div class="rh">😈 ${t('td_penDone')}</div>`;
+  if (r.penalty) return `<div class="rh">${t('td_penDone')}</div>`;
   const best = Object.entries(r.pts).sort((a, b) => b[1] - a[1])[0];
-  return `<div class="rh">🎡 ${best && best[1] > 0 ? t('td_best', { name: esc(c.name(best[0])) }) : t('td_over')}</div>${r.losers.length ? `<div class="rs">${t('td_chicken', { names: r.losers.map((id) => esc(c.name(id))).join('、') })}</div>` : ''}`;
+  return `<div class="rh">${best && best[1] > 0 ? t('td_best', { name: esc(c.name(best[0])) }) : t('td_over')}</div>${r.losers.length ? `<div class="rs">${t('td_chicken', { names: r.losers.map((id) => esc(c.name(id))).join('、') })}</div>` : ''}`;
 }
 
 addStrings({
@@ -215,8 +216,8 @@ addStrings({
     tdpd_spicy: '更大胆的卡牌，适合熟朋友',
     td_tAskT: '大家给 {name} 出真心话',
     td_tAskD: '大家给 {name} 出大冒险',
-    td_askYouT: '大家正在商量要问你什么… 😬',
-    td_askYouD: '大家正在商量要你做什么… 😬',
+    td_askYouT: '大家正在商量要问你什么…',
+    td_askYouD: '大家正在商量要你做什么…',
     td_askT: '一起想一个真心话问 {name}！',
     td_askD: '一起想一个大冒险给 {name}！',
     td_askVoice: '在语音里商量，想好了就点下面的按钮。不限时。',
@@ -224,10 +225,10 @@ addStrings({
     td_asked: '想好了，开始！',
     td_inspire: '没灵感？抽一张卡',
     td_inspire2: '换一张',
-    td_customCard: '大家出的题 🗣️',
+    td_customCard: '大家出的题',
     td_blurb: '转盘点名，真心话还是大冒险？也可以当输家惩罚',
     td_rounds: '转几次',
-    td_spicy: '刺激模式 🌶️',
+    td_spicy: '刺激模式',
     td_spicySub: '加入更大胆的问题和挑战（不低俗）',
     td_swaps: '换卡次数',
     td_swapsSub: '每人可以换掉不想做的卡',
@@ -236,7 +237,7 @@ addStrings({
     td_offSub: '默认不限时；房主可以催一下（20 秒）。',
     td_sub: '第 {r}/{n} 局',
     td_penaltySub: '惩罚 {r}/{n}',
-    td_tPenalty: '😈 惩罚时间',
+    td_tPenalty: '惩罚时间',
     td_tSpin: '{name} 转盘',
     td_tSpinning: '转啊转…',
     td_tChoose: '{name} 选择中',
@@ -248,16 +249,16 @@ addStrings({
     td_spin: '转！',
     td_waitSpin: '等 {name} 转盘…',
     td_youChoose: '你被选中了！真心话还是大冒险？',
-    td_choosing: '正在选择… 🤔',
+    td_choosing: '正在选择…',
     td_truthK: '真心话',
     td_dareK: '大冒险',
     td_fxEmoji: '头像变身',
     td_fxRename: '大家给你起外号',
     td_fxNote: '过关后生效，到下一局结束',
-    td_youTruth: '老实回答！大家都在听 👂',
+    td_youTruth: '老实回答！大家都在听',
     td_youDare: '开始挑战！做完按“完成了”',
-    td_watch: '看 {name} 表演 🍿',
-    td_done: '完成了 ✓',
+    td_watch: '看 {name} 表演',
+    td_done: '完成了',
     td_hostDone: '房主：结束表演',
     td_swap: '换一张（剩 {n}）',
     td_nickPh: '给他起个外号',
@@ -266,8 +267,8 @@ addStrings({
     td_judgeQ: '{name} 过关了吗？',
     td_yes: '过关',
     td_no: '不算',
-    td_passMsg: '🎉 {name} 过关 +2',
-    td_failMsg: '😝 {name} 不过关 -1',
+    td_passMsg: '{name} 过关 +2',
+    td_failMsg: '{name} 不过关 -1',
     td_penDone: '惩罚完成！下次别输了',
     td_best: '{name} 是今晚最勇敢的人！',
     td_over: '真心话大冒险结束',
@@ -292,8 +293,8 @@ addStrings({
     tdpd_spicy: 'Bolder cards, for close friends',
     td_tAskT: 'Pick a truth for {name}',
     td_tAskD: 'Pick a dare for {name}',
-    td_askYouT: 'Everyone is deciding what to ask you… 😬',
-    td_askYouD: 'Everyone is deciding what you must do… 😬',
+    td_askYouT: 'Everyone is deciding what to ask you…',
+    td_askYouD: 'Everyone is deciding what you must do…',
     td_askT: 'Decide together on a truth for {name}!',
     td_askD: 'Decide together on a dare for {name}!',
     td_askVoice: 'Talk it over on voice, then tap the button. No timer.',
@@ -301,10 +302,10 @@ addStrings({
     td_asked: 'Decided, go!',
     td_inspire: 'Need ideas? Draw a card',
     td_inspire2: 'Another card',
-    td_customCard: 'The group’s challenge 🗣️',
+    td_customCard: 'The group’s challenge',
     td_blurb: 'Spin the wheel: truth or dare? Also works as the losers’ penalty',
     td_rounds: 'Spins',
-    td_spicy: 'Spicy mode 🌶️',
+    td_spicy: 'Spicy mode',
     td_spicySub: 'Adds bolder questions and dares (never crude)',
     td_swaps: 'Card swaps',
     td_swapsSub: 'Each player can swap away a card they don’t want',
@@ -313,7 +314,7 @@ addStrings({
     td_offSub: 'No limit by default; the host can hurry (20 s).',
     td_sub: 'Round {r}/{n}',
     td_penaltySub: 'Penalty {r}/{n}',
-    td_tPenalty: '😈 Penalty time',
+    td_tPenalty: 'Penalty time',
     td_tSpin: '{name} spins',
     td_tSpinning: 'Spinning…',
     td_tChoose: '{name} is choosing',
@@ -325,16 +326,16 @@ addStrings({
     td_spin: 'Spin!',
     td_waitSpin: 'Waiting for {name} to spin…',
     td_youChoose: 'It’s you! Truth or dare?',
-    td_choosing: 'Choosing… 🤔',
+    td_choosing: 'Choosing…',
     td_truthK: 'Truth',
     td_dareK: 'Dare',
     td_fxEmoji: 'avatar makeover',
     td_fxRename: 'the group picks your nickname',
     td_fxNote: 'Applies if passed, until the next game ends',
-    td_youTruth: 'Answer honestly! Everyone is listening 👂',
+    td_youTruth: 'Answer honestly! Everyone is listening',
     td_youDare: 'Go! Tap “Done” when finished',
-    td_watch: 'Watch {name} 🍿',
-    td_done: 'Done ✓',
+    td_watch: 'Watch {name}',
+    td_done: 'Done',
     td_hostDone: 'Host: end the turn',
     td_swap: 'Swap card ({n} left)',
     td_nickPh: 'Give them a nickname',
@@ -343,8 +344,8 @@ addStrings({
     td_judgeQ: 'Did {name} pass?',
     td_yes: 'Pass',
     td_no: 'Nope',
-    td_passMsg: '🎉 {name} passed +2',
-    td_failMsg: '😝 {name} failed −1',
+    td_passMsg: '{name} passed +2',
+    td_failMsg: '{name} failed −1',
     td_penDone: 'Penalty served! Don’t lose next time',
     td_best: '{name} is the bravest tonight!',
     td_over: 'Truth or Dare is over',

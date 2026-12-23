@@ -45,7 +45,7 @@ export function tileName(c) {
 export const rsName = (rs) => t('rs_' + (rs === 'my3' ? 'my3' : rs));
 
 const ruleZh = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
-<h3>⚡ 全场同摸</h3>
+<h3>全场同摸</h3>
 <ul>
 <li>每人各拿一副 13 张的手牌（各用各的牌，不会撞牌）。</li>
 <li>每隔几秒全场翻开同一张牌。你可以 <b>拿</b>（再打出一张），或者 <b>过</b>。</li>
@@ -53,7 +53,7 @@ const ruleZh = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
 <li>额外加分：清一色 +3、碰碰胡 +2、七对子 +2、混一色 +1。</li>
 <li>一回合最多翻 24 张；没人胡的话，已经听牌的人各 +1。</li>
 </ul>` : `
-<h3>🀄 经典麻将 · ${name}</h3>
+<h3>经典麻将 · ${name}</h3>
 <ul>
 <li>房间人多就自动分桌：先开 4 人桌，剩下的开 3 人桌，没有人坐着干等。人数不够时机器人补位。</li>
 <li>凑成四组（顺子、刻子或杠）加一对将就胡${rs === 'tw' ? '，台湾十六张要五组加一对' : ''}。${rs === 'tw' ? '' : '七对子也算胡。'}</li>
@@ -63,7 +63,7 @@ ${rs === 'my4' || rs === 'my3' ? '<li><b>咬到</b>：同时拿到猫和老鼠�
 <li>番数（台数）不够起胡就不能胡。${rs === 'tw' ? '台湾牌每家付「底 2 + 台数」，庄家另计庄和连庄台。' : rs === 'hk' ? '港式按「半辣」表算钱：放炮的人全付，自摸三家各付一半。' : '马来西亚算法：放炮的人付双倍、其他人付一份；自摸每家付双倍。'}</li>
 <li>庄家胡了或流局就连庄，不然换下一家做庄；四家都做过庄就换圈风。</li>
 </ul>
-<h3>📱 操作</h3>
+<h3>操作</h3>
 <ul>
 <li>点一张牌把它抬起来，再点一次（或往上滑）就打出去。不会误打。</li>
 <li>可以吃碰杠胡的时候，下面只会出现你能用的按钮，还有组合预览。</li>
@@ -71,7 +71,7 @@ ${rs === 'my4' || rs === 'my3' ? '<li><b>咬到</b>：同时拿到猫和老鼠�
 </ul>`;
 
 const ruleEn = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
-<h3>⚡ Room Rush</h3>
+<h3>Room Rush</h3>
 <ul>
 <li>Everyone gets their own 13-tile hand from their own set, so nobody blocks anybody.</li>
 <li>Every few seconds one tile is flipped for the whole room. <b>Take</b> it (and throw one of yours) or <b>pass</b>.</li>
@@ -79,7 +79,7 @@ const ruleEn = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
 <li>Bonus: Pure One Suit +3, All Pungs +2, Seven Pairs +2, Mixed One Suit +1.</li>
 <li>Up to 24 flips a round. If nobody wins, everyone who is ready gets +1.</li>
 </ul>` : `
-<h3>🀄 Classic · ${name}</h3>
+<h3>Classic · ${name}</h3>
 <ul>
 <li>Big rooms split into tables automatically: tables of 4 first, leftovers at tables of 3, nobody sits out. Bots fill a table only when it is short.</li>
 <li>Win with four sets (chows, pungs or kongs) and a pair${rs === 'tw' ? '; Taiwan 16-tile needs five sets and a pair' : ''}.${rs === 'tw' ? '' : ' Seven pairs also wins.'}</li>
@@ -89,7 +89,7 @@ ${rs === 'my4' || rs === 'my3' ? '<li><b>Bite</b>: holding the cat and mouse, or
 <li>A hand needs the minimum fan (tai) to win. ${rs === 'tw' ? 'Taiwan pays "base 2 + tai" per payer, with extra tai for the dealer and dealer streaks.' : rs === 'hk' ? 'Hong Kong pays from the half-spicy table: the discarder pays it all, a self-draw is split between everyone.' : 'Malaysian payout: the discarder pays double and the others single; on a self-draw everyone pays double.'}</li>
 <li>The dealer stays after winning or a drawn hand; otherwise the deal moves on. When every seat has dealt, the round wind changes.</li>
 </ul>
-<h3>📱 Controls</h3>
+<h3>Controls</h3>
 <ul>
 <li>Tap a tile to lift it, tap again (or swipe up) to throw it. No accidental discards.</li>
 <li>When you can claim, only your valid moves appear, each with a preview of the set.</li>
@@ -102,7 +102,7 @@ addStrings({
   zh: {
     gameName: '麻将', docTitle: '麻将 · Party Pit', tagline: '马来西亚、港式、台湾十六张。一桌也行，十桌也行。', back: '← Party Pit',
     yourName: '你的名字', namePh: '输入名字', randName: '随机名字', avatar: '换头像', pickToken: '选个头像', pickColor: '选个颜色',
-    create: '开个房间', join: '加入', codePh: '房间码', resumeTxt: '继续你的房间', resume: '继续', forget: '算了', install: '📲 安装到手机', rules: '规则', credits: '鸣谢', tvLink: '📺 电视当桌面',
+    create: '开个房间', join: '加入', codePh: '房间码', resumeTxt: '继续你的房间', resume: '继续', forget: '算了', install: '安装到手机', rules: '规则', credits: '鸣谢', tvLink: '电视当桌面',
     howTitle: '怎么玩', how1: '开房，叫朋友', how1d: '一个房间最多 40 人，自动分桌。', how2: '摸一张，打一张', how2d: '点一下抬起，再点一下打出。', how3: '吃碰杠', how3d: '能用的牌会弹出按钮，4 秒内决定。', how4: '胡！', how4d: '番数一个一个盖章，看谁赢最多。',
     players: '玩家', presets: '玩法', addBot: '+ 加机器人', invite: '邀请', start: '开始', waitHost: '等房主开始…', emptySeat: '空位', remove: '移除',
     p_my: '马来西亚', p_myd: '13 张 · 花 + 动物 · 3 番起', p_hk: '港式', p_hkd: '广东牌 · 3 番起 · 10 番封顶', p_tw: '台湾 16 张', p_twd: '五组一对 · 算台 · 无起胡', p_rush: '全场同摸', p_rushd: '5–40 人一起抢同一张牌',
@@ -127,10 +127,11 @@ addStrings({
     stripMine: '轮到你出牌！', stripTurn: '{name} 出牌中', stripNext: '下家：{name}',
     nowDiscard: '点一张抬起，再点一次打出', nowAfk: '连续两次超时：现在只有 4 秒，出一张牌就恢复正常时间', afkTag: '挂机', nowSelfWin: '可以自摸！按「自摸」', nowClaim: '可以抢这张牌！', nowClaimWait: '等其他人决定…', nowWait: '等 {name} 出牌', nowWin: '{name} 胡了！', nowDraw: '流局，牌摸完了', tableDone: '这桌打完了，看看其他桌吧', watching: '观战中', watchingTable: '正在看 {n} 号桌',
     tingNow: '听：', tingIf: '打 {t} 就听：', tingDots: '亮点的牌打出去就能听', autoWin: '自动胡', autoPass: '自动过', autoWind: '能胡就马上胡。', autoPassd: '不胡的牌一律不吃不碰。', hintToggle: '听牌提示', hintToggled: '显示在等哪几张、还剩几张。',
+    fx_flower: '补花', fx_ready: '听牌！', dealerYou: '你坐庄',
     cl_win: '胡', cl_zimo: '自摸', cl_kong: '杠', cl_pung: '碰', cl_chow: '吃', cl_pass: '过', chowN: '{n} 种吃法', claimQ: '{name} 打的这张', selfWinQ: '自摸了！要胡吗？', selfKongQ: '可以杠', biteStamp: '咬到！',
     bite_catMouse: '咬到！{name} 有猫有老鼠，收 {v} 分', bite_roosterCent: '咬到！{name} 有公鸡有蜈蚣，收 {v} 分', bite_allAnimals: '{name} 四只动物齐了！再收 {v} 分', bite_flowerSet: '{name} 齐花！收 {v} 分', bite_seasonSet: '{name} 齐季！收 {v} 分',
     gotFlower: '补花：{t}', dealerIs: '{name} 做庄', tcStart: '开打！', tcTables: '{s} 同时开桌',
-    youWin: '你胡了！', someoneWins: '{name} 胡了！', winSelf: '自摸', winFrom: '{name} 放炮', stampZimo: '自摸', stampHu: '胡', totalN: '共 {v}', limitHit: '满贯', nextIn: '下一局', drawTitle: '流局', drawSub: '牌摸完了，没人胡。庄家连庄。',
+    youWin: '你胡了！', someoneWins: '{name} 胡了！', winSelf: '自摸', winFrom: '{name} 放炮', stampHu: '胡', totalN: '共 {v}', limitHit: '满贯', nextIn: '下一局', drawTitle: '流局', drawSub: '牌摸完了，没人胡。庄家连庄。',
     turnYou: '轮到你！', leaderboard: '排行榜', seeAll: '看全部 {n} 人', roomBoard: '全场积分', tables: '各桌', watch: '看这桌', tableDoneShort: '已结束',
     youTop: '你是全场最大赢家！', topIs: '{name} 是全场最大赢家！', topPts: '赢了 {n} 分', again: '再来一场', toLobby: '回大厅', waitNext: '等房主开下一场…',
     rushTitle: '全场同摸 {r}/{n}', rushSub: '第 {b}/{m} 张', rushGo: '每隔几秒翻一张，拿还是过？', rrTake: '拿', rrPass: '过', rrFlipNo: '第 {b}/{m} 张',
@@ -145,7 +146,7 @@ addStrings({
   en: {
     gameName: 'Mahjong', docTitle: 'Mahjong · Party Pit', tagline: 'Malaysian, Hong Kong and Taiwan 16-tile. One table or ten.', back: '← Party Pit',
     yourName: 'Your name', namePh: 'Type your name', randName: 'Random name', avatar: 'Change avatar', pickToken: 'Pick an avatar', pickColor: 'Pick a colour',
-    create: 'Create room', join: 'Join', codePh: 'Room code', resumeTxt: 'Resume your room', resume: 'Resume', forget: 'Forget it', install: '📲 Install on your phone', rules: 'Rules', credits: 'Credits', tvLink: '📺 Use a TV as the table',
+    create: 'Create room', join: 'Join', codePh: 'Room code', resumeTxt: 'Resume your room', resume: 'Resume', forget: 'Forget it', install: 'Install on your phone', rules: 'Rules', credits: 'Credits', tvLink: 'Use a TV as the table',
     howTitle: 'How to play', how1: 'Open a room', how1d: 'Up to 40 friends; tables are set up for you.', how2: 'Draw one, throw one', how2d: 'Tap to lift a tile, tap again to throw it.', how3: 'Chow, pung, kong', how3d: 'Usable discards pop up buttons. Decide in 4 s.', how4: 'Mahjong!', how4d: 'Each fan gets stamped in. Biggest winner takes the room.',
     players: 'Players', presets: 'Game', addBot: '+ Add bot', invite: 'Invite', start: 'Start', waitHost: 'Waiting for the host…', emptySeat: 'Empty', remove: 'Remove',
     p_my: 'Malaysian', p_myd: '13 tiles · flowers + animals · 3 fan min', p_hk: 'Hong Kong', p_hkd: 'Cantonese · 3 fan min · 10 cap', p_tw: 'Taiwan 16', p_twd: '5 sets + pair · tai · no minimum', p_rush: 'Room Rush', p_rushd: '5–40 players race for one tile',
@@ -170,10 +171,11 @@ addStrings({
     stripMine: 'Your turn to throw!', stripTurn: '{name} is playing', stripNext: 'Next: {name}',
     nowDiscard: 'Tap a tile to lift it, tap again to throw', nowAfk: 'Two turns timed out: you now get 4 s. Throw a tile to get your full time back', afkTag: 'Away', nowSelfWin: 'Self-drawn win! Tap “Self-Draw”', nowClaim: 'You can grab this tile!', nowClaimWait: 'Waiting for the others…', nowWait: 'Waiting for {name}', nowWin: '{name} wins!', nowDraw: 'Drawn hand: the wall is empty', tableDone: 'This table is done. Peek at the others.', watching: 'Watching', watchingTable: 'Watching table {n}',
     tingNow: 'Ready on:', tingIf: 'Throw {t} to be ready on:', tingDots: 'Throwing a dotted tile makes you ready', autoWin: 'Auto-win', autoPass: 'Auto-pass', autoWind: 'Win as soon as you can.', autoPassd: 'Skip every chow, pung and kong.', hintToggle: 'Ready hint', hintToggled: 'Show the tiles you wait for and how many are left.',
+    fx_flower: 'Flower!', fx_ready: 'Ready!', dealerYou: 'You deal',
     cl_win: 'Mahjong', cl_zimo: 'Self-Draw', cl_kong: 'Kong', cl_pung: 'Pung', cl_chow: 'Chow', cl_pass: 'Pass', chowN: '{n} ways', claimQ: '{name} threw this', selfWinQ: 'Self-drawn win! Take it?', selfKongQ: 'You can kong', biteStamp: 'Bite!',
     bite_catMouse: 'Bite! {name} has the cat and the mouse: +{v}', bite_roosterCent: 'Bite! {name} has the rooster and the centipede: +{v}', bite_allAnimals: '{name} has all four animals: +{v} more', bite_flowerSet: '{name} has all four flowers: +{v}', bite_seasonSet: '{name} has all four seasons: +{v}',
     gotFlower: 'Flower: {t}', dealerIs: '{name} deals', tcStart: 'Let’s play!', tcTables: '{s} tables at once',
-    youWin: 'You win!', someoneWins: '{name} wins!', winSelf: 'Self-drawn', winFrom: '{name} threw it', stampZimo: 'Self', stampHu: 'Win', totalN: 'Total {v}', limitHit: 'Limit', nextIn: 'Next hand', drawTitle: 'Drawn hand', drawSub: 'The wall ran out with no winner. The dealer stays.',
+    youWin: 'You win!', someoneWins: '{name} wins!', winSelf: 'Self-drawn', winFrom: '{name} threw it', stampHu: 'Win', totalN: 'Total {v}', limitHit: 'Limit', nextIn: 'Next hand', drawTitle: 'Drawn hand', drawSub: 'The wall ran out with no winner. The dealer stays.',
     turnYou: 'Your turn!', leaderboard: 'Leaderboard', seeAll: 'See all {n} players', roomBoard: 'Room scores', tables: 'Tables', watch: 'Watch', tableDoneShort: 'finished',
     youTop: 'You’re the room’s big winner!', topIs: '{name} is the room’s big winner!', topPts: 'Won {n} points', again: 'Play again', toLobby: 'Back to lobby', waitNext: 'Waiting for the host to start again…',
     rushTitle: 'Room Rush {r}/{n}', rushSub: 'Flip {b}/{m}', rushGo: 'A tile flips every few seconds. Take it or pass?', rrTake: 'Take', rrPass: 'Pass', rrFlipNo: 'Flip {b}/{m}',

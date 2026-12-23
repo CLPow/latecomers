@@ -1,15 +1,42 @@
 import { t, getLang } from '../../shared/i18n.js';
+import { ic } from '../../shared/icons.js';
 import { G, cardInfo } from './rules.js';
 import { gName, cityName, actName, actText } from './strings.js';
 
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const NOTE = { 1: '#cdeec0', 2: '#cbe6f6', 3: '#f8dfbd', 4: '#e2d5f6', 5: '#f6d0db', 10: '#ffe08a' };
-export const noteColor = (v) => NOTE[v] || '#cdeec0';
-const ACT_IC = { payday: '💸', house: '🎁', debt: '🧾', swipe: '🫳', swap: '🔁', takeover: '🏴', veto: '✋', double: '✖️', sky: '🏢', term: '🛫' };
-export const actIcon = (k) => ACT_IC[k] || '⭐';
+const NOTE = { 1: '#2fb36b', 2: '#2f8df0', 3: '#f58a1f', 4: '#8a5cf0', 5: '#ee4b8b', 10: '#e0a100' };
+export const noteColor = (v) => NOTE[v] || NOTE[1];
+const ACT = { payday: ['cards', '#17a56b'], house: ['gift', '#ee4b8b'], debt: ['door', '#d9601a'], swipe: ['hand', '#8a4df0'], swap: ['swap', '#0b93a8'], takeover: ['flag', '#e0304a'], veto: ['shield', '#2563eb'], double: ['x2', '#c27a00'], sky: ['sky', '#2f8df0'], term: ['term', '#6a5cd8'] };
+export const actColor = (k) => ACT[k]?.[1] || '#2f8df0';
+export const actIcon = (k) => (k === 'double' ? '<b class="x2">×2</b>' : k === 'sky' || k === 'term' ? building(k) : ic(ACT[k]?.[0] || 'spark'));
 
-const SKY = '<svg class="c-sky" viewBox="0 0 64 30" aria-hidden="true"><path d="M2 30V16h7V9h6v7h4V4h8v26M27 30V12h9v18M36 30V7l5-4 5 4v23M46 30V15h7v-4h5v19" fill="var(--g)" stroke="#2b2a4c" stroke-width="2" stroke-linejoin="round"/><path d="M12 13h1M22 9h2M22 14h2M22 19h2M41 10h1M41 15h1M41 20h1M30 16h3M30 21h3" stroke="#fffdf6" stroke-width="2"/></svg>';
+const win = (x, y, w = 5, h = 5, c = '#fff') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1.4" fill="${c}"/>`;
+function windows(x, w, top, cols, floors) {
+  const cw = 5.4;
+  const gap = (w - cols * cw) / (cols + 1);
+  let s = '';
+  for (let r = 0; r < floors; r++) for (let c = 0; c < cols; c++) s += win((x + gap + c * (cw + gap)).toFixed(1), top + r * 10, cw, 6, (r * 2 + c) % 3 === 1 ? '#ffe28a' : '#fff');
+  return s;
+}
+const block = (x, y, w, h, c, r = 4) => `<path d="M${x + w - 1} ${y + 2}l5 -3v${h}l-5 3z" fill="color-mix(in srgb, ${c} 68%, #1a0f50)"/><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/><rect x="${x + 2}" y="${y + 2}" width="${w - 4}" height="4" rx="2" fill="#fff" opacity=".35"/>`;
+const slab = (x, y, w) => `<rect x="${x}" y="${y}" width="${w}" height="6" rx="3" fill="#fff"/>`;
+
+export function building(g, i = 0) {
+  const c = 'var(--g)';
+  let s;
+  if (g === 'ap') s = block(25, 34, 14, 40, c) + `<path d="M17 18h30l-5 17H22z" fill="#fff"/><path d="M20 21h24l-2.5 9h-19z" fill="#8fd9ff"/>${slab(20, 11, 24)}<path d="M32 11V3" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="4" r="3" fill="#ff4f7b"/>` + win(29.5, 42 + (i % 2) * 6) + win(29.5, 58, 5, 9, '#ffe28a');
+  else if (g === 'ut' && i === 0) s = `<path d="M22 74 30 12h4l8 62h-6l-1.6-14h-4.8L28 74z" fill="${c}"/><path d="M16 26h32M19 40h26" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="m35 42-8 13h5l-2 11 9-14h-5l2-10z" fill="#ffe14a"/>`;
+  else if (g === 'ut') s = `<path d="M22 74V44M42 74V44" stroke="#fff" stroke-width="5"/>${block(14, 16, 34, 32, c, 9)}<path d="M31 24c5 6 7 9 7 12a7 7 0 0 1-14 0c0-3 2-6 7-12z" fill="#fff"/>`;
+  else if (g === 'sky') s = block(20, 20, 22, 54, '#3aa0ff') + windows(20, 22, 29, 2, 4) + slab(18, 15, 26) + '<path d="M31 15V2" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  else if (g === 'term') s = block(6, 50, 46, 24, '#8a78f5', 6) + windows(6, 46, 58, 5, 1) + '<path d="M7 34 57 18l-1 7-19 9 4 11-6 2-7-10-17 5z" fill="#fff"/>';
+  else if (g === 'any') s = block(8, 40, 15, 34, '#ff4f7b') + block(24, 18, 16, 56, '#ffcf3f') + block(42, 32, 14, 42, '#36d6c3') + windows(8, 15, 48, 1, 2) + windows(24, 16, 28, 1, 4) + windows(42, 14, 42, 1, 3);
+  else if (i % 4 === 0) s = block(15, 44, 32, 30, c) + `<path d="M9 46 31 22l22 24z" fill="#fff"/><path d="M31 22 53 46h-6L28 25z" fill="#d9d0f5"/>` + win(20, 53, 7, 7, '#ffe28a') + `<rect x="33" y="54" width="9" height="20" rx="2" fill="#2b1a66"/>`;
+  else if (i % 4 === 1) s = block(17, 30, 28, 44, c) + windows(17, 28, 39, 2, 3) + slab(14, 25, 34);
+  else if (i % 4 === 2) s = block(20, 18, 22, 56, c) + windows(20, 22, 28, 2, 4) + slab(17, 13, 28) + '<path d="M31 13V3" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  else s = block(18, 34, 26, 40, c) + windows(18, 26, 42, 2, 3) + '<path d="M18 34a13 13 0 0 1 26 0z" fill="#fff"/><path d="M31 21V13" stroke="#fff" stroke-width="4" stroke-linecap="round"/>';
+  return `<svg class="bld" viewBox="0 0 64 78" aria-hidden="true">${s}</svg>`;
+}
 
 export function cardName(k) {
   const i = cardInfo(k);
@@ -20,41 +47,42 @@ export function cardName(k) {
   return actName(k);
 }
 
-export function bankNote(v, cls = '') {
-  return `<span class="note ${cls}" style="--n:${noteColor(v)}"><b>${v}</b><i>M</i></span>`;
-}
+export const cardBack = (cls = '') => `<div class="card back ${cls}"><span class="cb-mark">${building('any')}</span></div>`;
 
-export function cardBack(cls = '') {
-  return `<div class="card back ${cls}"><span class="cb-mark">${esc(t('gameName'))}</span></div>`;
-}
+const cityIdx = (k) => Number(String(k).split(':')[2]) || 0;
 
-const longName = (s) => String(s).length > (getLang() === 'zh' ? 5 : 10);
+export function tileHtml(e, g, { movable = false } = {}) {
+  const i = cardInfo(e.k);
+  const wild = i.type === 'wild';
+  return `<div class="tile ${wild ? 'wild' : ''} ${movable && wild ? 'movable' : ''}" data-cid="${e.id}" data-k="${esc(e.k)}">${building(g, wild ? 3 : cityIdx(e.k))}${wild ? `<i class="tl-w">${ic('swap')}</i>` : ''}<span>${esc(wild ? t(i.any ? 'wildAny' : 'wildTwo') : cardName(e.k))}</span></div>`;
+}
 
 export function cardHtml(k, { id = null, cls = '', mini = false } = {}) {
   const i = cardInfo(k);
-  const nm0 = i.type === 'money' ? '' : i.type === 'wild' ? t(i.any ? 'wildAny' : 'wildTwo') : cardName(k);
-  if (longName(nm0)) cls += ' ln';
-  if (String(nm0).length > (getLang() === 'zh' ? 8 : 14)) cls += ' ln2';
+  const big = /\bbig\b/.test(cls);
   const attrs = `${id != null ? `data-cid="${id}"` : ''} data-k="${esc(k)}"`;
-  const val = i.v ? `<span class="c-val">${i.v}M</span>` : '';
-  const type = (tk) => (mini ? '' : `<span class="c-type">${esc(t(tk))}</span>`);
-  if (i.type === 'money') {
-    return `<div class="card t-money ${mini ? 'mini' : ''} ${cls}" ${attrs} style="--n:${noteColor(i.v)}"><span class="m-c tl">${i.v}</span><span class="m-c br">${i.v}</span><div class="m-oval"><b>${i.v}</b><i>M</i></div>${mini ? '' : `<small class="c-rule">${esc(t('moneyd'))}</small>`}${type('t_money')}</div>`;
-  }
+  const val = i.v ? `<span class="c-val">${i.v}<i>M</i></span>` : '';
+  const m = mini ? 'mini' : '';
+  const nm = i.type === 'wild' ? t(i.any ? 'wildAny' : 'wildTwo') : cardName(k);
+  const len = String(nm).length;
+  const ln = getLang() === 'zh' ? (len > 6 ? 'ln2' : len > 4 ? 'ln' : '') : len > 11 ? 'ln2' : len > 8 ? 'ln' : '';
+  const body = (type, style, art, sub, extra = '') => `<div class="card t-${type} ${m} ${ln} ${cls}" ${attrs} style="${style}"><div class="c-art">${art}</div>${val}<div class="c-txt"><b class="c-nm">${esc(nm)}</b>${sub ? `<small class="c-sub">${esc(sub)}</small>` : ''}${big ? extra : ''}</div></div>`;
+  const rule = (x) => `<small class="c-rule">${esc(x)}</small>`;
+  if (i.type === 'money') return `<div class="card t-money ${m} ${cls}" ${attrs} style="--g:${noteColor(i.v)}"><span class="m-c tl">${i.v}</span><div class="m-coin"><b>${i.v}</b><i>M</i></div><span class="m-c br">${i.v}</span>${big ? `<small class="m-rule">${esc(t('moneyd'))}</small>` : ''}</div>`;
   if (i.type === 'prop') {
     const g = G[i.g];
-    const ladder = mini ? '' : `<div class="c-ladder">${g.rent.map((r, n) => `<span class="${n === g.rent.length - 1 ? 'full' : ''}"><em>${n === g.rent.length - 1 ? '★' : '🏠'}${n + 1}</em><b>${r}M</b></span>`).join('')}</div>`;
-    return `<div class="card t-city ${g.rent.length > 3 ? 'l4' : ''} ${mini ? 'mini' : ''} ${cls}" ${attrs} style="--g:${g.color}"><div class="c-band">${esc(gName(i.g))}</div>${mini ? '' : SKY}<b class="c-nm">${esc(cardName(k))}</b>${ladder}${val}${type('t_city')}</div>`;
+    const ladder = `<div class="c-ladder">${g.rent.map((r, n) => `<span class="${n === g.rent.length - 1 ? 'full' : ''}"><em>${n + 1}${ic('house')}</em><b>${r}M</b></span>`).join('')}</div>`;
+    return body('city', `--g:${g.color}`, building(i.g, cityIdx(k)), gName(i.g), ladder);
   }
   if (i.type === 'wild') {
-    if (i.any) return `<div class="card t-wild any ${mini ? 'mini' : ''} ${cls}" ${attrs}><div class="c-band rainbow">${esc(t('t_wild'))}</div><span class="c-ic">🌍</span><b class="c-nm">${esc(t('wildAny'))}</b>${mini ? '' : `<small class="c-rule">${esc(t('wildAnyd'))}</small>`}${type('t_wild')}</div>`;
+    if (i.any) return body('wild any', '--g:#8a5cf0', building('any'), '', rule(t('wildAnyd')));
     const [a, b] = i.gs.map((x) => G[x]);
-    return `<div class="card t-wild ${mini ? 'mini' : ''} ${cls}" ${attrs} style="--a:${a.color};--b:${b.color};--g:${a.color}"><div class="c-band split"><span>${esc(gName(a.id))}</span><span>${esc(gName(b.id))}</span></div><span class="c-ic">🔀</span><b class="c-nm">${esc(t('wildTwo'))}</b>${mini ? '' : `<small class="c-rule">${esc(t('wildTwod'))}</small>`}${val}${type('t_wild')}</div>`;
+    const half = (x) => `<span style="--g:${x.color}">${building(x.id, 1)}</span>`;
+    return body('wild two', `--a:${a.color};--b:${b.color};--g:${a.color}`, half(a) + half(b), '', `<small class="c-gs">${esc(gName(a.id))} / ${esc(gName(b.id))}</small>${rule(t('wildTwod'))}`);
   }
   if (i.type === 'rent') {
-    const discs = i.any ? '<span class="r-disc rainbow"></span>' : i.gs.map((x) => `<span class="r-disc" style="--g:${G[x].color}"></span>`).join('');
-    const sub = i.any ? '' : `<small class="c-sub">${esc(gName(i.gs[0]))} · ${esc(gName(i.gs[1]))}</small>`;
-    return `<div class="card t-rent ${i.any ? 'any' : ''} ${mini ? 'mini' : ''} ${cls}" ${attrs}><div class="c-band">${esc(t('t_rent'))}</div><span class="c-ic">💰${discs}</span><b class="c-nm">${esc(cardName(k))}</b>${mini ? '' : sub}${mini ? '' : `<small class="c-rule">${esc(t(i.any ? 'rentAnyd' : 'rentTwod'))}</small>`}${val}${type('t_rent')}</div>`;
+    const [a, b] = i.any ? [] : i.gs.map((x) => G[x]);
+    return body(`rent ${i.any ? 'any' : 'two'}`, i.any ? '--g:#2fb36b' : `--a:${a.color};--b:${b.color};--g:${a.color}`, `<span class="c-ic">${ic('coin')}</span>`, '', `${i.any ? '' : `<small class="c-gs">${esc(gName(a.id))} / ${esc(gName(b.id))}</small>`}${rule(t(i.any ? 'rentAnyd' : 'rentTwod'))}`);
   }
-  return `<div class="card t-action act-${k} ${mini ? 'mini' : ''} ${cls}" ${attrs}><div class="c-band">${esc(t('t_action'))}</div><span class="c-ic">${actIcon(k)}</span><b class="c-nm">${esc(actName(k))}</b>${mini ? '' : `<small class="c-rule">${esc(actText(k))}</small>`}${val}${type('t_action')}</div>`;
+  return body(`action act-${k}`, `--g:${actColor(k)}`, `<span class="c-ic">${actIcon(k)}</span>`, '', rule(actText(k)));
 }
