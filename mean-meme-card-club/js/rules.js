@@ -55,8 +55,8 @@ export function addPlayer(s, info) {
   const p = {
     id: info.id,
     name: (info.name || 'Player').slice(0, 20),
-    avatar: info.avatar || '😈',
-    color: info.color || '#ff4d8d',
+    avatar: info.avatar || '💀',
+    color: info.color || '#8f2a24',
     score: 0,
     on: true,
     bot: !!info.bot,
@@ -99,7 +99,7 @@ function afterLeave(s, id, rnd, now) {
 export function setRando(s, on) {
   s.settings.rando = on;
   const has = player(s, RANDO_ID);
-  if (on && !has) s.players.push({ id: RANDO_ID, name: 'Rando the Bot', avatar: '🤖', color: '#8a8f98', score: 0, on: true, bot: true, rando: true, spectator: false });
+  if (on && !has) s.players.push({ id: RANDO_ID, name: 'Rando the Bot', avatar: '🤖', color: '#6b645a', score: 0, on: true, bot: true, rando: true, spectator: false });
   if (!on && has) {
     if (s.deck && s.hands[RANDO_ID]) s.deck.wd.push(...s.hands[RANDO_ID]);
     delete s.hands[RANDO_ID];

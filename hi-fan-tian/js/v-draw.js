@@ -6,7 +6,8 @@ import { dprCap } from '../../shared/perf.js';
 import { MAX_PLAYERS } from './core.js';
 
 export const icon = GART.draw;
-export const color = '#0f9d6b';
+export const color = '#7d5c34';
+export const glow = '#d8c49a';
 export const name = () => t('dr_name');
 export const blurb = () => t('dr_blurb');
 
@@ -96,6 +97,9 @@ function setupCanvas(wrap) {
   cv.addEventListener('pointerleave', up);
 }
 
+const PAPER = '#f7efdc';
+const ink = (i) => (i === 1 ? PAPER : PALETTE[i] || '#1b1b1f');
+
 function resize() {
   const cv = st.cv;
   if (!cv) return;
@@ -114,7 +118,7 @@ function resize() {
 function redraw() {
   const cx = st.cx;
   if (!cx) return;
-  cx.fillStyle = '#fff';
+  cx.fillStyle = PAPER;
   cx.fillRect(0, 0, st.w, st.h);
   for (const s of st.segs) drawSeg(s);
 }
@@ -160,9 +164,9 @@ function flood(x0, y0, col) {
 function drawSeg(s) {
   const cx = st.cx;
   if (!cx || !s.p || s.p.length < 2) return;
-  if (s.f) { flood((s.p[0] / 1000) * st.w, (s.p[1] / 1000) * st.h, PALETTE[s.c] || '#000'); return; }
+  if (s.f) { flood((s.p[0] / 1000) * st.w, (s.p[1] / 1000) * st.h, ink(s.c)); return; }
   const k = st.w / 1000;
-  cx.strokeStyle = PALETTE[s.c] || '#000';
+  cx.strokeStyle = ink(s.c);
   cx.fillStyle = cx.strokeStyle;
   cx.lineWidth = Math.max(1, s.w * k);
   cx.lineCap = 'round';
@@ -251,7 +255,7 @@ function flush() {
 }
 
 function tools() {
-  return `<div class="tools ctl">${PALETTE.map((c, i) => `<button class="sw ${st.col === i && st.tool !== 'eraser' ? 'on' : ''}" style="background:${c}" data-a="col${i}" aria-label="${c}"></button>`).join('')}<span class="tsep"></span>${SIZES.map((sz, i) => `<button class="sz ${st.size === i ? 'on' : ''}" data-a="sz${i}"><i style="width:${Math.max(4, sz / 1.6)}px;height:${Math.max(4, sz / 1.6)}px"></i></button>`).join('')}<span class="tsep"></span><button class="tl ${st.tool === 'pen' ? 'on' : ''}" data-a="tool-pen" title="pen">${ic('pencil')}</button><button class="tl ${st.tool === 'fill' ? 'on' : ''}" data-a="tool-fill" title="fill">${FILL}</button><button class="tl ${st.tool === 'eraser' ? 'on' : ''}" data-a="tool-eraser" title="eraser">${RUB}</button><button class="tl" data-a="undo" title="undo">${UNDO}</button><button class="tl ${st.clearArm > Date.now() ? 'warn' : ''}" data-a="clear" title="clear">${st.clearArm > Date.now() ? ic('warn') : BIN}</button></div>`;
+  return `<div class="tools ctl">${PALETTE.map((c, i) => `<button class="sw ${st.col === i && st.tool !== 'eraser' ? 'on' : ''}" style="background:${ink(i)}" data-a="col${i}" aria-label="${c}"></button>`).join('')}<span class="tsep"></span>${SIZES.map((sz, i) => `<button class="sz ${st.size === i ? 'on' : ''}" data-a="sz${i}"><i style="width:${Math.max(4, sz / 1.6)}px;height:${Math.max(4, sz / 1.6)}px"></i></button>`).join('')}<span class="tsep"></span><button class="tl ${st.tool === 'pen' ? 'on' : ''}" data-a="tool-pen" title="pen">${ic('pencil')}</button><button class="tl ${st.tool === 'fill' ? 'on' : ''}" data-a="tool-fill" title="fill">${FILL}</button><button class="tl ${st.tool === 'eraser' ? 'on' : ''}" data-a="tool-eraser" title="eraser">${RUB}</button><button class="tl" data-a="undo" title="undo">${UNDO}</button><button class="tl ${st.clearArm > Date.now() ? 'warn' : ''}" data-a="clear" title="clear">${st.clearArm > Date.now() ? ic('warn') : BIN}</button></div>`;
 }
 
 function hintHtml(c) {
@@ -402,9 +406,9 @@ addStrings({
     dr_theWord: '答案是',
     dr_feedEmpty: '在下面输入你的猜测',
     dr_feedMine: '大家的猜测会出现在这里',
-    dr_nowReveal: '看看谁猜中了！',
+    dr_nowReveal: '原来画的是这个',
     dr_nowDraw: '画出「{w}」，不能写字哦',
-    dr_nowGot: '你猜中了！可以和猜中的人聊天',
+    dr_nowGot: '你猜中了，可以和猜中的人聊几句',
     dr_nowGuess: '看画，在下面输入答案，越快分越高',
     drp_std: '标准',
     drpd_std: '8 位画家，每人 80 秒，难度混合',
@@ -413,8 +417,8 @@ addStrings({
     drp_all: '每人都画',
     drpd_all: '人人轮流画一次，适合小团体',
     drp_hard: '烧脑成语',
-    drpd_hard: '只有难词和成语，不给提示',
-    dr_blurb: '一个人画，大家抢答，越快分越高',
+    drpd_hard: '难词和成语，不给提示',
+    dr_blurb: '一个人画，其他人看不下去。猜得越快分越高。',
     dr_secs: '每轮画画时间',
     dr_drawers: '本局几人画',
     dr_drawersSub: '人多时只抽几个人画，节省时间',
@@ -429,7 +433,7 @@ addStrings({
     dr_sub: '第 {n}/{m} 位画家',
     dr_tPick: '选一个词来画',
     dr_tPicking: '{name} 在选词',
-    dr_tYouDraw: '轮到你画！',
+    dr_tYouDraw: '笔给你',
     dr_tDraws: '{name} 在画',
     dr_tReveal: '答案揭晓',
     dr_pickWord: '选一个你会画的词',
@@ -440,15 +444,15 @@ addStrings({
     dr_drawerPts: '{name} +{n}',
     dr_youGot: '你猜中了',
     dr_letters: '{n} 个字',
-    dr_got: '猜中了！',
-    dr_close: '很接近了！',
+    dr_got: '猜中了',
+    dr_close: '就差一点',
     dr_guessPh: '输入你的答案…',
     dr_chatPh: '和猜中的人聊天…',
     dr_send: '发送',
     dr_shout: '现场的人直接喊出答案，画家会点你。',
     dr_tapHint: '点一下在现场喊对答案的人（按顺序）',
-    dr_giveup: '放弃这题',
-    dr_win: '{name} 是今晚的神猜手！',
+    dr_giveup: '画不下去了',
+    dr_win: '{name} 看懂了所有鬼画符',
     dr_rules: `<h3>玩法</h3><p>轮到的人从 3 个词里选一个画出来，<b>不能写字</b>。其他人在下面输入答案，越早猜中分越高，画家也会因为有人猜中而得分。</p>
 <h3>提示</h3><p>时间过半后会逐渐露出字。快猜中时会提示“很接近了”。</p>
 <h3>线下 / 混合</h3><p>线下可以用大屏显示画布，大家直接喊答案，画家或房主点选喊对的人。混合模式下，线上的人打字，现场的人用喊的。</p>
@@ -461,9 +465,9 @@ addStrings({
     dr_theWord: 'The word was',
     dr_feedEmpty: 'Type your guess below',
     dr_feedMine: 'Guesses will show up here',
-    dr_nowReveal: 'See who got it!',
+    dr_nowReveal: 'So that’s what it was',
     dr_nowDraw: 'Draw “{w}”. No letters!',
-    dr_nowGot: 'You got it! Chat with the other solvers',
+    dr_nowGot: 'You got it. Gossip with the others who did',
     dr_nowGuess: 'Watch the drawing and type your guess. Faster scores more',
     drp_std: 'Standard',
     drpd_std: '8 drawers, 80 s each, mixed words',
@@ -472,8 +476,8 @@ addStrings({
     drp_all: 'Everyone draws',
     drpd_all: 'Each player draws once. Best for small groups',
     drp_hard: 'Brain burner',
-    drpd_hard: 'Hard words and idioms only, no hints',
-    dr_blurb: 'One draws, everyone races to guess. Faster is more points',
+    drpd_hard: 'Hard words and idioms. No hints, no pity',
+    dr_blurb: 'One draws. Everyone else suffers. Fast guesses score more.',
     dr_secs: 'Drawing time',
     dr_drawers: 'Drawers this game',
     dr_drawersSub: 'For big groups, only some players draw',
@@ -488,7 +492,7 @@ addStrings({
     dr_sub: 'Drawer {n}/{m}',
     dr_tPick: 'Pick a word to draw',
     dr_tPicking: '{name} is picking',
-    dr_tYouDraw: 'Your turn to draw!',
+    dr_tYouDraw: 'The pen is yours',
     dr_tDraws: '{name} is drawing',
     dr_tReveal: 'The answer',
     dr_pickWord: 'Pick one you can draw',
@@ -499,15 +503,15 @@ addStrings({
     dr_drawerPts: '{name} +{n}',
     dr_youGot: 'You got it',
     dr_letters: '{n} letters',
-    dr_got: 'got it!',
-    dr_close: 'So close!',
+    dr_got: 'got it',
+    dr_close: 'Almost',
     dr_guessPh: 'Type your guess…',
     dr_chatPh: 'Chat with others who got it…',
     dr_send: 'Send',
     dr_shout: 'In the room, shout your guess. The drawer taps you.',
     dr_tapHint: 'Tap players in the room who shouted it right (in order)',
     dr_giveup: 'Give up',
-    dr_win: '{name} is tonight’s best guesser!',
+    dr_win: '{name} could read anything',
     dr_rules: `<h3>How to play</h3><p>The drawer picks one of 3 words and draws it. <b>No writing letters!</b> Everyone else types guesses. Guess sooner for more points; the drawer scores for every correct guess.</p>
 <h3>Hints</h3><p>Letters appear after half the time. You get a “so close” nudge when you’re nearly there.</p>
 <h3>In person / mixed</h3><p>In person, show the canvas on a big screen and shout answers. The drawer or host taps who got it. In mixed mode, online players type and the room shouts.</p>

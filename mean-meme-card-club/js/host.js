@@ -1,6 +1,7 @@
 import { createHost } from './net.js';
 import * as R from './rules.js';
 import { loadDataset, buildLibrary, packNames, needsDataset, packLangs, presetPacks, catalogue } from './cards.js';
+const BOT_AV = ['🐍', '🗝', '🦉', '🥃', '🗡', '🦂', '⚓', '🎩', '🦇', '♠', '🐉', '🌹'];
 
 const SAVE_KEY = 'mmcc-host';
 const ROUND_ACTS = new Set(['submit', 'reveal', 'revealAll', 'pick', 'swap', 'focus']);
@@ -47,7 +48,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, avatar: me.avatar, color: me.color });
   if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) p.on = false;
-  for (let i = 0; i < bots; i++) R.addPlayer(s, { id: 'bot' + i + Math.random().toString(36).slice(2, 6), name: 'Bot ' + (i + 1), avatar: '🤖', color: '#5c6370', bot: true });
+  for (let i = 0; i < bots; i++) R.addPlayer(s, { id: 'bot' + i + Math.random().toString(36).slice(2, 6), name: 'Bot ' + (i + 1), avatar: BOT_AV[i % BOT_AV.length], color: '#4a4541', bot: true });
 
   const text = (c) => (c.c < 0 ? c.t : lib.white[c.c]);
   const handOf = (pid) => (s.hands[pid] || []).map((c) => (c < 0 ? { c, blank: true } : { c, t: lib.white[c] }));
@@ -196,7 +197,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
         break;
       }
       case 'bot':
-        R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + (s.players.filter((p) => p.bot && !p.rando).length + 1), avatar: '🤖', color: '#5c6370', bot: true });
+        R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + (s.players.filter((p) => p.bot && !p.rando).length + 1), avatar: BOT_AV[s.players.length % BOT_AV.length], color: '#4a4541', bot: true });
         break;
       case 'next':
         if (s.phase === 'result') R.startRound(s);
@@ -272,7 +273,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: String(m.avatar || '😈').slice(0, 8), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ff4d8d' });
+        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: String(m.avatar || '💀').slice(0, 8), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ff4d8d' });
         if (s.phase === 'wait') R.startRound(s);
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);

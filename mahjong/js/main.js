@@ -17,14 +17,14 @@ import { app, $, $$, esc, setHtml, P, isHost, rawName, nm, av, hooks, voiceAllow
 import { mountSprite, tile } from './tiles.js';
 import { renderRail } from './rail.js';
 import { renderGame, renderResults, timerTick, bindRack, claimClick, boardSheetHtml } from './view.js';
+import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
 import { word, move, burst, setMood, setHeat } from './moves.js';
 import { sfx, buzz, unlockAudio } from './fx.js';
 import { initPwa, keepAwake } from './pwa.js';
 
-const EMOJI = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐨', '🐵', '🦉', '🐳'];
-const COLORS = ['#2e86de', '#14b5d6', '#ff5c8a', '#ffd166', '#06d6a0', '#ff8c42', '#8e6cff', '#ef476f'];
-const NAMES_ZH = ['阿明', '小美', '阿强', '靓仔', '肥仔', '小龙', '阿花', '大头', '咸鱼', '奶茶', '榴莲', '拉茶', '阿杰', '小乐'];
-const NAMES_EN = ['Ah Ming', 'Mei Mei', 'Jason', 'Leng Zai', 'Durian', 'Teh Tarik', 'Kopi', 'Ah Boy', 'Milo', 'Roti', 'Cendol', 'Satay'];
+const COLORS = ['#8e1f23', '#1b4a82', '#17694c', '#8a5f16', '#5b2a6e', '#0d5f62', '#96400d', '#4a4f58'];
+const NAMES_ZH = ['阿明', '老陈', '阿强', '九叔', '龙哥', '小龙', '红姐', '大头', '老鬼', '白板', '红中', '阿杰', '师爷', '十三'];
+const NAMES_EN = ['Ah Ming', 'Victor', 'Jason', 'Marlowe', 'Ruby', 'Lucky', 'Sterling', 'Vesper', 'Dutch', 'Silva', 'Ace', 'Quinn'];
 const PRESETS = [
   { id: 'my', icon: () => tile(34) + tile(42), patch: { mode: 'classic', rs: 'my4', minFan: 3, cap: 10 } },
   { id: 'hk', icon: () => tile(31) + tile(33), patch: { mode: 'classic', rs: 'hk', minFan: 3, cap: 10 } },
@@ -49,7 +49,7 @@ function loadMe() {
   const saved = store('l', 'mj-me') || {};
   let key = store('s', 'mj-key');
   if (!key) { key = rid(); store('s', 'mj-key', key); }
-  return { key, name: saved.name || '', emoji: saved.emoji || EMOJI[Math.floor(Math.random() * EMOJI.length)], color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
+  return { key, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
 }
 app.me = loadMe();
 app.prefs = { win: false, pass: false, hint: true, ...(store('l', 'mj-prefs') || {}) };
@@ -126,9 +126,9 @@ function renderHome() {
   if (!app.me.name) { app.me.name = randName(); saveMe(true); }
   $('#nameIn').value = app.me.name;
   const ma = $('#meAv');
-  ma.textContent = app.me.emoji;
+  ma.innerHTML = avSvg(app.me.emoji);
   ma.style.setProperty('--c', app.me.color);
-  setHtml($('#avPick'), `<div class="sh-label">${esc(t('pickToken'))}</div><div class="pick-row">${EMOJI.map((e) => `<button type="button" data-emoji="${e}" class="${e === app.me.emoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="sh-label">${esc(t('pickColor'))}</div><div class="pick-row colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`);
+  setHtml($('#avPick'), `<div class="sh-label">${esc(t('pickToken'))}</div><div class="pick-row">${AVATARS.map((e, i) => `<button type="button" data-emoji="${e}" class="${e === app.me.emoji ? 'on' : ''}" aria-label="${esc(t('avatar'))} ${i + 1}">${avSvg(e)}</button>`).join('')}</div><div class="sh-label">${esc(t('pickColor'))}</div><div class="pick-row colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="--c:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`);
   const code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code && !$('#codeIn').value) $('#codeIn').value = code;
   const saved = savedHost();
@@ -449,7 +449,7 @@ function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
   const card = modal(`<h2>${ic('share')} ${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div id="invQr" class="qr"></div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><p class="sh-fine">${ic('expand')} ${esc(t('tvHint'))} <button class="sh-link" data-m="copytv">${esc(t('copyTv'))}</button></p><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
-  try { card.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#ffffff' }); } catch { /* qr failed */ }
+  try { card.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#f6efdf' }); } catch { /* qr failed */ }
 }
 
 function seg(key, opts, cur, ro) {

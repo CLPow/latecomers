@@ -236,7 +236,7 @@ export function qrMatrix(text) {
   return build(text);
 }
 
-export function qrSvg(text, { margin = 2, dark = '#2b2a4c', light = '#fff' } = {}) {
+export function qrSvg(text, { margin = 2, dark = '#120b07', light = '#f3e8d3' } = {}) {
   const m = build(text);
   const n = m.length;
   const s = n + margin * 2;

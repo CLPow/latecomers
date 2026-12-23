@@ -15,7 +15,7 @@ import './strings.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { CARDS, PACKS, HOUSE, PLAYABLE, TARGETED } from './packs.js';
-import { catSvg, figSvg, cardArt, BACK, FURS, ACCS } from './avatars.js';
+import { catSvg, figSvg, cardArt, BACK, STARE, FURS, ACCS } from './avatars.js';
 import * as F from './fx.js';
 import { setMood, setDanger, kickMusic, duck, duckHard } from './music.js';
 import { initPwa, keepAwake } from './pwa.js';
@@ -23,18 +23,20 @@ import * as V from './voice.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 
 const { sfx } = F;
-const COLORS = ['#ff4f7b', '#3f8cff', '#ffcf3f', '#2ecf8f', '#ff9340', '#8a63ff', '#f43f5e', '#36d6c3', '#c98a52', '#7a86b8'];
+const COLORS = ['#a8323a', '#2f5f96', '#b98b2e', '#2f7d58', '#b5602a', '#6a4a94', '#7c2036', '#2f7f7a', '#80573a', '#5b6472'];
+const OLD_COLORS = ['#ff4f7b', '#3f8cff', '#ffcf3f', '#2ecf8f', '#ff9340', '#8a63ff', '#f43f5e', '#36d6c3', '#c98a52', '#7a86b8'];
 const ORDER = ['coolant', 'hiss', 'nap', 'overload', 'target', 'peek', 'recal', 'scramble', 'bribe', 'reverse', 'bottom', 'contain', 'cat1', 'cat2', 'cat3', 'cat4', 'cat5', 'meltdown'];
 const FN = { meltdown: 'boom', critical: 'crit', coolant: 'cool', hiss: 'hiss', overload: 'zap', target: 'zap', bribe: 'gold', peek: 'scan', recal: 'scan', scramble: 'mix', reverse: 'mix', nap: 'skip', bottom: 'skip', contain: 'skip' };
-const FCOL = { boom: '#ff4b2e', crit: '#b63bff', cool: '#35b6ff', hiss: '#ff4777', zap: '#ff8420', gold: '#ffbe1f', scan: '#9168ff', mix: '#14bfa6', skip: '#4f86ff', cat: '#ffb84d' };
+const FCOL = { boom: '#e0402c', crit: '#a06ad8', cool: '#7cc4d8', hiss: '#e0604a', zap: '#e8943c', gold: '#d8b25a', scan: '#9db8d8', mix: '#6fb8a0', skip: '#8fa7b8', cat: '#8fcf5c' };
 const BADGE = { boom: 'warn', crit: 'skull', cool: 'shield', hiss: 'x', zap: 'bolt', gold: 'gift', scan: 'eye', mix: 'swap', skip: 'skip', cat: 'heart' };
 const CLAW = '<svg class="claw" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 8q26 46 14 102Q22 62 30 8z"/><path d="M60 4q26 50 12 110Q50 62 60 4z"/><path d="M90 10q22 42 10 94Q80 60 90 10z"/></svg>';
-const REACTOR = `<svg viewBox="0 0 200 204" aria-hidden="true"><defs><linearGradient id="rcV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#e2daf8"/></linearGradient><linearGradient id="rcY" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe68a"/><stop offset="1" stop-color="#ffb21f"/></linearGradient><radialGradient id="rcH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff"/><stop offset=".45" style="stop-color:var(--heat)"/><stop offset="1" stop-color="#1c1440"/></radialGradient></defs>
-<ellipse cx="100" cy="134" rx="97" ry="68" fill="#a596d8"/><path d="M3 110v24h194v-24z" fill="#a596d8"/><ellipse cx="100" cy="110" rx="97" ry="72" fill="url(#rcV)"/>
-<g><rect x="8" y="42" width="26" height="70" rx="13" fill="#fff"/><rect x="13" y="58" width="16" height="48" rx="8" style="fill:var(--heat)"/><rect x="16" y="62" width="4" height="26" rx="2" fill="#fff" opacity=".7"/><rect x="166" y="42" width="26" height="70" rx="13" fill="#fff"/><rect x="171" y="58" width="16" height="48" rx="8" style="fill:var(--heat)"/><rect x="174" y="62" width="4" height="26" rx="2" fill="#fff" opacity=".7"/></g>
-<ellipse cx="100" cy="117" rx="76" ry="54" fill="#d98a00"/><ellipse cx="100" cy="109" rx="76" ry="54" fill="url(#rcY)"/><g fill="#fff">${[[38, 93], [66, 71], [134, 71], [162, 93], [38, 127], [66, 149], [134, 149], [162, 127]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="4.6"/>`).join('')}</g>
-<ellipse cx="100" cy="109" rx="56" ry="38" fill="#1c1440"/><ellipse cx="100" cy="113" rx="50" ry="33" fill="url(#rcH)"/></svg>`;
-const GAUGE = `<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M4 84V62a56 56 0 0 1 112 0v22a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#b9abe2"/><path d="M4 76V60a56 56 0 0 1 112 0v16a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#fff"/><g fill="none" stroke-width="15" pathLength="100">${['#2ecf8f', '#a4e03a', '#ffcf3f', '#ff8a2b', '#ff3b2e'].map((c, i) => { const p = (a) => { const r = ((180 + a) * Math.PI) / 180; return `${(60 + 42 * Math.cos(r)).toFixed(1)} ${(66 + 42 * Math.sin(r)).toFixed(1)}`; }; return `<path d="M${p(i * 36 + 1.5)}A42 42 0 0 1 ${p(i * 36 + 34.5)}" stroke="${c}"/>`; }).join('')}</g><g class="ndl"><path d="M56 66L60 24l4 42z" fill="#2a1d68" stroke="#2a1d68" stroke-width="3" stroke-linejoin="round"/></g><circle cx="60" cy="66" r="9" fill="#2a1d68"/><circle cx="57" cy="63" r="3" fill="#fff" opacity=".7"/></svg>`;
+const REACTOR = `<svg viewBox="0 0 200 204" aria-hidden="true"><defs><linearGradient id="rcV" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#4a534b"/><stop offset=".4" stop-color="#20261f"/><stop offset="1" stop-color="#0a0d0a"/></linearGradient><linearGradient id="rcS" x1="0" x2="1"><stop offset="0" stop-color="#0a0d0a"/><stop offset=".3" stop-color="#2f372f"/><stop offset="1" stop-color="#050705"/></linearGradient><pattern id="rcZ" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(32)"><path d="M0 0h9v18H0z" fill="#c9962e"/><path d="M9 0h9v18H9z" fill="#0b0c09"/></pattern><radialGradient id="rcH"><stop offset="0" style="stop-color:color-mix(in srgb,var(--heat) 45%,#fff)"/><stop offset=".4" style="stop-color:var(--heat)"/><stop offset="1" stop-color="#050705"/></radialGradient></defs>
+<path d="M3 112v24a97 66 0 0 0 194 0v-24z" fill="url(#rcS)" stroke="#5b665b"/><path d="M4 124a96 66 0 0 0 192 0v11a96 66 0 0 1-192 0z" fill="url(#rcZ)" opacity=".8"/>
+<ellipse cx="100" cy="110" rx="97" ry="70" fill="url(#rcV)" stroke="#6b776a" stroke-width="1.2"/><ellipse cx="100" cy="110" rx="90" ry="64" fill="none" stroke="#0a0d0a" stroke-width="1.5"/>
+<g>${[12, 164].map((x) => `<rect x="${x}" y="40" width="24" height="70" rx="4" fill="#10140f" stroke="#6b776a"/><rect x="${x + 6}" y="50" width="12" height="50" rx="2" style="fill:var(--heat)"/><path d="M${x + 9} 54v42" stroke="#fff" stroke-width="2" opacity=".55"/><path d="M${x} 47h24M${x} 103h24" stroke="#6b776a"/>`).join('')}</g>
+<ellipse cx="100" cy="112" rx="73" ry="51" fill="#0b0e0b" stroke="#6b776a"/><ellipse cx="100" cy="110" rx="68" ry="47" fill="none" style="stroke:var(--heat)" stroke-width="1.6" stroke-dasharray="14 7"/><g fill="#7f8c7e">${[[33, 82], [62, 61], [138, 61], [167, 82], [33, 140], [62, 160], [138, 160], [167, 140]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="4" ry="3"/>`).join('')}</g>
+<ellipse cx="100" cy="110" rx="56" ry="38" fill="#030403"/><ellipse cx="100" cy="114" rx="50" ry="32" fill="url(#rcH)"/></svg>`;
+const GAUGE = `<svg viewBox="0 0 120 92" aria-hidden="true"><path d="M3 88V60a57 57 0 0 1 114 0v28z" fill="#0d100d" stroke="#6b776a" stroke-width="1.4"/><path d="M8 84V60a52 52 0 0 1 104 0v24z" fill="none" stroke="#6b776a" stroke-width=".7" opacity=".6"/><g fill="none" stroke-width="7">${['#6fae48', '#a9b547', '#e0b040', '#e0782c', '#d8362a'].map((c, i) => { const p = (a, r0) => { const r = ((180 + a) * Math.PI) / 180; return `${(60 + r0 * Math.cos(r)).toFixed(1)} ${(66 + r0 * Math.sin(r)).toFixed(1)}`; }; return `<path d="M${p(i * 36 + 1.5, 43)}A43 43 0 0 1 ${p(i * 36 + 34.5, 43)}" stroke="${c}"/><path d="M${p(i * 36 + 18, 36)}L${p(i * 36 + 18, 31)}" stroke="#9aa69a" stroke-width="1.2"/>`; }).join('')}</g><g class="ndl"><path d="M57.500 66L60 25l2.500 41z" fill="#f2ead2"/></g><circle cx="60" cy="66" r="6" fill="#2a312a" stroke="#9aa69a"/></svg>`;
 const params = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
@@ -61,7 +63,7 @@ function loadMe() {
     key,
     name: saved.name || '',
     avatar: saved.avatar || `${Math.floor(Math.random() * FURS.length)}-${Math.floor(Math.random() * ACCS.length)}`,
-    color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: COLORS.includes(saved.color) ? saved.color : COLORS[OLD_COLORS.indexOf(saved.color)] || COLORS[Math.floor(Math.random() * COLORS.length)],
   };
 }
 
@@ -213,7 +215,7 @@ function renderBuilder() {
   const rows = {
     fur: () => FURS.map((c, i) => sw(`data-fur="${i}"`, i === f, c[0], c[1], `${t('tab_fur')} ${i + 1}`)),
     gear: () => ACCS.map((_, i) => `<button type="button" data-acc="${i}" class="gr ${i === a ? 'on' : ''}">${catSvg(`${f}-${i}`)}<span>${esc(t('acc_' + i))}</span></button>`),
-    colour: () => COLORS.map((c, i) => sw(`data-col="${c}"`, c === app.me.color, c, `color-mix(in srgb, ${c} 75%, #1c1440)`, `${t('tab_colour')} ${i + 1}`)),
+    colour: () => COLORS.map((c, i) => sw(`data-col="${c}"`, c === app.me.color, c, `color-mix(in srgb, ${c} 45%, #050706)`, `${t('tab_colour')} ${i + 1}`)),
   };
   box.innerHTML = `<div class="build-show">${meFig()}</div>
     <div class="sh-seg">${Object.keys(rows).map((k) => `<button type="button" data-btab="${k}" class="${tab === k ? 'on' : ''}">${esc(t('tab_' + k))}</button>`).join('')}</div>
@@ -608,32 +610,30 @@ async function riffle() {
     }));
   } else await wait(120);
   J.move($('#deck'), 'thud');
-  J.burst(coreC(), { n: 16, colors: [FCOL.mix, '#ffffff', '#ffcf3f'], speed: 8 });
+  J.burst(coreC(), { n: 16, colors: [FCOL.mix, '#d9e6cf', '#e8b04a'], speed: 8 });
 }
 
 function cast(k, at) {
   const c = FCOL[fnOf(k)];
-  J.burst(at, { n: 18, colors: [c, '#ffffff', '#ffcf3f'], speed: 9 });
+  J.burst(at, { n: 18, colors: [c, '#d9e6cf', '#e8b04a'], speed: 9 });
   J.wave(at, { color: c, size: 150 });
   J.shake(0.18);
 }
 
-function launch(pid) {
+async function launch(pid) {
   const p = P(pid);
   const box = seatBox(pid);
   if (!p || !box) return;
   const fig = box.querySelector('.ava');
   if (!fig) return;
   const r = rectOf(fig);
-  const side = r.x < innerWidth / 2 ? -1 : 1;
-  sfx.launch();
-  J.smoke(r, { n: 16, color: '#5a4b8c', size: 44 });
-  J.burst(r, { n: 20, colors: ['#ff8420', '#ffcf3f', '#ffffff'], kinds: ['star', 'ball'] });
-  const w = Math.max(70, r.w * 1.5);
-  J.fly(`<div style="width:${w}px">${figSvg(p.avatar, 'scared')}</div>`, r, { x: r.x + side * innerWidth * 0.42, y: -170 }, { dur: 1050, spin: side * 900, arc: 60, from: 0.7, scale: 1.7, trail: '#ff8420' });
+  sfx.out();
+  J.smoke(r, { n: 12, color: '#232a24', size: 44, speed: 3 });
+  J.burst(r, { n: 14, colors: ['#e8502e', '#e8943c'], kinds: ['ember'], speed: 5 });
+  const ey = fig.querySelector('.ey');
+  if (ey && !F.calm()) await ey.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.5)', offset: 0.35 }, { transform: 'scaleY(.72)', offset: 0.5 }, { transform: 'scaleY(.04)' }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).finished;
   app.limbo.delete(pid);
   renderSeats();
-  J.move(box, 'hit');
 }
 
 const hero = { res: null, skip: false };
@@ -656,14 +656,14 @@ async function animate(e, fast) {
   logEv(e);
   switch (e.k) {
     case 'deal': {
-      J.slam(t('tc_deal'), { sub: t('tc_dealSub', { n: e.cnt, deck: e.deck }), art: logo('meowltdown'), color: '#f2541b', ms: 1150 });
+      J.slam(t('tc_deal'), { sub: t('tc_dealSub', { n: e.cnt, deck: e.deck }), art: logo('meowltdown'), color: '#8fcf5c', ms: 1150 });
       sfx.rumble(0.8);
       sfx.deal();
       const ids = app.pub.order.slice(0, 40);
       const laps = ids.length <= 6 ? 3 : ids.length <= 14 ? 2 : 1;
       const gap = Math.min(0.06, 0.9 / (ids.length * laps));
       const from = coreC();
-      J.wave(from, { color: '#3df0a0', size: 260, width: 26 });
+      J.wave(from, { color: '#8fcf5c', size: 260, width: 26 });
       J.move($('#deck'), 'thud', { ms: 520 });
       for (let l = 0; l < laps; l++) {
         ids.forEach((pid, i) => {
@@ -688,7 +688,7 @@ async function animate(e, fast) {
       const c = pendingC();
       J.move($('#pendingSlot'), 'thud', { ms: 320 });
       cast(e.kinds[0], c);
-      if (n > 1) J.word({ x: c.x, y: c.y - w }, t('cw_' + e.type), { color: '#ff8420', size: 36 });
+      if (n > 1) J.word({ x: c.x, y: c.y - w }, t('cw_' + e.type), { color: '#e8943c', size: 36 });
       if (e.target) {
         const ts = seatBox(e.target);
         if (ts) {
@@ -710,9 +710,9 @@ async function animate(e, fast) {
       await flyCard('hiss', rectOf(seatEl(by)), c, { dur: 0.26 * sp, flip: by !== app.me.key, scale0: 0.6, scale1: 1.15, arc: 40, spin: -12, trail: FCOL.hiss });
       sfx.stamp();
       J.shake(0.55);
-      J.wave(c, { color: '#ff3f6e', size: 220, width: 22 });
-      J.sparks(c, { n: 24, color: '#ff8fae', speed: 17 });
-      J.burst(c, { n: 20, colors: ['#ff3f6e', '#ffffff'], kinds: ['shard', 'ball'], speed: 11 });
+      J.wave(c, { color: '#e0483c', size: 220, width: 22 });
+      J.sparks(c, { n: 24, color: '#f08a7a', speed: 17 });
+      J.burst(c, { n: 20, colors: ['#e0483c', '#d9e6cf'], kinds: ['shard', 'ember'], speed: 11 });
       slot.querySelectorAll('.stamp, .claw').forEach((s) => s.remove());
       slot.querySelectorAll('.card').forEach((x) => { x.classList.toggle('no', e.cancel); J.move(x, 'hit'); });
       if (e.cancel) slot.insertAdjacentHTML('beforeend', CLAW);
@@ -728,7 +728,7 @@ async function animate(e, fast) {
       if (cards.length && !F.calm()) {
         await Promise.all(cards.map((x, i) => x.animate([{ translate: '0 0', rotate: '0deg', scale: 1, opacity: 1 }, { translate: `${(i % 2 ? 1 : -1) * 34}px -34px`, rotate: `${(i % 2 ? 1 : -1) * 16}deg`, offset: 0.3, opacity: 1 }, { translate: `${(i % 2 ? 1 : -1) * 90}px 210px`, rotate: `${(i % 2 ? 1 : -1) * 90}deg`, scale: 0.4, opacity: 0 }], { duration: 420 * sp, easing: 'ease-in', fill: 'forwards' }).finished));
       }
-      J.smoke(c, { n: 10, color: '#b9abe2' });
+      J.smoke(c, { n: 10, color: '#4a544b' });
       clearPending();
       break;
     }
@@ -736,8 +736,8 @@ async function animate(e, fast) {
       await toDiscard();
       sfx.nap();
       J.move(seatBox(by), 'wobble', { ms: 700 });
-      seatWord(by, 'Zzz', '#4f86ff');
-      J.smoke(seatC(by), { n: 5, color: '#a9c6ff', size: 26 });
+      seatWord(by, t('w_nap'), '#8fa7b8');
+      J.smoke(seatC(by), { n: 5, color: '#5d6b72', size: 26 });
       await wait(260 * sp);
       break;
     case 'overload': {
@@ -747,8 +747,8 @@ async function animate(e, fast) {
       J.shake(0.4);
       const ts = seatBox(e.to);
       J.move(ts, 'hit');
-      J.glow(ts?.querySelector('.plate'), { color: '#ffcf3f' });
-      seatWord(e.to, `×${e.cnt}`, '#ff8420');
+      J.glow(ts?.querySelector('.plate'), { color: '#e8b04a' });
+      seatWord(e.to, `×${e.cnt}`, '#e8943c');
       if (e.to === app.me.key) F.buzz([40, 40, 80]);
       await wait(340 * sp);
       break;
@@ -759,7 +759,7 @@ async function animate(e, fast) {
       $('#arena').classList.toggle('rev', e.dir < 0);
       const c = coreC();
       J.wave(c, { color: FCOL.mix, size: 300, width: 22 });
-      J.wave(c, { color: '#ffffff', size: 210, delay: 120 });
+      J.wave(c, { color: '#d9e6cf', size: 210, delay: 120 });
       J.move($('#deck'), 'spin', { ms: 520 });
       await wait(320 * sp);
       break;
@@ -767,14 +767,14 @@ async function animate(e, fast) {
     case 'peek':
       await toDiscard();
       sfx.peek();
-      J.glow($('#deck'), { color: '#9168ff' });
-      J.fly(`<div class="tok">${ic('eye')}</div>`, coreC(), seatC(by), { dur: 460, trail: '#b59bff', onLand: () => { J.move(seatBox(by), 'pop'); J.burst(seatC(by), { n: 10, colors: ['#9168ff', '#ffffff'], kinds: ['star'], speed: 6 }); } });
+      J.glow($('#deck'), { color: '#9db8d8' });
+      J.fly(`<div class="tok">${ic('eye')}</div>`, coreC(), seatC(by), { dur: 460, trail: '#9db8d8', onLand: () => { J.move(seatBox(by), 'pop'); J.burst(seatC(by), { n: 10, colors: ['#9db8d8', '#d9e6cf'], kinds: ['star'], speed: 6 }); } });
       await wait(240 * sp);
       break;
     case 'alter':
       sfx.shuffle();
       J.move($('#deck'), 'wobble');
-      J.burst(coreC(), { n: 12, colors: ['#9168ff', '#ffffff'], speed: 7 });
+      J.burst(coreC(), { n: 12, colors: ['#9db8d8', '#d9e6cf'], speed: 7 });
       await wait(220 * sp);
       break;
     case 'scramble':
@@ -788,15 +788,15 @@ async function animate(e, fast) {
       if (e.ok) {
         sfx.steal();
         J.move(seatBox(e.from), 'hit');
-        J.sparks(a, { n: 12, color: '#ff8fae', dir: Math.atan2(b.y - a.y, b.x - a.x), cone: 1.2 });
-        await flyCard(e.card || null, a, b, { dur: 0.46 * sp, spin: 360, scale0: 0.5, scale1: 0.6, arc: 110, trail: '#ff4777' });
+        J.sparks(a, { n: 12, color: '#f08a7a', dir: Math.atan2(b.y - a.y, b.x - a.x), cone: 1.2 });
+        await flyCard(e.card || null, a, b, { dur: 0.46 * sp, spin: 360, scale0: 0.5, scale1: 0.6, arc: 110, trail: '#e0483c' });
         sfx.catch();
-        J.burst(b, { n: 14, colors: ['#ff4777', '#ffcf3f', '#ffffff'], kinds: ['star', 'ball'], speed: 8 });
+        J.burst(b, { n: 14, colors: ['#e0483c', '#e8b04a', '#d9e6cf'], kinds: ['star', 'ember'], speed: 8 });
         J.move(seatBox(e.to), 'pop');
       } else {
         sfx.fizzle();
         J.move(seatBox(e.from), 'wobble');
-        J.word(a, t('nothing'), { color: '#8a63ff', size: 30 });
+        J.word(a, t('nothing'), { color: '#9aa39a', size: 30 });
       }
       break;
     }
@@ -804,10 +804,10 @@ async function animate(e, fast) {
       clearPending();
       sfx.steal();
       const b = rectOf(seatEl(by));
-      J.glow($('#discardPile'), { color: '#3df0a0' });
-      await flyCard(e.card, rectOf($('#discardPile')), b, { dur: 0.46 * sp, scale0: 0.6, scale1: 0.8, arc: 110, trail: '#3df0a0' });
+      J.glow($('#discardPile'), { color: '#8fcf5c' });
+      await flyCard(e.card, rectOf($('#discardPile')), b, { dur: 0.46 * sp, scale0: 0.6, scale1: 0.8, arc: 110, trail: '#8fcf5c' });
       sfx.catch();
-      J.burst(b, { n: 14, colors: ['#3df0a0', '#ffffff'], kinds: ['star'], speed: 8 });
+      J.burst(b, { n: 14, colors: ['#8fcf5c', '#d9e6cf'], kinds: ['star'], speed: 8 });
       break;
     }
     case 'draw': {
@@ -817,11 +817,11 @@ async function animate(e, fast) {
       await suspense(d, fast);
       sfx.draw();
       const from = e.bottom ? { x: coreC().x, y: coreC().y + 40 } : coreC();
-      J.wave(from, { color: '#3df0a0', size: 90, width: 9 });
+      J.wave(from, { color: '#8fcf5c', size: 90, width: 9 });
       await flyCard(null, from, rectOf(seatEl(by)), { dur: 0.36 * sp, scale0: 0.5, scale1: mine ? 0.95 : 0.42, arc: 60 });
       sfx.catch();
       if (!mine) J.move(seatBox(by), 'pop', { ms: 300 });
-      if (d >= 0.3) J.burst(rectOf(seatEl(by)), { n: 14, colors: ['#3df0a0', '#ffffff'], speed: 7 });
+      if (d >= 0.3) J.burst(rectOf(seatEl(by)), { n: 14, colors: ['#8fcf5c', '#d9e6cf'], speed: 7 });
       break;
     }
     case 'meltdown': await meltdownSeq(e, sp); break;
@@ -858,8 +858,8 @@ async function animate(e, fast) {
     case 'sudden':
       sfx.klaxon();
       J.shake(0.7);
-      J.flash('#ff4b2e', 0.35);
-      J.slam(t('tc_sudden'), { sub: t('tc_suddenSub'), art: ic('hourglass'), color: '#ff3b2e', ms: 1200 });
+      J.flash('#b3261a', 0.35);
+      J.slam(t('tc_sudden'), { sub: t('tc_suddenSub'), art: ic('hourglass'), color: '#e0402c', ms: 1200 });
       await wait(900);
       break;
     case 'empty':
@@ -871,7 +871,7 @@ async function animate(e, fast) {
       sfx.leave();
       const p = P(by);
       const a = seatC(by);
-      if (p) J.fly(`<div style="width:80px">${figSvg(p.avatar)}</div>`, a, { x: a.x < innerWidth / 2 ? -90 : innerWidth + 90, y: a.y }, { dur: 650, arc: 70 });
+      if (p) J.fly(`<div style="width:80px">${figSvg(p.avatar, 'happy')}</div>`, a, { x: a.x < innerWidth / 2 ? -90 : innerWidth + 90, y: a.y }, { dur: 650, arc: 70 });
       app.limbo.delete(by);
       renderSeats();
       break;
@@ -886,13 +886,13 @@ async function animate(e, fast) {
 
 async function suspense(d, fast) {
   if (d < 0.2 || fast || F.calm()) return;
+  sfx.heart(d);
   const deck = $('#deck');
   const c = coreC();
   sfx.rumble(d);
-  if (d >= 0.35) sfx.riser();
   J.shake(0.3 + d * 0.6, deck);
-  J.smoke({ x: c.x, y: c.y - 20 }, { n: 4 + d * 10, color: d > 0.5 ? '#ffb199' : '#c5ffe6', size: 26 });
-  if (d >= 0.5) { J.shake(0.25); J.sparks(c, { n: 12, color: '#ffb02e' }); }
+  J.smoke({ x: c.x, y: c.y - 20 }, { n: 4 + d * 10, color: d > 0.5 ? '#8a4a34' : '#7f9a6c', size: 26 });
+  if (d >= 0.5) { J.shake(0.25); J.sparks(c, { n: 12, color: '#f0b44c' }); }
   await wait(260 + d * 260);
 }
 
@@ -941,35 +941,34 @@ async function meltdownSeq(e, sp) {
   const holder = $('#bsCard');
   const deck = $('#deck');
   const d = Math.max(0.6, danger());
-  duckHard(1800);
-  sfx.rumble(1);
-  sfx.riser();
+  duckHard(2400);
   J.shake(d, deck);
-  J.shake(0.35);
-  J.smoke(coreC(), { n: 12, color: '#ffb199', size: 34 });
-  await heroWait(300 * sp);
-  const from = coreC();
+  await heroWait(120 * sp);
   holder.innerHTML = '';
   bombTitle('', '');
   $('#bsControls').innerHTML = '';
   $('#bsControls').dataset.key = '';
   $('#bsSkip').textContent = t('tapSkip');
-  bombUi(crit ? 'crit' : 'melt');
-  F.geiger(involved(e.by) ? 12 : 5);
-  await flyCard(null, from, rectOf(holder), { dur: 0.36 * sp, scale0: 0.4, scale1: 1, arc: 20, cls: 'big' });
-  holder.innerHTML = cardHtml(null, { cls: 'big' });
-  await J.move(holder.firstElementChild, 'wobble', { ms: 240 * sp })?.finished;
+  bombUi(`${crit ? 'crit' : 'melt'} hush`);
+  const gaze = $('#bsEyes');
+  if (!gaze.firstElementChild) gaze.innerHTML = STARE;
+  sfx.eyes();
+  if (F.calm()) gaze.style.opacity = 1;
+  else gaze.animate([{ opacity: 0, transform: 'scaleY(.02)' }, { opacity: 0, transform: 'scaleY(.02)', offset: 0.2 }, { opacity: 1, transform: 'scaleY(.06)', offset: 0.3 }, { opacity: 1, transform: 'scaleY(.8)', offset: 0.48 }, { opacity: 1, transform: 'scaleY(.72)', offset: 0.8 }, { opacity: 1, transform: 'scaleY(1.12) scaleX(1.04)' }], { duration: 860 * sp, easing: 'ease-out', fill: 'forwards' });
+  await heroWait(860 * sp);
+  $('#bombStage').classList.remove('hush');
+  if (F.calm()) gaze.style.opacity = 0;
+  else gaze.animate([{ opacity: 1, transform: 'scale(1.04)' }, { opacity: 0, transform: 'scale(2.4)' }], { duration: 260, easing: 'ease-in', fill: 'forwards' });
   holder.innerHTML = cardHtml(crit ? 'critical' : 'meltdown', { cls: 'big' });
-  holder.firstElementChild.animate([{ rotate: 'y 90deg', scale: 1.1 }, { rotate: 'y 0deg', scale: 1.22, offset: 0.5 }, { rotate: 'y 0deg', scale: 1 }], { duration: 340, easing: 'ease-out' });
+  holder.firstElementChild.animate([{ scale: 2.1, opacity: 0 }, { scale: 0.96, opacity: 1, offset: 0.6 }, { scale: 1 }], { duration: 340, easing: 'cubic-bezier(.2,.8,.3,1)' });
   const c = rectOf(holder);
-  const tone = crit ? '#d08bff' : '#ff7a3d';
-  sfx.flip();
+  const tone = crit ? '#a06ad8' : '#e8502e';
   sfx.alarm();
-  J.flash(crit ? '#e6b3ff' : '#ffb199', 0.5);
-  J.wave(c, { color: '#ffffff', size: 320, width: 30 });
-  J.wave(c, { color: tone, size: 240, width: 22, delay: 90 });
-  J.sparks(c, { n: 34, color: '#ffe14a', speed: 19 });
-  J.burst(c, { n: 26, colors: [tone, '#ffcf3f', '#2c2350'], kinds: ['shard', 'cube'], speed: 13 });
+  J.flash(crit ? '#8a5cc0' : '#e0402c', 0.55, 420);
+  J.wave(c, { color: '#ffe0b8', size: 520, width: 20, life: 34 });
+  J.wave(c, { color: tone, size: 360, width: 40, delay: 70 });
+  J.sparks(c, { n: 40, color: '#f0b44c', speed: 21 });
+  J.burst(c, { n: 26, colors: [tone, '#4a1a12', '#1a1d1a'], kinds: ['shard'], speed: 14 });
   J.shake(0.9, $('.bs-in'));
   F.buzz(e.by === app.me.key ? [80, 40, 160] : 20);
   const who = nameOf(e.by);
@@ -995,18 +994,18 @@ async function coolSeq(e, sp) {
   $('#bsControls').innerHTML = '';
   $('#bsControls').dataset.key = '';
   sfx.card();
-  await flyCard('coolant', rectOf(seatEl(e.by)), c, { dur: 0.38 * sp, scale0: 0.6, scale1: 1.5, arc: 120, spin: 360, trail: '#8be4ff' });
+  await flyCard('coolant', rectOf(seatEl(e.by)), c, { dur: 0.38 * sp, scale0: 0.6, scale1: 1.5, arc: 120, spin: 360, trail: '#9fd6e6' });
   holder.classList.remove('dread');
   sfx.freeze();
   F.geiger(0);
   bombUi('cooled');
   holder.querySelector('.card')?.classList.add('frozen');
   J.move(holder.querySelector('.card'), 'thud');
-  J.flash('#dff6ff', 0.55);
-  J.wave(c, { color: '#ffffff', size: 330, width: 34 });
-  J.wave(c, { color: '#35b6ff', size: 230, width: 20, delay: 80 });
-  J.smoke(c, { n: 20, color: '#e4f8ff', size: 70, speed: 7 });
-  J.burst(c, { n: 40, colors: ['#ffffff', '#a8ecff', '#35b6ff'], kinds: ['shard', 'star', 'shard'], speed: 13, size: 13, life: 90, gravity: 0.12 });
+  J.flash('#9fd6e6', 0.55);
+  J.wave(c, { color: '#eaf6fa', size: 330, width: 34 });
+  J.wave(c, { color: '#5fb4cc', size: 230, width: 20, delay: 80 });
+  J.smoke(c, { n: 20, color: '#c4dbe2', size: 70, speed: 7 });
+  J.burst(c, { n: 40, colors: ['#eaf6fa', '#bfe6ef', '#5fb4cc'], kinds: ['shard', 'star', 'shard'], speed: 13, size: 13, life: 90, gravity: 0.12 });
   J.shake(0.5, $('.bs-in'));
   stamp(holder, t('st_neutral'), 'blue big');
   bombTitle(t('bs_cool'), t('bs_coolSub', { name: nameOf(e.by) }));
@@ -1021,10 +1020,10 @@ async function placeSeq(e, sp) {
   holder.innerHTML = '';
   sfx.card();
   hideBomb();
-  await flyCard(e.crit ? 'critical' : null, from, coreC(), { dur: 0.44 * sp, scale0: 1.5, scale1: 0.4, arc: 90, spin: 360, trail: e.crit ? '#b63bff' : '#8be4ff' });
+  await flyCard(e.crit ? 'critical' : null, from, coreC(), { dur: 0.44 * sp, scale0: 1.5, scale1: 0.4, arc: 90, spin: 360, trail: e.crit ? '#a06ad8' : '#9fd6e6' });
   sfx.slot();
   J.move($('#deck'), 'thud');
-  J.wave(coreC(), { color: e.crit ? '#b63bff' : '#8be4ff', size: 150 });
+  J.wave(coreC(), { color: e.crit ? '#a06ad8' : '#9fd6e6', size: 150 });
   J.shake(0.25);
   await wait(100);
 }
@@ -1047,7 +1046,7 @@ async function boomSeq(e, sp) {
   F.geiger(0);
   holder.innerHTML = '';
   sfx.boom(!!e.crit, involved(e.by));
-  J.boom(c, { color: e.crit ? '#b63bff' : '#ff6a2b', power: 1.35 });
+  J.boom(c, { color: e.crit ? '#a06ad8' : '#e8502e', power: 1.35 });
   J.shake(1, $('.bs-in'));
   F.buzz([160, 60, 240]);
   bombTitle(t(e.by === app.me.key ? 'bs_boomYou' : 'bs_boom', { name: nameOf(e.by) }), e.by === app.me.key ? t('bs_boomYouSub') : '');
@@ -1118,7 +1117,7 @@ async function privShow(pv) {
         if (!bad?.isConnected) return;
         sfx.alarm();
         J.move(bad, 'wobble');
-        J.sparks(bad, { n: 18, color: '#ffb02e' });
+        J.sparks(bad, { n: 18, color: '#f0b44c' });
       }, 620);
     }
     return;
@@ -1180,9 +1179,9 @@ function stageModals() {
 }
 
 const PRESETS = [
-  { id: 'quick', icon: 2, patch: { packs: { chaos: false, mega: false, party: true }, house: { timer: true, streak: false, sudden: false, double: false, nohiss: false }, hand: 5, reactSecs: 2, turnSecs: 20 } },
-  { id: 'classic', icon: 0, patch: { packs: { chaos: false, mega: false, party: true }, house: { timer: false, streak: false, sudden: false, double: false, nohiss: false }, hand: 7, reactSecs: 3, turnSecs: 30 } },
-  { id: 'chaos', icon: 1, patch: { packs: { chaos: true, mega: true, party: true }, house: { timer: false, streak: true, sudden: true, double: false, nohiss: false }, hand: 7, reactSecs: 3, turnSecs: 30, suddenMins: 8 } },
+  { id: 'quick', icon: 'bolt', patch: { packs: { chaos: false, mega: false, party: true }, house: { timer: true, streak: false, sudden: false, double: false, nohiss: false }, hand: 5, reactSecs: 2, turnSecs: 20 } },
+  { id: 'classic', icon: 'cards', patch: { packs: { chaos: false, mega: false, party: true }, house: { timer: false, streak: false, sudden: false, double: false, nohiss: false }, hand: 7, reactSecs: 3, turnSecs: 30 } },
+  { id: 'chaos', icon: 'skull', patch: { packs: { chaos: true, mega: true, party: true }, house: { timer: false, streak: true, sudden: true, double: false, nohiss: false }, hand: 7, reactSecs: 3, turnSecs: 30, suddenMins: 8 } },
 ];
 
 function presetNow(st) {
@@ -1215,7 +1214,7 @@ function renderLobby() {
     ['timer', 'clock', st.house.timer, t('h_timer')],
   ];
   setHtml($('#setPanel'), `<div class="sh-head"><h2>${esc(t('pl_tab_setup'))}</h2><button class="pp-btn small ghost" data-action="rules">${ic('question')}${esc(t('howTo'))}</button></div>
-    <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${host ? '' : 'ro'}" data-preset="${pr.id}"><span class="ic"><img src="art/prop${pr.icon}.webp" alt=""></span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + 'd'))}</small></button>`).join('')}<button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('pre_custom'))}</b><small>${esc(t(cur === 'custom' ? 'pre_customOn' : 'pre_customd'))}</small></button></div>
+    <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${host ? '' : 'ro'}" data-preset="${pr.id}"><span class="ic">${ic(pr.icon)}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + 'd'))}</small></button>`).join('')}<button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('pre_custom'))}</b><small>${esc(t(cur === 'custom' ? 'pre_customOn' : 'pre_customd'))}</small></button></div>
     <div class="sh-chips">${chips.map(([k, icon, on, label]) => `<button class="pp-chip ${on ? 'on' : ''} ${host ? '' : 'sh-ro'}" data-chip="${k}">${ic(icon)}${esc(label)}</button>`).join('')}</div>
     <div class="lineup">
       <span class="melt">${ic('bomb')}${esc(t('lu_melt', { n: plan.melt }))}</span>${plan.crit ? `<span class="crit">${ic('skull')}${esc(t('lu_crit'))}</span>` : ''}
@@ -1467,7 +1466,8 @@ function chipSeats(ids, meIdx, W, H, box) {
   const ds = [40, 36, 32, 28, 24].find((d) => fits(d, d, 8, 4)) || 22;
   box.classList.toggle('tiny', tiny);
   box.classList.toggle('dots', dots);
-  const sw = dots ? ds : tiny ? 88 : wide ? 148 : 116;
+  const tcols = Math.ceil(n / Math.max(1, Math.floor((h0 + 4) / 34)));
+  const sw = dots ? ds : tiny ? Math.max(88, Math.min(116, Math.floor((w0 - (tcols - 1) * 6) / tcols))) : wide ? 148 : 116;
   const sh = dots ? ds : tiny ? 30 : 40;
   const gx0 = dots ? 8 : tiny ? 6 : 8;
   box.style.setProperty('--sw', `${sw}px`);
@@ -1552,13 +1552,13 @@ function renderSeats() {
     s.classList.toggle('me', id === app.me.key);
     s.classList.toggle('out', out);
     s.classList.toggle('off', !pl.on && !pl.bot);
-    const mood = p.bomb && p.bomb.pid === id ? 'scared' : p.winner === id ? 'happy' : 'normal';
+    const mood = out ? 'dead' : p.bomb && p.bomb.pid === id ? 'scared' : p.winner === id ? 'happy' : 'normal';
     const sig = `${pl.avatar}|${mood}|${pl.cards}|${pl.name}|${turn ? p.turnsLeft : 0}|${lang}|${small}`;
     if (s._sig !== sig) {
       s._sig = sig;
       s.title = dispName(pl);
       s.innerHTML = `<i class="pad"></i><div class="ava">${small ? catSvg(pl.avatar, mood) : figSvg(pl.avatar, mood)}</div><i class="rip">${ic('skull')}</i>
-        <div class="plate"><span class="nm">${esc(id === app.me.key ? t('you') : dispName(pl))}</span><span class="cc">${pl.cards}</span></div>${turn && p.turnsLeft > 1 ? `<span class="tl">×${p.turnsLeft}</span>` : ''}`;
+        <div class="plate"><span class="nm">${esc(id === app.me.key ? t('you') : small && pl.bot && lang === 'zh' ? dispName(pl).replace('机器人 ', '机') : dispName(pl))}</span><span class="cc">${pl.cards}</span></div>${turn && p.turnsLeft > 1 ? `<span class="tl">×${p.turnsLeft}</span>` : ''}`;
     }
   });
   for (const s of [...box.children]) if (!keep.has(s.dataset.pid)) s.remove();
@@ -1573,8 +1573,7 @@ function renderDiscard() {
   box.innerHTML = p.discard.slice(-3).map((k, i, a) => cardHtml(k).replace('class="card', `style="--r:${(i - a.length + 1) * 9}deg" class="card`)).join('') || `<div class="disc-empty">${esc(t('discard'))}</div>`;
 }
 
-const HEAT = ['#3df0a0', '#b6f03d', '#ffd23f', '#ff8a2b', '#ff3b2e'];
-const GTXT = ['#0f8a57', '#5b7d00', '#a86400', '#c94a00', '#d3221a'];
+const HEAT = ['#8fcf5c', '#b9c24a', '#e8b03a', '#e8782c', '#e0382a'];
 function renderReactor() {
   const p = app.pub;
   const st = $('#deck .rc-stack');
@@ -1592,7 +1591,7 @@ function renderMeter() {
   const m = $('#meter');
   if (!m.firstElementChild) m.innerHTML = `${GAUGE}<b></b><small></small>`;
   m.style.setProperty('--d', d.toFixed(3));
-  m.style.setProperty('--gc', GTXT[tier]);
+  m.style.setProperty('--gc', HEAT[tier]);
   m.querySelector('b').textContent = `${pct}%`;
   m.querySelector('small').textContent = t('odds');
   m.title = t('odds');
@@ -1600,6 +1599,8 @@ function renderMeter() {
   m._tier = tier;
   $('#deck').style.setProperty('--heat', HEAT[tier]);
   $('#deck').classList.toggle('hot', tier >= 3);
+  $('#arena').dataset.tier = tier;
+  $('#table').dataset.tier = tier;
   $('#arena').classList.toggle('hot', tier === 3);
   $('#arena').classList.toggle('crit', tier === 4);
 }
@@ -1701,8 +1702,8 @@ function renderHand() {
   const W = box.clientWidth || innerWidth;
   const cw = cardW();
   const raw = n > 1 ? ((W - 30 - cw) / (n - 1) - cw) / (2 * cw) : 0;
-  const ov = n > 1 ? Math.min(-0.04, Math.max(-0.22, raw)) : 0;
-  const crowded = raw < -0.22;
+  const ov = n > 1 ? Math.min(0.02, Math.max(-0.06, raw)) : 0;
+  const crowded = raw < -0.06;
   const hs = initHScroll(box);
   box.style.setProperty('--ov', ov);
   const sig = cards.map((c) => c.i).join(',') + '|' + crowded + '|' + app.sel.join(',') + '|' + giving + '|' + myTurn() + '|' + (p.stage === 'react') + '|' + getLang() + '|' + W;
@@ -1793,11 +1794,11 @@ function turnFx() {
   if (mine) {
     sfx.turn();
     F.buzz([60, 40, 60]);
-    J.slam(t('turnYou'), { sub: t('turnHint'), art: catSvg(app.me.avatar, 'happy'), color: '#f2541b', ms: 720, rays: false });
-    J.burst(s, { n: 20, colors: ['#ffcf3f', '#ffffff'], kinds: ['star'], speed: 9 });
+    J.slam(t('turnYou'), { sub: t('turnHint'), art: catSvg(app.me.avatar, 'happy'), color: '#8fcf5c', ms: 720, rays: false });
+    J.burst(s, { n: 20, colors: ['#e8b04a', '#d9e6cf'], kinds: ['star'], speed: 9 });
     $$('#hand .card').forEach((c, i) => J.move(c, 'pop', { ms: 300, delay: i * 28 }));
   } else {
-    J.wave(s, { color: '#ffcf3f', size: 90, width: 9 });
+    J.wave(s, { color: '#e8b04a', size: 90, width: 9 });
     if (nextUp() === app.me.key) { F.buzz(50); ui('tap'); }
   }
 }
@@ -1845,9 +1846,9 @@ function showResults() {
   const w = P(p.winner);
   renderTable();
   sfx.win();
-  J.slam(mine ? t('res_you') : t('res_win', { name: dispName(w) }), { art: w ? catSvg(w.avatar, 'happy') : '', color: '#f2541b', ms: 1200 });
+  J.slam(mine ? t('res_you') : t('res_win', { name: dispName(w) }), { art: w ? catSvg(w.avatar) : '', color: '#8fcf5c', ms: 1200 });
   J.win();
-  setTimeout(() => { if (app.pub?.phase === 'over') J.burst($('#results .p1 .fig'), { n: 40, kinds: ['star', 'ring', 'ball'], speed: 14 }); }, 1900);
+  setTimeout(() => { if (app.pub?.phase === 'over') J.burst($('#results .p1 .fig'), { n: 40, colors: ['#e6bd74', '#f0d49a'], kinds: ['leaf', 'ember'], speed: 14 }); }, 1900);
   if (mine) setTimeout(() => { if (app.pub?.phase === 'over') J.fireworks(5); }, 2500);
 }
 
@@ -1855,7 +1856,7 @@ function renderResults() {
   const p = app.pub;
   const ranks = [...p.players].filter((x) => p.order.includes(x.id)).sort((a, b) => (a.place || 99) - (b.place || 99));
   const w = P(p.winner);
-  const podium = `<div class="pp-podium">${[1, 0, 2].map((k) => { const x = ranks[k]; return x ? `<div class="pd p${k + 1}">${k ? '' : `<span class="crown">${ic('crown')}</span>`}${figSvg(x.avatar, k ? 'normal' : 'happy')}<span class="nm">${esc(dispName(x))}</span><div class="blk">${k + 1}</div></div>` : ''; }).join('')}</div>`;
+  const podium = `<div class="pp-podium">${[1, 0, 2].map((k) => { const x = ranks[k]; return x ? `<div class="pd p${k + 1}">${k ? '' : `<span class="crown">${ic('crown')}</span>`}${figSvg(x.avatar, k ? 'dead' : 'normal')}<span class="nm">${esc(dispName(x))}</span><div class="blk">${k + 1}</div></div>` : ''; }).join('')}</div>`;
   const html = `<div class="res-top"><h2 class="res-h">${esc(p.winner === app.me.key ? t('res_you') : t('res_win', { name: dispName(w) }))}</h2><p>${esc(t('res_sub', { n: p.round }))}</p>${podium}
     <div class="sh-actions res-act">${isHost() ? `<button class="pp-btn big primary" data-action="again">${ic('rotate')}${esc(t('again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p>${esc(t('waitHost'))}</p>`}</div></div>
     <div class="pp-card res-list"><h3>${esc(t('res_list'))}</h3>${ranks.map((x) => `<div class="rl-row ${x.id === p.winner ? 'win' : ''}"><b>${x.place || '-'}</b>${avatarHtml(x, x.out ? 'dead' : 'happy', 'mini')}<span class="nm">${esc(dispName(x))}</span><span class="tot">${ic('trophy')}${x.wins}</span></div>`).join('')}</div>`;
@@ -2033,7 +2034,7 @@ function meChanged() {
 
 const hold = (b) => { b.disabled = true; setTimeout(() => { b.disabled = false; }, 1500); };
 
-const RAND = { zh: ['阿喵', '橘子博士', '咪咪', '小黑', '豆腐猫', '肥仔', '福气', '奶茶', '团子'], en: ['Dr. Fluff', 'Mochi', 'Captain Purr', 'Biscuit', 'Nugget', 'Pickles', 'Noodle', 'Tofu'] };
+const RAND = { zh: ['九命', '夜班', '半条命', '灰烬', '哑巴', '值班员', '黑炭', '尾七', '断电'], en: ['Ninth Life', 'Night Shift', 'Half-Life', 'Cinder', 'Soot', 'Warden', 'Static', 'Vesper'] };
 
 document.addEventListener('click', async (e) => {
   kickMusic();

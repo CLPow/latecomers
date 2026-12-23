@@ -4,7 +4,7 @@ import { esc, patch, avatar, pop } from './ui.js';
 
 import { ic, die, RPS_ART as RPS } from './art.js';
 
-export const MINI_ICON = { react: ic('bolt'), taps: ic('hand'), rps: '<span>✊</span>', dice: die(5) };
+export const MINI_ICON = { react: ic('bolt'), taps: ic('hand'), rps: RPS.r, dice: die(5) };
 const st = { key: '', sent: false, green: false, t0: 0, taps: 0, timers: [] };
 
 const clear = () => { st.timers.forEach(clearTimeout); st.timers = []; };
@@ -107,9 +107,9 @@ function revealHtml(c, m) {
   if (m.type === 'rps') {
     const by = { r: [], p: [], s: [] };
     for (const x of L.alive) by[L.sub[x]].push(x);
-    return `<div class="rpsres">${Object.entries(by).filter(([, v]) => v.length).map(([k, v]) => `<div class="${m.alive.includes(v[0]) ? 'lose' : ''}"><span>${RPS[k]}</span>${v.map((x) => esc(c.name(x))).join('、')}</div>`).join('')}</div><div class="hint">${m.alive.length === L.alive.length ? t('mi_again') : t('mi_cont', { n: m.alive.length })}</div>`;
+    return `<div class="rpsres">${Object.entries(by).filter(([, v]) => v.length).map(([k, v]) => `<div class="${m.alive.includes(v[0]) ? 'lose' : ''}"><span>${RPS[k]}</span>${v.map((x) => esc(c.name(x))).join(t('sep'))}</div>`).join('')}</div><div class="hint">${m.alive.length === L.alive.length ? t('mi_again') : t('mi_cont', { n: m.alive.length })}</div>`;
   }
-  return `<div class="hint">${t('mi_tieDice', { names: esc(m.alive.map(c.name).join('、')) })}</div>${rankHtml(c, m, L)}`;
+  return `<div class="hint">${t('mi_tieDice', { names: esc(m.alive.map(c.name).join(t('sep'))) })}</div>${rankHtml(c, m, L)}`;
 }
 
 function rankHtml(c, m, L) {
@@ -184,34 +184,34 @@ export function miniSeat(m, id) {
 
 addStrings({
   zh: {
-    mi_react: '反应王',
-    mi_taps: '手速王',
+    mi_react: '反应',
+    mi_taps: '手速',
     mi_rps: '石头剪刀布',
-    mi_dice: '摇骰子',
-    mi_how_react: '等屏幕变绿就马上点！最慢的、或者偷跑的人输。',
-    mi_how_taps: '倒数后 5 秒内疯狂点，点最少的人输。',
+    mi_dice: '骰子',
+    mi_how_react: '变绿才点。最慢的、偷跑的，输。',
+    mi_how_taps: '倒数后狂点 5 秒，点最少的输。',
     mi_how_rps: '大家一起出拳，每轮输的人继续，直到剩下最后一个。',
     mi_how_dice: '摇两颗骰子，点数最小的人输，平手再摇。',
-    mi_loserDoes: '输的人要接受真心话或大冒险',
+    mi_loserDoes: '输的人要还债：真心话或大冒险',
     mi_round: '第 {n} 轮',
     mi_wait: '等绿灯…',
     mi_tapNow: '点！',
-    mi_foul: '偷跑了！',
+    mi_foul: '偷跑',
     mi_foulShort: '偷跑',
     mi_ready: '准备…',
-    mi_tapTap: '点点点！',
-    mi_safe: '你安全了，看其他人',
+    mi_tapTap: '快',
+    mi_safe: '这次不是你',
     mi_throw: '出拳！',
     mi_thrown: '已出拳，等其他人…',
     mi_rps_r: '石头',
     mi_rps_p: '布',
     mi_rps_s: '剪刀',
     mi_roll: '摇！',
-    mi_again: '平手，再来一次！',
+    mi_again: '平手，再来',
     mi_cont: '输的 {n} 人继续',
     mi_tieDice: '最小点数平手：{names} 再摇一次',
-    mi_tLoser: '{name} 输了！',
-    mi_loserIs: '{name} 输了！',
+    mi_tLoser: '{name} 输了',
+    mi_loserIs: '{name} 输了',
     mi_punish: '真心话还是大冒险？',
     td_picker: '谁来接受挑战',
     td_pickMini: '小游戏决定',
@@ -223,34 +223,34 @@ addStrings({
     td_sourceSub: '现场出题：大家用语音或当面商量，不限时',
   },
   en: {
-    mi_react: 'Reaction King',
-    mi_taps: 'Tap Frenzy',
+    mi_react: 'Reflex',
+    mi_taps: 'Fast Hands',
     mi_rps: 'Rock Paper Scissors',
-    mi_dice: 'Dice Roll',
-    mi_how_react: 'Tap the moment the screen turns green! Slowest, or anyone who jumps early, loses.',
-    mi_how_taps: 'After the countdown, tap like crazy for 5 seconds. Fewest taps loses.',
+    mi_dice: 'Dice',
+    mi_how_react: 'Tap when it turns green. Slowest loses. So does anyone early.',
+    mi_how_taps: 'Five seconds. Fewest taps loses.',
     mi_how_rps: 'Everyone throws at once. Each round’s losers play on until one is left.',
     mi_how_dice: 'Roll two dice. Lowest total loses; ties roll again.',
-    mi_loserDoes: 'The loser takes a truth or dare',
+    mi_loserDoes: 'The loser pays: truth or dare',
     mi_round: 'Round {n}',
     mi_wait: 'Wait for green…',
-    mi_tapNow: 'TAP!',
-    mi_foul: 'Too early!',
+    mi_tapNow: 'NOW',
+    mi_foul: 'Too early',
     mi_foulShort: 'Jumped',
     mi_ready: 'Get ready…',
-    mi_tapTap: 'TAP TAP TAP!',
-    mi_safe: 'You’re safe. Watch the others',
+    mi_tapTap: 'FASTER',
+    mi_safe: 'Not you, this time',
     mi_throw: 'Throw!',
     mi_thrown: 'Thrown. Waiting for others…',
     mi_rps_r: 'Rock',
     mi_rps_p: 'Paper',
     mi_rps_s: 'Scissors',
     mi_roll: 'Roll!',
-    mi_again: 'A draw, go again!',
+    mi_again: 'Even. Again',
     mi_cont: '{n} losers play on',
     mi_tieDice: 'Tie for lowest: {names} roll again',
-    mi_tLoser: '{name} lost!',
-    mi_loserIs: '{name} lost!',
+    mi_tLoser: '{name} lost',
+    mi_loserIs: '{name} lost',
     mi_punish: 'Truth or dare?',
     td_picker: 'Who takes the challenge',
     td_pickMini: 'Mini-game decides',

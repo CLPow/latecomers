@@ -26,7 +26,7 @@ export function clearSavedHost() {
   try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
 }
 
-const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🙂');
+const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🃏');
 const strip = (o, keys) => JSON.stringify(o, (k, v) => (keys.includes(k) ? 0 : v));
 
 export function startHost({ code, me, resume, onUpdate, onReady, onError, onToast, onFx }) {
@@ -238,7 +238,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = Room.addPlayer(S, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb020', where: m.where === 'away' ? 'away' : 'here' });
+        const p = Room.addPlayer(S, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16', where: m.where === 'away' ? 'away' : 'here' });
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);
         return;

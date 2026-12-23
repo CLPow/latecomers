@@ -1,6 +1,8 @@
 import { t, addStrings } from './i18n.js';
 import { ic } from '../../shared/icons.js';
 import { move } from '../../shared/juice.js';
+import { avSvg } from '../../shared/avatars.js';
+import { setBackdrop } from '../../shared/stage.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -23,7 +25,7 @@ export function slots(stage, key, names) {
   return stage._slots;
 }
 
-export const avatar = (p, cls = '') => `<span class="av ${cls}" style="--c:${esc(p?.color || '#555')}">${esc(p?.emoji || '🙂')}</span>`;
+export const avatar = (p, cls = '') => `<span class="av ${cls}" style="--c:${esc(p?.color || '#555')}">${avSvg(p?.emoji)}</span>`;
 
 export function seat(ctx, id, { cls = '', sub = '', tagl = '', tagr = '', extra = '', pick = false } = {}) {
   const p = ctx.P(id);
@@ -64,7 +66,7 @@ export function votesHtml(ctx, last, id) {
   const from = Object.entries(last.votes).filter(([, tg]) => tg === id).map(([v]) => v);
   if (!from.length) return '';
   const n = last.counts?.[id] ?? from.length;
-  return `<span class="vcount">${Number.isInteger(n) ? n : n.toFixed(1)}</span><span class="vchips">${from.slice(0, from.length > 6 ? 5 : 6).map((v) => `<i style="--c:${esc(ctx.P(v)?.color || '#555')}" title="${esc(ctx.P(v)?.name || '')}">${esc(ctx.P(v)?.emoji || '?')}</i>`).join('')}${from.length > 6 ? `<i style="--c:#6a4dff">+${from.length - 5}</i>` : ''}</span>`;
+  return `<span class="vcount">${Number.isInteger(n) ? n : n.toFixed(1)}</span><span class="vchips">${from.slice(0, from.length > 6 ? 5 : 6).map((v) => `<i style="--c:${esc(ctx.P(v)?.color || '#555')}" title="${esc(ctx.P(v)?.name || '')}">${avSvg(ctx.P(v)?.emoji)}</i>`).join('')}${from.length > 6 ? `<i style="--c:#5d4a44">+${from.length - 5}</i>` : ''}</span>`;
 }
 
 export function revealVotes(container) {
@@ -73,26 +75,42 @@ export function revealVotes(container) {
 
 export function pop(el) { move(el, 'pop', { ms: 340 }); }
 
+let dark = false;
+let woods = null;
+const EYES = [[17, 47, 46], [71, 52, 58], [40, 58, 38], [86, 44, 34], [28, 63, 54], [58, 45, 30], [8, 57, 36], [93, 60, 44]];
 export function setNight(on) {
+  on = !!on;
+  if (on === dark) return;
+  dark = on;
   document.body.classList.toggle('night', on);
-  if (on) document.body.dataset.theme = 'night'; else delete document.body.dataset.theme;
+  if (on) document.documentElement.dataset.theme = 'night'; else delete document.documentElement.dataset.theme;
+  setBackdrop('hi-fan-tian', on ? 'night-wide' : 'wide', on ? 'night-tall' : 'tall');
+  if (on && !woods) {
+    woods = document.createElement('div');
+    woods.className = 'night-fx';
+    woods.setAttribute('aria-hidden', 'true');
+    woods.innerHTML = EYES.map(([x, y, s], i) => `<b style="--x:${x}%;--y:${y}%;--s:${s}px;--d:${11 + (i * 5) % 9}s;--w:-${(i * 2.7).toFixed(1)}s"></b>`).join('');
+    document.querySelector('.toy-stage')?.after(woods);
+  }
 }
 
 addStrings({
   zh: {
+    sep: '、',
     you: '你',
+    botN: '机器人 {n}',
     back: 'Party Pit',
     gameName: '嗨翻天',
     fx_out: '出局',
-    fx_close: '好险！',
-    fx_go: '开画！',
-    fx_correct: '猜中了！',
+    fx_close: '差一点',
+    fx_go: '开始画',
+    fx_correct: '猜中了',
     fx_picked: '就是你了',
-    fx_lose: '输了！',
-    fx_pass: '过关！',
-    fx_fail: '不过关',
-    fx_match: '心有灵犀！',
-    fx_dead: '倒下',
+    fx_lose: '输了',
+    fx_pass: '放过你',
+    fx_fail: '不算数',
+    fx_match: '想到一块了',
+    fx_dead: '没醒来',
     fx_run: '上警',
     fx_idiot: '我是白痴',
     seatN: '{n}号',
@@ -101,7 +119,7 @@ addStrings({
     chat: '聊天',
     codeToggle: '显示或隐藏房间号',
     backspace: '删除',
-    tagline: '一个房间，玩一整晚。线上、线下、混合都能玩。',
+    tagline: '一间房，六种方式看清你的朋友。线上、当面，都行。',
     yourName: '你的名字',
     namePh: '例如：阿明',
     create: '创建房间',
@@ -121,17 +139,17 @@ addStrings({
     players: '玩家',
     addBot: '加机器人',
     waitHost: '等房主开始…',
-    board: '派对积分',
+    board: '今晚的账',
     leave: '离开',
     start: '开始',
     needName: '先输入你的名字。',
     opening: '正在开房间…',
-    open: '房间开好了，快分享房间号！',
+    open: '房间开了。把房间号给该来的人。',
     netBad: '网络有点问题，正在重试…',
     cantReach: '连不上游戏服务器，请检查网络。',
     joining: '正在加入房间 {code}…',
-    joined: '进来了！',
-    spectate: '游戏进行中，你先观战，下一局加入。',
+    joined: '坐下吧。',
+    spectate: '这局已经开始了，先看着。下一局有你的位置。',
     notFound: '找不到房间 {code}，请检查号码。',
     cantConnect: '连接失败，请检查网络。',
     hiccup: '网络抖了一下，正在重连…',
@@ -160,29 +178,29 @@ addStrings({
     cl_en: 'English',
     cl_both: '双语',
     penaltyOn: '输了要接受惩罚',
-    penaltySub: '每局结束后，输家转盘抽真心话大冒险',
+    penaltySub: '每局结束，输家去转真心话大冒险',
     playersRange: '{min}–{max}人',
     menu: '菜单',
     abort: '结束这局，回大厅',
     rulesOf: '{game} 规则',
     close: '关闭',
     leaveRoom: '离开房间',
-    confirmLeave: '确定离开房间吗？',
+    confirmLeave: '现在就走？',
     yes: '确定',
     no: '取消',
     resetScores: '积分清零',
-    noScores: '还没有积分，开始玩吧！',
-    nightBoard: '今晚积分榜',
+    noScores: '还没人得分。都很干净，暂时。',
+    nightBoard: '今晚的账',
     played: '已玩 {n} 局',
     resultTitle: '本局结束',
     nextGame: '换个游戏',
     again: '再来一局',
-    doPenalty: '惩罚时间！',
-    penaltyFor: '惩罚对象：{names}',
+    doPenalty: '该还债了',
+    penaltyFor: '欠债的：{names}',
     pointsGained: '本局得分',
     podTie: '{n} 人并列',
     toLobby: '回大厅',
-    waitNext: '等房主选下一个游戏…',
+    waitNext: '等房主挑下一个…',
     need: '至少要 {n} 个人才能玩。',
     displayJoin: '大屏模式',
     displayCode: '输入要显示的房间号',
@@ -191,7 +209,7 @@ addStrings({
     'err_not-now': '现在不能这样做。',
     'err_not-your-turn': '还没轮到你。',
     err_self: '不能投自己。',
-    'err_says-word': '不能直接说出词语！',
+    'err_says-word': '不能直接说出那个词。',
     'err_out-of-range': '数字不在范围里。',
     'err_no-card': '这张卡已经用完了。',
     'err_same-guard': '不能连续两晚守同一个人。',
@@ -227,10 +245,10 @@ addStrings({
     customize: '自定义',
     customSub: '调时间、人数等',
     customOn: '你已自定义设置',
-    needMore: '再来 {n} 人就能开始',
-    readyGo: '{n} 人已就位，随时开始！',
+    needMore: '还差 {n} 人。',
+    readyGo: '{n} 人到齐，随时可以。',
     invite: '邀请朋友',
-    inviteMsg: '来嗨翻天一起玩！点链接加入：',
+    inviteMsg: '今晚有局，点链接入座：',
     cld_auto: '每个人看自己选的语言',
     cld_zh: '所有人都看中文',
     cld_en: '所有人都看英文',
@@ -238,33 +256,35 @@ addStrings({
     done: '完成',
     tvJoin: '用手机扫码，或输入房间号加入',
     ht1: '创建房间',
-    hs1: '输入名字，点「创建房间」，把链接发到 WhatsApp 群。',
+    hs1: '写个名字，点「创建房间」，把链接丢进群里。',
     ht2: '朋友用手机加入',
-    hs2: '不用下载、不用注册。线上就开语音，聚会就面对面。',
+    hs2: '不用下载，不用注册。线上开语音，当面就直接说。',
     ht3: '挑一个游戏',
-    hs3: '谁是卧底、你画我猜、狼人杀…每个游戏都有现成的玩法，选了就能开。',
-    ht4: '输家接受惩罚',
-    hs4: '每局结束看排名，输的人转去真心话大冒险',
-    turnYou: '轮到你了！',
+    hs3: '谁是卧底、狼人杀、数字炸弹…选了就能开。',
+    ht4: '输的人还债',
+    hs4: '每局排名，输家去真心话大冒险。',
+    turnYou: '轮到你了',
     turnOf: '轮到 {name}',
     turnNext: '下一个：{name}',
-    turnNextYou: '下一个就是你，准备！',
-    turnShow: '把手机举起来，让大家知道轮到你',
+    turnNextYou: '下一个就是你',
+    turnShow: '举起手机，让大家看见是你',
   },
   en: {
+    sep: ', ',
     you: 'You',
+    botN: 'Bot {n}',
     back: 'Party Pit',
     gameName: 'Hi Fan Tian',
     fx_out: 'Out',
-    fx_close: 'Phew!',
-    fx_go: 'Draw!',
-    fx_correct: 'Correct!',
+    fx_close: 'So close',
+    fx_go: 'Draw',
+    fx_correct: 'Correct',
     fx_picked: 'It’s you',
-    fx_lose: 'Lost!',
-    fx_pass: 'Passed!',
-    fx_fail: 'Failed',
-    fx_match: 'Mind meld!',
-    fx_dead: 'Gone',
+    fx_lose: 'Lost',
+    fx_pass: 'Let off',
+    fx_fail: 'Not good enough',
+    fx_match: 'Same mind',
+    fx_dead: 'Never woke',
     fx_run: 'Running',
     fx_idiot: 'Just a fool',
     seatN: 'No. {n}',
@@ -273,7 +293,7 @@ addStrings({
     chat: 'Chat',
     codeToggle: 'Show or hide the code',
     backspace: 'Delete',
-    tagline: 'One room, a whole night of games. Online, in person, or both.',
+    tagline: 'One room. Six ways to find out who your friends are.',
     yourName: 'Your name',
     namePh: 'e.g. Ming',
     create: 'Create a room',
@@ -292,18 +312,18 @@ addStrings({
     share: 'Share',
     players: 'Players',
     addBot: 'Add a bot',
-    waitHost: 'Waiting for the host to start…',
-    board: 'Party points',
+    waitHost: 'Waiting on the host…',
+    board: 'Tonight’s tally',
     leave: 'Leave',
     start: 'Start',
     needName: 'Type your name first.',
     opening: 'Opening the room…',
-    open: 'Room is open. Share the code!',
+    open: 'Room’s open. Send the code to anyone you can stand.',
     netBad: 'Network trouble. Retrying…',
     cantReach: 'Could not reach the game servers. Check your connection.',
     joining: 'Joining room {code}…',
-    joined: 'You are in!',
-    spectate: 'A game is running, so you are watching. You will join the next one.',
+    joined: 'You’re in. Sit down.',
+    spectate: 'They started without you. Watch this one, you’re in the next.',
     notFound: 'Room {code} was not found. Check the code.',
     cantConnect: 'Could not connect. Check your connection.',
     hiccup: 'Connection hiccup, reconnecting…',
@@ -332,29 +352,29 @@ addStrings({
     cl_en: 'English',
     cl_both: 'Both',
     penaltyOn: 'Losers take a penalty',
-    penaltySub: 'After each game the losers spin for Truth or Dare',
+    penaltySub: 'Losers answer for it with Truth or Dare',
     playersRange: '{min}–{max} players',
     menu: 'Menu',
     abort: 'End this game, back to lobby',
     rulesOf: 'How to play {game}',
     close: 'Close',
     leaveRoom: 'Leave room',
-    confirmLeave: 'Leave this room?',
+    confirmLeave: 'Leaving already?',
     yes: 'Yes',
     no: 'Cancel',
     resetScores: 'Reset points',
-    noScores: 'No points yet. Go play!',
-    nightBoard: 'Tonight’s leaderboard',
+    noScores: 'No points yet. Everyone’s still innocent.',
+    nightBoard: 'Tonight’s tally',
     played: '{n} games played',
     resultTitle: 'Game over',
     nextGame: 'Pick another game',
     again: 'Play again',
-    doPenalty: 'Penalty time!',
-    penaltyFor: 'Penalty for: {names}',
+    doPenalty: 'Time to pay',
+    penaltyFor: 'In debt: {names}',
     pointsGained: 'Points this game',
     podTie: '{n}-way tie',
     toLobby: 'Back to lobby',
-    waitNext: 'Waiting for the host to pick the next game…',
+    waitNext: 'The host is choosing what comes next…',
     need: 'You need at least {n} players.',
     displayJoin: 'Big screen',
     displayCode: 'Room code to show',
@@ -363,7 +383,7 @@ addStrings({
     'err_not-now': 'You can’t do that right now.',
     'err_not-your-turn': 'It’s not your turn.',
     err_self: 'You can’t vote for yourself.',
-    'err_says-word': 'You can’t say the word itself!',
+    'err_says-word': 'You can’t just say the word.',
     'err_out-of-range': 'That number is out of range.',
     'err_no-card': 'That card is used up.',
     'err_same-guard': 'You can’t guard the same person two nights in a row.',
@@ -399,10 +419,10 @@ addStrings({
     customize: 'Customize',
     customSub: 'Timers, counts and more',
     customOn: 'Custom settings in use',
-    needMore: '{n} more to start',
-    readyGo: '{n} players in. Ready when you are!',
+    needMore: '{n} more needed.',
+    readyGo: '{n} seated. Whenever you’re ready.',
     invite: 'Invite',
-    inviteMsg: 'Come play Hi Fan Tian with us! Join here:',
+    inviteMsg: 'There’s a game tonight. Take a seat:',
     cld_auto: 'Everyone sees their own language',
     cld_zh: 'Everyone sees Chinese',
     cld_en: 'Everyone sees English',
@@ -410,18 +430,18 @@ addStrings({
     done: 'Done',
     tvJoin: 'Scan with your phone or enter the room code',
     ht1: 'Create a room',
-    hs1: 'Type a name, tap Create a room, and share the link to your WhatsApp group.',
+    hs1: 'Name yourself, create a room, drop the link in the group.',
     ht2: 'Friends join by phone',
-    hs2: 'No download, no sign-up. Online? Hop on a call. Together? Just talk.',
+    hs2: 'No download, no sign-up. Talk over the call, or across the table.',
     ht3: 'Pick a game',
-    hs3: 'Undercover, Draw & Guess, Werewolf… every game has ready-made presets.',
-    ht4: 'Losers pay up',
-    hs4: 'See the ranking after each game. The loser spins Truth or Dare',
-    turnYou: 'Your turn!',
+    hs3: 'Undercover, Werewolf, Number Bomb… pick one and start.',
+    ht4: 'Losers pay',
+    hs4: 'Every round has a loser. Truth or Dare collects.',
+    turnYou: 'Your turn',
     turnOf: '{name}’s turn',
     turnNext: 'Next: {name}',
-    turnNextYou: 'You’re next, get ready!',
-    turnShow: 'Hold your phone up so everyone knows it’s you',
+    turnNextYou: 'You’re next',
+    turnShow: 'Hold the phone up. Let them see it’s you',
   },
 });
 
@@ -430,11 +450,23 @@ export function ring(ctx, ids, { seatOpts, center = '', numbered = true, max = 1
   const seatHtml = (id, i) => seat(ctx, id, { ...seatOpts(id, i), tagl: numbered ? `<span class="sno">${i + 1}</span>` : '' });
   if (n > max) return `<div class="ring-flat"><div class="ring-center flat toy-table">${center}</div><div class="seats ${n > 16 ? 'dense' : ''}">${ids.map(seatHtml).join('')}</div></div>`;
   const r = 41;
-  return `<div class="ring" style="--n:${n}"><div class="ring-table toy-table round"></div><div class="ring-center">${center}</div>${ids.map((id, i) => {
+  const top = Math.ceil((n - 2) / 2);
+  const low = n - 2 - top;
+  const lead = Math.floor(top / 2);
+  const row = (k, m) => (m < 2 ? 50 : 9 + (82 * k) / (m - 1));
+  const box = (i) => {
+    const k = (i + lead) % n;
+    if (k < top) return [row(k, top), 11];
+    if (k === top) return [91, 50];
+    if (k <= top + low) return [row(top + low - k, low), 89];
+    return [9, 50];
+  };
+  return `<div class="ring ${n > 6 ? 'full' : ''}" style="--n:${n}"><div class="ring-table toy-table round"></div><div class="ring-center">${center}</div>${ids.map((id, i) => {
     const a = (i / n) * Math.PI * 2 - Math.PI / 2;
     const x = 50 + r * Math.cos(a);
     const y = 50 + r * Math.sin(a);
-    return `<div class="ring-slot" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%">${seatHtml(id, i)}</div>`;
+    const [bx, by] = n > 6 ? box(i) : [x, y];
+    return `<div class="ring-slot ${by === 11 ? 'up' : by === 89 ? 'dn' : ''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--bx:${bx.toFixed(2)}%;--by:${by}%">${seatHtml(id, i)}</div>`;
   }).join('')}</div>`;
 }
 

@@ -58,8 +58,8 @@ export function tableSizes(n, fill3) {
   return planTables(n, fill3).map((k) => (k < 3 || (fill3 === 'bot' && k < 4) ? 4 : k));
 }
 
-const BOT_EMOJI = ['🤖', '👾', '🦾', '🛰️', '🧠', '⚙️'];
-const BOT_COLORS = ['#ffb020', '#39d98a', '#4cc9ff', '#ff5ea8', '#b18cff', '#ff7a45'];
+const BOT_EMOJI = ['🐉', '🎩', '🐍', '🥃', '🦉', '🗡'];
+const BOT_COLORS = ['#8e1f23', '#8a5f16', '#17694c', '#1b4a82', '#5b2a6e', '#96400d'];
 export function makeBot(S, fill, rng = Math.random) {
   const n = S.players.filter((p) => p.bot).length + 1;
   return addPlayer(S, { id: 'bot' + Math.floor(rng() * 1e9).toString(36), name: 'Bot ' + n, emoji: BOT_EMOJI[n % BOT_EMOJI.length], color: BOT_COLORS[n % BOT_COLORS.length], bot: true, fill });

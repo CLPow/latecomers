@@ -7,18 +7,18 @@ export const PASS_START = 200;
 export const JAIL_FINE = 50;
 
 export const GROUPS = [
-  { name: 'Africa', color: '#a0673f', cities: ['Lagos', 'Nairobi', 'Cairo'] },
-  { name: 'South America', color: '#5bc0eb', cities: ['Lima', 'Bogotá', 'Santiago', 'Buenos Aires'] },
-  { name: 'South Asia', color: '#e056a0', cities: ['Kathmandu', 'Dhaka', 'Mumbai', 'Delhi'] },
-  { name: 'Southeast Asia', color: '#f79824', cities: ['Manila', 'Jakarta', 'Bangkok'] },
-  { name: 'Middle East', color: '#e63946', cities: ['Istanbul', 'Doha', 'Abu Dhabi', 'Dubai'] },
-  { name: 'Central Europe', color: '#f4d03f', cities: ['Warsaw', 'Prague', 'Budapest', 'Vienna'] },
-  { name: 'Oceania', color: '#2ec4b6', cities: ['Auckland', 'Melbourne', 'Sydney'] },
-  { name: 'Southern Europe', color: '#43a047', cities: ['Lisbon', 'Madrid', 'Barcelona', 'Rome'] },
-  { name: 'Northern Europe', color: '#3a86ff', cities: ['Amsterdam', 'Berlin', 'Stockholm', 'Copenhagen'] },
-  { name: 'East Asia', color: '#8338ec', cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
-  { name: 'North America', color: '#ff006e', cities: ['Toronto', 'Los Angeles', 'San Francisco', 'New York'] },
-  { name: 'Global Elite', color: '#22304a', cities: ['Singapore', 'Zurich', 'Paris', 'London'] },
+  { name: 'Africa', color: '#96603a', cities: ['Lagos', 'Nairobi', 'Cairo'] },
+  { name: 'South America', color: '#62b0c4', cities: ['Lima', 'Bogotá', 'Santiago', 'Buenos Aires'] },
+  { name: 'South Asia', color: '#b24583', cities: ['Kathmandu', 'Dhaka', 'Mumbai', 'Delhi'] },
+  { name: 'Southeast Asia', color: '#cf752c', cities: ['Manila', 'Jakarta', 'Bangkok'] },
+  { name: 'Middle East', color: '#b0252e', cities: ['Istanbul', 'Doha', 'Abu Dhabi', 'Dubai'] },
+  { name: 'Central Europe', color: '#d6b03e', cities: ['Warsaw', 'Prague', 'Budapest', 'Vienna'] },
+  { name: 'Oceania', color: '#1f9a8c', cities: ['Auckland', 'Melbourne', 'Sydney'] },
+  { name: 'Southern Europe', color: '#2e8748', cities: ['Lisbon', 'Madrid', 'Barcelona', 'Rome'] },
+  { name: 'Northern Europe', color: '#3066bd', cities: ['Amsterdam', 'Berlin', 'Stockholm', 'Copenhagen'] },
+  { name: 'East Asia', color: '#6c42ab', cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
+  { name: 'North America', color: '#df8290', cities: ['Toronto', 'Los Angeles', 'San Francisco', 'New York'] },
+  { name: 'Global Elite', color: '#d5dae1', cities: ['Singapore', 'Zurich', 'Paris', 'London'] },
 ];
 
 const RENT_MULT = [1, 4, 12, 30, 38, 46];

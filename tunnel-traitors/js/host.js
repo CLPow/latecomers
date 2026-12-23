@@ -1,3 +1,4 @@
+import { newAvatar } from '../../shared/avatars.js';
 import { createHost } from './net.js';
 import * as R from './rules.js';
 import { HURRY_MS } from '../../shared/hurry.js';
@@ -30,7 +31,7 @@ export function clearSavedHost() {
 
 let botNo = 0;
 const BOT_NAMES = ['Rusty', 'Pebble', 'Gravel', 'Flint', 'Cobble', 'Shale', 'Nugget', 'Dusty', 'Clank', 'Boulder', 'Ember', 'Quartz', 'Tinker', 'Grit', 'Slate', 'Mica'];
-const BOT_FACES = ['🤖', '🦾', '🛠️', '⚙️'];
+const BOT_COLORS = ['#6b5a48', '#5d646b', '#5a4a3a', '#4a5560', '#6a5440'];
 
 export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady, onError }) {
   const s = resume ? resume.s : R.newGame(me.key);
@@ -49,7 +50,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
   if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) p.on = false;
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length;
-    R.addPlayer(s, { id: 'bot' + (botNo++) + Math.random().toString(36).slice(2, 6), name: BOT_NAMES[n % BOT_NAMES.length] + (n >= BOT_NAMES.length ? ' ' + (Math.floor(n / BOT_NAMES.length) + 1) : ''), avatar: BOT_FACES[n % BOT_FACES.length], color: '#7d8590', bot: true });
+    R.addPlayer(s, { id: 'bot' + (botNo++) + Math.random().toString(36).slice(2, 6), name: BOT_NAMES[n % BOT_NAMES.length] + (n >= BOT_NAMES.length ? ' ' + (Math.floor(n / BOT_NAMES.length) + 1) : ''), avatar: newAvatar(s.players.map((p) => p.avatar)), color: BOT_COLORS[n % BOT_COLORS.length], bot: true });
   };
   for (let i = 0; i < bots; i++) addBot();
 

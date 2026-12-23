@@ -1,11 +1,13 @@
 import { t, addStrings } from './i18n.js';
 import { esc, patch, slots, seat, onAct, pop, avatar } from './ui.js';
+import { avSvg } from '../../shared/avatars.js';
 import { ic, GART } from './art.js';
 import * as mv from './moves.js';
 import { MINI_ICON, miniName, miniTitle, renderMini, miniAct, miniSeat } from './v-mini.js';
 
 export const icon = GART.truth;
-export const color = '#d6249f';
+export const color = '#8f2626';
+export const glow = '#d98a4a';
 export const name = () => t('td_name');
 export const blurb = () => t('td_blurb');
 
@@ -65,18 +67,18 @@ export function onPhase(c) {
   if (g.phase === 'choose' && g.target === c.me) c.buzz(80);
 }
 
-const WHEEL_COLORS = ['#ff3d7f', '#ffb020', '#3ddc84', '#22d3ee', '#9b6bff', '#ff7a45', '#f4d03f', '#2ec4b6', '#e05cff', '#5b8cff'];
+const WHEEL_COLORS = ['#6e1f1b', '#1f1210', '#8a5a24', '#2a1613'];
 
 function wheel(g, c) {
   const ids = g.ids;
   const n = ids.length || 1;
   const seg = 360 / n;
-  const stops = ids.map((id, i) => `${c.P(id)?.color || WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * seg}deg ${(i + 1) * seg}deg`).join(',');
+  const stops = ids.map((id, i) => `${i === ids.length - 1 && n % 4 === 1 && n > 1 ? '#4a3a1e' : WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * seg}deg ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg, #cfa157 ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg ${(i + 1) * seg}deg`).join(',');
   const labels = n <= 16 ? ids.map((id, i) => {
     const a = ((i + 0.5) * seg * Math.PI) / 180;
     const x = 50 + 36 * Math.sin(a);
     const y = 50 - 36 * Math.cos(a);
-    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);font-size:${n > 10 ? 20 : 34}px;line-height:1">${esc(c.P(id)?.emoji || '?')}</span>`;
+    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);width:${n > 10 ? 9 : 14}%;color:#f0d49a">${avSvg(c.P(id)?.emoji).replace('av-g', 'wl-av')}</span>`;
   }).join('') : '';
   return `<div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(${stops});position:relative">${labels}</div><div class="wheel-hub"></div></div>`;
 }
@@ -107,7 +109,7 @@ function cardHtml(c) {
   const fx = g.card.fx;
   let fxl = '';
   if (fx?.badge) fxl = `${esc(c.L(fx.badge))}`;
-  if (fx?.emoji) fxl = `${esc(fx.emoji)} ${t('td_fxEmoji')}`;
+  if (fx?.emoji) fxl = `${avSvg(fx.emoji).replace('av-g', 'tf-av')} ${t('td_fxEmoji')}`;
   if (fx?.rename) fxl = `${t('td_fxRename')}`;
   if (g.card.custom) return `<div class="tdcard ${g.card.kind}"><div class="tk">${g.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}</div><div class="tt">${t('td_customCard')}</div></div>`;
   return `<div class="tdcard ${g.card.kind}"><div class="tk">${g.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}${g.card.lvl === 'spicy' ? ` · ${t('td_lvSpicy')}` : ''}</div><div class="tt">${esc(c.L(g.card))}</div>${fxl ? `<div class="tf">${fxl} · ${t('td_fxNote')}</div>` : ''}</div>`;
@@ -197,7 +199,7 @@ function act(c, a) {
 export function resultHero(c, r) {
   if (r.penalty) return `<div class="rh">${t('td_penDone')}</div>`;
   const best = Object.entries(r.pts).sort((a, b) => b[1] - a[1])[0];
-  return `<div class="rh">${best && best[1] > 0 ? t('td_best', { name: esc(c.name(best[0])) }) : t('td_over')}</div>${r.losers.length ? `<div class="rs">${t('td_chicken', { names: r.losers.map((id) => esc(c.name(id))).join('、') })}</div>` : ''}`;
+  return `<div class="rh">${best && best[1] > 0 ? t('td_best', { name: esc(c.name(best[0])) }) : t('td_over')}</div>${r.losers.length ? `<div class="rs">${t('td_chicken', { names: r.losers.map((id) => esc(c.name(id))).join(t('sep')) })}</div>` : ''}`;
 }
 
 addStrings({
@@ -210,23 +212,23 @@ addStrings({
     tdp_cards: 'App 出题',
     tdpd_cards: '小游戏决定谁，App 抽卡出题',
     td_level: '尺度',
-    td_lvMild: '温和',
-    td_lvSpicy: '刺激',
-    tdp_spicy: '刺激版',
-    tdpd_spicy: '更大胆的卡牌，适合熟朋友',
+    td_lvMild: '点到为止',
+    td_lvSpicy: '不留情面',
+    tdp_spicy: '不留情面',
+    tdpd_spicy: '更狠的卡，适合够熟的人',
     td_tAskT: '大家给 {name} 出真心话',
     td_tAskD: '大家给 {name} 出大冒险',
-    td_askYouT: '大家正在商量要问你什么…',
-    td_askYouD: '大家正在商量要你做什么…',
-    td_askT: '一起想一个真心话问 {name}！',
-    td_askD: '一起想一个大冒险给 {name}！',
+    td_askYouT: '他们在商量问你什么…',
+    td_askYouD: '他们在商量让你做什么…',
+    td_askT: '一起想一个 {name} 不想回答的问题',
+    td_askD: '一起想一件 {name} 不想做的事',
     td_askVoice: '在语音里商量，想好了就点下面的按钮。不限时。',
     td_askRoom: '当面商量，想好了就点下面的按钮。不限时。',
     td_asked: '想好了，开始！',
     td_inspire: '没灵感？抽一张卡',
     td_inspire2: '换一张',
     td_customCard: '大家出的题',
-    td_blurb: '转盘点名，真心话还是大冒险？也可以当输家惩罚',
+    td_blurb: '要么说出来，要么做出来。',
     td_rounds: '转几次',
     td_spicy: '刺激模式',
     td_spicySub: '加入更大胆的问题和挑战（不低俗）',
@@ -244,19 +246,19 @@ addStrings({
     td_tTruth: '{name} 的真心话',
     td_tDare: '{name} 的大冒险',
     td_tJudge: '大家来评判',
-    td_tPass: '过关！',
-    td_tFail: '不过关！',
+    td_tPass: '放过你',
+    td_tFail: '不算数',
     td_spin: '转！',
     td_waitSpin: '等 {name} 转盘…',
-    td_youChoose: '你被选中了！真心话还是大冒险？',
+    td_youChoose: '是你。说，还是做？',
     td_choosing: '正在选择…',
     td_truthK: '真心话',
     td_dareK: '大冒险',
     td_fxEmoji: '头像变身',
     td_fxRename: '大家给你起外号',
     td_fxNote: '过关后生效，到下一局结束',
-    td_youTruth: '老实回答！大家都在听',
-    td_youDare: '开始挑战！做完按“完成了”',
+    td_youTruth: '说实话。大家都会知道真假',
+    td_youDare: '去做。做完按「完成了」',
     td_watch: '看 {name} 表演',
     td_done: '完成了',
     td_hostDone: '房主：结束表演',
@@ -264,15 +266,15 @@ addStrings({
     td_nickPh: '给他起个外号',
     td_nickGo: '就叫这个',
     td_waitJudge: '等大家评判…',
-    td_judgeQ: '{name} 过关了吗？',
-    td_yes: '过关',
-    td_no: '不算',
-    td_passMsg: '{name} 过关 +2',
-    td_failMsg: '{name} 不过关 -1',
-    td_penDone: '惩罚完成！下次别输了',
-    td_best: '{name} 是今晚最勇敢的人！',
-    td_over: '真心话大冒险结束',
-    td_chicken: '最怂的人：{names}',
+    td_judgeQ: '{name} 够诚意吗？',
+    td_yes: '放过',
+    td_no: '不够',
+    td_passMsg: '放过 {name} +2',
+    td_failMsg: '{name} 没过关 -1',
+    td_penDone: '债还清了。下次小心',
+    td_best: '{name} 今晚最豁得出去',
+    td_over: '都说完了',
+    td_chicken: '最怂：{names}',
     td_rules: `<h3>玩法</h3><p>每轮先玩一个<b>小游戏</b>（反应王、手速王、石头剪刀布、摇骰子），输的人选择<b>真心话</b>或<b>大冒险</b>。题目由大家在语音里或当面一起商量决定，不限时；没灵感也可以让 App 抽一张卡。完成后其他人投票是否过关：过关 +2，不过关 -1。</p>
 <h3>卡牌会看场景</h3><p>线下会抽需要面对面的挑战；线上抽语音能完成的挑战；混合模式按被选中的人在哪里来抽。有些挑战由 App 执行，例如帮你改外号、换头像、挂上“只能说方言”的标签。</p>
 <h3>当惩罚用</h3><p>在大厅打开“输了要接受惩罚”，每个游戏结束后，房主可以让输家转盘接受惩罚。</p>
@@ -287,23 +289,23 @@ addStrings({
     tdp_cards: 'App cards',
     tdpd_cards: 'A mini-game picks who, a card sets the challenge',
     td_level: 'Intensity',
-    td_lvMild: 'Mild',
-    td_lvSpicy: 'Spicy',
-    tdp_spicy: 'Spicy',
-    tdpd_spicy: 'Bolder cards, for close friends',
+    td_lvMild: 'Civil',
+    td_lvSpicy: 'No mercy',
+    tdp_spicy: 'No mercy',
+    tdpd_spicy: 'Sharper cards, for people who’ll forgive you',
     td_tAskT: 'Pick a truth for {name}',
     td_tAskD: 'Pick a dare for {name}',
-    td_askYouT: 'Everyone is deciding what to ask you…',
-    td_askYouD: 'Everyone is deciding what you must do…',
-    td_askT: 'Decide together on a truth for {name}!',
-    td_askD: 'Decide together on a dare for {name}!',
+    td_askYouT: 'They’re deciding what to ask you…',
+    td_askYouD: 'They’re deciding what you’ll do…',
+    td_askT: 'Agree on a question {name} won’t like',
+    td_askD: 'Agree on something {name} would rather not do',
     td_askVoice: 'Talk it over on voice, then tap the button. No timer.',
     td_askRoom: 'Talk it over face to face, then tap the button. No timer.',
     td_asked: 'Decided, go!',
     td_inspire: 'Need ideas? Draw a card',
     td_inspire2: 'Another card',
     td_customCard: 'The group’s challenge',
-    td_blurb: 'Spin the wheel: truth or dare? Also works as the losers’ penalty',
+    td_blurb: 'Say it, or do it.',
     td_rounds: 'Spins',
     td_spicy: 'Spicy mode',
     td_spicySub: 'Adds bolder questions and dares (never crude)',
@@ -321,19 +323,19 @@ addStrings({
     td_tTruth: '{name}’s truth',
     td_tDare: '{name}’s dare',
     td_tJudge: 'Judge it',
-    td_tPass: 'Passed!',
-    td_tFail: 'Failed!',
+    td_tPass: 'Let off',
+    td_tFail: 'Not good enough',
     td_spin: 'Spin!',
     td_waitSpin: 'Waiting for {name} to spin…',
-    td_youChoose: 'It’s you! Truth or dare?',
+    td_youChoose: 'It’s you. Say it or do it?',
     td_choosing: 'Choosing…',
     td_truthK: 'Truth',
     td_dareK: 'Dare',
     td_fxEmoji: 'avatar makeover',
     td_fxRename: 'the group picks your nickname',
     td_fxNote: 'Applies if passed, until the next game ends',
-    td_youTruth: 'Answer honestly! Everyone is listening',
-    td_youDare: 'Go! Tap “Done” when finished',
+    td_youTruth: 'The truth. They’ll know',
+    td_youDare: 'Go on. Tap “Done” when it’s over',
     td_watch: 'Watch {name}',
     td_done: 'Done',
     td_hostDone: 'Host: end the turn',
@@ -341,15 +343,15 @@ addStrings({
     td_nickPh: 'Give them a nickname',
     td_nickGo: 'Use this',
     td_waitJudge: 'Waiting for the verdict…',
-    td_judgeQ: 'Did {name} pass?',
-    td_yes: 'Pass',
-    td_no: 'Nope',
-    td_passMsg: '{name} passed +2',
-    td_failMsg: '{name} failed −1',
-    td_penDone: 'Penalty served! Don’t lose next time',
-    td_best: '{name} is the bravest tonight!',
-    td_over: 'Truth or Dare is over',
-    td_chicken: 'Biggest chicken: {names}',
+    td_judgeQ: 'Did {name} mean it?',
+    td_yes: 'Let off',
+    td_no: 'Not enough',
+    td_passMsg: '{name} is forgiven +2',
+    td_failMsg: '{name} is not −1',
+    td_penDone: 'Debt paid. Do better',
+    td_best: '{name} had the least to lose',
+    td_over: 'That’s everyone',
+    td_chicken: 'Lost their nerve: {names}',
     td_rules: `<h3>How to play</h3><p>Each round starts with a quick <b>mini-game</b> (Reaction King, Tap Frenzy, Rock Paper Scissors or Dice Roll). The loser picks <b>Truth</b> or <b>Dare</b>. Everyone decides the question or challenge together on voice or face to face, with no timer, or draws an app card for ideas. Then the others vote: pass +2, fail −1.</p>
 <h3>Cards fit the setting</h3><p>In person you get face-to-face dares; online you get dares you can do over voice; in mixed mode it depends on where the chosen player is. Some dares are enforced by the app: a nickname, a new avatar, or a “dialect only” badge.</p>
 <h3>As a penalty</h3><p>Turn on “Losers take a penalty” in the lobby. After each game the host can send the losers to the wheel.</p>

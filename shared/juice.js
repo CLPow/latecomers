@@ -4,7 +4,8 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const K = { low: 0.3, med: 0.65, high: 1, ultra: 1.8 };
 const amount = () => (reduced.matches ? 0 : K[quality()] ?? 1);
 export const calmFx = () => reduced.matches || quality() === 'low';
-export const TOY = ['#ffcf3f', '#ff4f7b', '#36d6c3', '#4aa8ff', '#ffffff', '#8a63ff'];
+export const FOIL = ['#f0d49a', '#cfa157', '#8a6430', '#fff1d0'];
+export const TOY = FOIL;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function pt(p) {
@@ -51,43 +52,40 @@ function shade(hex, k) {
   const a = Math.abs(k);
   return `rgb(${[n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (t - v) * a)).join()})`;
 }
-function sprite(kind, color) {
+const PAL = { ball: 'ember', cube: 'leaf', ring: 'band' };
+function sprite(name, color) {
+  const kind = PAL[name] || name;
   const id = kind + color;
   if (art.has(id)) return art.get(id);
   const c = document.createElement('canvas');
   c.width = c.height = 72;
   const x = c.getContext('2d');
   x.translate(36, 36);
-  const gr = x.createRadialGradient(-10, -13, 2, 0, 0, 34);
-  gr.addColorStop(0, shade(color, 0.6));
-  gr.addColorStop(0.32, color);
-  gr.addColorStop(1, shade(color, -0.32));
-  x.fillStyle = gr;
+  const metal = () => { const m = x.createLinearGradient(-26, -26, 26, 26); m.addColorStop(0, shade(color, 0.55)); m.addColorStop(0.42, color); m.addColorStop(0.56, shade(color, 0.3)); m.addColorStop(1, shade(color, -0.55)); return m; };
   x.beginPath();
-  if (kind === 'ball') x.arc(0, 0, 28, 0, 7);
-  else if (kind === 'cube') x.roundRect(-25, -25, 50, 50, 13);
-  else if (kind === 'card') x.roundRect(-20, -29, 40, 58, 8);
-  else if (kind === 'ring') { x.arc(0, 0, 30, 0, 7); x.arc(0, 0, 13, 0, 7, true); } else if (kind === 'coin') x.arc(0, 0, 30, 0, 7);
-  else if (kind === 'shard') { x.moveTo(-28, 12); x.lineTo(-6, -26); x.lineTo(28, -8); x.lineTo(8, 24); x.closePath(); } else if (kind === 'star') {
-    for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const r = i % 2 ? 16 : 31; x.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
-    x.closePath();
-    x.lineJoin = 'round'; x.lineWidth = 6; x.strokeStyle = gr; x.stroke();
+  if (kind === 'ember') {
+    const e = x.createRadialGradient(0, 0, 0, 0, 0, 34);
+    e.addColorStop(0, '#fffaf0'); e.addColorStop(0.14, shade(color, 0.45)); e.addColorStop(0.32, color); e.addColorStop(0.5, `${color}55`); e.addColorStop(1, `${color}00`);
+    x.fillStyle = e; x.arc(0, 0, 34, 0, 7); x.fill();
+  } else if (kind === 'leaf') { x.fillStyle = metal(); x.rect(-20, -13, 40, 26); x.fill(); } else if (kind === 'card') {
+    x.fillStyle = metal(); x.roundRect(-19, -28, 38, 56, 3); x.fill();
+    x.strokeStyle = 'rgba(240,212,154,.7)'; x.lineWidth = 1.5; x.strokeRect(-14, -23, 28, 46);
+  } else if (kind === 'band') { x.strokeStyle = metal(); x.lineWidth = 5; x.arc(0, 0, 26, 0, 7); x.stroke(); } else if (kind === 'coin') {
+    x.fillStyle = metal(); x.arc(0, 0, 30, 0, 7); x.fill();
+    x.strokeStyle = shade(color, -0.5); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, 23, 0, 7); x.stroke();
+    x.fillStyle = shade(color, -0.6); x.beginPath(); x.moveTo(0, -13); x.lineTo(9, 0); x.lineTo(0, 13); x.lineTo(-9, 0); x.closePath(); x.fill();
+  } else if (kind === 'shard') { x.fillStyle = metal(); x.moveTo(-28, 10); x.lineTo(-4, -27); x.lineTo(24, -11); x.lineTo(9, 25); x.closePath(); x.fill(); } else if (kind === 'star') {
+    const e = x.createRadialGradient(0, 0, 0, 0, 0, 34);
+    e.addColorStop(0, '#ffffff'); e.addColorStop(0.25, shade(color, 0.5)); e.addColorStop(1, `${color}00`);
+    x.fillStyle = e; x.moveTo(0, -34); x.quadraticCurveTo(2, -2, 34, 0); x.quadraticCurveTo(2, 2, 0, 34); x.quadraticCurveTo(-2, 2, -34, 0); x.quadraticCurveTo(-2, -2, 0, -34); x.fill();
   } else if (kind === 'smoke') {
-    const s = x.createRadialGradient(0, 0, 2, 0, 0, 34);
-    s.addColorStop(0, color); s.addColorStop(1, color + '00');
-    x.fillStyle = s; x.arc(0, 0, 34, 0, 7);
-  } else if (kind === 'spark') {
-    const s = x.createLinearGradient(-32, 0, 32, 0);
-    s.addColorStop(0, color + '00'); s.addColorStop(0.75, color); s.addColorStop(1, '#ffffff');
-    x.fillStyle = s; x.roundRect(-32, -4, 64, 8, 4);
-  }
-  x.fill();
-  if (kind === 'coin') {
-    x.lineWidth = 4; x.strokeStyle = shade(color, -0.25); x.beginPath(); x.arc(0, 0, 22, 0, 7); x.stroke();
-    x.fillStyle = shade(color, -0.42); x.font = '700 30px Fredoka, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', 0, 2);
-  }
-  if (kind !== 'smoke' && kind !== 'spark' && kind !== 'shard') {
-    x.globalAlpha = 0.75; x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-10, -16, 8, 4.5, -0.6, 0, 7); x.fill();
+    const e = x.createRadialGradient(0, 0, 2, 0, 0, 34);
+    e.addColorStop(0, color); e.addColorStop(0.5, `${color}66`); e.addColorStop(1, `${color}00`);
+    x.fillStyle = e; x.arc(0, 0, 34, 0, 7); x.fill();
+  } else {
+    const e = x.createLinearGradient(-34, 0, 34, 0);
+    e.addColorStop(0, `${color}00`); e.addColorStop(0.7, color); e.addColorStop(1, '#fffaf0');
+    x.fillStyle = e; x.moveTo(-34, 0); x.lineTo(28, -2.6); x.lineTo(34, 0); x.lineTo(28, 2.6); x.closePath(); x.fill();
   }
   art.set(id, c);
   return c;
@@ -116,11 +114,16 @@ function frame(now) {
       const e = 1 - (1 - p.t) ** 3;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.globalAlpha = (1 - p.t) ** 1.2;
-      g.lineWidth = p.width * (1 - e * 0.75);
+      g.lineWidth = Math.max(0.6, p.width * 0.3 * (1 - e * 0.85));
+      g.globalCompositeOperation = 'lighter';
       g.strokeStyle = p.color;
       g.beginPath();
       g.ellipse(x, y, Math.max(1, s * e), Math.max(1, s * e * p.squash), 0, 0, 7);
       g.stroke();
+      g.globalAlpha *= 0.28;
+      g.lineWidth = Math.max(1, p.width * 1.3 * (1 - e * 0.6));
+      g.stroke();
+      g.globalCompositeOperation = 'source-over';
       keep.push(p);
       continue;
     } else {
@@ -139,7 +142,9 @@ function frame(now) {
     const si = Math.sin(r) * s * dpr / 36;
     g.setTransform(co * flip, si * flip, -si, co, x * dpr, y * dpr);
     g.globalAlpha = a * p.alpha;
+    if (p.add) g.globalCompositeOperation = 'lighter';
     g.drawImage(p.img, -36, -36);
+    if (p.add) g.globalCompositeOperation = 'source-over';
     keep.push(p);
   }
   parts = keep;
@@ -162,35 +167,36 @@ export function burst(at, { n = 26, colors = TOY, kinds = ['ball', 'cube', 'ring
     const a = dir + (Math.random() - 0.5) * cone;
     const v = speed * (0.35 + Math.random() * 0.85);
     const kind = kinds[i % kinds.length];
-    push({ img: sprite(kind, colors[i % colors.length]), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: gravity, size: size * (0.6 + Math.random() * 0.8), life: life * (0.65 + Math.random() * 0.6), vr: (Math.random() - 0.5) * 0.35, tumble: kind !== 'ball', delay, floor });
+    const glow = kind === 'ball' || kind === 'ember' || kind === 'star';
+    push({ img: sprite(kind, colors[i % colors.length]), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: gravity * (glow ? 0.45 : 1), drag: glow ? 0.94 : 0.965, add: glow, size: size * (0.5 + Math.random() * 0.8), life: life * (0.65 + Math.random() * 0.7), vr: (Math.random() - 0.5) * (kind === 'star' ? 0.04 : 0.3), tumble: !glow, delay, floor });
   }
 }
-export function sparks(at, { n = 18, color = '#ffcf3f', speed = 13, dir = 0, cone = Math.PI * 2, life = 24, size = 16, delay = 0 } = {}) {
+export function sparks(at, { n = 18, color = '#ffc56a', speed = 13, dir = 0, cone = Math.PI * 2, life = 24, size = 16, delay = 0 } = {}) {
   const k = amount();
   if (!k || document.hidden) return;
   const p = pt(at);
   for (let i = 0; i < Math.max(4, n * k); i++) {
     const a = dir + (Math.random() - 0.5) * cone;
     const v = speed * (0.5 + Math.random() * 0.8);
-    push({ img: sprite('spark', color), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.9, g: 0.08, aim: true, size: size * (0.6 + Math.random() * 0.7), life: life * (0.7 + Math.random() * 0.6), delay });
+    push({ img: sprite('spark', color), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.9, g: 0.16, aim: true, add: true, size: size * (0.6 + Math.random() * 0.7), life: life * (0.7 + Math.random() * 0.6), delay });
   }
 }
-export function smoke(at, { n = 10, color = '#ffffff', size = 34, speed = 3.4, life = 46, delay = 0, rise = -0.04 } = {}) {
+export function smoke(at, { n = 10, color = '#6b5a48', size = 34, speed = 3.4, life = 46, delay = 0, rise = -0.04 } = {}) {
   const k = amount();
   if (!k || document.hidden) return;
   const p = pt(at);
   for (let i = 0; i < Math.max(3, n * k); i++) {
     const a = Math.random() * Math.PI * 2;
     const v = speed * (0.3 + Math.random());
-    push({ img: sprite('smoke', color), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.93, g: rise, grow: 1.4, alpha: 0.55, size: size * (0.5 + Math.random() * 0.7), life: life * (0.7 + Math.random() * 0.6), delay });
+    push({ img: sprite('smoke', color), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.93, g: rise, grow: 1.8, alpha: 0.42, size: size * (0.5 + Math.random() * 0.7), life: life * (0.7 + Math.random() * 0.6), delay });
   }
 }
-export function wave(at, { color = '#ffffff', size = 150, width = 16, life = 30, delay = 0, squash = 1 } = {}) {
+export function wave(at, { color = '#f0d49a', size = 150, width = 16, life = 30, delay = 0, squash = 1 } = {}) {
   if (reduced.matches || document.hidden) return;
   const p = pt(at);
   push({ wave: true, x: p.x, y: p.y, color, size, width, life, delay, squash });
 }
-export function stream(from, to, { n = 8, kind = 'coin', color = '#ffc02e', size = 15, dur = 620, gap = 55, arc = 110, onHit } = {}) {
+export function stream(from, to, { n = 8, kind = 'coin', color = '#d8a94f', size = 14, dur = 620, gap = 55, arc = 110, onHit } = {}) {
   const a = pt(from);
   const b = pt(to);
   const k = amount();
@@ -205,7 +211,7 @@ export function stream(from, to, { n = 8, kind = 'coin', color = '#ffc02e', size
     setTimeout(ok, dur + count * gap + 900);
   });
 }
-export function zap(from, to, { color = '#ffe14a', width = 7 } = {}) {
+export function zap(from, to, { color = '#ffd58a', width = 4 } = {}) {
   if (reduced.matches || document.hidden) return;
   const a = pt(from);
   const b = pt(to);
@@ -220,7 +226,7 @@ export function zap(from, to, { color = '#ffe14a', width = 7 } = {}) {
 }
 
 let lastFlash = 0;
-export function flash(color = '#ffffff', peak = 0.5, ms = 260) {
+export function flash(color = '#fff1d8', peak = 0.4, ms = 260) {
   const now = performance.now();
   if (calmFx() || now - lastFlash < 400) return;
   lastFlash = now;
@@ -228,30 +234,30 @@ export function flash(color = '#ffffff', peak = 0.5, ms = 260) {
   d.className = 'jx-flash';
   d.style.background = color;
   mount().append(d);
-  d.animate([{ opacity: Math.min(0.6, peak) }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).onfinish = () => d.remove();
+  d.animate([{ opacity: Math.min(0.45, peak * 0.8) }, { opacity: 0 }], { duration: ms, easing: 'ease-out' }).onfinish = () => d.remove();
 }
 export function shake(power = 0.5, el = document.querySelector('[data-shake]')) {
   if (!el || calmFx()) return;
-  const m = 16 * Math.min(1, power);
+  const m = 13 * Math.min(1, power);
   const n = 9;
   el.animate(Array.from({ length: n + 1 }, (_, i) => { const k = m * (1 - i / n) ** 1.4; return { translate: i === n ? '0 0' : `${((i % 2 ? 1 : -1) * k * (0.6 + Math.random() * 0.4)).toFixed(1)}px ${((Math.random() - 0.5) * 1.6 * k).toFixed(1)}px` }; }), { duration: 220 + power * 260 });
 }
 
 const MOVES = {
-  pop: [{ scale: 1 }, { scale: 1.22, offset: 0.35 }, { scale: 0.94, offset: 0.65 }, { scale: 1 }],
-  thud: [{ scale: '1.3', translate: '0 -26px' }, { scale: '1.12 .84', translate: '0 3px', offset: 0.35 }, { scale: '.95 1.07', translate: '0 -5px', offset: 0.6 }, { scale: '1', translate: '0 0' }],
-  wobble: [{ rotate: '0deg' }, { rotate: '-9deg', offset: 0.18 }, { rotate: '8deg', offset: 0.4 }, { rotate: '-5deg', offset: 0.62 }, { rotate: '3deg', offset: 0.82 }, { rotate: '0deg' }],
-  spin: [{ rotate: '0deg', scale: 1 }, { rotate: '180deg', scale: 1.25 }, { rotate: '360deg', scale: 1 }],
-  flip: [{ rotate: 'y 0deg', scale: 1 }, { rotate: 'y 90deg', scale: 1.15 }, { rotate: 'y 0deg', scale: 1 }],
-  hit: [{ translate: '0 0', filter: 'brightness(1.8)' }, { translate: '-9px 0', offset: 0.2 }, { translate: '8px 0', offset: 0.42 }, { translate: '-5px 0', offset: 0.65 }, { translate: '0 0', filter: 'brightness(1)' }],
-  drop: [{ translate: '0 -120px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: 0.55 }, { translate: '0 -16px', offset: 0.75 }, { translate: '0 0' }],
+  pop: [{ scale: 1 }, { scale: 1.09, filter: 'brightness(1.35)', offset: 0.3 }, { scale: 1, filter: 'brightness(1)' }],
+  thud: [{ scale: 1.34, translate: '0 -30px', opacity: 0.4 }, { scale: 0.975, translate: '0 2px', opacity: 1, offset: 0.42 }, { scale: 1.008, translate: '0 0', offset: 0.7 }, { scale: 1, translate: '0 0' }],
+  wobble: [{ rotate: '0deg' }, { rotate: '-3.5deg', offset: 0.18 }, { rotate: '3deg', offset: 0.4 }, { rotate: '-1.8deg', offset: 0.62 }, { rotate: '0deg' }],
+  spin: [{ rotate: 'y 0deg', scale: 1 }, { rotate: 'y 180deg', scale: 1.12 }, { rotate: 'y 360deg', scale: 1 }],
+  flip: [{ rotate: 'y 0deg', scale: 1 }, { rotate: 'y 90deg', scale: 1.08 }, { rotate: 'y 0deg', scale: 1 }],
+  hit: [{ translate: '0 0', filter: 'brightness(2) saturate(.4)' }, { translate: '-7px 0', offset: 0.2 }, { translate: '6px 0', offset: 0.42 }, { translate: '-3px 0', offset: 0.65 }, { translate: '0 0', filter: 'brightness(1) saturate(1)' }],
+  drop: [{ translate: '0 -90px', opacity: 0 }, { translate: '0 0', opacity: 1, offset: 0.6 }, { translate: '0 -4px', offset: 0.78 }, { translate: '0 0' }],
 };
 export function move(el, kind = 'pop', { ms = 420, delay = 0 } = {}) {
   if (!el?.animate || reduced.matches) return null;
-  return el.animate(MOVES[kind], { duration: ms, delay, easing: 'cubic-bezier(.3,.7,.3,1)', fill: delay ? 'backwards' : 'none' });
+  return el.animate(MOVES[kind], { duration: ms, delay, easing: 'cubic-bezier(.2,.8,.24,1)', fill: delay ? 'backwards' : 'none' });
 }
 
-export function word(at, text, { color = '#ff4f7b', size = 34, ms = 1100, rise = 64, tilt = -6, delay = 0 } = {}) {
+export function word(at, text, { color = '#cfa157', size = 34, ms = 1200, rise = 54, delay = 0 } = {}) {
   if (document.hidden) return;
   const p = pt(at);
   const d = document.createElement('div');
@@ -266,16 +272,15 @@ export function word(at, text, { color = '#ff4f7b', size = 34, ms = 1100, rise =
   d.style.visibility = '';
   const still = reduced.matches;
   d.animate(still ? [{ opacity: 0 }, { opacity: 1, offset: 0.15 }, { opacity: 1, offset: 0.8 }, { opacity: 0 }] : [
-    { transform: `translate(-50%,-50%) scale(.2) rotate(${tilt * 3}deg)`, opacity: 0 },
-    { transform: `translate(-50%,-50%) scale(1.25) rotate(${tilt}deg)`, opacity: 1, offset: 0.16 },
-    { transform: `translate(-50%,-50%) scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.28 },
-    { transform: `translate(-50%,calc(-50% - ${rise * 0.6}px)) scale(1) rotate(${tilt}deg)`, opacity: 1, offset: 0.76 },
-    { transform: `translate(-50%,calc(-50% - ${rise}px)) scale(.9) rotate(${tilt}deg)`, opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(1.45)', opacity: 0 },
+    { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: 0.2 },
+    { transform: `translate(-50%,calc(-50% - ${rise * 0.45}px)) scale(1)`, opacity: 1, offset: 0.74 },
+    { transform: `translate(-50%,calc(-50% - ${rise}px)) scale(1)`, opacity: 0 },
   ], { duration: ms, delay, fill: 'both', easing: 'ease-out' }).onfinish = () => d.remove();
 }
 
 let slamEl = null;
-export function slam(title, { sub = '', art: pic = '', color = '#ff4f7b', ms = 1300, rays = true, tone = '' } = {}) {
+export function slam(title, { sub = '', art: pic = '', color = '#cfa157', ms = 1400, rays = true, tone = '' } = {}) {
   slamEl?.remove();
   const d = document.createElement('div');
   slamEl = d;
@@ -283,7 +288,7 @@ export function slam(title, { sub = '', art: pic = '', color = '#ff4f7b', ms = 1
   d.style.setProperty('--jc', color);
   const zh = /[\u3400-\u9fff]/.test(title);
   const word1 = [...title];
-  d.innerHTML = `${rays && !calmFx() ? '<i class="jx-rays"></i>' : ''}<div class="jx-in"><div class="jx-art"></div><div class="jx-tt${word1.length > (zh ? 9 : 18) ? ' long' : ''}"></div><div class="jx-ts"></div></div>`;
+  d.innerHTML = `<i class="jx-band"></i>${rays && !calmFx() ? '<i class="jx-rays"></i>' : ''}<div class="jx-in"><div class="jx-art"></div><div class="jx-tt${word1.length > (zh ? 9 : 18) ? ' long' : ''}"></div><div class="jx-ts"></div></div>`;
   const a = d.querySelector('.jx-art');
   if (pic) a.innerHTML = pic; else a.remove();
   const tt = d.querySelector('.jx-tt');
@@ -296,14 +301,14 @@ export function slam(title, { sub = '', art: pic = '', color = '#ff4f7b', ms = 1
   const ts = d.querySelector('.jx-ts');
   if (sub) ts.textContent = sub; else ts.remove();
   mount().append(d);
-  if (!calmFx()) wave(null, { color, size: Math.min(innerWidth, 620) * 0.7, width: 26, life: 34 });
+  if (!calmFx()) burst({ x: innerWidth / 2, y: innerHeight / 2 }, { n: 34, colors: [color, '#f0d49a'], kinds: ['ember'], speed: 12, size: 5, life: 90, gravity: -0.03 });
   return wait(ms).then(() => { d.classList.add('out'); return wait(reduced.matches ? 0 : 240); }).then(() => { d.remove(); if (slamEl === d) slamEl = null; });
 }
 export const clearSlam = () => { slamEl?.remove(); slamEl = null; };
 
-export function glow(el, { color = '#ffcf3f', ms = 900 } = {}) {
+export function glow(el, { color = '#e6bd74', ms = 1000 } = {}) {
   if (!el?.animate || reduced.matches) return;
-  el.animate([{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 0 9px ${color}, 0 0 44px 10px ${color}`, offset: 0.3 }, { boxShadow: `0 0 0 0 ${color}00` }], { duration: ms, easing: 'ease-out' });
+  el.animate([{ boxShadow: `0 0 0 0 ${color}` }, { boxShadow: `0 0 0 2px ${color}, 0 0 46px 8px ${color}`, offset: 0.3 }, { boxShadow: `0 0 0 0 ${color}00` }], { duration: ms, easing: 'ease-out' });
 }
 
 export function fly(html, from, to, { dur = 440, delay = 0, spin = 0, flip = 0, arc = 90, cls = '', scale = 1, from: s0 = 0.8, trail = '', onLand } = {}) {
@@ -321,10 +326,10 @@ export function fly(html, from, to, { dur = 440, delay = 0, spin = 0, flip = 0, 
   const dy = b.y - a.y;
   const lift = Math.min(arc, 40 + Math.hypot(dx, dy) * 0.3);
   const step = (t, s, o) => ({ transform: `translate(-50%,-50%) translate3d(${(dx * t).toFixed(1)}px,${(dy * t - lift * 4 * t * (1 - t)).toFixed(1)}px,0) perspective(700px) rotateY(${flip * t}deg) rotateX(${(28 * Math.sin(t * Math.PI)).toFixed(1)}deg) rotate(${spin * t}deg) scale(${s})`, opacity: o });
-  const an = d.animate([step(0, s0, 0.2), step(0.2, scale * 1.12, 1), step(0.5, scale * 1.22, 1), step(0.8, scale * 1.08, 1), step(1, scale, 1)], { duration: dur, delay, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
+  const an = d.animate([step(0, s0, 0.2), step(0.2, scale * 1.06, 1), step(0.5, scale * 1.14, 1), step(0.8, scale * 1.05, 1), step(1, scale, 1)], { duration: dur, delay, easing: 'cubic-bezier(.35,.1,.35,1)', fill: 'both' });
   if (trail && amount() >= 0.65) {
     const n = amount() > 1 ? 14 : 7;
-    for (let i = 1; i < n; i++) { const t = i / n; push({ img: sprite('ball', trail), x: a.x + dx * t, y: a.y + dy * t - lift * 4 * t * (1 - t), size: 8, life: 22, delay: delay + dur * t, vy: 0.4, alpha: 0.8 }); }
+    for (let i = 1; i < n; i++) { const t = i / n; push({ img: sprite('ember', trail), add: true, x: a.x + dx * t, y: a.y + dy * t - lift * 4 * t * (1 - t), size: 7, life: 26, delay: delay + dur * t, vy: 0.4, alpha: 0.85 }); }
   }
   return new Promise((ok) => {
     let done = false;
@@ -334,35 +339,37 @@ export function fly(html, from, to, { dur = 440, delay = 0, spin = 0, flip = 0, 
   });
 }
 
-export function boom(at, { color = '#ff8b3d', power = 1 } = {}) {
+export function boom(at, { color = '#ff7a2c', power = 1 } = {}) {
   const p = pt(at);
-  flash('#fff4d6', 0.5 * power, 300);
-  shake(0.9 * power);
-  wave(p, { color: '#ffffff', size: 260 * power, width: 34 });
-  wave(p, { color, size: 180 * power, width: 22, delay: 70 });
-  smoke(p, { n: 16 * power, color: '#5a4b8c', size: 60 * power, speed: 6 });
-  sparks(p, { n: 30 * power, color: '#ffd84a', speed: 20 });
-  burst(p, { n: 40 * power, colors: [color, '#ffcf3f', '#ff4f5e', '#2c2350'], kinds: ['cube', 'ball', 'shard'], speed: 15, size: 14, life: 70 });
+  flash('#ffe2b0', 0.55 * power, 320);
+  shake(0.95 * power);
+  wave(p, { color: '#fff1d8', size: 320 * power, width: 30, life: 26 });
+  wave(p, { color, size: 210 * power, width: 40, delay: 60, life: 38 });
+  smoke(p, { n: 20 * power, color: '#2c2420', size: 78 * power, speed: 6.5, life: 95 });
+  burst(p, { n: 26 * power, colors: [color, '#ffb04a', '#fff0cc'], kinds: ['ember'], speed: 9, size: 30, life: 26, gravity: 0 });
+  sparks(p, { n: 46 * power, color: '#ffb04a', speed: 25, life: 38 });
+  burst(p, { n: 22 * power, colors: ['#3a302a', '#5a4838', '#1a1512'], kinds: ['shard'], speed: 17, size: 11, life: 75, gravity: 0.5 });
 }
-export function toys(at, { n = 60, colors = TOY } = {}) {
-  burst(at || { x: innerWidth / 2, y: innerHeight * 0.55 }, { n, colors, kinds: ['ball', 'cube', 'ring', 'star'], speed: 17, size: 14, life: 110, cone: Math.PI * 1.1, gravity: 0.36, floor: innerHeight - 8 });
+export function toys(at, { n = 60, colors = FOIL } = {}) {
+  const p = at || { x: innerWidth / 2, y: innerHeight * 0.6 };
+  burst(p, { n, colors, kinds: ['leaf', 'ember', 'leaf', 'star'], speed: 17, size: 8, life: 130, cone: Math.PI * 1.1, gravity: 0.2 });
 }
-export function fireworks(rounds = 4, colors = TOY) {
+export function fireworks(rounds = 4, colors = FOIL) {
   if (calmFx()) { toys(null, { n: 40 }); return; }
   for (let i = 0; i < rounds; i++) {
     setTimeout(() => {
-      const p = { x: innerWidth * (0.18 + Math.random() * 0.64), y: innerHeight * (0.15 + Math.random() * 0.35) };
+      const p = { x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight * (0.16 + Math.random() * 0.32) };
       const c = colors[i % colors.length];
-      wave(p, { color: c, size: 170, width: 14 });
-      sparks(p, { n: 26, color: c === '#ffffff' ? '#ffcf3f' : c, speed: 15, life: 34 });
-      burst(p, { n: 22, colors: [c, '#ffffff'], kinds: ['star', 'ball'], speed: 11, size: 10 });
-    }, i * 330);
+      flash(c, 0.12, 200);
+      sparks(p, { n: 44, color: c, speed: 17, life: 52, size: 13 });
+      burst(p, { n: 30, colors: [c, '#fff1d0'], kinds: ['ember', 'star'], speed: 9, size: 7, life: 95, gravity: 0.08 });
+    }, i * 360);
   }
 }
-export function win(at, color = '#ffcf3f') {
-  toys(at, { n: 80 });
-  wave(at, { color, size: 320, width: 30 });
-  setTimeout(() => fireworks(5), 260);
+export function win(at, color = '#e6bd74') {
+  toys(at, { n: 90 });
+  wave(at, { color, size: 380, width: 36, life: 46 });
+  setTimeout(() => fireworks(5), 300);
 }
 
 export const juiceStatus = () => ({ parts: parts.length, running: !!raf, nodes: layer?.childElementCount || 0 });

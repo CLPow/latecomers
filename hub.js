@@ -12,14 +12,14 @@ import { burst, wave } from './shared/juice.js';
 initAudio({ game: 'hub', keys: ['slam', 'woosh1'] });
 
 export const GAMES = [
-  { id: 'one-left', name: { zh: '最后一张', en: 'One Left!' }, players: '2–40', mins: '10–30', tags: ['big', 'voice', 'quick'], color: '#7a5cf0', isNew: true, mood: { zh: '出完就赢', en: 'Empty your hand' }, desc: { zh: '17 种玩法：经典、翻面、无情、发射器、全万能……官方规则或者平时玩法（+2 叠加、7 换 0 传、抢出）。', en: '17 editions: Classic, Flip Side, Merciless, Launcher, All Wild and more. Official rules or house rules (stacking, 7-0, jump-in).' } },
-  { id: 'hi-fan-tian', name: { zh: '嗨翻天', en: 'Hi Fan Tian' }, players: '2–40', mins: '10–60', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#ff4f86', isNew: true, mood: { zh: '派对合集', en: 'Party box' }, desc: { zh: '一个房间玩一整晚：谁是卧底、你画我猜、数字炸弹、真心话大冒险、心有灵犀、狼人杀。', en: 'One room, a whole night: Undercover, Draw & Guess, Number Bomb, Truth or Dare, Mind Meld and Werewolf.' } },
-  { id: 'mahjong', name: { zh: '麻将', en: 'Mahjong' }, players: '2–40', mins: '15–60', tags: ['big', 'voice', 'zh', 'room'], color: '#12996b', isNew: true, mood: { zh: '经典麻将', en: 'Classic mahjong' }, desc: { zh: '马来西亚、港式、台湾十六张，房间人多就自动分桌；还有 40 人一起抢牌的全场同摸。', en: 'Malaysian, Hong Kong and Taiwan 16-tile. Big rooms split into tables, or everyone races in Room Rush.' } },
-  { id: 'landlords', name: { zh: '大地主', en: 'Landlords' }, players: '2–32', mins: '30–60', tags: ['big', 'voice'], color: '#1fa3e6', mood: { zh: '买地盖楼', en: 'Property trading' }, desc: { zh: '掷骰子买下世界城市，盖摩天楼，让朋友破产。', en: 'Roll, buy world cities, build skyscrapers and bankrupt your friends.' } },
-  { id: 'meowltdown', name: { zh: '喵爆实验室', en: 'Meow-ltdown' }, players: '2–40', mins: '10–20', tags: ['big', 'voice', 'quick'], color: '#10a898', mood: { zh: '抽卡别爆', en: 'Push your luck' }, desc: { zh: '实验室猫咪轮流从反应堆抽卡，谁抽到熔毁谁出局。', en: 'Lab cats draw from a reactor until someone pulls the Meltdown.' } },
-  { id: 'tunnel-traitors', name: { zh: '矿道叛徒', en: 'Tunnel Traitors' }, players: '3–32', mins: '20–40', tags: ['big', 'voice'], color: '#5b3f9e', mood: { zh: '找出内鬼', en: 'Hidden traitors' }, desc: { zh: '大家一起挖金矿，叛徒却偷偷弄塌矿道。', en: 'Dig toward the gold together while traitors quietly cave the tunnels in.' } },
-  { id: 'deal-rush', name: { zh: '抢地契', en: 'Deal Rush' }, players: '2–32', mins: '15–30', tags: ['big', 'quick'], color: '#2f7bf0', mood: { zh: '集齐城市', en: 'Set collecting' }, desc: { zh: '大地主的卡牌版：存钱、集齐城市、收租、抢走朋友的好牌。', en: 'The fast card spin-off of Landlords: bank cash, collect city sets, steal deals.' } },
-  { id: 'mean-meme-card-club', name: { zh: '毒舌卡牌', en: 'Mean Meme Card Club' }, players: '3–50', mins: '15–45', tags: ['big', 'zh', 'quick'], color: '#9a4df0', mood: { zh: '填空搞笑', en: 'Fill in the blank' }, desc: { zh: '一个裁判一道题，大家出最毒的牌，看谁最好笑。', en: 'One judge, one prompt, everyone plays their worst card.' } },
+  { id: 'one-left', name: { zh: '最后一张', en: 'One Left!' }, players: '2–40', mins: '10–30', tags: ['big', 'voice', 'quick'], color: '#8e1f23', isNew: true, mood: { zh: '出完就赢', en: 'Empty your hand' }, desc: { zh: '17 种玩法：经典、翻面、无情、发射器、全万能……官方规则或者平时玩法（+2 叠加、7 换 0 传、抢出）。', en: '17 editions: Classic, Flip Side, Merciless, Launcher, All Wild and more. Official rules or house rules (stacking, 7-0, jump-in).' } },
+  { id: 'hi-fan-tian', name: { zh: '嗨翻天', en: 'Hi Fan Tian' }, players: '2–40', mins: '10–60', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#7c1218', isNew: true, mood: { zh: '派对合集', en: 'Party box' }, desc: { zh: '一个房间玩一整晚：谁是卧底、你画我猜、数字炸弹、真心话大冒险、心有灵犀、狼人杀。', en: 'One room, a whole night: Undercover, Draw & Guess, Number Bomb, Truth or Dare, Mind Meld and Werewolf.' } },
+  { id: 'mahjong', name: { zh: '麻将', en: 'Mahjong' }, players: '2–40', mins: '15–60', tags: ['big', 'voice', 'zh', 'room'], color: '#17694c', isNew: true, mood: { zh: '经典麻将', en: 'Classic mahjong' }, desc: { zh: '马来西亚、港式、台湾十六张，房间人多就自动分桌；还有 40 人一起抢牌的全场同摸。', en: 'Malaysian, Hong Kong and Taiwan 16-tile. Big rooms split into tables, or everyone races in Room Rush.' } },
+  { id: 'landlords', name: { zh: '大地主', en: 'Landlords' }, players: '2–32', mins: '30–60', tags: ['big', 'voice'], color: '#1b3a6b', mood: { zh: '买地盖楼', en: 'Property trading' }, desc: { zh: '掷骰子买下世界城市，盖摩天楼，让朋友破产。', en: 'Roll, buy world cities, build skyscrapers and bankrupt your friends.' } },
+  { id: 'meowltdown', name: { zh: '喵爆实验室', en: 'Meow-ltdown' }, players: '2–40', mins: '10–20', tags: ['big', 'voice', 'quick'], color: '#3f7a34', mood: { zh: '抽卡别爆', en: 'Push your luck' }, desc: { zh: '反应堆正在失控。轮流抽卡，谁抽到熔毁，谁就出局。', en: 'The reactor is failing. Take turns drawing until somebody pulls the Meltdown.' } },
+  { id: 'tunnel-traitors', name: { zh: '矿道叛徒', en: 'Tunnel Traitors' }, players: '3–32', mins: '20–40', tags: ['big', 'voice'], color: '#a85a1c', mood: { zh: '找出内鬼', en: 'Hidden traitors' }, desc: { zh: '大家一起挖金矿，叛徒却偷偷弄塌矿道。', en: 'Dig toward the gold together while traitors quietly cave the tunnels in.' } },
+  { id: 'deal-rush', name: { zh: '抢地契', en: 'Deal Rush' }, players: '2–32', mins: '15–30', tags: ['big', 'quick'], color: '#b07f24', mood: { zh: '集齐城市', en: 'Set collecting' }, desc: { zh: '大地主的卡牌版：存钱、集齐城市、收租、抢走朋友的好牌。', en: 'The fast card spin-off of Landlords: bank cash, collect city sets, steal deals.' } },
+  { id: 'mean-meme-card-club', name: { zh: '毒舌卡牌', en: 'Mean Meme Card Club' }, players: '3–50', mins: '15–45', tags: ['big', 'zh', 'quick'], color: '#b5281f', mood: { zh: '填空搞笑', en: 'Fill in the blank' }, desc: { zh: '一个裁判一道题，大家出最毒的牌，看谁最好笑。', en: 'One judge, one prompt, everyone plays their worst card.' } },
 ];
 
 const FILTERS = [['all', 'dice'], ['big', 'people'], ['voice', 'mic'], ['quick', 'bolt'], ['room', 'house'], ['zh', 'globe']];
@@ -63,7 +63,7 @@ function renderFeatured() {
   const feat = document.getElementById('featured');
   feat.style.setProperty('--fc', f.color);
   feat.innerHTML = `<div class="art"><img src="${art(f.id)}" alt="" width="700" height="700"></div>
-    <div class="f-body"><span class="kicker">${f.isNew ? t('featured') : t('spotlight')}</span><h2>${esc(L(f.name)).split(' ').map((w) => `<span>${w}</span>`).join(' ')}</h2><p>${esc(L(f.desc))}</p><div class="tags"><span>${ic('people')}${f.players}</span><span>${ic('clock')}${f.mins} ${t('min')}</span></div><a class="pp-btn big" href="${f.id}/" data-go="${f.id}">${ic('play', 'fill')}${t('hostRoom')}</a></div>
+    <div class="f-body"><span class="kicker">${f.isNew ? t('featured') : t('spotlight')}</span><h2>${esc(L(f.name)).split(' ').map((w) => `<span>${w}</span>`).join(' ')}</h2><p>${esc(L(f.desc))}</p><div class="tags"><span>${ic('people')}${f.players}</span><span>${ic('clock')}${f.mins} ${t('min')}</span></div><a class="pp-btn primary big" href="${f.id}/" data-go="${f.id}">${ic('play', 'fill')}${t('hostRoom')}</a></div>
     <div class="f-nav">${GAMES.map((g, i) => `<button type="button" data-featto="${i}" class="${i === featIdx ? 'on' : ''}" aria-label="${esc(L(g.name))}" aria-current="${i === featIdx}"><img src="${icon(g.id)}" alt="" width="44" height="44"></button>`).join('')}</div>`;
   armFeatured();
 }
@@ -128,7 +128,7 @@ document.addEventListener('click', (e) => {
   const go = e.target.closest('[data-go]');
   if (go) { remember(go.dataset.go); ui('peel'); return; }
   const fb = e.target.closest('[data-feat], [data-featto]');
-  if (fb) { featIdx = fb.dataset.featto != null ? Number(fb.dataset.featto) : (featIdx + Number(fb.dataset.feat) + GAMES.length) % GAMES.length; ui('pop'); renderFeatured(); const a = document.querySelector('#featured .art'); wave(a, { color: '#fff', size: 190 }); burst(a, { n: 22 }); return; }
+  if (fb) { featIdx = fb.dataset.featto != null ? Number(fb.dataset.featto) : (featIdx + Number(fb.dataset.feat) + GAMES.length) % GAMES.length; ui('pop'); renderFeatured(); const a = document.querySelector('#featured .art'); burst(a, { n: 26, kinds: ['ember'], speed: 8, size: 5, life: 90, gravity: -0.03 }); return; }
   const f = e.target.closest('[data-filter]');
   if (f) { filter = f.dataset.filter; ui('tap'); render(); return; }
   const a = e.target.closest('[data-act]');
@@ -167,8 +167,8 @@ function openSettings() {
 addStrings({
   zh: {
     joinLabel: '朋友给了你房间号？在这里输入',
-    heroTitle: '一大群人，一起开派对',
-    heroSub: '手机或电脑打开就能玩的派对游戏。开个房间，把房号丢进群里，几秒就开局。',
+    heroTitle: '人齐了，开局。',
+    heroSub: '骗人、下注、背叛朋友。手机或电脑打开就能玩，把房号丢进群里，几秒开局。',
     st_games: '{n} 款游戏',
     st_players: '2–50 人同场',
     st_free: '免下载免注册',
@@ -179,7 +179,7 @@ addStrings({
     recent: '再玩一次',
     allGames: '全部游戏',
     play: '开玩',
-    new: '新！',
+    new: '新',
     min: '分钟',
     minShort: '分钟',
     f_all: '全部',
@@ -197,7 +197,7 @@ addStrings({
     howd3: '每个游戏都支持线上、线下和混合玩法。',
     install: '安装到手机',
     privacy: '隐私政策',
-    madeFor: '为一大群朋友而做',
+    madeFor: '适合 18 岁以上的朋友聚会',
     whichGame: '这个房间是哪个游戏？',
     whichGameSub: '找不到房间 {code} 的游戏，请选择朋友在玩的游戏：',
     whichGameOff: '现在连不上服务器，查不到房间 {code}。请选择朋友在玩的游戏：',
@@ -212,8 +212,8 @@ addStrings({
   },
   en: {
     joinLabel: 'Got a room code from a friend? Enter it here',
-    heroTitle: 'Party games for the whole crowd',
-    heroSub: 'Play on any phone or computer. Host a room, drop the code in your group chat, and start in seconds.',
+    heroTitle: 'Game night, for grown-ups',
+    heroSub: 'Bluff, bet and betray your friends. Host a room, drop the code in your group chat, and start in seconds.',
     st_games: '{n} games',
     st_players: '2–50 players',
     st_free: 'No download, no sign-up',
@@ -224,7 +224,7 @@ addStrings({
     recent: 'Play again',
     allGames: 'All games',
     play: 'Play',
-    new: 'NEW!',
+    new: 'New',
     min: 'min',
     minShort: 'm',
     f_all: 'All',
@@ -242,7 +242,7 @@ addStrings({
     howd3: 'Every game supports online, in-person and mixed play.',
     install: 'Install the app',
     privacy: 'Privacy',
-    madeFor: 'Made for big groups of friends',
+    madeFor: 'Best with friends aged 18 and over',
     whichGame: 'Which game is this room?',
     whichGameSub: 'We couldn’t find room {code}. Pick the game your friends are playing:',
     whichGameOff: 'We can’t reach the server to look up room {code}. Pick the game your friends are playing:',

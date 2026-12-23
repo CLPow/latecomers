@@ -1,9 +1,9 @@
 const CSS = `
-.pp-peek-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(28, 26, 52, .62); animation: ppPeekFade .16s ease-out both; touch-action: none; }
+.pp-peek-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 2, .84); animation: ppPeekFade .16s ease-out both; touch-action: none; }
 .pp-peek-box { position: relative; transform-origin: center; animation: ppPeekIn .2s cubic-bezier(.2,.9,.3,1.2) both; pointer-events: none; }
 .pp-peek-box > * { margin: 0 !important; transform: none !important; rotate: none !important; translate: none !important; position: static !important; opacity: 1 !important; filter: none !important; }
 .pp-peek-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 92vw; }
-.pp-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, "Fredoka", system-ui, sans-serif); opacity: .85; pointer-events: none; }
+.pp-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, system-ui, sans-serif); opacity: .85; pointer-events: none; }
 @keyframes ppPeekFade { from { opacity: 0; } }
 @keyframes ppPeekIn { from { opacity: 0; scale: .7; } }
 `;

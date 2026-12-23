@@ -78,7 +78,16 @@ export function modeLabel(st) {
   return `${m.icon} ${m.name}`;
 }
 
-export const playerColor = (n) => `hsl(${Math.round((n * 137.508) % 360)} 80% 60%)`;
+export const playerColor = (n) => {
+  const h = (n * 137.508) % 360;
+  const l = [0.44, 0.36, 0.54][n % 3];
+  const a = 0.52 * Math.min(l, 1 - l);
+  const ch = (k) => {
+    const q = (k + h / 30) % 12;
+    return Math.round((l - a * Math.max(-1, Math.min(q - 3, 9 - q, 1))) * 255).toString(16).padStart(2, '0');
+  };
+  return `#${ch(0)}${ch(8)}${ch(4)}`;
+};
 
 function log(s, t, pid = null) {
   s.log.push({ id: ++s.logId, t, pid });
@@ -93,7 +102,7 @@ export function addPlayer(s, { name, emoji, bot = false }) {
   while (s.players.some((p) => p.name === nm)) nm = `${base} ${k++}`;
   const n = s.nextId++;
   const p = {
-    id: 'p' + n, name: nm, emoji: emoji || '🙂', color: playerColor(n - 1), bot,
+    id: 'p' + n, name: nm, emoji: emoji || '💎', color: playerColor(n - 1), bot,
     cash: 0, pos: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false, connected: true,
   };
   s.players.push(p);

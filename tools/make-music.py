@@ -18,61 +18,52 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 PAD = 0.25
 TPB = 480
-MAJOR, MINOR = [0, 2, 4, 5, 7, 9, 11], [0, 2, 3, 5, 7, 8, 10]
-GLOCK, CELESTA, BOX, VIBES, MARIMBA, XYLO, DULCI = 9, 8, 10, 11, 12, 13, 15
-HONKY, CLAV, ACCORD, HARMON, NYLON, PIZZ = 3, 7, 21, 22, 24, 45
-UPRIGHT, FINGER, SLAP, SYNBASS, TUBA, MUTE, BRASS = 32, 33, 36, 38, 58, 59, 61
-BASSOON, CLARI, FLUTE, PANFL, WHISTLE, OCARINA, BANJO, KOTO, FIDDLE, STEEL = 70, 71, 73, 75, 78, 79, 105, 107, 110, 114
-K, RIM, SN, CLAP, HH, OH, TAMB, COW, SHAK, WB, LWB, TRI, SNAP, CONGA, LCONGA, TOM, CRASH = 36, 37, 38, 39, 42, 46, 54, 56, 70, 76, 77, 81, 39, 63, 64, 45, 49
+MINOR = [0, 2, 3, 5, 7, 8, 10]
+DORIAN = [0, 2, 3, 5, 7, 9, 10]
+PIANO, EPIANO, CELESTA, VIBES = 0, 4, 8, 11
+UPRIGHT, FINGER, SYNBASS = 32, 33, 38
+TREM, PIZZ, HARP, TIMP, STRINGS, CHOIR = 44, 45, 46, 47, 48, 52
+MUTE, BRASS, SAX, CLARI, SHAKU, WARM, SWEEP, KOTO = 59, 61, 66, 71, 77, 89, 95, 107
+CELLO, BASSES, TUBULAR = 42, 43, 14
+K, RIM, SN, HH, PH, OH, TAMB, SHAK, WB, LWB, TRI, CONGA, LCONGA, TOM, LTOM, CRASH, RIDE = 36, 37, 38, 42, 44, 46, 54, 70, 76, 77, 81, 63, 64, 45, 41, 49, 51
+BRUSH, ROOM = 40, 8
 
 SONGS = {
-    'hub': dict(bpm=112, key=60, scale=MAJOR, swing=.12, lead=WHISTLE, dbl=GLOCK, comp=NYLON, bass=FINGER, hot=MARIMBA,
-                A=[1, 5, 6, 4, 1, 5, 4, 5], B=[6, 3, 4, 1, 2, 5, 1, 5], groove='pop', strum=True,
-                mA='5.358-5.|7.527---|6.863-6.|654.4-..|5.358-5.|9-752-..|468 64-6-|5---....',
-                mB='8-6-3-6-|7-5-3---|6-8-6-4-|5-3-1---|4-6-9-8-|7-5-2---|3-5-8-5-|5---7---'),
-    'one-left': dict(bpm=120, key=55, scale=MAJOR, swing=.2, lead=MARIMBA, dbl=GLOCK, comp=CLAV, bass=SLAP, hot=BRASS,
-                     A=[1, 1, 4, 1, 6, 4, 5, 5], B=[4, 5, 3, 6, 2, 5, 1, 5], groove='funk',
-                     mA='1.35.565|3-1.....|4.68.686|5-3.....|6.81..86|4.6.8-6-|5.7.9.75|5-......',
-                     mB='8.86.4..|7.75.2..|5.53.7..|6.8.3---|4.6.9.8.|7.5.2.5.|8.5.3.1.|5.5.7.9.'),
-    'deal-rush': dict(bpm=126, key=50, scale=MINOR, swing=.24, lead=VIBES, dbl=None, comp=PIZZ, bass=UPRIGHT, hot=MUTE, walk=True,
-                      A=[1, 1, 4, 1, 6, 4, 5, 5], B=[4, 7, 3, 6, 2, 5, 1, 5], groove='snap',
-                      mA='1.3.5-3.|5.8-5...|4.6.8-6.|5.3-1...|6.8.3-8.|4-6-8-..|5.7.9-7.|5---....',
-                      mB='8-6-4...|7-9-7...|5-7-3...|6-8-6...|4-6-2...|5-7-9...|8.5.3.1.|7---5---'),
-    'landlords': dict(bpm=108, key=53, scale=MAJOR, swing=.18, lead=CLARI, dbl=None, comp=HONKY, bass=TUBA, hot=BANJO, oom=True,
-                      A=[1, 6, 2, 5, 1, 6, 4, 5], B=[4, 1, 5, 1, 4, 1, 2, 5], groove='rag',
-                      mA='3.5.8.5.|6.8-6...|4.6.9.6.|7-5-....|3.5.8.5.|6.8.10-8.|6.4.6.8.|5---....',
-                      mB='6.8.6.4.|5-3-1...|7.9.7.5.|8-5-3...|6.8.6.4.|5-8-3...|4.6.9.8.|7-5-7-..'),
-    'tunnel-traitors': dict(bpm=94, key=57, scale=MINOR, swing=.16, lead=HARMON, dbl=None, comp=BANJO, bass=UPRIGHT, hot=FIDDLE,
-                            A=[1, 7, 6, 7, 1, 7, 4, 5], B=[6, 7, 1, 1, 4, 1, 5, 5], groove='mine',
-                            mA='1--35---|7--52---|8--63---|7-5-2---|1--35--8|9--7----|8-6-4---|5-------',
-                            mB='8-6-3---|9-7-5---|8--5----|3-5-1---|6-8-4---|5-3-1---|7-9-5---|7---5---'),
-    'meowltdown': dict(bpm=110, key=52, scale=MINOR, swing=.22, lead=BASSOON, dbl=PIZZ, comp=PIZZ, bass=UPRIGHT, hot=XYLO,
-                       A=[1, 1, 4, 1, 6, 6, 5, 5], B=[4, 4, 1, 1, 2, 6, 5, 5], groove='sneak',
-                       mA='1.3.5...|3.1.....|4.6.8...|5.3.....|8.6.3...|6.8.....|7.5.9.7.|5-......',
-                       mB='4-6-8-6-|4---....|5-3-1-3-|5---....|4-6-9---|8-6-3---|5.7.9...|7.5.....'),
-    'mean-meme-card-club': dict(bpm=122, key=58, scale=MAJOR, swing=.1, lead=ACCORD, dbl=None, comp=ACCORD, bass=TUBA, hot=XYLO, oom=True,
-                                A=[1, 1, 5, 5, 5, 5, 1, 1], B=[4, 4, 1, 1, 2, 5, 1, 5], groove='polka',
-                                mA='5.5.3.5.|8-5-3-..|5.5.2.5.|7-5-2-..|9.9.7.5.|7-9-5-..|8.5.3.5.|1---....',
-                                mB='6.6.8.6.|4-6-4-..|5.5.8.5.|3-5-3-..|4.4.6.9.|7.5.2.5.|8.10.8.5.|7-5-....'),
-    'hi-fan-tian': dict(bpm=128, key=55, scale=MAJOR, swing=0, lead=FLUTE, dbl=KOTO, comp=KOTO, bass=SYNBASS, hot=FIDDLE,
-                        A=[1, 6, 4, 5, 1, 6, 2, 5], B=[6, 4, 1, 5, 6, 4, 5, 5], groove='party',
-                        mA='5.6.8.5.|6-3-6-..|8.6.8.6.|5---2-..|5.6.8.10.|9-8-6-..|6.9.6.4.|5---....',
-                        mB='8-10-8-6-|6---8---|5-8-5-3-|5---2---|8-10-8-6-|6-8-6---|5.6.7.9.|9---5---'),
-    'mahjong': dict(bpm=86, key=50, scale=MAJOR, swing=.08, lead=PANFL, dbl=None, comp=KOTO, bass=NYLON, hot=DULCI,
-                    A=[1, 6, 4, 5, 1, 6, 2, 5], B=[4, 1, 6, 5, 4, 1, 2, 5], groove='tea',
-                    mA='5---6-8-|6---3---|8-6-4---|5-------|3---5-8-|10---8---|6-9-6---|5-------',
-                    mB='6-8-6---|5-3-1---|3-6-8---|9-5-----|8-6-4---|5-8-3---|6-4-2---|5-------'),
+    'hub': dict(bpm=84, key=50, scale=DORIAN, swing=.3, lead=VIBES, comp=EPIANO, style='jazz', bass=UPRIGHT, line='walk', kit=BRUSH, groove='brush', pad=None,
+                A=[1, 1, 4, 4, 1, 1, 5, 1], B=[4, 4, 1, 1, 2, 5, 1, 5],
+                mA='..5.3-1-|....2.3-|4---6-4-|3-------|..5.8-7-|5---3---|2-3-2---|1-------', mB='6-8-6---|4---....|5-7-5---|3---....|4-6-4---|2-5-----|3-------|........'),
+    'one-left': dict(bpm=98, key=48, scale=MINOR, swing=.32, lead=MUTE, comp=PIANO, style='jazz', bass=UPRIGHT, line='walk', kit=BRUSH, groove='brush', pad=None,
+                     A=[1, 1, 4, 1, 6, 4, 5, 1], B=[4, 1, 4, 6, 2, 5, 1, 5],
+                     mA='1.3.5-3-|....1.3-|4-6-4---|3-------|6-5-3---|4---1---|2-5-2---|1-------', mB='8-6-4---|5-3-....|4-6-8---|6-------|4.6.9---|5-------|3-1-----|........'),
+    'deal-rush': dict(bpm=104, key=45, scale=MINOR, swing=0, lead=PIZZ, comp=PIANO, style='stab', bass=FINGER, line='riff', kit=ROOM, groove='heist', pad=STRINGS,
+                      A=[1, 1, 1, 1, 6, 6, 5, 5], B=[4, 4, 1, 1, 6, 4, 5, 5],
+                      mA='1.1.3.1.|....5.4.|1.1.3.5.|........|6.6.8.6.|....5.3.|5.5.2-..|5---....', mB='8---6---|4-..6-..|5---3---|1-......|6-8-6---|4---6---|5-------|........'),
+    'landlords': dict(bpm=76, key=46, scale=MINOR, swing=.3, lead=SAX, comp=PIANO, style='jazz', bass=UPRIGHT, line='two', kit=BRUSH, groove='brush', pad=STRINGS,
+                      A=[1, 6, 4, 5, 1, 6, 2, 5], B=[4, 1, 6, 5, 4, 1, 2, 5],
+                      mA='..5-8---|6---3---|..4-6-4-|5-------|..5-10--|8---6---|4-6-4---|2-------', mB='6-8-4---|5---3---|3-6-8---|5-------|4-6-8---|10--8---|6---4---|5-------'),
+    'tunnel-traitors': dict(bpm=66, key=40, scale=MINOR, swing=0, lead=CELLO, comp=HARP, style='drip', bass=BASSES, line='pedal', kit=ROOM, groove='mine', pad=WARM,
+                            A=[1, 1, 6, 6, 1, 1, 4, 5], B=[4, 4, 1, 1, 6, 6, 5, 5],
+                            mA='1-------|3---2---|1-------|........|5-------|4---3---|4-------|2-------', mB='6-------|4-------|5---3---|1-------|3-------|6-------|5-------|........'),
+    'meowltdown': dict(bpm=74, key=41, scale=MINOR, swing=0, lead=CELESTA, comp=EPIANO, style='drip', bass=SYNBASS, line='pulse', kit=ROOM, groove='pulse', pad=SWEEP,
+                       A=[1, 1, 6, 6, 1, 1, 2, 5], B=[4, 4, 6, 6, 2, 2, 5, 5],
+                       mA='....8---|....7---|....8---|6-------|....10--|9---8---|....6---|5-------', mB='....6---|8-------|....6---|3-------|....4---|6-------|....5---|........'),
+    'mean-meme-card-club': dict(bpm=108, key=43, scale=MINOR, swing=.34, lead=CLARI, comp=PIANO, style='oom', bass=UPRIGHT, line='two', kit=BRUSH, groove='brush', pad=None,
+                                A=[1, 1, 5, 5, 4, 1, 5, 1], B=[4, 4, 1, 1, 2, 2, 5, 5],
+                                mA='1.3.5.3.|8---5-..|5.5.4.2.|5-......|4.6.8.6.|5-3-1-..|2.5.4.2.|1-......', mB='8-6-4---|6-......|5.3.5.8.|5-......|4-2-6---|4-......|5---2---|........'),
+    'hi-fan-tian': dict(bpm=100, key=45, scale=MINOR, swing=.12, lead=KOTO, comp=EPIANO, style='stab', bass=FINGER, line='riff', kit=ROOM, groove='late', pad=WARM,
+                        A=[1, 1, 6, 6, 4, 4, 5, 5], B=[6, 6, 4, 4, 1, 1, 5, 5],
+                        mA='5.8.5.3.|....1.3.|6.8.6.3.|........|4.6.8.6.|....4.3.|5-..2-..|5-......', mB='8---6---|3-......|6---4---|1-......|5-3-5-8-|5-......|2---5---|........'),
+    'mahjong': dict(bpm=68, key=50, scale=MINOR, swing=0, lead=SHAKU, comp=KOTO, style='arp', bass=BASSES, line='pedal', kit=ROOM, groove='parlour', pad=WARM,
+                    A=[1, 1, 6, 6, 4, 4, 5, 1], B=[4, 4, 1, 1, 6, 6, 5, 5],
+                    mA='5---8---|7---5---|6-------|3-------|4-6-8---|6---4---|5-------|........', mB='8---6---|4-------|5---3---|1-------|3-6-8---|6-------|5---2---|........'),
 }
 GROOVES = {
-    'pop': ({K: '9..7..9.........', CLAP: '....8.......8...', SHAK: '5.7.5.7.5.7.5.7.'}, {TAMB: '..6...6...6...6.', TOM: '..............78', COW: '7.....7...7.....'}),
-    'funk': ({K: '9..6..9...6.....', RIM: '....8..5....8...', HH: '7.4.7.4.7.4.7.46'}, {CONGA: '..7..7....7..7.5', LCONGA: '......8.......8.', CLAP: '....9.......9...'}),
-    'snap': ({K: '6.......5.......', SNAP: '....8.......8...', SHAK: '6...6.4.6...6.4.'}, {CONGA: '..6...6.7..6..6.', HH: '7.5.7.5.7.5.7.5.', RIM: '......7...7.....'}),
-    'rag': ({K: '7.......7.......', WB: '....7.......7..5', HH: '..5...5...5...5.'}, {SN: '....6..4....6.44', TAMB: '7...7...7...7...'}),
-    'mine': ({K: '8.......6.......', LWB: '....7.......7...', SHAK: '5.4.6.4.5.4.6.4.'}, {TOM: '8..6..8...6.8...', TRI: '....5.......5...', WB: '7.7...7.7...7.7.'}),
-    'sneak': ({WB: '6.....5.....6...', SNAP: '....7.......7...', SHAK: '4...5...4...5...'}, {K: '9...9...9...9...', HH: '6.6.6.6.6.6.6.6.', LWB: '..7..7....7..7..'}),
-    'polka': ({K: '8.......8.......', SN: '....5.......5...', TAMB: '....6.......6...'}, {COW: '7...7.7.7...7.7.', CLAP: '....8.......8...', HH: '..6...6...6...6.'}),
-    'party': ({K: '9...9...9...9...', CLAP: '....7.......7...', HH: '..6...6...6...6.'}, {TOM: '9..7..7.9..7..77', CONGA: '..7..7....7..7..', OH: '..7...7...7...7.'}),
-    'tea': ({WB: '5...........4...', SHAK: '3...4...3...4...'}, {CONGA: '6.....5...6.....', TRI: '5...............', LWB: '....5.....5.....'}),
+    'brush': ({RIDE: '7...6..46...6..4', PH: '....6.......6...', SN: '3.3.4.3.3.3.4.3.', K: '4.......3.......'}, {LTOM: '7.....5.7.....5.', RIM: '....7.......7..5', HH: '..5...5...5...5.'}),
+    'heist': ({K: '8......5..6.....', RIM: '....7.......7...', HH: '5.3.5.3.5.3.5.34'}, {LTOM: '7..5..7.5..7..5.', SHAK: '6.4.6.4.6.4.6.4.', WB: '......5.......5.'}),
+    'mine': ({LTOM: '6...............', LWB: '........4.......'}, {LTOM: '7.......5.......', K: '8...6...8...6...', WB: '....4.......4.4.'}),
+    'pulse': ({K: '7.5.............', WB: '....3.......3...'}, {K: '8.6.....8.6.....', HH: '4.4.4.4.4.4.4.4.', LTOM: '..........6...6.'}),
+    'late': ({K: '8.....6...7.....', RIM: '....7.......7..4', SHAK: '5.3.5.3.5.3.5.3.'}, {CONGA: '..5..6....5..6..', LCONGA: '......7.......7.', LTOM: '7.......7.......'}),
+    'parlour': ({LWB: '4...............', TRI: '........2.......'}, {LTOM: '7.....4.7.......', WB: '....4.....4.....'}),
 }
 
 
@@ -81,11 +72,15 @@ def degree(song, d):
     return song['key'] + 12 * ((d - 1) // 7) + s[(d - 1) % 7]
 
 
-def chord(song, d):
-    notes = [degree(song, d + i) for i in (0, 2, 4)]
-    if song['scale'] is MINOR and d == 5:
+def chord(song, d, size=3):
+    notes = [degree(song, d + i) for i in (0, 2, 4, 6, 8)[:size]]
+    if d == 5:
         notes[1] += 1
     return notes
+
+
+def tune(song, d, deg):
+    return degree(song, d) + (1 if deg == 5 and (d - 1) % 7 == 6 else 0)
 
 
 def parse_melody(m):
@@ -127,74 +122,96 @@ class Track:
         path.write_bytes(b'MThd' + struct.pack('>IHHH', 6, 0, 1, TPB) + b'MTrk' + struct.pack('>I', len(data)) + data)
 
 
+def form_of(song):
+    return [('A', 0), ('B', 0), ('A', 1)] if song['bpm'] < 80 else [('A', 0), ('A', 1), ('B', 0), ('A', 1)]
+
+
 def compose(name, song, rng):
     bed, hot = Track(), Track()
-    form = [('A', 0), ('A', 1), ('B', 0), ('A', 2)]
+    form = form_of(song)
     base, extra = GROOVES[song['groove']]
     mel = {'A': parse_melody(song['mA']), 'B': parse_melody(song['mB'])}
-    sw = song['swing']
+    sw, style, line = song['swing'], song['style'], song['line']
+    into = lambda n, lo: lo + (n - lo) % 12
     for rep in range(2):
+        rng = np.random.default_rng(7)
         for s, (sec, var) in enumerate(form):
             for b in range(8):
-                t0 = (rep * 32 + s * 8 + b) * 4
-                at = lambda st16: t0 + st16 / 4 + (sw / 4 if st16 % 4 == 2 and sw else 0)
-                deg = song[sec][b]
-                ch = chord(song, deg)
+                t0 = (rep * len(form) * 8 + s * 8 + b) * 4
+                at = lambda st: t0 + st / 4 + (sw / 2 if st % 4 == 2 else sw / 4 if st % 4 == 3 else 0) + rng.uniform(-.006, .012)
+                deg, nxt = song[sec][b], song[sec][(b + 1) % 8]
+                ch, big = chord(song, deg), chord(song, deg, 5)
+                up = 12 if song['lead'] not in (CELLO,) else 12 + 12 * (song['key'] < 42)
                 for i, d, ln in mel[sec][b]:
-                    if var == 1 and b % 4 == 3 and i > 4:
+                    if var == 1 and b in (1, 5) and i < 4:
                         continue
-                    n = degree(song, d) + 12
-                    v = 88 + (8 if i % 4 == 0 else 0) + rng.integers(-5, 6)
-                    bed.note(0, at(i * 2), ln / 2 * .92, n, v)
-                    if song['dbl'] is not None and var != 0:
-                        bed.note(1, at(i * 2), ln / 2 * .8, n + 12, v - 22)
-                    if var == 2 or sec == 'B':
-                        hot.note(4, at(i * 2), ln / 2 * .7, n + (12 if song['hot'] in (XYLO, DULCI) else 0), v - 6)
-                if song.get('strum'):
-                    for st in (0, 4, 6, 10, 12, 14):
-                        for k, n in enumerate(ch + [ch[0] + 12]):
-                            bed.note(2, at(st) + k * .02, .4, n, 58 + (st % 8 == 4) * 12)
-                elif song.get('oom'):
+                    n = into(tune(song, d, deg), song['key'] + up) + (12 if d > 7 else 0)
+                    v = 78 + (6 if i % 4 == 0 else 0) + rng.integers(-7, 7)
+                    bed.note(0, at(i * 2), ln / 2 * .96, n, v)
+                    if var == 1 and ln > 2:
+                        hot.note(4, at(i * 2), ln / 2, n - 12, v - 18)
+                shell = [into(big[1], 52), into(big[3], 52), into(big[4], 60)]
+                if style == 'jazz':
+                    for st, ln in (((2, .5), (10, 1.1)) if b % 2 == 0 else ((0, 1.4), (11, .4))):
+                        for n in shell:
+                            bed.note(2, at(st), ln, n, 48 + rng.integers(0, 12))
+                elif style == 'stab':
+                    for st in ((0, 7) if b % 2 == 0 else (4, 10)):
+                        for n in [into(c, 50) for c in ch]:
+                            bed.note(2, at(st), .3, n, 52 + rng.integers(0, 12))
+                elif style == 'oom':
                     for st in (4, 12):
-                        for n in ch:
-                            bed.note(2, at(st), .35, n, 60)
-                elif song['groove'] == 'tea':
-                    for k, st in enumerate((0, 2, 4, 6, 8, 10, 12, 14)):
-                        bed.note(2, at(st), .9, (ch + [ch[0] + 12])[(0, 1, 2, 3, 2, 3, 2, 1)[k]], 54 + rng.integers(0, 10))
+                        for n in shell[:2] + [into(ch[2], 55)]:
+                            bed.note(2, at(st), .3, n, 54 + rng.integers(0, 8))
+                elif style == 'arp':
+                    for k, st in enumerate((0, 3, 6, 8, 11, 14)):
+                        bed.note(2, at(st), 1.6, [into(ch[j % 3], 50) + 12 * (j > 2) for j in (0, 2, 3, 4, 3, 2)][k], 46 + rng.integers(0, 12))
+                elif style == 'drip':
+                    for st in ((0, 6) if b % 2 == 0 else (3, 12)):
+                        bed.note(2, at(st), 2.2, into(big[rng.integers(0, 4)], 62), 40 + rng.integers(0, 16))
+                if song['pad'] is not None:
+                    for n in (into(ch[0], 43), into(ch[2], 48), into(ch[1], 55)):
+                        bed.note(1, t0, 4.02, n, 56)
+                lo = 28 if song['bass'] in (UPRIGHT, FINGER, BASSES) else 29
+                root, third, fifth = into(ch[0], lo), into(ch[1], lo + 3), into(ch[2], lo + 4)
+                goal = into(chord(song, nxt)[0], lo)
+                if line == 'walk':
+                    step = goal + (1 if goal <= fifth else -1)
+                    for q, n in enumerate((root, third if b % 2 else fifth, fifth if b % 2 else third, step)):
+                        bed.note(3, at(q * 4), .92, n, 88 + rng.integers(-6, 6))
+                    if b % 4 == 3:
+                        bed.note(3, at(14), .3, step + 1, 66)
+                elif line == 'two':
+                    bed.note(3, at(0), 1.7, root, 90)
+                    bed.note(3, at(8), 1.2 if b % 2 else 1.7, fifth, 82)
+                    if b % 2:
+                        bed.note(3, at(14), .4, goal + 1, 70)
+                elif line == 'riff':
+                    for st, n, ln in ((0, root, .7), (3, root, .25), (6, root + 12, .3), (8, into(big[3], lo), .4), (11, fifth, .3), (14, root, .3)):
+                        bed.note(3, at(st), ln, n, 88 + rng.integers(-6, 6))
+                elif line == 'pulse':
+                    for st in range(0, 16, 2):
+                        bed.note(3, at(st), .3, root, (84, 60, 68, 60)[st // 2 % 4])
                 else:
-                    for st in ((2, 6, 10, 14) if song['groove'] != 'funk' else (3, 6, 10, 11, 14)):
-                        for n in ch:
-                            bed.note(2, at(st), .22, n, 56 + rng.integers(0, 10))
-                root = ch[0] - 24 if ch[0] >= 57 else ch[0] - 12
-                fifth = ch[2] - (ch[0] - root)
-                if song.get('walk'):
-                    nxt = chord(song, song[sec][(b + 1) % 8])[0] - (ch[0] - root)
-                    for q, n in enumerate((root, ch[1] - (ch[0] - root), fifth, nxt + (1 if nxt <= fifth else -1))):
-                        bed.note(3, at(q * 4), .85, n, 92)
-                elif song.get('oom'):
-                    bed.note(3, at(0), .6, root, 94)
-                    bed.note(3, at(8), .6, fifth, 88)
-                elif song['groove'] == 'party':
-                    for st in range(2, 16, 4):
-                        bed.note(3, at(st), .4, root, 92)
-                else:
-                    for st, n, ln in ((0, root, .8), (6, root, .35), (8, fifth, .6), (14, root, .3)):
-                        bed.note(3, at(st), ln, n, 92)
+                    bed.note(3, t0, 4.02, root + 0, 74)
                 for grp, tr in ((base, bed), (extra, hot)):
                     for n, pat in grp.items():
                         for st, c in enumerate(pat):
                             if c != '.':
-                                tr.note(9, at(st), .1, n, int(c) * 11 + rng.integers(-5, 6))
+                                tr.note(9, at(st), .1, n, int(c) * 11 + rng.integers(-6, 6))
                 for st in range(0, 16, 2):
-                    hot.note(5, at(st), .22, root + (12 if st % 4 else 0), 74)
+                    hot.note(5, at(st), .3, root + (12 if root < 34 else 0), 78 if st % 8 == 0 else 58)
+                for n in (into(ch[0], 48), into(ch[1], 55)):
+                    hot.note(6, t0, 4.02, n, 44 + b * 5)
                 if b == 7:
-                    for k, st in enumerate((12, 13, 14, 15)):
-                        hot.note(9, at(st), .1, SN, 70 + k * 12)
+                    for st in (8, 10, 12, 13, 14, 15):
+                        hot.note(9, at(st), .1, LTOM, 52 + st * 3)
                 if b == 0:
-                    hot.note(9, at(0), 1, CRASH, 62)
-    prog = lambda c, p, vol, pan: [bytes([0xB0 | c, 7, vol]), bytes([0xB0 | c, 10, pan]), bytes([0xC0 | c, p]), bytes([0xB0 | c, 91, 38])]
-    setup = (prog(0, song['lead'], 104, 64) + prog(1, song['dbl'] or GLOCK, 74, 88) + prog(2, song['comp'], 78, 40)
-             + prog(3, song['bass'], 98, 64) + prog(4, song['hot'], 84, 84) + prog(5, SYNBASS, 62, 64) + [bytes([0xB9, 7, 88])])
+                    hot.note(9, at(0), 1, CRASH, 46)
+    prog = lambda c, p, vol, pan, rev=62: [bytes([0xB0 | c, 7, vol]), bytes([0xB0 | c, 10, pan]), bytes([0xC0 | c, p]), bytes([0xB0 | c, 91, rev])]
+    setup = (prog(0, song['lead'], 92, 70, 80) + prog(1, song['pad'] if song['pad'] is not None else WARM, 60, 58, 90) + prog(2, song['comp'], 80, 44)
+             + prog(3, song['bass'], 104, 64, 24) + prog(4, STRINGS, 70, 84, 80) + prog(5, SYNBASS, 66, 64, 10) + prog(6, TREM, 72, 48, 80)
+             + [bytes([0xC9, song['kit']]), bytes([0xB9, 7, 92]), bytes([0xB9, 91, 50])])
     return bed, hot, setup
 
 
@@ -202,11 +219,11 @@ def clash_report(song):
     good = total = 0
     for sec in 'AB':
         for b, bar in enumerate(parse_melody(song['m' + sec])):
-            pcs = {n % 12 for n in chord(song, song[sec][b])}
+            pcs = {n % 12 for n in chord(song, song[sec][b], 4)}
             for i, d, ln in bar:
                 if i % 4 == 0:
                     total += 1
-                    good += degree(song, d) % 12 in pcs
+                    good += tune(song, d, song[sec][b]) % 12 in pcs
     return good, total
 
 
@@ -230,21 +247,22 @@ def save(x, path):
         w.writeframes(pcm.tobytes())
 
 
+roll = lambda p, ns, t, step, d, v: [(p, t + i * step, d, n, v) for i, n in enumerate(ns)]
 STINGERS = {
-    'turn': (1.3, [(GLOCK, 0, .3, 79, 100), (GLOCK, .12, .6, 84, 110), (MARIMBA, 0, .3, 67, 90), (MARIMBA, .12, .4, 72, 95)]),
-    'success': (1.2, [(CELESTA, 0, .2, 76, 105), (CELESTA, .1, .5, 84, 110), (PIZZ, 0, .2, 64, 90), (PIZZ, .1, .3, 72, 95)]),
-    'reveal': (1.8, [(BOX, i * .07, .6, n, 100) for i, n in enumerate((72, 76, 79, 84, 88))] + [(PIZZ, 0, .2, 60, 95), (PIZZ, .28, .3, 72, 100)]),
-    'judge': (1.5, [(PIZZ, 0, .2, 60, 105), (PIZZ, .16, .2, 64, 100), (PIZZ, .32, .2, 67, 105), (VIBES, .48, .8, 72, 100)]),
-    'set': (2.0, [(GLOCK, i * .06, .5, n, 104) for i, n in enumerate((72, 74, 76, 79, 81, 84))] + [(BRASS, .36, .5, n, 88) for n in (60, 64, 67, 72)]),
-    'win': (4.2, [(BRASS, t, d, n + k, 104) for t, d, k in ((0, .16, 0), (.18, .16, 0), (.36, .16, 0), (.54, .4, 5), (.98, .2, 2), (1.2, .2, 5), (1.44, 1.6, 7)) for n in (60, 64, 67)]
-            + [(GLOCK, 1.44 + i * .08, .6, n, 100) for i, n in enumerate((79, 83, 86, 91, 95, 91, 95, 98))] + [(TUBA, t, .3, n, 105) for t, n in ((0, 36), (.54, 41), (.98, 38), (1.2, 41), (1.44, 43))]
-            + [('drum', t, .1, SN, 95) for t in (0, .18, .36, .54, .98, 1.2, 1.44)] + [('drum', 1.44, 1, CRASH, 100), ('drum', 1.44, .2, K, 120)]),
-    'lose': (2.6, [(MUTE, t, d, n, 108) for t, d, n in ((0, .3, 67), (.36, .3, 66), (.72, .3, 65), (1.08, 1.1, 64))] + [(TUBA, t, .3, n, 95) for t, n in ((0, 48), (.36, 47), (.72, 46), (1.08, 45))]),
-    'sting': (1.8, [(PIZZ, 0, .2, 48, 120), (PIZZ, 0, .2, 54, 115), (BASSOON, .18, .9, 42, 110), (XYLO, .18, .3, 66, 100), ('drum', .18, .4, TOM, 115)]),
-    'jackpot': (2.2, [(GLOCK, i * .055, .3, 72 + (0, 4, 7, 12)[i % 4] + 12 * (i // 8), 100) for i in range(24)] + [('drum', i * .11, .1, TAMB, 90) for i in range(14)]),
-    'call': (1.0, [(BRASS, t, .12, n, 112) for t in (0, .13) for n in (67, 71, 74)] + [(BRASS, .26, .45, n, 118) for n in (72, 76, 79)] + [('drum', .26, .2, CLAP, 120)]),
-    'night': (3.4, [(BOX, t, 1, n, 84) for t, n in ((0, 72), (.4, 67), (.8, 63), (1.3, 60))] + [(FLUTE, .8, 1.6, 55, 60)]),
-    'day': (2.6, [(FLUTE, t, d, n, 90) for t, d, n in ((0, .3, 67), (.3, .3, 72), (.6, .9, 76))] + [(GLOCK, .6 + i * .1, .5, n, 90) for i, n in enumerate((84, 88, 91))]),
+    'turn': (1.6, [(VIBES, 0, 1.2, 62, 92), (VIBES, .11, 1.2, 69, 98), (UPRIGHT, 0, .7, 38, 104)]),
+    'success': (1.5, [(PIANO, 0, 1.2, n, 78) for n in (50, 57, 65)] + [(VIBES, .09, 1.1, 76, 92)]),
+    'reveal': (2.4, roll(HARP, (50, 57, 62, 65, 69, 74, 77, 81), 0, .05, 1.2, 84) + [(TREM, 0, 1.6, n, 74) for n in (50, 57)] + [(TIMP, .42, 1, 38, 106)]),
+    'judge': (1.9, [(TIMP, 0, .3, 38, 108), (TIMP, .22, .3, 38, 96), (TIMP, .44, 1, 33, 118)] + [(BRASS, .44, .8, n, 72) for n in (45, 52, 57)]),
+    'set': (2.4, [(BRASS, .18, 1.3, n, 88) for n in (50, 57, 62, 66)] + [(TIMP, .18, 1, 38, 115), (TIMP, 0, .2, 33, 95)] + roll(CELESTA, (74, 78, 81, 86), .3, .07, .8, 84)),
+    'win': (5.2, [(BRASS, t, d, n, v) for t, d, v, ns in ((0, .5, 92, (50, 57, 65)), (.62, .5, 94, (46, 58, 62)), (1.24, .5, 98, (48, 60, 64)), (1.86, 2.4, 108, (50, 57, 62, 66))) for n in ns]
+            + [(STRINGS, 1.86, 2.6, n, 92) for n in (62, 66, 69, 74)] + [(TIMP, t, .5, n, 112) for t, n in ((0, 38), (.62, 34), (1.24, 36), (1.7, 38), (1.78, 38), (1.86, 38))]
+            + roll(HARP, (62, 66, 69, 74, 78, 81, 86, 90), 1.9, .06, 1.4, 80) + [('drum', 1.86, 1.5, CRASH, 104), (TUBULAR, 1.86, 2.4, 62, 84)]),
+    'lose': (3.4, [(CELLO, t, d, n, 98) for t, d, n in ((0, .6, 57), (.62, .6, 53), (1.24, 1.7, 50))] + [(PIANO, 1.24, 2, n, 82) for n in (26, 38, 50, 53)] + [(TIMP, 1.24, 1.2, 38, 104)]),
+    'sting': (2.2, [(TREM, 0, 1.5, n, 104) for n in (50, 56, 57)] + [(PIANO, 0, 1.6, n, 112) for n in (26, 27, 38)] + [(TIMP, 0, 1, 33, 122)]),
+    'jackpot': (2.6, roll(CELESTA, [74 + (0, 4, 7, 12)[i % 4] for i in range(20)], 0, .065, .4, 82) + [(BRASS, .1, 1.7, n, 90) for n in (50, 57, 62, 66)] + [(TIMP, .1, 1, 38, 116)]),
+    'call': (1.4, [(BRASS, 0, .16, n, 112) for n in (50, 57, 62)] + [(BRASS, .2, .8, n, 118) for n in (51, 58, 63)] + [(TIMP, .2, .8, 39, 122)]),
+    'night': (4.6, [(TUBULAR, 0, 3, 50, 104), (TUBULAR, 1.5, 3, 50, 88)] + [(CHOIR, .5, 3.4, n, 70) for n in (45, 51, 57)] + [(BASSES, 0, 4, 26, 92)]),
+    'day': (3.4, [(STRINGS, 0, 2.6, n, 66) for n in (50, 57, 64)] + [(PIANO, .3, 1.8, 69, 76), (PIANO, .9, 1.8, 65, 70), (PIANO, 1.5, 1.6, 62, 66)]),
 }
 
 
@@ -278,16 +296,19 @@ def main():
         bed, hot, setup = compose(name, song, np.random.default_rng(7))
         out = ROOT / ('hub' if name == 'hub' else name) / 'audio'
         out.mkdir(exist_ok=True)
-        length = round(32 * 4 * 60 / song['bpm'] * 44100)
+        length = round(len(form_of(song)) * 32 * 60 / song['bpm'] * 44100)
         pad = round(PAD * 44100)
         good, total = clash_report(song)
         line = f'{name}: {length / 44100:.1f}s chord tones on strong beats {good}/{total}'
-        for stem, tr, target in (('bed', bed, -20), ('hot', hot, -23)):
+        for stem, tr, target in (('bed', bed, -21), ('hot', hot, -23)):
             mid, wav = work / f'{name}-{stem}.mid', work / f'{name}-{stem}.wav'
             tr.write(mid, song['bpm'], setup)
             x = render(fs, sf, mid, wav)
             x = np.pad(x, ((0, max(0, 2 * length + pad - len(x))), (0, 0)))
-            loop = x[length:2 * length]
+            loop = x[length:2 * length].copy()
+            n = 2205
+            fade = np.linspace(0, 1, n)[:, None]
+            loop[-n:] = loop[-n:] * (1 - fade) + x[length - n:length] * fade
             y = np.concatenate([loop[-pad:], loop, loop[:pad]])
             save(y, wav)
             level, _ = lufs(wav)

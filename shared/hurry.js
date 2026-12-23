@@ -10,7 +10,7 @@ export const HURRY_IDLE_MS = 30000;
 export const HURRY_MS = 20000;
 
 const CSS = `
-.pp-hurry { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 0; border-radius: 12px; background: var(--orange, #ff9f43); color: var(--ink, #3b2a78); font: 700 13px var(--display, "Fredoka", system-ui, sans-serif); box-shadow: var(--shadow-s); cursor: pointer; white-space: nowrap; animation: ppHurryIn .25s ease-out both; }
+.pp-hurry { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 0; border-radius: 6px; background: var(--orange, #c46f2c); color: var(--on-brass, #1a1008); font: 700 13px var(--display, system-ui, sans-serif); box-shadow: var(--shadow-s); cursor: pointer; white-space: nowrap; animation: ppHurryIn .25s ease-out both; }
 .pp-hurry[hidden] { display: none; }
 .pp-hurry:active { translate: 0 2px; box-shadow: none; }
 @keyframes ppHurryIn { from { transform: scale(.6); opacity: 0; } }

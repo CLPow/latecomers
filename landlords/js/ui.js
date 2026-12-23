@@ -23,35 +23,26 @@ import { qrSvg } from '../../shared/qr.js';
 import { sendChat, onChat, chatPops } from '../../shared/chat.js';
 import {
   spName, groupName, cardText, trLog, localPlayers, trErr, modeName, modeIcon, modeDesc, modeLine, packName, packDesc, houseName, houseDesc,
-  marketText, marketShort, randomName, CITY_ICON, winLabel, whyText,
+  marketText, marketShort, randomName, winLabel, whyText,
 } from './strings.js';
+import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
+import { la, ART, seal, cityMap } from './art.js';
 
 const gsap = window.gsap;
 const $ = (sel, root = document) => root.querySelector(sel);
 const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-const TOY = {
-  house: '<svg viewBox="0 0 32 36"><path d="M4 16h18v18H7a3 3 0 0 1-3-3z" fill="#fff6dc"/><path d="M22 16l7-4v16l-7 6z" fill="#e2c78d"/><path d="M1.500 18 13 5.500 24 18z" fill="#2ecf8f"/><path d="M13 5.500 20 2l11.500 11.500L24 18z" fill="#16935f"/><rect x="10" y="23" width="6" height="11" rx="2" fill="#7a4fe8"/></svg>',
-  hotel: '<svg viewBox="0 0 44 46"><path d="M4 11h27v34H8a4 4 0 0 1-4-4z" fill="#ff5470"/><path d="M31 11l9-5v31l-9 8z" fill="#c42549"/><path d="M4 11l9-6h27l-9 6z" fill="#fff"/><path d="M2.500 8.500h29a2 2 0 0 1 2 2V14h-31z" fill="#fff"/><path d="M31.500 8.500l9-5.500v5l-7 5z" fill="#d8cff2"/><g fill="#ffe28a"><rect x="8" y="18" width="7" height="6" rx="1.500"/><rect x="20" y="18" width="7" height="6" rx="1.500"/><rect x="8" y="28" width="7" height="6" rx="1.500"/><rect x="20" y="28" width="7" height="6" rx="1.500"/></g><rect x="14" y="37" width="8" height="8" rx="2" fill="#7a1535"/></svg>',
-  sky: '<svg viewBox="0 0 36 64"><path d="M15 0h3v9h-3z" fill="#d8cff2"/><circle cx="16.500" cy="2.500" r="2.500" fill="#ff4f7b"/><path d="M8 8h16v12H8z" fill="#7cc0ff"/><path d="M24 8l5-3v13l-5 3z" fill="#2b66c4"/><path d="M3 20h24v43H7a4 4 0 0 1-4-4z" fill="#4aa0ff"/><path d="M27 20l7-4v40l-7 7z" fill="#2b66c4"/><g fill="#fff3bd"><rect x="7" y="25" width="6" height="5" rx="1"/><rect x="17" y="25" width="6" height="5" rx="1"/><rect x="7" y="34" width="6" height="5" rx="1"/><rect x="17" y="34" width="6" height="5" rx="1"/><rect x="7" y="43" width="6" height="5" rx="1"/><rect x="17" y="43" width="6" height="5" rx="1"/><rect x="11" y="53" width="8" height="10" rx="1.500"/></g></svg>',
-  park: '<svg viewBox="0 0 34 36"><rect x="14" y="22" width="7" height="13" rx="3" fill="#b8733d"/><circle cx="17" cy="14" r="13.500" fill="#1fae74"/><circle cx="13" cy="10" r="7" fill="#6be6ac"/></svg>',
-  factory: '<svg viewBox="0 0 38 36"><path d="M24 4h7l1.500 20h-10z" fill="#ff5470"/><path d="M23.500 9h8l.4 5h-8.800z" fill="#fff"/><path d="M2 17l10 6v-6l10 6v-6h12v18H5a3 3 0 0 1-3-3z" fill="#7f8ac0"/><g fill="#ffe28a"><rect x="7" y="26" width="6" height="5" rx="1"/><rect x="16" y="26" width="6" height="5" rx="1"/><rect x="25" y="26" width="5" height="5" rx="1"/></g></svg>',
-  terminal: '<svg viewBox="0 0 34 38"><path d="M12 18h10l2 19H10z" fill="#cfe2ff"/><path d="M5 6h24l-4 13H9z" fill="#3f8cff"/><path d="M7 9h20l-1.500 5H8.500z" fill="#d9f0ff"/><rect x="15" y="0" width="4" height="7" rx="2" fill="#ff4f7b"/></svg>',
-  plane: '<svg viewBox="0 0 48 48"><path d="M24 2c4 0 5 7 5 12l16 11v6l-16-5-1 11 6 4v4l-10-3-10 3v-4l6-4-1-11-16 5v-6l16-11c0-5 1-12 5-12z" fill="#fff"/><path d="M24 2c4 0 5 7 5 12l16 11v6l-16-5-1 11 6 4v4l-10-3z" fill="#d5cbf3"/><circle cx="24" cy="10" r="2.600" fill="#3f8cff"/></svg>',
-  cage: '<svg viewBox="0 0 104 112"><rect x="4" y="96" width="96" height="14" rx="7" fill="#4b5690"/><g fill="#8b98d2"><rect x="10" y="12" width="10" height="90" rx="5"/><rect x="29" y="12" width="10" height="90" rx="5"/><rect x="47" y="12" width="10" height="90" rx="5"/><rect x="66" y="12" width="10" height="90" rx="5"/><rect x="84" y="12" width="10" height="90" rx="5"/></g><g fill="#c9d1f3"><rect x="12" y="14" width="3" height="82" rx="1.500"/><rect x="31" y="14" width="3" height="82" rx="1.500"/><rect x="49" y="14" width="3" height="82" rx="1.500"/><rect x="68" y="14" width="3" height="82" rx="1.500"/><rect x="86" y="14" width="3" height="82" rx="1.500"/></g><rect x="4" y="2" width="96" height="16" rx="8" fill="#6673b4"/><rect x="10" y="5" width="84" height="4" rx="2" fill="#a4afe0"/></svg>',
-};
-const pic = (n) => `<img src="art/${n}.webp" alt="" draggable="false">`;
 const GFX = {
-  '🎲': 'dice', '🏠': 'house', '📲': 'phone', '👥': 'people', '⏱️': 'clock', '⏱': 'clock', '⏳': 'hourglass', '🎙️': 'mic', '🤖': 'robot', '👑': 'crown', '🔁': 'rotate', '🔨': 'hand',
-  '🤝': 'swap', '🚨': 'warn', '🙊': 'warn', '🎩': 'crown', '🎰': 'coin', '🚔': 'lock', '🎨': 'star', '🏺': 'coin', '🍀': 'star', '🏦': 'gift', '🔒': 'lock', '🗝️': 'lock', '💸': 'coin', '💵': 'coin', '🎮': 'play',
-  '📈': 'up', '📉': 'warn', '🌧️': 'warn', '🐂': 'up', '🔌': 'bolt', '🏛️': 'house', '🏆': 'trophy', '🌪️': 'fire', '⚡': 'bolt', '🎉': 'spark', '⚙️': 'gear', '📜': 'book', '📰': 'book', '🧩': 'cards', '🃏': 'cards',
-  '🏁': 'flag', '🚪': 'door', '🌐': 'globe', '🔗': 'share', '💬': 'chat', '✅': 'check', '❌': 'x', '↩️': 'swap', '🗺️': 'globe', '✨': 'spark', '✕': 'x', '👁': 'eye', '＋': 'plus', '⇄': 'swap', '☀️': 'sun',
+  '🎲': 'dice', '🏠': 'house', '📲': 'phone', '👥': 'people', '⏱️': 'clock', '⏱': 'clock', '⏰': 'clock', '⏳': 'hourglass', '🎙️': 'mic', '🤖': 'robot', '👑': 'crown', '🔁': 'rotate', '🔨': '#gavel',
+  '🤝': 'swap', '🚨': 'warn', '🙊': '#hush', '🤫': '#hush', '🎩': '#hat', '🚌': '#bus', '🎰': '#gold', '🚔': '#cuffs', '🎨': 'crown', '🏺': '#gold', '🍀': 'eye', '🏦': '#vault', '🔒': '#bars', '🗝️': '#key', '💸': 'skull', '💵': 'coin', '🎮': 'play',
+  '📈': 'up', '📉': 'warn', '🌧️': 'warn', '🐂': 'up', '🔌': 'bolt', '🏛️': '#Zurich', '🏆': 'trophy', '🌪️': 'fire', '⚡': 'bolt', '🎉': 'people', '⚙️': 'gear', '📜': 'book', '📰': 'book', '🧩': 'cards', '🃏': 'cards', '✈️': '#plane', '✈': '#plane',
+  '🏁': 'flag', '🚪': 'door', '🌐': 'globe', '🔗': 'share', '💬': 'chat', '✅': 'check', '❌': 'x', '↩️': 'swap', '🗺️': 'globe', '✨': 'target', '✕': 'x', '👁': 'eye', '＋': 'plus', '－': 'minus', '⤢': 'expand', '🎯': 'target', '☰': 'menu', '⇄': 'swap', '☀️': 'sun',
   '🏙️': '@sky', '🏨': '@hotel', '🌳': '@park', '🏭': '@factory', '🛫': '@terminal', '🧹': 'x',
 };
 const GFX_RE = new RegExp(Object.keys(GFX).sort((a, b) => b.length - a.length).join('|'));
-const RAW = '.ll-av, .te, .owner-emo, .tflag, .cicon, .speed-emo, .emotes, .bubble, .fl.chat, .bc-icon, .deed-ic, .fx-deed, .bc-who, .pp-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
-const gfx = (k) => (k[0] === '@' ? `<i class="art mini">${TOY[k.slice(1)]}</i>` : ic(k));
+const RAW = '.ll-av, .te, .owner-emo, .tflag, .cicon, .speed-emo, .emotes, .bubble, .fl.chat, .bc-icon, .deed-ic, .fx-deed, .bc-who, .nm, .pp-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
+const gfx = (k) => (k[0] === '@' ? `<i class="art mini">${ART[k.slice(1)]}</i>` : k[0] === '#' ? la(k.slice(1)) : ic(k));
 function deco(root) {
   if (!root) return root;
   const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -103,9 +94,7 @@ function btn(label, cls, onClick, disabled = false, title = '') {
 const load = (k) => { try { return localStorage.getItem('landlords-' + k); } catch { return null; } };
 const save = (k, v) => { try { localStorage.setItem('landlords-' + k, v); } catch { /* storage unavailable */ } };
 
-export const EMOJIS = ['🦊', '🐼', '🐸', '🐯', '🦁', '🐵', '🐧', '🦄', '🐙', '🦖', '🐳', '🦉', '🐢', '🐝', '🦋', '🐞',
-  '🐨', '🐰', '🐶', '🐱', '🐮', '🐷', '🐲', '👽', '🤖', '👻', '🎩', '🚗', '🚀', '⚓', '🎸', '🍕'];
-const EMOTES = ['😂', '😎', '😱', '😡', '👏', '🔥', '💸', '🙏', '🤝', '💀'];
+const EMOTES = ['👑', '💀', '🔥', '🥃', '🗡', '🎭', '🐍', '💎', '🕯', '🔔'];
 const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
 const DIE_ROT = { 1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180] };
 
@@ -132,7 +121,12 @@ let chosenEmoji = null;
 
 const me = () => (latest ? P(latest, H.me()) : null);
 const pl = (id) => (latest ? P(latest, id) : null);
-const avHtml = (p, cls = '') => `<span class="ll-av ${cls}" style="--c:${p ? p.color : '#ccc'}">${esc(p ? p.emoji : '👀')}</span>`;
+const avHtml = (p, cls = '') => `<span class="ll-av ${cls}" style="--c:${p ? p.color : '#5b6675'}">${avSvg(p ? p.emoji : '👁')}</span>`;
+function putAv(b, emoji, color) {
+  const id = avId(emoji);
+  if (b.dataset.av !== id) { b.dataset.av = id; b.innerHTML = avSvg(id); }
+  if (color) b.style.setProperty('--c', color);
+}
 
 export function initUI(handlers) {
   H = handlers;
@@ -231,16 +225,11 @@ function setupGlobal() {
 
 /* ---------- home ---------- */
 
-function setAv(b, emoji, color = 'var(--accent)') {
-  b.textContent = emoji;
-  b.style.setProperty('--c', color);
-}
-
 function buildHome() {
   $('#heroLogo').innerHTML = logo('landlords');
   chosenEmoji = load('emoji');
-  if (!EMOJIS.includes(chosenEmoji)) chosenEmoji = EMOJIS[Math.floor(Math.random() * EMOJIS.length)];
-  setAv($('#meAv'), chosenEmoji);
+  if (!AVATARS.includes(chosenEmoji)) chosenEmoji = newAvatar();
+  putAv($('#meAv'), chosenEmoji, '#3066bd');
   $('#meAv').onclick = openTokenPicker;
   const nameIn = $('#nameIn');
   nameIn.value = load('name') || '';
@@ -278,24 +267,24 @@ function buildHome() {
     const r = lastRoom(); if (r) { codeIn.value = r.code; $('#joinBtn').click(); } };
   $('#forgetBtn').onclick = () => { save('last', ''); H.forget(); renderResume(); };
   if (!isLow()) {
-    gsap.from('#heroLogo', { y: -60, scale: 0.6, rotation: -14, opacity: 0, duration: 0.6, ease: 'back.out(1.8)', clearProps: 'transform,opacity' });
-    gsap.from('.sh-home-card', { y: 30, opacity: 0, duration: 0.38, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
-    gsap.from('.how-step', { y: 40, opacity: 0, duration: 0.4, delay: 0.15, stagger: 0.07, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+    gsap.from('#heroLogo', { y: 46, opacity: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity' });
+    gsap.from('.sh-home-card', { y: 30, opacity: 0, duration: 0.38, ease: 'power3.out', clearProps: 'transform,opacity' });
+    gsap.from('.how-step', { y: 40, opacity: 0, duration: 0.4, delay: 0.15, stagger: 0.07, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
 }
 
 function openTokenPicker() {
   paper('rustle');
-  const sh = sheet(`<h2>${esc(t('pickToken'))}</h2><div class="token-grid">${EMOJIS.map((e) => `<button type="button" class="ll-av ${e === chosenEmoji ? 'sel' : ''}" data-emo="${e}">${e}</button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
+  const sh = sheet(`<h2>${esc(t('pickToken'))}</h2><div class="token-grid">${AVATARS.map((e) => `<button type="button" class="ll-av ${e === chosenEmoji ? 'sel' : ''}" data-emo="${e}">${avSvg(e)}</button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-emo]');
     if (!b) return;
     chosenEmoji = b.dataset.emo;
     save('emoji', chosenEmoji);
-    setAv($('#meAv'), chosenEmoji);
+    putAv($('#meAv'), chosenEmoji);
     sh.el.querySelectorAll('[data-emo]').forEach((x) => x.classList.toggle('sel', x === b));
     paper('pop');
-    if (!isLow()) gsap.fromTo(b, { scale: 0.6, rotation: -15 }, { scale: 1, rotation: 0, duration: 0.38, ease: 'back.out(3)' });
+    if (!isLow()) gsap.fromTo(b, { scale: 1.25 }, { scale: 1, duration: 0.38, ease: 'power3.out' });
   });
 }
 
@@ -319,8 +308,8 @@ function renderResume() {
 }
 
 function renderHow() {
-  const steps = [['prop0', 'how1t', 'how1'], ['prop2', 'how2t', 'how2'], ['prop1', 'how3t', 'how3'], ['prop4', 'how4t', 'how4']];
-  $('#howCard').innerHTML = `<h2>${esc(t('howTitle'))}</h2><div class="how-steps">${steps.map(([art, tt, tx]) => `<div class="how-step"><span class="how-ic">${pic(art)}</span><div><b>${esc(t(tt))}</b><p>${esc(t(tx))}</p></div></div>`).join('')}</div>`;
+  const steps = [[la('key'), 'how1t', 'how1'], [ic('dice'), 'how2t', 'how2'], [`<i class="art">${ART.house}${ART.sky}${ART.hotel}</i>`, 'how3t', 'how3'], [la('gavel'), 'how4t', 'how4']];
+  $('#howCard').innerHTML = `<h2>${esc(t('howTitle'))}</h2><div class="how-steps">${steps.map(([art, tt, tx]) => `<div class="how-step"><span class="how-ic">${art}</span><div><b>${esc(t(tt))}</b><p>${esc(t(tx))}</p></div></div>`).join('')}</div>`;
 }
 
 function openCredits() {
@@ -391,7 +380,7 @@ function openInvite() {
   const sh = sheet(`<h2 class="inv-h">🔗 ${esc(t('invite'))}</h2><p class="sh-fine">${esc(t('inviteSub'))}</p><div class="inv-code">${esc(H.roomCode())}</div><div id="invQr" class="inv-qr"></div>
     <div class="sh-actions"><a class="pp-btn ll-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-copy>${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-share>${esc(t('share'))}</button>` : ''}</div>
     <div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`);
-  try { sh.el.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#ffffff' }); } catch { /* qr failed */ }
+  try { sh.el.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#f6f3ea' }); } catch { /* qr failed */ }
   sh.el.querySelector('[data-copy]').onclick = async () => {
     try { await navigator.clipboard.writeText(url); toast(t('copied'), 'good'); } catch { toast(url); }
     paper('success');
@@ -500,7 +489,7 @@ function renderLobby(s) {
   document.body.classList.remove('sh-my-turn');
   if (!lobbyShownOnce) {
     lobbyShownOnce = true;
-    if (!isLow()) gsap.from('#lobby .pp-card', { y: 24, opacity: 0, stagger: 0.08, duration: 0.38, ease: 'back.out(1.6)', clearProps: 'transform,opacity' });
+    if (!isLow()) gsap.from('#lobby .pp-card', { y: 24, opacity: 0, stagger: 0.08, duration: 0.38, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
   const host = H.isHost();
   $('#topCode').innerHTML = `<span class="${codeShown ? '' : 'blur'}">${esc(H.roomCode() || '')}</span> 👁`;
@@ -560,7 +549,8 @@ function buildScene() {
     towers[gi] = { t: tw, flag, key: '' };
   });
   $('.skyline-wrap').append(sky);
-  $('#logo').innerHTML = `<div class="cl-sticker">${logo('landlords')}</div><div class="cl-name"></div><div class="cl-pot">${pic('prop4')}<b id="potCenter">$0</b><small data-t="jackpot"></small></div>`;
+  $('#logo').innerHTML = `<div class="cl-name"></div><div class="cl-pot">${la('gold')}<small data-t="jackpot"></small><b id="potCenter">$0</b></div>`;
+  $('.scene').innerHTML = cityMap();
 }
 
 function renderSkyline(s) {
@@ -581,17 +571,16 @@ function renderSkyline(s) {
     const base = 44 + ((gi * 37) % 5) * 8;
     const h = base + owned * 26 + dev * 18;
     if (first || isLow()) gsap.set(tw.t, { height: h });
-    else gsap.to(tw.t, { height: h, duration: 0.38, ease: 'back.out(1.8)' });
+    else gsap.to(tw.t, { height: h, duration: 0.38, ease: 'power3.out' });
     tw.t.classList.toggle('lit', owned > 0);
     tw.flag.hidden = !p;
     if (p) {
-      tw.flag.textContent = p.emoji;
-      tw.flag.style.setProperty('--c', p.color);
+      putAv(tw.flag, p.emoji, p.color);
     }
   });
 }
 
-const spaceArt = (sp) => ({ fortune: ic('star', 'fill'), treasury: ic('gift'), start: ic('flag'), jail: ic('lock'), gotojail: ic('hand'), parking: pic('prop4') }[sp.type] || sp.icon);
+const spaceArt = (sp) => ({ fortune: ic('eye'), treasury: la('vault'), start: ic('flag'), jail: la('bars'), gotojail: la('cuffs'), parking: la('gold'), airport: la('plane'), utility: la(sp.name === 'Solar Grid' ? 'solar' : 'water'), tax: la(sp.name === 'Income Tax' ? 'bill' : 'gem') }[sp.type] || la(sp.name));
 
 function fillCell(cell, i) {
   const sp = SPACES[i];
@@ -601,11 +590,13 @@ function fillCell(cell, i) {
   if (sp.type === 'city') {
     const name = spName(i);
     const long = getLang() === 'zh' ? name.length > 4 : name.split(' ').some((w) => w.length > 8);
-    txt.append(el('div', 'cicon', CITY_ICON[sp.name] || '🏙️'), el('div', 'name' + (long ? ' long' : ''), name), el('div', 'price', money(sp.price)));
+    const pic = el('div', 'cicon');
+    pic.innerHTML = la(sp.name);
+    txt.append(pic, el('div', 'name' + (long ? ' long' : ''), name), el('div', 'price', money(sp.price)));
   } else if (corner) {
-    txt.append(el('div', 'corner-icon', sp.icon), el('div', 'name', spName(i)));
-    const face = $('.corner-icon', txt);
-    face.innerHTML = { start: ic('flag'), jail: ic('lock'), parking: pic('prop4'), gotojail: ic('hand') }[sp.type];
+    const face = el('div', 'corner-icon');
+    face.innerHTML = spaceArt(sp);
+    txt.append(face, el('div', 'name', spName(i)));
     const sub = el('div', 'sub', sp.type === 'parking' ? money(Math.max(0, potShown)) : t('corner_' + sp.type, { m: money(PASS_START) }));
     if (sp.type === 'parking') sub.id = 'potLabel';
     txt.append(sub);
@@ -658,7 +649,11 @@ function fillDie(d, turbo = false) {
   for (let f = 1; f <= 6; f++) {
     d.append(el('div', `core f${f}`));
     const face = el('div', `face f${f}`);
-    if (turbo && f > 3) face.append(el('span', 'speed-emo', f === 4 ? '🚌' : '🎩'));
+    if (turbo && f > 3) {
+      const sp = el('span', 'speed-emo');
+      sp.innerHTML = la(f === 4 ? 'bus' : 'hat');
+      face.append(sp);
+    }
     else for (let k = 0; k < 9; k++) face.append(el('span', PIPS[f].includes(k) ? 'pip' : 'pip off'));
     d.append(face);
   }
@@ -907,9 +902,9 @@ function ensureToken(p) {
     shownPos[p.id] = p.pos;
     const [x, y] = cellCenter(p.pos);
     gsap.set(tk, { x, y });
-    if (!isLow()) gsap.from(tk, { scale: 0, duration: 0.38, ease: 'back.out(3)', delay: Math.random() * 0.3 });
+    if (!isLow()) gsap.from(tk, { scale: 0, duration: 0.38, ease: 'power3.out', delay: Math.random() * 0.3 });
   }
-  $('.te', tk).textContent = p.emoji;
+  putAv($('.te', tk), p.emoji);
   tk.style.setProperty('--c', p.color);
   return tk;
 }
@@ -995,7 +990,7 @@ function enterGame(s) {
   requestAnimationFrame(() => followActive(0));
   s.players.forEach((p) => { if (!p.bankrupt) ensureToken(p); });
   layoutTokens(0);
-  if (!isLow()) gsap.from('.cell', { y: -70, scale: 0.6, opacity: 0, duration: 0.4, stagger: { each: 0.008, from: 'start' }, ease: 'back.out(1.7)', clearProps: 'transform,opacity' });
+  if (!isLow()) gsap.from('.cell', { y: 26, opacity: 0, duration: 0.5, stagger: { each: 0.009, from: 'start' }, ease: 'power3.out', clearProps: 'transform,opacity' });
 }
 
 function resetGame() {
@@ -1045,17 +1040,30 @@ const sleep = (ms) => fx.wait(ms / speed);
 
 function callout(title, opts = {}) {
   if (speed >= 4) return;
-  J.slam(title, { ms: Math.round(1150 / Math.min(speed, 2)), ...opts });
+  J.slam(title, { ms: Math.round(1250 / Math.min(speed, 2)), ...opts });
 }
+const towersRow = () => `<div class="ll-row">${ART.hotel}${ART.sky}${ART.hotel}</div>`;
+function cine(html, ms, cls = '') {
+  if (isLow()) return null;
+  const d = el('div', `cin ${cls}`);
+  d.setAttribute('aria-hidden', 'true');
+  d.innerHTML = html;
+  document.body.append(d);
+  setTimeout(() => d.classList.add('out'), ms);
+  setTimeout(() => d.remove(), ms + 320);
+  return d;
+}
+const edge = (color, ms = 900) => cine(`<i class="edge" style="--e:${color}"></i>`, ms);
 const strip = (x) => x.replace(/\p{Extended_Pictographic}\uFE0F?\s*/gu, '').trim();
 
 let calledTurn = -1;
 function callTurn(p) {
   const v = $('#viewport').getBoundingClientRect();
-  J.word({ x: v.left + v.width / 2, y: v.top + v.height * 0.42 }, t('yourTurn'), { color: '#ff4f7b', size: isPhone() ? 40 : 62, ms: 850, rise: 34, tilt: -3 });
+  edge('rgba(207, 161, 87, .5)');
+  J.word({ x: v.left + v.width / 2, y: v.top + v.height * (isPhone() ? 0.42 : 0.6) }, t('yourTurn'), { color: '#f0d49a', size: isPhone() ? 42 : 66, ms: 950, rise: 20 });
   const tk = tokens[p.id];
   if (tk) {
-    J.wave(tk, { color: '#ffcf3f', size: 120, width: 14 });
+    J.wave(tk, { color: '#e6bd74', size: 120, width: 14 });
     J.wave(tk, { color: p.color, size: 80, width: 10, delay: 110 });
   }
 }
@@ -1112,7 +1120,7 @@ function renderNow(s) {
     box.dataset.tx = txt;
     box.textContent = txt;
     deco(box);
-    if (!idle && !isLow()) gsap.fromTo(box, { y: -8, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.22, ease: 'back.out(2)' });
+    if (!idle && !isLow()) gsap.fromTo(box, { y: -8, opacity: 0.4 }, { y: 0, opacity: 1, duration: 0.22, ease: 'power3.out' });
   }
 }
 
@@ -1215,7 +1223,7 @@ async function animate(e, s) {
   switch (e.k) {
     case 'start':
       fx.sfx.fanfare();
-      callout(t('gameOn'), { sub: `${strip(modeLine(s.settings))} · ${t('nLandlords', { n: s.players.length })}`, art: `<img src="art/hero.webp" alt="">`, color: '#ff4f7b' });
+      callout(t('gameOn'), { sub: `${strip(modeLine(s.settings))} · ${t('nLandlords', { n: s.players.length })}`, art: towersRow(), color: '#c8362f' });
       await sleep(500);
       break;
     case 'turn': return animTurn(e);
@@ -1223,7 +1231,7 @@ async function animate(e, s) {
       const p = pl(e.pid);
       if (!p) break;
       toast(e.pid === H.me() ? t('hurry_you') : t('hurry_sent', { name: p.name }));
-      J.move(rows[e.pid], 'wobble');
+      J.move(rows[e.pid], 'hit');
       if (e.pid === H.me()) {
         J.shake(0.4);
         if (navigator.vibrate) navigator.vibrate([80, 60, 80]);
@@ -1233,7 +1241,7 @@ async function animate(e, s) {
     case 'round':
       if (e.r > 1) {
         fx.sfx.whoosh();
-        J.word(fx.center($('#center')), t('roundN', { n: e.r }), { color: '#3f8cff', size: isPhone() ? 34 : 48, ms: 900 });
+        J.word(fx.center($('#center')), t('roundN', { n: e.r }), { color: '#7fa8d8', size: isPhone() ? 34 : 48, ms: 900 });
       }
       break;
     case 'dice': return animDice(e);
@@ -1244,7 +1252,7 @@ async function animate(e, s) {
       c.classList.remove('flash');
       void c.offsetWidth;
       c.classList.add('flash');
-      J.wave(c, { color: g != null ? GROUPS[g].color : '#ffffff', size: 90, width: 14, life: 26 });
+      J.wave(c, { color: g != null ? GROUPS[g].color : '#f0e2c0', size: 90, width: 14, life: 26 });
       J.smoke(c, { n: 7, size: 24, speed: 3 });
       break;
     }
@@ -1257,9 +1265,9 @@ async function animate(e, s) {
       const tk = tokens[e.pid];
       if (tk) {
         tk.classList.remove('jailed');
-        J.burst(tk, { n: 18, colors: ['#8b98d2', '#c9d1f3', '#6673b4'], kinds: ['shard', 'cube'], speed: 10 });
-        J.wave(tk, { color: '#ffcf3f', size: 110 });
-        J.word(tk, t('freeWord'), { color: '#0b9a66', size: 32 });
+        J.burst(tk, { n: 18, colors: ['#8f99a6', '#c9d0d8', '#5d6672'], kinds: ['shard'], speed: 10 });
+        J.wave(tk, { color: '#e6bd74', size: 110 });
+        J.word(tk, t('freeWord'), { color: '#6fcf9e', size: 32 });
         J.move(tk, 'spin');
         fx.sfx.magic();
       }
@@ -1274,7 +1282,7 @@ async function animate(e, s) {
         setHouses(e.sp, e.h);
         fx.sfx.rubble();
         J.smoke(c, { n: 8, size: 26 });
-        J.burst(c, { n: 9, kinds: ['cube', 'shard'], colors: ['#2ecf8f', '#fff6dc', '#ff5470'], speed: 7 });
+        J.burst(c, { n: 9, kinds: ['shard'], colors: ['#8a97a8', '#cfd6df', '#c8362f'], speed: 7 });
         await sleep(110);
       }
       if (propShown[e.sp]) propShown[e.sp].h = e.h;
@@ -1285,7 +1293,7 @@ async function animate(e, s) {
       if (propShown[e.sp]) propShown[e.sp].m = e.m;
       if (e.m) {
         J.move($('.mstamp', c), 'thud');
-        J.smoke(c, { n: 5, size: 20, color: '#b9aede' });
+        J.smoke(c, { n: 5, size: 20, color: '#5b6675' });
         paper('stamp');
       } else {
         J.glow(c);
@@ -1297,7 +1305,7 @@ async function animate(e, s) {
     }
     case 'liquidate': {
       const tk = tokens[e.pid];
-      if (tk) J.word(tk, t('soldAssets', { m: money(e.amt) }), { color: '#c77700', size: 22 });
+      if (tk) J.word(tk, t('soldAssets', { m: money(e.amt) }), { color: '#e0a24a', size: 22 });
       break;
     }
     case 'monopoly': {
@@ -1307,11 +1315,12 @@ async function animate(e, s) {
       SPACES.filter((x) => x.group === e.g && x.type === 'city').forEach(({ i }, k) => {
         J.move(cells[i], 'pop', { ms: 460, delay: k * 90 });
         setTimeout(() => {
-          J.burst(cells[i], { n: 14, colors: [g.color, '#ffcf3f', '#ffffff'], kinds: ['star', 'ball'], speed: 9 });
+          J.burst(cells[i], { n: 14, colors: [g.color, '#e6bd74', '#f0e2c0'], kinds: ['ember'], speed: 9 });
           J.glow(cells[i], { color: g.color });
         }, k * 90);
       });
-      callout(t('monoTitle', { name: p ? p.name : '?', g: groupName(e.g) }), { sub: t('monoSub'), art: TOY.hotel, color: g.color });
+      if (towers[e.g]) J.glow(towers[e.g].t, { color: g.color });
+      callout(t('monoTitle', { name: p ? p.name : '?', g: groupName(e.g) }), { sub: t('monoSub'), art: towersRow(), color: g.color });
       await sleep(700);
       break;
     }
@@ -1325,7 +1334,7 @@ async function animate(e, s) {
     }
     case 'trade': return animTrade(e);
     case 'tradeNo':
-      if (rows[e.to] && !e.cancelled) J.move($('.ll-av', rows[e.to]), 'wobble');
+      if (rows[e.to] && !e.cancelled) J.move($('.ll-av', rows[e.to]), 'hit');
       if (e.from === H.me() && !e.cancelled) {
         fx.sfx.wrong();
         toast(t('tradeDeclined', { name: pl(e.to)?.name || '?' }) + (e.why ? ` (${trErr(e.why)})` : ''), 'bad');
@@ -1336,7 +1345,7 @@ async function animate(e, s) {
       const from = anchor(e.pid);
       const land = () => {
         fx.sfx.bid();
-        J.sparks(box, { n: 10, color: '#ffcf3f' });
+        J.sparks(box, { n: 10, color: '#e6bd74' });
         J.move(box, 'pop', { ms: 260 });
       };
       if (box && from) J.fly('<div class="fx-chip"></div>', from, box, { dur: 300, spin: 360, onLand: land });
@@ -1350,7 +1359,7 @@ async function animate(e, s) {
     case 'clock': {
       const label = e.left >= 60000 ? t('minsLeft', { n: e.left / 60000 }) : t('secsLeft', { n: e.left / 1000 });
       fx.sfx.turn();
-      callout(label, { sub: t('clockSub'), art: ic('clock'), color: '#f4335f' });
+      callout(label, { sub: t('clockSub'), art: ic('clock'), color: '#e0564b' });
       await sleep(300);
       break;
     }
@@ -1359,26 +1368,26 @@ async function animate(e, s) {
       const tk = tokens[e.pid];
       fx.sfx.siren();
       fx.sfx.jail();
-      J.flash('#ff4f7b', 0.4);
+      J.flash('#c8362f', 0.4);
       J.shake(0.6);
       if (tk) {
-        J.zap(anchor(e.by), tk, { color: '#ff5470' });
-        J.burst(tk, { n: 24, colors: ['#ff4f7b', '#3f8cff', '#ffffff'], kinds: ['star', 'ball'] });
+        J.zap(anchor(e.by), tk, { color: '#c8362f' });
+        J.burst(tk, { n: 24, colors: ['#c8362f', '#7fa8d8', '#f0e2c0'], kinds: ['ember'] });
       }
-      callout(strip(t('caughtTitle')), { sub: t(e.kind === 'skim' ? 'caughtSkim' : 'caughtSwipe', { a: pl(e.by)?.name || '?', b: pl(e.pid)?.name || '?' }), art: avHtml(pl(e.pid)), color: '#f4335f' });
+      callout(strip(t('caughtTitle')), { sub: t(e.kind === 'skim' ? 'caughtSkim' : 'caughtSwipe', { a: pl(e.by)?.name || '?', b: pl(e.pid)?.name || '?' }), art: avHtml(pl(e.pid)), color: '#e0564b' });
       await sleep(700);
       break;
     }
     case 'falseAccuse':
       fx.sfx.wrong();
-      callout(strip(t('wrongTitle')), { sub: t('wrongSub', { a: pl(e.pid)?.name || '?', b: pl(e.target)?.name || '?' }), art: avHtml(pl(e.pid)), color: '#ff8a2b', rays: false });
+      callout(strip(t('wrongTitle')), { sub: t('wrongSub', { a: pl(e.pid)?.name || '?', b: pl(e.target)?.name || '?' }), art: avHtml(pl(e.pid)), color: '#d08a3e', rays: false });
       await sleep(500);
       break;
     case 'tycoon': {
       const tk = tokens[e.pid];
       if (tk) {
-        J.word(tk, strip(t('tycoonMove')), { color: '#8a63ff', size: 32 });
-        J.sparks(tk, { n: 20, color: '#c39bff' });
+        J.word(tk, strip(t('tycoonMove')), { color: '#a08cd0', size: 32 });
+        J.sparks(tk, { n: 20, color: '#b7a6dc' });
         J.move(tk, 'spin');
       }
       fx.sfx.magic();
@@ -1390,7 +1399,7 @@ async function animate(e, s) {
       else {
         setZone(e.sp, e.z);
         fx.sfx.rubble();
-        J.smoke(cells[e.sp], { n: 12, color: '#8f84bd' });
+        J.smoke(cells[e.sp], { n: 12, color: '#4a5361' });
       }
       if (propShown[e.sp]) propShown[e.sp].z = e.z;
       break;
@@ -1402,8 +1411,8 @@ async function animate(e, s) {
     case 'win': {
       const p = pl(e.pid);
       fx.sfx.fanfare();
-      J.win(tokens[e.pid] || null, p ? p.color : '#ffcf3f');
-      callout(t('end_' + (s.endReason || 'last')), { sub: `${p?.name || ''} ${t('winsWord')}`, art: p ? avHtml(p) : ic('trophy'), color: '#ff9f1c' });
+      J.win(tokens[e.pid] || null, p ? p.color : '#e6bd74');
+      callout(t('end_' + (s.endReason || 'last')), { sub: `${p?.name || ''} ${t('winsWord')}`, art: p ? avHtml(p) : ic('trophy'), color: '#e6b45c' });
       await sleep(1000);
       break;
     }
@@ -1419,13 +1428,13 @@ function dropToy(i, kind, onLand, big = false) {
   const w = big ? 118 : 76;
   const land = () => {
     onLand();
-    J.smoke(c, { n: big ? 18 : 10, size: big ? 44 : 28, speed: big ? 5 : 3.4, color: '#fff3dc' });
-    J.wave(c, { color: '#ffffff', size: big ? 190 : 110, width: big ? 22 : 14, squash: 0.6 });
-    J.burst(c, { n: big ? 22 : 9, kinds: ['cube', 'shard'], colors: ['#ffcf3f', '#ffffff', '#2ecf8f'], speed: big ? 11 : 7 });
+    J.smoke(c, { n: big ? 18 : 10, size: big ? 44 : 28, speed: big ? 5 : 3.4, color: '#6a7484' });
+    J.wave(c, { color: '#f0e2c0', size: big ? 190 : 110, width: big ? 22 : 14, squash: 0.6 });
+    J.burst(c, { n: big ? 22 : 9, kinds: ['shard'], colors: ['#e6bd74', '#f0e2c0', '#8a97a8'], speed: big ? 11 : 7 });
     J.move(cells[i], 'thud', { ms: 340 });
     J.shake(big ? 0.6 : 0.22);
   };
-  J.fly(`<div class="fx-bld" style="--w:${w}px;--h:${w * 1.15}px">${TOY[kind]}</div>`, { x: c.x, y: Math.max(-60, c.y - 330) }, c, { dur: 300 / Math.min(speed, 2), arc: 0, from: 1.5, scale: 0.45, onLand: land });
+  J.fly(`<div class="fx-bld" style="--w:${w}px;--h:${w * 1.15}px">${ART[kind]}</div>`, { x: c.x, y: Math.max(-60, c.y - 330) }, c, { dur: 300 / Math.min(speed, 2), arc: 0, from: 1.5, scale: 0.45, onLand: land });
   return sleep(340);
 }
 
@@ -1435,7 +1444,7 @@ async function dropBuilding(e) {
     setHouses(e.sp, e.h);
     J.move($('.houses', cells[e.sp])?.lastChild, 'thud', { ms: 360 });
     if (big) fx.sfx.tower(); else fx.sfx.build();
-    if (big) J.word(cells[e.sp], t(e.h === 6 ? 'skyscraper' : 'hotel') + '!', { color: e.h === 6 ? '#3f8cff' : '#f4335f', size: 38 });
+    if (big) J.word(cells[e.sp], t(e.h === 6 ? 'skyscraper' : 'hotel') + '!', { color: e.h === 6 ? '#7fa8d8' : '#e0564b', size: 38 });
   }, big);
 }
 
@@ -1449,31 +1458,31 @@ async function animTrade(e) {
     const deed = (side, p) => (side && side.props && side.props.length ? deedMini(side.props[0]) : `<div class="fx-tok">${avHtml(p)}</div>`);
     const tr = e.t || {};
     fx.sfx.whoosh();
-    J.fly(deed(tr.give, a), ca, cb, { dur: 520, scale: 0.4, trail: '#ffcf3f', onLand: () => J.burst(cb, { n: 12 }) });
-    J.fly(deed(tr.get, b), cb, ca, { dur: 520, scale: 0.4, trail: '#4aa8ff', onLand: () => J.burst(ca, { n: 12 }) });
+    J.fly(deed(tr.give, a), ca, cb, { dur: 520, scale: 0.4, trail: '#e6bd74', onLand: () => J.burst(cb, { n: 12 }) });
+    J.fly(deed(tr.get, b), cb, ca, { dur: 520, scale: 0.4, trail: '#7fa8d8', onLand: () => J.burst(ca, { n: 12 }) });
     if (tr.give?.cash) fx.coins(ca, cb, 5);
     if (tr.get?.cash) fx.coins(cb, ca, 5);
   }
   await sleep(420);
   fx.sfx.sold();
   J.wave(mid, { size: 180 });
-  J.word(mid, strip(t('dealTitle')), { color: '#0b9a66', size: isPhone() ? 44 : 62 });
+  J.word(mid, strip(t('dealTitle')), { color: '#6fcf9e', size: isPhone() ? 44 : 62 });
   await sleep(260);
 }
 
 async function animMarket(e) {
   const good = ['boom', 'bull', 'tourism', 'stimulus'].includes(e.kind);
   if (good) fx.sfx.set(); else fx.sfx.fail();
-  const tone = good ? '#0fae74' : '#f4335f';
+  const tone = good ? '#6fcf9e' : '#e0564b';
   let k = 0;
   SPACES.forEach((sp) => {
     const on = e.group != null ? sp.type === 'city' && sp.group === e.group : e.kind === 'tourism' ? sp.type === 'airport' : e.kind === 'blackout' ? sp.type === 'utility' : ownable(sp.i);
     if (!on) return;
     J.move(cells[sp.i], good ? 'pop' : 'hit', { delay: k * 14 });
-    if (e.group != null || k % 6 === 0) J.burst(cells[sp.i], { n: 7, colors: [tone, '#ffffff'], kinds: good ? ['star'] : ['shard'], delay: k * 14, speed: 6 });
+    if (e.group != null || k % 6 === 0) J.burst(cells[sp.i], { n: 7, colors: [tone, '#f0e2c0'], kinds: good ? ['star'] : ['shard'], delay: k * 14, speed: 6 });
     k++;
   });
-  if (e.kind === 'blackout') J.flash('#160b3a', 0.6, 500);
+  if (e.kind === 'blackout') J.flash('#02040a', 0.6, 500);
   if (!good) J.shake(0.4);
   callout(t('breaking'), { sub: strip(marketText(e.kind, e.group)), art: ic(good ? 'up' : e.kind === 'blackout' ? 'bolt' : 'warn'), color: tone, ms: 1300 });
   await sleep(900);
@@ -1513,7 +1522,7 @@ async function animDice(e) {
   if (isLow() || speed >= 4) {
     settle();
     fx.sfx.dice();
-    J.word(area, label, { size: 40 });
+    J.word(area, strip(label) || String(a + b), { size: 40 });
     await sleep(140);
     return;
   }
@@ -1556,17 +1565,18 @@ async function animDice(e) {
   await tl.then();
   settle();
   const sum = el('div', `dice-sum${a === b ? ' dbl' : ''}`, a === b ? strip(triple ? t('triples') : t('doubles')) : label);
+  deco(sum);
   stage.append(sum);
   gsap.set(sum, { x: to.x + (isLand() ? gap * (set.length / 2 + 0.35) : 0), y: to.y + (isLand() ? 0 : size * 1.25), xPercent: -50, yPercent: -50 });
-  gsap.fromTo(sum, { scale: 0.2 }, { scale: 1, duration: 0.22, ease: 'back.out(3)' });
+  gsap.fromTo(sum, { scale: 0.2 }, { scale: 1, duration: 0.22, ease: 'power3.out' });
   if (triple) {
     fx.sfx.jackpot();
-    J.toys(to);
-    callout(t('triples'), { sub: t('triplesSub'), art: ic('bolt'), color: '#ff9f1c' });
+    J.burst(to, { n: 40, kinds: ['coin', 'shard'], speed: 15 });
+    callout(t('triples'), { sub: t('triplesSub'), art: ic('bolt'), color: '#e6b45c' });
   } else if (a === b) {
     fx.sfx.settle();
-    J.burst(to, { n: 26, kinds: ['star', 'ball'], speed: 11 });
-    set.forEach((_, k) => J.move(stage.querySelectorAll('.fly-die')[k], 'wobble'));
+    J.burst(to, { n: 26, kinds: ['ember'], speed: 11 });
+    set.forEach((_, k) => J.move(stage.querySelectorAll('.fly-die')[k], 'hit'));
   } else paper('pop');
   gsap.to(stage, { opacity: 0, duration: 0.18, delay: 0.5 / speed, onComplete: () => { stage.remove(); area.style.opacity = ''; } });
   await sleep(triple ? 700 : 300);
@@ -1628,8 +1638,8 @@ async function animMove(e) {
     tl.call(() => {
       panTo(x, y, per * 3);
       if (i === START && e.path.length > 1) {
-        J.burst(cells[START], { n: 20, colors: ['#ffcf3f', '#ffc02e'], kinds: ['coin', 'star'], speed: 10 });
-        J.wave(cells[START], { color: '#23b97c', size: 120 });
+        J.burst(cells[START], { n: 20, colors: ['#e6bd74', '#d8a94f'], kinds: ['coin', 'ember'], speed: 10 });
+        J.wave(cells[START], { color: '#6fcf9e', size: 120 });
       }
     }, null, at);
     py = y;
@@ -1648,7 +1658,7 @@ function press(c) {
 }
 
 function anchor(id) {
-  if (id === 'bank') return fx.center($('.cl-sticker'));
+  if (id === 'bank') return fx.center($('#logo .cl-name'));
   if (id === 'pot') return fx.center(cells[PARKING]);
   if (tokens[id]) return fx.center(tokens[id]);
   const r = rows[id];
@@ -1693,22 +1703,26 @@ async function animPay(e) {
   const face = rows[e.to] ? $('.ll-av', rows[e.to]) : null;
   if (person(e.from)) {
     bumpCash(e.from, -e.amt);
-    if (a) J.word(a, `−${money(e.amt)}`, { color: '#f4335f', size: big ? 38 : 26, ms: 900 });
+    if (a) J.word(a, `−${money(e.amt)}`, { color: '#e0564b', size: big ? 38 : 26, ms: 900 });
     J.move(tokens[e.from], big ? 'hit' : 'pop', { ms: 300 });
   }
   if (rent && big && a) {
     J.shake(0.45);
-    J.burst(a, { n: 16, kinds: ['coin'], colors: ['#ffc02e'], speed: 11 });
+    J.burst(a, { n: 16, kinds: ['coin'], colors: ['#d8a94f'], speed: 11 });
+  }
+  if (rent && e.amt >= 150 && speed < 4) {
+    if (e.from === H.me()) { edge('rgba(176, 24, 20, .8)'); fx.sfx.heart(); }
+    else if (e.to === H.me()) edge('rgba(207, 161, 87, .7)');
   }
   if (e.jackpot) {
     fx.sfx.jackpot();
-    J.burst(cells[PARKING], { n: 60, kinds: ['coin', 'star'], colors: ['#ffc02e', '#ffcf3f'], speed: 17, cone: Math.PI * 1.2, size: 15, life: 90 });
-    J.wave(cells[PARKING], { color: '#ffcf3f', size: 260, width: 30 });
-    callout(strip(t('jackpotWin', { m: money(e.amt) })), { sub: pl(e.to)?.name || '', art: pic('prop4'), color: '#ff9f1c', ms: 1300 });
+    J.burst(cells[PARKING], { n: 60, kinds: ['coin', 'ember'], colors: ['#d8a94f', '#e6bd74'], speed: 17, cone: Math.PI * 1.2, size: 15, life: 90 });
+    J.wave(cells[PARKING], { color: '#e6bd74', size: 260, width: 30 });
+    callout(strip(t('jackpotWin', { m: money(e.amt) })), { sub: pl(e.to)?.name || '', art: la('gold'), color: '#e6b45c', ms: 1300 });
     J.fireworks(3);
   }
-  if (e.why === 'Passed START') J.word(cells[START], t('passStart', { m: money(e.amt) }), { color: '#0b9a66', size: 28 });
-  if (rent && a) J.word({ x: a.x, y: a.y - 44 }, whyText(e.why), { color: '#3f8cff', size: 22, ms: 1000, rise: 30, tilt: 0 });
+  if (e.why === 'Passed START') J.word(cells[START], t('passStart', { m: money(e.amt) }), { color: '#6fcf9e', size: 28 });
+  if (rent && a) J.word({ x: a.x, y: a.y - 44 }, whyText(e.why), { color: '#7fa8d8', size: 22, ms: 1000, rise: 30, tilt: 0 });
   const flight = fx.coins(a, b, e.jackpot ? 20 : n, (i, end) => {
     if (face && (i % 3 === 0 || end)) J.move(face, 'pop', { ms: 200 });
     if (end && e.to === 'pot') J.move($('.cl-pot'), 'pop');
@@ -1717,7 +1731,7 @@ async function animPay(e) {
   await Promise.race([flight, fx.wait(620 / speed)]);
   if (person(e.to)) {
     bumpCash(e.to, e.amt);
-    if (b) J.word(b, `+${money(e.amt)}`, { color: '#0b9a66', size: big ? 38 : 26, ms: 900 });
+    if (b) J.word(b, `+${money(e.amt)}`, { color: '#6fcf9e', size: big ? 38 : 26, ms: 900 });
   }
   if (e.to === 'pot' || e.from === 'pot') setPot(e.to === 'pot' ? (potShown + e.amt) : 0);
   await sleep(e.jackpot ? 700 : 80);
@@ -1725,7 +1739,7 @@ async function animPay(e) {
 
 function deedMini(i) {
   const sp = SPACES[i];
-  return `<div class="fx-deed" style="--g:${sp.type === 'city' ? GROUPS[sp.group].color : '#3f8cff'}"><i></i><span>${sp.type === 'city' ? (CITY_ICON[sp.name] || '🏙️') : sp.icon}</span><b>${esc(spName(i))}</b></div>`;
+  return `<div class="fx-deed" style="--g:${sp.type === 'city' ? GROUPS[sp.group].color : '#2f5d94'}"><i></i>${spaceArt(sp)}<b>${esc(spName(i))}</b></div>`;
 }
 
 async function animSold(e) {
@@ -1734,7 +1748,7 @@ async function animSold(e) {
   if (e.free) {
     paper('pop');
     setOwner(i, { o: e.pid, h: 0, m: false }, true);
-    J.burst(cells[i], { n: 8, colors: [p ? p.color : '#ffcf3f', '#ffffff'] });
+    J.burst(cells[i], { n: 8, colors: [p ? p.color : '#e6bd74', '#f0e2c0'] });
     await sleep(70);
     return;
   }
@@ -1742,13 +1756,14 @@ async function animSold(e) {
   const c = fx.center(cells[i]);
   if (e.k === 'sold') fx.sfx.sold(); else fx.sfx.buy();
   if (card) {
-    const st = el('div', `sold${p ? '' : ' no'}`, p ? t('soldStamp') : t('noSale'));
+    const st = el('div', `sold${p ? '' : ' no'}`, p ? '' : t('noSale'));
+    if (p) st.innerHTML = seal(p.emoji, esc(t('soldStamp')));
     card.append(st);
-    if (!isLow()) st.animate([{ scale: 3.4, opacity: 0 }, { scale: 0.86, opacity: 1, offset: 0.55 }, { scale: 1.08, offset: 0.78 }, { scale: 1 }], { duration: 260, easing: 'ease-in' });
+    if (!isLow()) st.animate([{ scale: 3.2, opacity: 0 }, { scale: 0.94, opacity: 1, offset: 0.7 }, { scale: 1 }], { duration: 280, easing: 'cubic-bezier(.6,0,1,.7)' });
     setTimeout(() => {
-      J.wave(card, { color: '#ff4f7b', size: 260, width: 26 });
+      J.wave(card, { color: '#c8362f', size: 260, width: 26 });
       J.smoke(card, { n: 10, size: 34 });
-      if (p) J.burst(card, { n: 22, colors: [p.color, '#ffcf3f', '#ffffff'], speed: 12 });
+      if (p) J.burst(card, { n: 22, colors: [p.color, '#e6bd74', '#f0e2c0'], speed: 12 });
       J.shake(0.35);
     }, 140);
     await sleep(p ? 560 : 800);
@@ -1761,7 +1776,7 @@ async function animSold(e) {
     fx.sfx.settle();
     J.move(cells[i], 'thud', { ms: 320 });
     J.wave(c, { color: p.color, size: 100 });
-    J.burst(c, { n: 14, colors: [p.color, '#ffcf3f'], kinds: ['star', 'ball'], speed: 8 });
+    J.burst(c, { n: 14, colors: [p.color, '#e6bd74'], kinds: ['ember'], speed: 8 });
   };
   if (isLow() || speed >= 4) land();
   else await J.fly(deedMini(i), from, c, { dur: 380 / speed, spin: 360, from: 1.4, scale: 0.3, trail: p.color, onLand: land });
@@ -1773,12 +1788,13 @@ async function animCard(e) {
   const box = $('#cardBox');
   const deckIdx = e.deck === 'fortune' ? 'fortune' : 'treasury';
   const def = (e.deck === 'fortune' ? FORTUNE : TREASURY)[e.idx];
-  const { icon } = def;
+  const city = def.a === 'goto' && def.to ? SPACES[def.to].name : null;
+  const icon = city ? la(city) : { goto: ic('flag'), nearest: la(def.kind === 'airport' ? 'plane' : 'solar'), back: ic('swap'), jail: la('cuffs'), jailcard: la('key'), collect: la('gold'), pay: la('bill'), repairs: la('hammer'), payEach: ic('people'), each: ic('people') }[def.a] || la('vault');
   const bad = ['pay', 'jail', 'repairs', 'payEach', 'back'].includes(def.a);
   box.innerHTML = '';
-  const card = el('div', `bigcard ${deckIdx}`);
-  card.innerHTML = `<div class="bc-face bc-back"><div class="bc-logo">${e.deck === 'fortune' ? ic('star', 'fill') : ic('gift')}</div><div class="bc-deck">${esc(t(deckIdx))}</div></div>
-    <div class="bc-face bc-front"><div class="bc-title">${esc(t(deckIdx))}</div><div class="bc-icon">${icon}</div><div class="bc-text">${esc(cardText(e.deck, e.idx))}</div><div class="bc-who">${p ? `${esc(p.emoji)} ${esc(p.name)}` : ''}</div></div>`;
+  const card = el('div', `bigcard ${deckIdx}${bad ? ' bad' : ''}`);
+  card.innerHTML = `<div class="bc-face bc-back"><div class="bc-logo">${e.deck === 'fortune' ? ic('eye') : la('vault')}</div><div class="bc-deck">${esc(t(deckIdx))}</div></div>
+    <div class="bc-face bc-front"><div class="bc-title">${esc(t(deckIdx))}</div><div class="bc-icon">${icon}</div><div class="bc-text">${esc(cardText(e.deck, e.idx))}</div><div class="bc-who">${p ? `${avHtml(p, 'sm')} ${esc(p.name)}` : ''}</div></div>`;
   box.append(card);
   card.addEventListener('click', () => { card._skip = true; });
   fx.sfx.card();
@@ -1793,15 +1809,15 @@ async function animCard(e) {
     const dx = dc ? dc.x - bc.x : 0;
     const dy = dc ? dc.y - bc.y : -200;
     const tl = gsap.timeline();
-    tl.fromTo(card, { x: dx, y: dy, scale: 0.3, rotation: -12, rotationY: 0 }, { x: 0, y: 0, scale: 1, rotation: -2, duration: 0.38 / speed, ease: 'back.out(1.4)' })
-      .to(card, { rotationY: 180, duration: 0.38 / speed, ease: 'back.out(1.6)' });
+    tl.fromTo(card, { x: dx, y: dy, scale: 0.3, rotation: -8, rotationY: 0 }, { x: 0, y: 0, scale: 1, rotation: 0, duration: 0.38 / speed, ease: 'power3.out' })
+      .to(card, { rotationY: 180, duration: 0.38 / speed, ease: 'power3.out' });
     await tl.then();
     if (bad) {
       J.shake(0.3);
-      J.smoke(card, { n: 16, size: 60, color: '#8f84bd', speed: 7 });
+      J.smoke(card, { n: 16, size: 60, color: '#4a5361', speed: 7 });
     } else {
-      J.burst(card, { n: 30, kinds: ['star', 'coin', 'ball'], speed: 13 });
-      J.wave(card, { color: '#ffcf3f', size: 280, width: 24 });
+      J.burst(card, { n: isPhone() ? 12 : 26, kinds: ['ember', 'coin'], speed: 13 });
+      J.wave(card, { color: '#e6bd74', size: 280, width: 24 });
       fx.sfx.settle();
     }
     for (let k = 0; k < 16 && !card._skip; k++) await sleep(100);
@@ -1815,7 +1831,7 @@ async function animJail(e) {
   if (!tk) return;
   const [x, y] = cellCenter(JAIL);
   fx.sfx.siren();
-  J.flash('#3f6bff', 0.35, 320);
+  J.flash('#7e93b8', 0.35, 320);
   panTo(x, y, 0.38);
   if (isLow()) gsap.set(tk, { x, y });
   else {
@@ -1826,7 +1842,7 @@ async function animJail(e) {
       .to(tk, { x, duration: 0.56 / speed, ease: 'power1.inOut' }, 0)
       .to(tk, { y: Math.min(sy, y) - 140, scale: 1.8, duration: 0.28 / speed, ease: 'power2.out' }, 0)
       .to(tk, { y, scale: 1, duration: 0.28 / speed, ease: 'power2.in' }, 0.28 / speed)
-      .fromTo(tk, { rotation: 0 }, { rotation: 720, duration: 0.56 / speed, ease: 'none' }, 0)
+      .fromTo(tk, { rotation: 0 }, { rotation: 360, duration: 0.56 / speed, ease: 'none' }, 0)
       .then();
     gsap.set(tk, { rotation: 0, scale: 1 });
     tk.classList.remove('moving');
@@ -1838,14 +1854,15 @@ async function animJail(e) {
     fx.sfx.jail();
     J.shake(0.75);
     J.smoke(c, { n: 14, size: 36, speed: 5 });
-    J.sparks(c, { n: 22, color: '#dbe3ff', speed: 15 });
-    J.wave(c, { color: '#8b98d2', size: 190, width: 24 });
+    J.sparks(c, { n: 22, color: '#dfe6ee', speed: 15 });
+    J.wave(c, { color: '#8f99a6', size: 190, width: 24 });
+    if (speed < 4) cine(`<div class="cbars">${Array.from({ length: isPhone() && !isLand() ? 6 : 11 }, (_, i) => `<i style="--i:${i % 4}"></i>`).join('')}</div><i class="crail" style="top:12%"></i><i class="crail" style="top:84%"></i>`, 1250);
   };
   if (isLow() || speed >= 4) slamShut();
-  else J.fly(`<div class="fx-cage">${TOY.cage}</div>`, { x: c.x, y: c.y - 360 }, c, { dur: 240, arc: 0, from: 1.6, scale: 0.7, onLand: slamShut });
+  else J.fly(`<div class="fx-cage">${ART.cage}</div>`, { x: c.x, y: c.y - 360 }, c, { dur: 240, arc: 0, from: 1.6, scale: 0.7, onLand: slamShut });
   layoutTokens(0.22);
   await sleep(240);
-  callout(strip(t('toJail')), { sub: pl(e.pid)?.name || '', art: TOY.cage, color: '#5a68c8', ms: 1100 });
+  callout(strip(t('toJail')), { sub: pl(e.pid)?.name || '', color: '#a9b6c6', rays: false, ms: 1100 });
   await sleep(420);
 }
 
@@ -1854,22 +1871,34 @@ async function animBankrupt(e) {
   const tk = tokens[e.pid];
   const at = fx.center(tk) || fx.center($('#center'));
   delete tokens[e.pid];
-  fx.sfx.wreck();
-  J.boom(at, { color: p ? p.color : '#ff8b3d' });
-  if (tk) {
-    if (isLow()) tk.remove();
-    else gsap.to(tk, { scale: 0, rotation: 200, duration: 0.3, onComplete: () => tk.remove() });
+  const drop = () => { if (tk) tk.remove(); };
+  if (!p) { drop(); return; }
+  const sub = `${p.name} · ${e.to && pl(e.to) ? t('bankruptTo', { name: pl(e.to).name }) : t('bankruptBank')}`;
+  const long = !isLow() && speed < 4;
+  if (long) {
+    fx.sfx.fall();
+    cine(`<div class="fall-w l"><i></i></div><div class="fall-w r"><i></i></div><div class="fall-p">${avSvg(p.emoji)}</div><div class="fall-t"><b>${esc(t('bankruptStamp'))}</b><small>${esc(sub)}</small></div>`, 2350, 'fall');
+    await fx.wait(1150);
+    drop();
+    fx.sfx.wreck();
+    J.flash('#dfe9fb', 0.5, 420);
+    J.shake(1);
+    if (e.pid === H.me() && navigator.vibrate) navigator.vibrate([300, 80, 120]);
+    await fx.wait(1450);
+  } else {
+    fx.sfx.wreck();
+    J.boom(at, { color: '#8fa8cc' });
+    drop();
+    callout(t('bankruptStamp'), { sub, art: avHtml(p), color: '#8fa8cc', rays: false, ms: 1300 });
   }
-  if (!p) return;
   const lots = propShown.map((x, i) => (x && x.o === e.pid ? i : -1)).filter((i) => i >= 0);
   lots.slice(0, 14).forEach((i, k) => setTimeout(() => {
     J.move(cells[i], 'hit');
-    J.smoke(cells[i], { n: 6, size: 28, color: '#b9aede' });
-    J.burst(cells[i], { n: 8, kinds: ['shard', 'cube'], colors: [p.color, '#ffffff', '#6c5fa3'], speed: 8 });
+    J.smoke(cells[i], { n: 6, size: 28, color: '#4a5361' });
+    J.burst(cells[i], { n: 8, kinds: ['shard'], colors: [p.color, '#8a97a8', '#3c4552'], speed: 8 });
     if (k % 3 === 0) fx.sfx.rubble();
-  }, 120 + k * 55));
-  callout(t('bankruptStamp') + '!', { sub: `${p.name} · ${e.to && pl(e.to) ? t('bankruptTo', { name: pl(e.to).name }) : t('bankruptBank')}`, art: avHtml(p), color: '#f4335f', ms: 1300 });
-  await sleep(1000);
+  }, 60 + k * 45));
+  await sleep(500);
 }
 
 /* ---------- cells ---------- */
@@ -1883,7 +1912,7 @@ function setOwner(i, pr, animate) {
   c.style.setProperty('--oc', p ? p.color : 'transparent');
   if (p) {
     o.style.setProperty('--c', p.color);
-    $('.owner-emo', o).textContent = p.emoji;
+    putAv($('.owner-emo', o), p.emoji);
     if (animate) J.move($('.owner-emo', o), 'thud');
   }
 }
@@ -1892,7 +1921,7 @@ function setHouses(i, h) {
   const box = $('.houses', cells[i]);
   if (!box) return;
   const kinds = h === 6 ? ['sky'] : h === 5 ? ['hotel'] : Array.from({ length: h }, () => 'house');
-  box.innerHTML = kinds.map((k) => `<span class="bld ${k}">${TOY[k]}</span>`).join('');
+  box.innerHTML = kinds.map((k) => `<span class="bld ${k}">${ART[k]}</span>`).join('');
 }
 
 function renderCells(s) {
@@ -1933,23 +1962,23 @@ function badge(i, cls) {
 
 function setZone(i, z, animate) {
   const b = badge(i, 'zbadge');
-  b.innerHTML = z ? TOY[z] || '' : '';
+  b.innerHTML = z ? ART[z] || '' : '';
   b.hidden = !z;
   cells[i].classList.toggle('factory', z === 'factory');
   if (!animate || !z) return;
   J.move(b, 'thud');
   if (z === 'park') {
     fx.sfx.settle();
-    J.burst(cells[i], { n: 16, colors: ['#1fae74', '#6be6ac', '#ffcf3f'], kinds: ['ball', 'star'], speed: 7 });
+    J.burst(cells[i], { n: 16, colors: ['#2f8560', '#6fcf9e', '#e6bd74'], kinds: ['ember'], speed: 7 });
   } else {
     fx.sfx.build();
-    J.smoke(cells[i], { n: 16, color: '#6c5fa3', size: 40, rise: -0.12 });
+    J.smoke(cells[i], { n: 16, color: '#3c4552', size: 40, rise: -0.12 });
   }
 }
 
 function setTerminal(i, on, animate) {
   const b = badge(i, 'tbadge');
-  b.innerHTML = on ? TOY.terminal : '';
+  b.innerHTML = on ? ART.terminal : '';
   b.hidden = !on;
   if (animate && on) {
     J.move(b, 'thud');
@@ -2024,7 +2053,9 @@ function setPot(v) {
 function setupSide() {
   const em = $('#emotes');
   EMOTES.forEach((e) => {
-    const b = el('button', 'emote', e);
+    const b = el('button', 'emote');
+    b.innerHTML = avSvg(e);
+    b.setAttribute('aria-label', e);
     b.type = 'button';
     b.onclick = () => {
       if (b.dataset.cool) return;
@@ -2068,8 +2099,7 @@ function renderPlayers(s) {
       list.append(r);
     }
     const av = $('.ll-av', r);
-    av.textContent = p.emoji;
-    av.style.setProperty('--c', p.color);
+    putAv(av, p.emoji, p.color);
     $('.nm', r).textContent = p.name;
     const badges = [];
     if (p.id === H.hostPid()) badges.push('crown');
@@ -2104,7 +2134,7 @@ function chipEl(i, pr) {
   const sp = SPACES[i];
   const c = el('span', 'chip' + (pr && pr.m ? ' m' : ''));
   if (sp.type === 'city') c.style.background = GROUPS[sp.group].color;
-  else c.textContent = sp.icon;
+  else c.innerHTML = spaceArt(sp);
   if (pr && pr.h) c.dataset.h = pr.h >= 5 ? 'H' : String(pr.h);
   c.title = spName(i);
   c.addEventListener('click', () => openSpace(i));
@@ -2116,17 +2146,16 @@ function renderMe(s) {
   const bar = $('#meBar');
   const mini = $('#meMini');
   if (!p) {
-    $('.me-avatar', bar).textContent = '👀';
+    putAv($('.me-avatar', bar), '👁', '#5b6675');
     $('.me-name', bar).textContent = t('spectating');
     $('.me-cash', bar).textContent = '';
     $('.me-worth', bar).textContent = '';
     $('#tradeBtn').disabled = true;
-    mini.innerHTML = `<span class="ll-av sm">👀</span><span class="mm-cash">${esc(t('spectating'))}</span>`;
+    mini.innerHTML = `${avHtml(null, 'sm')}<span class="mm-cash">${esc(t('spectating'))}</span>`;
     return;
   }
   const av = $('.me-avatar', bar);
-  av.textContent = p.emoji;
-  av.style.setProperty('--c', p.color);
+  putAv(av, p.emoji, p.color);
   $('.me-name', bar).textContent = p.name + (p.bankrupt ? ` · ${t('bankruptTag')}` : '');
   if (!$('.me-cash', bar).dataset.init) {
     $('.me-cash', bar).dataset.init = '1';
@@ -2166,8 +2195,8 @@ export function addChat(pid, text) {
   const p = pl(pid);
   const feed = $('#feed');
   const line = el('div', 'fl chat');
-  const who = el('b', '', `${p ? p.emoji + ' ' + p.name : t('spectator')}: `);
-  if (p) who.style.color = `color-mix(in srgb, ${p.color} 55%, #3b2a78)`;
+  const who = el('b', '', `${p ? p.name : t('spectator')}: `);
+  if (p) who.style.color = `color-mix(in srgb, ${p.color} 45%, #fff)`;
   line.append(who, document.createTextNode(text));
   feed.append(line);
   feed.scrollTop = feed.scrollHeight;
@@ -2176,7 +2205,7 @@ export function addChat(pid, text) {
   if (isPhone() && sheetTab !== 'chat' && pid !== H.me()) {
     unread++;
     updateBadge();
-    toast(`${p ? p.emoji + ' ' + p.name : t('spectator')}: ${text.length > 60 ? text.slice(0, 60) + '…' : text}`);
+    toast(`${p ? p.name : t('spectator')}: ${text.length > 60 ? text.slice(0, 60) + '…' : text}`);
   }
   const tk = tokens[pid];
   if (tk && inGame) {
@@ -2185,7 +2214,7 @@ export function addChat(pid, text) {
     $('#fxLayer').append(bub);
     gsap.set(bub, { x: c.x, y: c.y - 26, xPercent: -50, yPercent: -100 });
     gsap.timeline({ onComplete: () => bub.remove() })
-      .from(bub, { scale: 0, duration: 0.22, ease: 'back.out(2)' })
+      .from(bub, { scale: 0, duration: 0.22, ease: 'power3.out' })
       .to(bub, { opacity: 0, duration: 0.3 }, 3);
   }
 }
@@ -2198,11 +2227,12 @@ export function showEmote(pid, e) {
     if (!c || (k === 0 && !inGame) || !c.x) return;
     const n = isLow() ? 1 : 3;
     for (let m = 0; m < n; m++) {
-      const d = el('div', 'emote-float', e);
+      const d = el('div', 'emote-float', AVATARS.includes(e) ? '' : e);
+      if (AVATARS.includes(e)) d.innerHTML = avSvg(e);
       $('#fxLayer').append(d);
       gsap.set(d, { x: c.x + (Math.random() - 0.5) * 30, y: c.y, xPercent: -50, yPercent: -50 });
       gsap.timeline({ delay: m * 0.12, onComplete: () => d.remove() })
-        .from(d, { scale: 0, duration: 0.22, ease: 'back.out(3)' })
+        .from(d, { scale: 0, duration: 0.22, ease: 'power3.out' })
         .to(d, { y: c.y - 100 - Math.random() * 30, rotation: (Math.random() - 0.5) * 40, duration: 1.2, ease: 'power1.out' }, 0)
         .to(d, { opacity: 0, duration: 0.3 }, 0.9);
     }
@@ -2223,7 +2253,7 @@ function renderCenter(s) {
     const left = unownedCount(s);
     if (lastUnowned != null && left < lastUnowned && s.phase === 'playing') {
       const mark = [10, 5, 3, 1].find((m) => left <= m && lastUnowned > m);
-      if (mark) callout(strip(t('propsLeft', { n: left })), { sub: t('propsLeftSub'), art: TOY.sky, color: '#3f8cff' });
+      if (mark) callout(strip(t('propsLeft', { n: left })), { sub: t('propsLeftSub'), art: ART.sky, color: '#7fa8d8' });
     }
     lastUnowned = left;
   }
@@ -2284,18 +2314,18 @@ function renderActions(s, force = false) {
     cb.onclick = () => openCheat(latest);
     box.append(cb);
   }
-  if (!isLow()) [...box.children].forEach((ch, k) => gsap.from(ch, { y: 18, opacity: 0, scale: 0.85, delay: k * 0.05, duration: 0.22, ease: 'back.out(2)', clearProps: 'transform,opacity' }));
+  if (!isLow()) [...box.children].forEach((ch, k) => gsap.from(ch, { y: 18, opacity: 0, scale: 0.85, delay: k * 0.05, duration: 0.22, ease: 'power3.out', clearProps: 'transform,opacity' }));
 }
 
 function deedEl(s, i, compact = false) {
   const sp = SPACES[i];
   const pr = s.props[i];
   const d = el('div', 'deed' + (compact ? ' compact' : ''));
-  d.style.setProperty('--g', sp.type === 'city' ? GROUPS[sp.group].color : sp.type === 'airport' ? '#3f8cff' : '#ffc928');
-  const head = el('div', `deed-head${sp.type === 'utility' || (sp.type === 'city' && [1, 5].includes(sp.group)) ? ' ink' : ''}`);
+  d.style.setProperty('--g', sp.type === 'city' ? GROUPS[sp.group].color : sp.type === 'airport' ? '#2f5d94' : '#a87a2c');
+  const head = el('div', `deed-head${sp.type === 'city' && [1, 5, 10, 11].includes(sp.group) ? ' ink' : ''}`);
   head.append(
     el('div', 'deed-kicker', sp.type === 'city' ? groupName(sp.group) : t(sp.type === 'airport' ? 'airport' : 'utility')),
-    ...(compact || isLand() ? [] : [el('div', 'deed-ic', sp.type === 'city' ? (CITY_ICON[sp.name] || '') : sp.icon)]),
+    ...(compact || isLand() ? [] : [Object.assign(el('div', 'deed-ic'), { innerHTML: spaceArt(sp) })]),
     el('div', 'deed-name', spName(i)),
   );
   d.append(head);
@@ -2326,7 +2356,7 @@ function deedEl(s, i, compact = false) {
     row(t('mortgage'), money(sp.price / 2));
   }
   d.append(body);
-  return d;
+  return deco(d);
 }
 
 function renderBuy(s) {
@@ -2357,7 +2387,7 @@ function renderBuy(s) {
   d.append(acts);
   box.append(d);
   paper('rustle');
-  if (!isLow()) gsap.fromTo(d, { rotationY: -90, scale: 0.6, opacity: 0 }, { rotationY: 0, scale: 1, opacity: 1, duration: 0.38, ease: 'back.out(1.5)' });
+  if (!isLow()) gsap.fromTo(d, { rotationY: -90, scale: 0.6, opacity: 0 }, { rotationY: 0, scale: 1, opacity: 1, duration: 0.38, ease: 'power3.out' });
 }
 
 let aucUI = null;
@@ -2392,13 +2422,13 @@ function renderAuction(s) {
     wrap.append(head, deedEl(s, a.sp, true), bid, who, btns, custom);
     box.append(wrap);
     aucUI = { key, wrap, bid, who, btns, custom, lastBid: -1, timer };
-    if (!isLow()) gsap.fromTo(wrap, { y: -90, scale: 0.6, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: 'back.out(1.7)' });
+    if (!isLow()) gsap.fromTo(wrap, { y: -90, scale: 0.6, opacity: 0 }, { y: 0, scale: 1, opacity: 1, duration: 0.36, ease: 'power3.out' });
   }
   const u = aucUI;
   if (u.lastBid !== a.bid) {
     u.lastBid = a.bid;
     u.bid.textContent = money(a.bid);
-    if (!isLow()) gsap.fromTo(u.bid, { scale: 1.4 }, { scale: 1, duration: 0.22, ease: 'back.out(3)' });
+    if (!isLow()) gsap.fromTo(u.bid, { scale: 1.4 }, { scale: 1, duration: 0.22, ease: 'power3.out' });
   }
   const bidder = a.bidder ? P(s, a.bidder) : null;
   u.who.innerHTML = bidder ? `${avHtml(bidder, 'sm')} ${esc(t('leads', { name: bidder.name }))}` : esc(t('noBids'));
@@ -2475,7 +2505,7 @@ function flyPlane() {
   const [x1, y1] = cellCenter(a);
   const [x2, y2] = cellCenter(b);
   const plane = el('div', 'plane');
-  plane.innerHTML = TOY.plane;
+  plane.innerHTML = ART.plane;
   $('#ambient').append(plane);
   const ang = (Math.atan2(y2 - y1, x2 - x1) * 180) / Math.PI + 90;
   gsap.set(plane, { x: x1, y: y1, rotation: ang, opacity: 0 });
@@ -2697,7 +2727,7 @@ function tradable(s, pid) {
 
 function tchip(i, m) {
   const sp = SPACES[i];
-  const sw = sp.type === 'city' ? `<span class="tsw" style="background:${GROUPS[sp.group].color}"></span>` : `<span class="tsw">${sp.icon}</span>`;
+  const sw = sp.type === 'city' ? `<span class="tsw" style="background:${GROUPS[sp.group].color}"></span>` : `<span class="tsw">${spaceArt(sp)}</span>`;
   return `<span class="tchip${m ? ' m' : ''}" data-i="${i}">${sw}<span>${esc(spName(i))}</span></span>`;
 }
 
@@ -2842,7 +2872,7 @@ function renderResults(s, fresh = false) {
   $('#resSub').textContent = `${modeLine(s.settings)} · ${t('roundN', { n: Math.min(s.round, 999) })}`;
   const host = H.isHost();
   const top = ranked.slice(0, 3);
-  const pod = top.length ? `<div class="pp-podium">${[top[1], top[0], top[2]].map((p, k) => (p ? `<div class="pd p${[2, 1, 3][k]}">${[2, 1, 3][k] === 1 ? '<span class="crown">👑</span>' : ''}${avHtml(p, 'lg')}<span class="nm">${esc(p.name)}</span><small>${money(metricOf(s, p, key))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : '')).join('')}</div>` : '';
+  const pod = top.length ? `<div class="pp-podium">${[top[1], top[0], top[2]].map((p, k) => (p ? `<div class="pd p${[2, 1, 3][k]}">${[2, 1, 3][k] === 1 ? `<span class="crown">${ic('crown')}</span>` : ''}${avHtml(p, 'lg')}<span class="nm">${esc(p.name)}</span><small>${money(metricOf(s, p, key))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : '')).join('')}</div>` : '';
   const heroes = winners.map((w) => {
     const p = P(s, w.pid);
     return p ? `<div class="hero-w">${avHtml(p, 'xl')}<div><div class="hw-l">${esc(winLabel(w.label))}</div><h2>${esc(p.name)}</h2><div class="hw-v">${money(metricOf(s, p, w.key))}</div></div></div>` : '';
@@ -2868,9 +2898,9 @@ function renderResults(s, fresh = false) {
   if (fresh) {
     const mine = winners.some((w) => w.pid === H.me());
     if (mine) fx.sfx.fanfare(); else fx.sfx.set();
-    setTimeout(() => { J.wave($('#resBody .p1'), { color: '#ffcf3f', size: 260, width: 26 }); J.toys($('#resBody .p1'), { n: isPhone() ? 30 : 64 }); J.fireworks(isPhone() ? 2 : 4); J.move($('#resBody .p1 .ll-av'), 'thud'); fx.sfx.land(); }, 1650);
+    setTimeout(() => { J.wave($('#resBody .p1'), { color: '#e6bd74', size: 260, width: 26 }); J.burst($('#resBody .p1'), { n: isPhone() ? 30 : 64, kinds: ['coin', 'ember'], colors: ['#f0d49a', '#cfa157', '#8a6430'], speed: 15 }); J.fireworks(isPhone() ? 2 : 4); J.move($('#resBody .p1 .ll-av'), 'thud'); fx.sfx.land(); }, 1650);
     if (!isLow()) {
-      gsap.from('#resBody .sh-hero', { y: 30, scale: 0.8, opacity: 0, duration: 0.38, delay: 0.3, ease: 'back.out(2)', clearProps: 'transform,opacity' });
+      gsap.from('#resBody .sh-hero', { y: 30, scale: 0.8, opacity: 0, duration: 0.38, delay: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
       gsap.from('#resBody .go-row', { x: 24, opacity: 0, stagger: 0.03, duration: 0.22, delay: 0.5, clearProps: 'transform,opacity' });
     }
   }

@@ -8,8 +8,8 @@ import { tileName } from './strings.js';
 import { ranking } from './view.js';
 
 addStrings({
-  zh: { rl_table: '本桌', rl_room: '全场排名', rl_log: '牌局记录', rl_empty: '还没有动作', rl_discard: '打出', rl_pung: '碰', rl_chow: '吃', rl_kong: '杠', rl_addkong: '补杠', rl_flower: '补花', rl_win: '胡了！', rl_draw: '流局', rl_hand: '新一局', rl_bite: '咬到', rl_chat: '聊天' },
-  en: { rl_table: 'This table', rl_room: 'Room ranking', rl_log: 'Table log', rl_empty: 'Nothing yet', rl_discard: 'threw', rl_pung: 'pung', rl_chow: 'chow', rl_kong: 'kong', rl_addkong: 'added kong', rl_flower: 'flower', rl_win: 'Mahjong!', rl_draw: 'Draw', rl_hand: 'New hand', rl_bite: 'bite', rl_chat: 'Chat' },
+  zh: { rl_table: '本桌', rl_room: '全场排名', rl_log: '牌局记录', rl_empty: '还没有动作', rl_discard: '打出', rl_pung: '碰', rl_chow: '吃', rl_kong: '杠', rl_addkong: '补杠', rl_flower: '补花', rl_win: '胡', rl_draw: '流局', rl_hand: '新一局', rl_bite: '咬到', rl_chat: '聊天' },
+  en: { rl_table: 'This table', rl_room: 'Room ranking', rl_log: 'Table log', rl_empty: 'Nothing yet', rl_discard: 'threw', rl_pung: 'pung', rl_chow: 'chow', rl_kong: 'kong', rl_addkong: 'added kong', rl_flower: 'flower', rl_win: 'Mahjong', rl_draw: 'Draw', rl_hand: 'New hand', rl_bite: 'bite', rl_chat: 'Chat' },
 });
 
 let chatMounted = false;

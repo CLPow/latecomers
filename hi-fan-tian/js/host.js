@@ -2,8 +2,8 @@ import { createHost } from './net.js';
 import * as X from './box.js';
 
 const SAVE_KEY = 'hft-host';
-const BOT_EMOJI = ['🤖', '👾', '🦾', '🛰️', '🧠', '⚙️'];
-const BOT_COLORS = ['#ffb020', '#39d98a', '#4cc9ff', '#ff5ea8', '#b18cff', '#ff7a45'];
+const BOT_EMOJI = ['🐍', '🗝', '🦉', '🥃', '🗡', '🦂', '⚓', '🎩', '🦇', '♠', '🐉', '🌹'];
+const BOT_COLORS = ['#8a6430', '#3f7a4c', '#2f7280', '#a3322b', '#64508f', '#5d5a58'];
 
 function ticker(fn) {
   try {
@@ -254,7 +254,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = X.addPlayer(B, { id: key, name: X.cleanName(m.name), emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb020' });
+        const p = X.addPlayer(B, { id: key, name: X.cleanName(m.name), emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#b8782c' });
         if (m.where === 'here' || m.where === 'away') p.where = m.where;
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);

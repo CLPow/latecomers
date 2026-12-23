@@ -1,9 +1,9 @@
 import { createHost } from './net.js';
 import * as R from './rules.js';
+import { newAvatar } from '../../shared/avatars.js';
 
 const SAVE_KEY = 'dr-host';
-const BOT_EMOJI = ['🤖', '👾', '🦾', '🛰️', '🧠', '⚙️'];
-const BOT_COLORS = ['#ffb020', '#39d98a', '#4cc9ff', '#ff5ea8', '#b18cff', '#ff7a45'];
+const BOT_COLORS = ['#b8541c', '#2a50ae', '#12806f', '#9c2430', '#7040b4', '#6d727b'];
 
 function ticker(fn) {
   try {
@@ -28,7 +28,7 @@ export function clearSavedHost() {
   try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
 }
 
-const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🙂');
+const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '💎');
 
 export function startHost({ code, me, resume, onUpdate, onReady, onError, onToast, onFx }) {
   const s = resume ? resume.s : R.newGame(me.key);
@@ -47,7 +47,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length + 1;
-    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, emoji: BOT_EMOJI[n % BOT_EMOJI.length], color: BOT_COLORS[n % BOT_COLORS.length], bot: true });
+    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, emoji: newAvatar(s.players.map((p) => p.emoji)), color: BOT_COLORS[n % BOT_COLORS.length], bot: true });
   };
 
   const pub = () => ({ code, ...R.publicView(s) });

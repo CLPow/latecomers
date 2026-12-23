@@ -35,7 +35,7 @@ export function addPlayer(s, { id, name, emoji, color, bot }) {
   let p = P(s, id);
   if (p) { p.on = true; p.name = name || p.name; return p; }
   const spectator = s.phase !== 'lobby' || seated(s).length >= MAX_PLAYERS;
-  p = { id, name, emoji: emoji || '🙂', color: color || '#ffb020', bot: !!bot, on: true, spectator, wins: 0 };
+  p = { id, name, emoji: emoji || '🃏', color: color || '#8a5f16', bot: !!bot, on: true, spectator, wins: 0 };
   s.players.push(p);
   return p;
 }

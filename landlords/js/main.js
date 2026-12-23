@@ -9,6 +9,7 @@ import * as ui from './ui.js';
 import { PACKS, HOUSE_RULES } from './packs.js';
 import { t } from '../../shared/i18n.js';
 import { botNames, trErr } from './strings.js';
+import { newAvatar } from '../../shared/avatars.js';
 
 const app = { role: null, code: null, me: null, hostPid: null, offset: 0, state: null, net: null, conns: {}, keys: {} };
 const params = new URLSearchParams(location.search);
@@ -130,10 +131,7 @@ function addBot() {
   if (s.phase !== 'lobby' || s.players.length >= MAX_PLAYERS) return;
   const used = new Set(s.players.map((p) => p.name));
   const name = (botNames() || BOT_NAMES).find((n) => !used.has(n)) || BOT_NAMES.find((n) => !used.has(n)) || 'Bot';
-  const taken = new Set(s.players.map((p) => p.emoji));
-  const free = ui.EMOJIS.filter((e) => !taken.has(e));
-  const pool = free.length ? free : ui.EMOJIS;
-  addPlayer(s, { name, emoji: pool[Math.floor(Math.random() * pool.length)], bot: true });
+  addPlayer(s, { name, emoji: newAvatar(s.players.map((p) => p.emoji)), bot: true });
 }
 
 function handleHostMsg(id, msg) {
@@ -152,7 +150,7 @@ function handleHostMsg(id, msg) {
           app.net.send(id, { t: 'error', msg: 'roomFull' });
           return;
         }
-        p = addPlayer(s, { name: msg.name, emoji: String(msg.emoji || '🙂').slice(0, 8) });
+        p = addPlayer(s, { name: msg.name, emoji: String(msg.emoji || '💎').slice(0, 8) });
         app.keys[key] = p.id;
       }
       app.conns[id] = p ? p.id : null;

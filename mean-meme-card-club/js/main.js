@@ -5,6 +5,7 @@ import { logo } from '../../shared/logos.js';
 import { note, sheet } from '../../shared/paper.js';
 import * as J from '../../shared/juice.js';
 import { ic } from '../../shared/icons.js';
+import { AVATARS, avSvg } from '../../shared/avatars.js';
 import { setMood, setHeat } from '../../shared/audio.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
@@ -21,14 +22,18 @@ import { qrSvg } from '../../shared/qr.js';
 import { t, tx, getLang, toggleLang, onLang } from './i18n.js';
 import { renderPacksSheet } from './packsui.js';
 
-const AVATARS = ['😈', '🤡', '👽', '🤖', '👻', '💀', '🐸', '🦝', '🦆', '🐙', '🦄', '🐔', '🌚', '🍑', '🌶️', '🧠', '🤠', '🥸', '😎', '🫠', '🤪', '🐒', '🦖', '🐧', '🍕', '🧛', '🧟', '🐼'];
-const COLORS = ['#ff5c8a', '#8e6cff', '#2e86de', '#06d6a0', '#ffcf3f', '#ff8c42', '#ef476f', '#7bd3f7', '#c6a7ff', '#36d6c3'];
+const COLORS = ['#8f2a24', '#7d6a48', '#45604c', '#3f5a66', '#5a4c6e', '#7a4c32', '#6b6a3a', '#4a5570', '#4a4541', '#8a8074'];
+const RED = '#c8362f';
+const BONE = '#f3ead8';
+const MARK = '<path d="M2 10.4C5.6 5.8 8.6 5.6 12 7.8c3.400-2.200 6.400-2 10 2.600-3.400 6.200-6.600 7.800-10 7.800S5.400 16.600 2 10.400z"/><path d="M2 10.400c4.200 1.500 7 1.600 10 1.600s5.800-.1 10-1.600"/><path d="M10.300 12v7.200l-1.900 3 3.600-1.800 3.600 1.800-1.900-3V12"/>';
+const mark = (cls = 'mk-m') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.200" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${MARK}</svg>`;
+const SEAL = `<svg class="seal" viewBox="0 0 64 64" fill="none" stroke="currentColor" aria-hidden="true"><circle cx="32" cy="32" r="29" stroke-width="3"/><circle cx="32" cy="32" r="24.500" stroke-width="1"/><g transform="translate(13.500 12.500) scale(1.540)" stroke-width="1.500" stroke-linejoin="round">${MARK}</g></svg>`;
 const NAMES_ZH = ['毒舌王', '阿明', '小美', '靓仔', '肥仔', '咸鱼', '奶茶', '榴莲', '拉茶', '大头', '阿杰', '小龙'];
 const NAMES_EN = ['Ah Ming', 'Mei Mei', 'Leng Zai', 'Durian', 'Teh Tarik', 'Kopi', 'Milo', 'Roti', 'Cendol', 'Satay', 'Chaos', 'Gremlin'];
 const PRESETS = [
-  { id: 'quick', art: 2, patch: { goal: 5, hand: 7, submitSecs: 45, judgeSecs: 30 } },
-  { id: 'classic', art: 3, patch: { goal: 8, hand: 10, submitSecs: 0, judgeSecs: 0 } },
-  { id: 'big', art: 1, patch: { goal: 4, hand: 8, submitSecs: 60, judgeSecs: 45 } },
+  { id: 'quick', icon: 'bolt', patch: { goal: 5, hand: 7, submitSecs: 45, judgeSecs: 30 } },
+  { id: 'classic', icon: 'cards', patch: { goal: 8, hand: 10, submitSecs: 0, judgeSecs: 0 } },
+  { id: 'big', icon: 'people', patch: { goal: 4, hand: 8, submitSecs: 60, judgeSecs: 45 } },
 ];
 const SEC_LIST = [0, 30, 45, 60, 90, 120, 180];
 const STEP_LISTS = { goal: [3, 5, 8, 10, 15, 20, 0], hand: [7, 8, 10, 12, 15], submitSecs: SEC_LIST, judgeSecs: SEC_LIST, blanks: [0, 10, 25, 50, 100] };
@@ -57,7 +62,7 @@ function loadMe() {
     key,
     name: saved.name || '',
     avatar: saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
-    color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
   };
 }
 
@@ -142,7 +147,7 @@ function show(screen) {
   keepAwake(screen !== 'home');
 }
 
-const avatar = (p, cls = '') => `<span class="av ${cls}" style="--c:${esc(p?.color || '#9a90c4')}">${esc(p?.avatar || '?')}</span>`;
+const avatar = (p, cls = '') => `<span class="av ${cls}" style="--c:${esc(p?.color || '#4a4541')}">${avSvg(p?.avatar)}</span>`;
 
 function applyStatic() {
   $$('[data-t]').forEach((el) => { el.textContent = t(el.dataset.t); });
@@ -185,7 +190,7 @@ const canSubmit = () => {
 };
 
 function renderHowto() {
-  setHtml($('#howto'), `<h2>${esc(t('howTo'))}</h2><ol class="how-steps">${[3, 0, 2, 4].map((k, i) => `<li><span class="hs-art a${i}"><img src="art/prop${k}.webp" alt=""></span><span><b>${esc(t('ht' + (i + 1)))}</b><small>${esc(t('hs' + (i + 1)))}</small></span></li>`).join('')}</ol>`);
+  setHtml($('#howto'), `<h2>${esc(t('howTo'))}</h2><ol class="how-steps">${[0, 1, 2, 3].map((i) => `<li><span class="hs-art">${i + 1}</span><span><b>${esc(t('ht' + (i + 1)))}</b><small>${esc(t('hs' + (i + 1)))}</small></span></li>`).join('')}</ol>`);
 }
 
 function randName() {
@@ -226,7 +231,7 @@ function needName() {
 }
 
 function openFace() {
-  const s = openSheet(`<h2>${esc(t('faceTitle'))}</h2><div class="face-now">${avatar(app.me)}</div><div class="faces">${AVATARS.map((a) => `<button data-av="${a}" class="${a === app.me.avatar ? 'on' : ''}">${a}</button>`).join('')}</div>
+  const s = openSheet(`<h2>${esc(t('faceTitle'))}</h2><div class="face-now">${avatar(app.me)}</div><div class="faces">${AVATARS.map((a) => `<button data-av="${a}" class="${a === app.me.avatar ? 'on' : ''}" aria-label="${a}">${avSvg(a)}</button>`).join('')}</div>
     <h3 class="sect">${esc(t('colorTitle'))}</h3><div class="colors">${COLORS.map((c, i) => `<button data-col="${c}" style="--c:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${esc(t('colorTitle'))} ${i + 1}"></button>`).join('')}</div>
     <div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
   s.el.addEventListener('click', (e) => {
@@ -408,7 +413,7 @@ function onPub(pub) {
     const known = new Set(prev.players.map((x) => x.id));
     for (const x of pub.players) {
       if (known.has(x.id) || x.id === app.me.key || x.rando) continue;
-      toast(t(x.spectator ? 'joinedSpec' : 'joinedClub', { who: `${x.avatar} ${x.name}` }), 'good');
+      toast(t(x.spectator ? 'joinedSpec' : 'joinedClub', { who: x.name }), 'good');
       sfx.pop();
     }
     if (pub.players.length < prev.players.length) sfx.leave();
@@ -454,29 +459,27 @@ function seatC(pid) {
 function snapshot() {
   return { pile: ctr($('#pile')), judge: app.pub && ctr(document.querySelector('.sb.judge .av')) };
 }
-const cardBack = (w) => `<div class="fbk" style="width:${w}px"><img src="art/prop0.webp" alt=""></div>`;
+const cardBack = (w) => `<div class="fbk" style="width:${w}px">${mark()}</div>`;
 
 function fxRound(prev, from) {
   const p = app.pub;
   const mine = amJudge();
   const j = P(p.judge);
   if (mine) buzz(30);
-  J.slam(mine ? t('tc_youJudge') : t('round', { n: p.round }), { sub: mine ? t('round', { n: p.round }) : t('tc_play', { judge: j ? j.name : t('theJudge') }), art: mine ? ic('crown') : avatar(j), color: mine ? '#ffb400' : '#ff4f7b', ms: 950 });
+  J.slam(mine ? t('tc_youJudge') : t('round', { n: p.round }), { sub: mine ? t('round', { n: p.round }) : t('tc_play', { judge: j ? j.name : t('theJudge') }), art: mine ? mark() : avatar(j), color: mine ? RED : BONE, ms: 1500, rays: false });
   if (mine) sfx.judge();
   const card = $('#blackCard');
-  J.move(card, 'drop', { ms: 620, delay: 420 });
+  J.move(card, 'drop', { ms: 720, delay: 1150 });
   setTimeout(() => {
     if (!card?.isConnected) return;
     sfx.prompt();
-    J.wave(card, { color: '#ffffff', size: 260, width: 20 });
-    J.burst(card, { n: 18, colors: ['#ffcf3f', '#ff4f7b', '#ffffff'], speed: 9 });
-    J.shake(0.35);
+    J.smoke(card, { n: 10, color: '#2b2826', size: 60, speed: 4 });
     J.shake(0.4, $('#board'));
-  }, J.calmFx() ? 0 : 840);
-  if (j && from.judge && prev?.judge !== p.judge) J.fly(`<div class="tok">${ic('crown')}</div>`, from.judge, seatC(p.judge), { dur: 620, delay: 200, arc: 70, trail: '#ffcf3f', onLand: () => J.move(seatOf(p.judge), 'pop') });
+  }, J.calmFx() ? 0 : 1560);
+  if (j && from.judge && prev?.judge !== p.judge) J.fly(`<div class="tok">${ic('crown')}</div>`, from.judge, seatC(p.judge), { dur: 620, delay: 200, arc: 70, trail: BONE, onLand: () => J.move(seatOf(p.judge), 'pop') });
   if (canSubmit()) {
-    setTimeout(sfx.deal, 380);
-    $$('#hand .mm-white').slice(0, 12).forEach((c, i) => J.move(c, 'drop', { ms: 460, delay: 420 + i * 45 }));
+    setTimeout(sfx.deal, 1250);
+    $$('#hand .mm-white').slice(0, 12).forEach((c, i) => J.move(c, 'drop', { ms: 460, delay: 1300 + i * 55 }));
   }
 }
 
@@ -491,12 +494,12 @@ function fxSubmits(prev, pub) {
     const own = x.id === app.me.key ? app.playFrom : null;
     app.playFrom = own ? null : app.playFrom;
     const land = () => {
-      if (own) { sfx.land(); J.shake(0.25); J.wave(to, { color: '#ffffff', size: 130 }); } else sfx.submitted();
-      J.burst(to, { n: own ? 18 : 6, colors: [x.color, '#ffffff'], speed: own ? 9 : 5 });
+      if (own) { sfx.land(); J.shake(0.25); J.wave(to, { color: BONE, size: 130, width: 5 }); } else sfx.submitted();
+      J.smoke(to, { n: own ? 8 : 3, color: '#2b2826', size: 38, speed: 3 });
       J.move($('#pile'), 'thud', { ms: 240 });
     };
-    if (own) own.forEach((o, k) => J.fly(`<div class="duo">${o.html}${cardBack(o.w)}</div>`, o, to, { dur: 460, delay: k * 70, from: 1, scale: w / o.w, flip: 180, arc: 40, cls: 'flipper', trail: '#ffcf3f', onLand: k ? undefined : land }));
-    else J.fly(cardBack(w), seatC(x.id), to, { dur: 440, delay: i * 60, from: 0.4, scale: 1, spin: 360, arc: 50, trail: x.color, onLand: land });
+    if (own) own.forEach((o, k) => J.fly(`<div class="duo">${o.html}${cardBack(o.w)}</div>`, o, to, { dur: 460, delay: k * 70, from: 1, scale: w / o.w, flip: 180, arc: 40, cls: 'flipper', trail: BONE, onLand: k ? undefined : land }));
+    else J.fly(cardBack(w), seatC(x.id), to, { dur: 440, delay: i * 60, from: 0.4, scale: 1, spin: 24, arc: 50, trail: '', onLand: land });
     J.move(seatOf(x.id), 'pop');
   });
 }
@@ -504,34 +507,34 @@ function fxSubmits(prev, pub) {
 function fxFlipTime(pub, from) {
   const mine = amJudge();
   sfx.drumroll();
-  J.slam(t('tc_flip'), { sub: mine ? t('turn_judge') : t('tc_flipSub', { n: pub.subs.length }), art: mine ? ic('crown') : ic('cards'), color: '#9a4df0', ms: 850 });
+  J.slam(t('tc_flip'), { sub: mine ? t('turn_judge') : t('tc_flipSub', { n: pub.subs.length }), art: mark(), color: mine ? RED : BONE, ms: 1300, rays: false });
   if (mine) buzz([60, 40, 60]);
   const src = from.pile || ctr($('#board'));
   const cards = $$('.mm-sub');
-  setTimeout(() => sfx.spread(cards.length), 250);
+  setTimeout(() => sfx.spread(cards.length), 1300);
   cards.slice(0, 16).forEach((el, i) => {
     const c = ctr(el);
     if (!c || !src || c.y > innerHeight + 80) return;
     el.style.visibility = 'hidden';
     const land = () => { el.style.visibility = ''; J.move(el, 'thud', { ms: 220 }); };
-    J.fly(cardBack(c.w), src, c, { dur: 380, delay: 200 + i * 55, from: 0.5, scale: 1, spin: 180, arc: 36, onLand: land });
-    setTimeout(() => { el.style.visibility = ''; }, 1600);
+    J.fly(cardBack(Math.min(c.w, el.offsetHeight / 1.32)), src, c, { dur: 380, delay: 1250 + i * 90, from: 0.5, scale: 1, spin: 30, arc: 36, onLand: land });
+    setTimeout(() => { el.style.visibility = ''; }, 3000);
   });
 }
 
 function fxReveal(a, b) {
   for (let i = a; i < b; i++) {
     const el = document.querySelector(`.mm-sub[data-sub="${i}"]`);
-    const d = (i - a) * 80;
-    J.move(el, 'flip', { ms: 420, delay: d });
-    if (i - a < 8) setTimeout(() => { sfx.flip(); J.burst(el, { n: 8, colors: ['#ffcf3f', '#ffffff'], kinds: ['star', 'ball'], speed: 6 }); }, d + 120);
+    const d = (i - a) * Math.min(260, 3200 / (b - a));
+    if (!calm()) {
+      el?.animate([{ transform: 'perspective(900px) rotateY(-92deg) scale(1.05)', filter: 'brightness(.25)' }, { transform: 'perspective(900px) rotateY(14deg) scale(1.04)', filter: 'brightness(.7)', offset: 0.6 }, { transform: 'none', filter: 'none' }], { duration: b - a > 1 ? 620 : 1050, delay: d, easing: 'cubic-bezier(.3,0,.15,1)', fill: 'backwards' });
+      el?.querySelectorAll('.tx').forEach((x) => x.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, delay: d + (b - a > 1 ? 380 : 720), fill: 'backwards' }));
+    }
+    if (i - a < 14) setTimeout(sfx.flip, d + 60);
   }
   const last = document.querySelector(`.mm-sub[data-sub="${b - 1}"]`);
   if (last && b - a === 1) inView(last);
-  if (b - a > 1) setTimeout(sfx.crowd, 500);
-  else if (b % 2 === 0) setTimeout(sfx.laugh, 420);
-  $$('.sb').slice(0, 14).forEach((s, i) => { if (Math.random() < 0.5) J.move(s.querySelector('.av'), 'pop', { ms: 360, delay: 380 + i * 25 }); });
-  J.move($('#blackCard'), 'pop', { ms: 280, delay: 160 });
+  if (b - a === 1) { setTimeout(sfx.hush, 700); if (b % 3 === 0) setTimeout(sfx.laugh, 1500); }
 }
 
 function inView(el) {
@@ -556,41 +559,37 @@ function fxWinner(p, prev) {
   if (!card) return;
   card.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   const c = ctr(card);
-  const top = { x: c.x, y: c.y - card.offsetHeight / 2, w: 90 };
   const crown = card.querySelector('.crown');
+  const top = ctr(crown) || c;
   if (crown) crown.style.visibility = 'hidden';
+  sfx.hush();
   const land = () => {
     if (crown) { crown.style.visibility = ''; J.move(crown, 'thud'); }
     sfx.crown();
-    setTimeout(sfx.crowd, 160);
     J.move(card, 'thud', { ms: 420 });
-    J.shake(0.6);
-    J.flash('#fff2b8', 0.4);
-    J.wave(c, { color: '#ffcf3f', size: 380, width: 30 });
-    J.wave(c, { color: '#ffffff', size: 260, delay: 100 });
-    J.burst(top, { n: 48, colors: ['#ffcf3f', '#ff4f7b', '#ffffff', '#3f8cff'], kinds: ['star', 'ball', 'ring', 'cube'], speed: 14 });
+    J.shake(0.7);
+    J.burst(top, { n: 26, colors: [RED, '#7a1a15'], kinds: ['ember', 'shard'], speed: 10 });
     if (w && p.phase === 'result') {
-      J.word({ x: c.x, y: c.y }, '+1', { color: '#ff4f7b', size: 64 });
+      J.word({ x: c.x, y: c.y - card.offsetHeight * 0.3 }, '+1', { color: RED, size: 72, ms: 1500 });
       setTimeout(() => point(p.winner.pid, top), 420);
     }
     if (mine) {
       buzz([30, 50, 30]);
       sfx.win();
-      setTimeout(() => { if (app.pub?.phase === 'result') { J.slam(t('youWonBig'), { sub: '+1', art: avatar(w), color: '#ff4f7b', ms: 1000 }); J.toys({ x: innerWidth / 2, y: innerHeight * 0.4 }); } }, 750);
+      setTimeout(() => { if (app.pub?.phase === 'result') { J.slam(t('youWonBig'), { sub: '+1', art: avatar(w), color: RED, ms: 1500, rays: false }); } }, 1300);
     }
   };
-  J.fly(`<div class="crown-big">${ic('crown')}</div>`, { x: c.x, y: -80 }, top, { dur: 430, from: 2.2, scale: 1, spin: 360, arc: 0, trail: '#ffcf3f', onLand: land });
+  setTimeout(() => { if (card.isConnected) J.fly(`<div class="crown-big">${SEAL}</div>`, { x: top.x, y: top.y - 30 }, top, { dur: 260, from: 3.4, scale: 0.66, arc: 0, onLand: land }); else land(); }, calm() ? 0 : 1000);
 }
 
 function point(pid, at) {
   const row = seatOf(pid);
   if (!row) return;
-  J.stream(at, seatC(pid), { n: 6, kind: 'star', color: '#ffcf3f', dur: 480, gap: 45, arc: 70, onHit: (i, last) => {
+  J.stream(at, seatC(pid), { n: 6, kind: 'ember', color: RED, dur: 520, gap: 45, arc: 70, onHit: (i, last) => {
     if (!last) return;
     sfx.point();
     J.move(row, 'pop');
     J.move(row.querySelector('.sc'), 'thud');
-    J.burst(row.querySelector('.sc'), { n: 14, colors: ['#ffcf3f', '#ffffff'], kinds: ['star'], speed: 7 });
   } });
 }
 
@@ -598,14 +597,13 @@ function fxOver(p) {
   const champ = P(p.podium[0]);
   const mine = champ?.id === app.me.key;
   sfx.fanfare();
-  J.slam(champ ? champ.name : t('ph_over'), { sub: t('champ'), art: champ ? avatar(champ) : ic('trophy'), color: '#ff4f7b', ms: 1300 });
-  J.win();
+  J.slam(champ ? champ.name : t('ph_over'), { sub: t('champ'), art: champ ? avatar(champ) : mark(), color: RED, ms: 2300, rays: false });
   setTimeout(() => {
     if (app.pub?.phase !== 'over') return;
-    J.burst($('#results .p1 .av'), { n: 50, kinds: ['star', 'ring', 'ball'], speed: 14 });
+    J.burst($('#results .p1 .av'), { n: 30, colors: [RED, '#7a1a15'], kinds: ['ember', 'shard'], speed: 11 });
+    sfx.land();
     if (mine) buzz([30, 50, 30, 50, 80]);
-  }, 1900);
-  setTimeout(() => { if (app.pub?.phase === 'over') J.fireworks(mine ? 6 : 3); }, 2400);
+  }, 2700);
 }
 
 function onFx(m) {
@@ -618,7 +616,7 @@ function onFx(m) {
     sfx.chat();
     const b = document.createElement('div');
     b.className = 'bubble';
-    b.innerHTML = `<b>${esc(p.avatar)} ${esc(p.name)}</b>`;
+    b.innerHTML = `<b>${esc(p.name)}</b>`;
     b.appendChild(document.createTextNode(m.text));
     const r = visible ? visible.getBoundingClientRect() : null;
     const existing = $$('.bubble').length;
@@ -662,17 +660,17 @@ function renderLobby() {
   const cur = presetOf(s);
   const ro = isHost() ? '' : 'ro';
   setHtml($('#presetPanel'), `<div class="sh-head"><h2>${esc(t('roomStyle'))}</h2>${isHost() ? `<button class="pp-btn small ghost" data-action="rules">${ic('question')}${esc(t('howTo'))}</button>` : `<span class="sh-count">${esc(t('hostOnly'))}</span>`}</div>
-    <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic"><img src="art/prop${pr.art}.webp" alt=""></span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + '_d'))}</small></button>`).join('')}
+    <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${ic(pr.icon)}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + '_d'))}</small></button>`).join('')}
       <button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('pre_custom'))}</b><small>${esc(t(cur === 'custom' ? 'pre_custom_on' : 'pre_custom_d'))}</small></button></div>
     <div class="sh-chips">${[['rando', 'robot', s.rando, t('chipRando')], ['blanks', 'pencil', s.blanks, t('chipBlanks') + (s.blanks ? ` ×${s.blanks}` : '')], ['swaps', 'swap', s.swaps, t('chipSwaps')]].map(([k, i, on, l]) => `<button class="pp-chip ${on ? 'on' : ''} ${ro}" data-chip="${k}">${ic(i)}${esc(l)}</button>`).join('')}</div>`);
   const chips = p.packNames.map((nm) => `<span>${esc(packName(nm))}</span>`).join('') + (p.packCount > p.packNames.length ? `<span>${esc(t('morePacks', { n: p.packCount - p.packNames.length }))}</span>` : '');
-  setHtml($('#deckPanel'), `<div class="deckrow"><img src="art/prop3.webp" alt=""><div><h3>${esc(t('deck'))} · ${esc(t('deckPacks', { n: p.packCount }))}</h3><div class="packchips">${chips}</div>
+  setHtml($('#deckPanel'), `<div class="deckrow">${mark()}<div><h3>${esc(t('deck'))} · ${esc(t('deckPacks', { n: p.packCount }))}</h3><div class="packchips">${chips}</div>
     ${isHost() ? `<button class="pp-btn small" data-action="packs">${ic('cards')}${esc(t('choosePacks'))}</button>` : ''}${p.mixed ? `<p class="warn">${esc(t('mixedWarn'))}</p>` : ''}</div></div>`);
 
   const active = p.players.filter((x) => x.on && !x.spectator).length;
   const short = Math.max(0, 3 - active);
   const sb = $('#startBtn');
-  if (!sb.dataset.busy) { setHtml(sb, `${ic('mic')}${esc(t('start'))}`); sb.disabled = short > 0; }
+  if (!sb.dataset.busy) { setHtml(sb, `${ic('play')}${esc(t('start'))}`); sb.disabled = short > 0; }
   $('#startWhy').textContent = !isHost() ? t('waitHost') : short > 0 ? t('needMore', { n: short }) : t('readyGo', { n: active });
   if (app.custom) refreshCustom();
   lobbyUi().update();
@@ -781,7 +779,7 @@ function copyInvite() {
 
 async function openPacks() {
   if (!isHost()) return;
-  const sh = openSheet(`<h2>${ic('cards')}${esc(t('packsTitle'))}</h2><div class="load"><img src="art/prop3.webp" alt=""></div><p class="center">${t('packsLoading')}</p>`, { cls: 'wide packs' });
+  const sh = openSheet(`<h2>${ic('cards')}${esc(t('packsTitle'))}</h2><p class="center">${t('packsLoading')}</p>`, { cls: 'wide packs' });
   let ds = null;
   let offline = false;
   try { ds = await loadDataset(); } catch { offline = true; }
@@ -874,10 +872,10 @@ function renderTable(prev, won = false) {
 }
 
 function blackCard(text, answers, pick = 1) {
-  return `<div class="mm-black ${lenCls(text + (answers || []).join(' '))}" id="blackCard"><div class="tx">${blackHtml(text, answers)}</div><div class="brand">${pick > 1 ? `<span class="pick">${esc(t('pickN', { n: pick }))}</span>` : ''}<span>${esc(t('gameName'))}</span></div></div>`;
+  return `<div class="mm-black ${lenCls(text + (answers || []).join(' '))}" id="blackCard"><div class="tx">${blackHtml(text, answers)}</div><div class="brand">${pick > 1 ? `<span class="pick">${esc(t('pickN', { n: pick }))}</span>` : ''}<span>${mark()}</span></div></div>`;
 }
 
-const whiteCard = (text, { cls = '', attr = '', n = 0 } = {}) => `<div class="mm-white ${lenCls(text)} ${cls}" ${attr}><div class="tx">${esc(text)}</div>${n ? `<span class="slot-n">${n}</span>` : ''}</div>`;
+const whiteCard = (text, { cls = '', attr = '', n = 0 } = {}) => `<div class="mm-white ${lenCls(text)} ${cls}" ${attr}><div class="tx">${esc(text)}</div>${mark('mk-w')}${n ? `<span class="slot-n">${n}</span>` : ''}</div>`;
 function subFace(sub) {
   return sub.cards.map((c, i) => whiteCard(c, { n: sub.cards.length > 1 ? i + 1 : 0 })).join('');
 }
@@ -889,7 +887,7 @@ function fitText(root) {
     const big = cards.filter((x) => x.scrollHeight > x.clientHeight + 1 || x.scrollWidth > x.clientWidth + 1);
     if (!big.length) break;
     const sizes = big.map((x) => parseFloat(getComputedStyle(x).fontSize));
-    big.forEach((x, i) => { x.style.fontSize = `${Math.max(10.5, sizes[i] * 0.91)}px`; });
+    big.forEach((x, i) => { x.style.fontSize = `${Math.max(11.5, sizes[i] * 0.93)}px`; });
   }
   cards.forEach((x) => { x.style.overflowWrap = x.scrollWidth > x.clientWidth + 1 ? 'anywhere' : ''; });
 }
@@ -917,7 +915,7 @@ function renderStage(prev, won) {
     setHtml(top, blackCard(p.black.text, answers, p.black.pick));
     const subs = p.players.filter((x) => x.on && !x.spectator && x.id !== p.judge);
     const k = Math.min(p.subCount, 8);
-    setHtml(area, `<div class="drop" id="dropZone"><div class="pile" id="pile">${Array.from({ length: k }, (_, i) => `<div class="fbk" style="--k:${i}"><img src="art/prop0.webp" alt=""></div>`).join('')}</div>
+    setHtml(area, `<div class="drop" id="dropZone"><div class="pile" id="pile">${Array.from({ length: k }, (_, i) => `<div class="fbk" style="--k:${i}">${mark()}</div>`).join('')}</div>
       <div class="cnt"><b>${p.subCount}</b> / ${subs.length}</div>${canSubmit() ? `<p>${esc(t('dropHint'))}</p>` : ''}</div>`);
     setHtml(bar, '');
     return;
@@ -931,16 +929,16 @@ function renderStage(prev, won) {
   const items = p.subs.map((s, i) => {
     if (!s) {
       const next = judge && i === p.reveal;
-      return `<div class="mm-sub ${next ? 'next' : ''}" data-sub="${i}" ${next ? 'data-reveal="1"' : ''}><div class="fbk"><img src="art/prop0.webp" alt=""></div><span class="num">${i + 1}</span></div>`;
+      return `<div class="mm-sub ${next ? 'next' : ''}" data-sub="${i}" ${next ? 'data-reveal="1"' : ''}><div class="fbk">${mark()}</div><span class="num">${i + 1}</span></div>`;
     }
     const win = p.winner && p.winner.idx === i;
     const owner = s.pid ? P(s.pid) : null;
     const cls = [judge && p.reveal >= n ? 'can' : '', p.phase === 'judge' && p.focus === i ? 'focus' : '', p.phase === 'judge' && p.focus < 0 && i === shown ? 'read' : '', win ? 'win' : '', p.winner && !win ? 'lose' : ''].join(' ');
-    return `<div class="mm-sub ${cls} ${s.cards.length > 1 ? 'multi' : ''}" data-sub="${i}"><div class="face">${subFace(s)}</div><span class="num">${i + 1}</span>${win ? `<span class="crown">${ic('crown')}</span>` : ''}${owner ? `<div class="own">${avatar(owner, 's')}<span>${esc(owner.name)}</span></div>` : s.pid ? `<div class="own"><span>${esc(t('leftPlayer'))}</span></div>` : ''}</div>`;
+    return `<div class="mm-sub ${cls} ${s.cards.length > 1 ? 'multi' : ''}" data-sub="${i}"><div class="face">${subFace(s)}</div><span class="num">${i + 1}</span>${win ? `<span class="crown">${SEAL}</span>` : ''}${owner ? `<div class="own">${avatar(owner, 's')}<span>${esc(owner.name)}</span></div>` : s.pid ? `<div class="own"><span>${esc(t('leftPlayer'))}</span></div>` : ''}</div>`;
   }).join('');
   if (setHtml(area, `<div class="spread ${n <= 4 ? 'few' : ''}">${items}</div>`)) fitText(area);
   let b = '';
-  if (judge) b = p.reveal < n ? `<button class="pp-btn big primary" data-action="revealNext">${ic('eye')}${esc(t('flipOne'))}</button><button class="pp-btn ghost" data-action="revealAll">${esc(t('flipAll'))}</button>` : `<button class="pp-btn big primary" data-action="crown" ${p.focus >= 0 ? '' : 'disabled'}>${ic('crown')}${esc(t('crown'))}</button>`;
+  if (judge) b = p.reveal < n ? `<button class="pp-btn big primary" data-action="revealNext">${ic('eye')}${esc(t('flipOne'))}</button><button class="pp-btn ghost" data-action="revealAll">${esc(t('flipAll'))}</button>` : `<button class="pp-btn big primary" data-action="crown" ${p.focus >= 0 ? '' : 'disabled'}>${ic('check')}${esc(t('crown'))}</button>`;
   else if (p.phase === 'result' && isHost()) b = `<button class="pp-btn big" data-action="next">${ic('play')}${esc(t('nextRound'))}</button>`;
   setHtml(bar, b);
 }
@@ -1313,7 +1311,7 @@ document.addEventListener('click', async (e) => {
     case 'clearsel': app.sel = []; renderTable(app.pub); break;
     case 'swap':
       if (await ask(t('swapQ'), t('swapD'), t('swapOk'))) {
-        $$('#hand .mm-white').slice(0, 10).forEach((c, i) => { const at = ctr(c); if (at) J.fly(cardBack(at.w), at, topMid(), { dur: 420, delay: i * 30, spin: 180, arc: 30 }); });
+        $$('#hand .mm-white').slice(0, 10).forEach((c, i) => { const at = ctr(c); if (at) J.fly(cardBack(at.w), at, topMid(), { dur: 420, delay: i * 30, spin: 20, arc: 30 }); });
         sfx.swap();
         act('swap');
       }

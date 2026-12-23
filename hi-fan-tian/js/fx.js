@@ -1,7 +1,7 @@
 import { hit, run, initAudio, duckWhile, ui } from '../../shared/audio.js';
 export { unlockAudio, audioCtx, holdAudio, getSfxVolume, setSfxVolume } from '../../shared/audio.js';
 
-initAudio({ game: 'hi-fan-tian', keys: ['turn', 'tick', 'stamp', 'pop1', 'pop2', 'drumroll', 'reveal', 'success', 'glitter', 'buzzer', 'boing', 'bigboom', 'boomtoy', 'ratchet', 'win', 'crowdwin', 'party', 'night', 'howl', 'day', 'rooster', 'scribble', 'slam', 'woosh1', 'woosh2', 'deal1', 'deal2', 'deal3', 'bell', 'magic', 'thud', 'zap', 'sparkle', 'hiss', 'fan', 'flick', 'crowdlaugh', 'dice1', 'dice2', 'gavel', 'sting', 'glass', 'lose', 'place', 'swish', 'jail', 'laugh1'] });
+initAudio({ game: 'hi-fan-tian', keys: ['turn', 'tick', 'stamp', 'pop1', 'pop2', 'drumroll', 'reveal', 'success', 'buzzer', 'bigboom', 'boomtoy', 'ratchet', 'win', 'night', 'howl', 'day', 'rooster', 'scribble', 'slam', 'woosh2', 'deal1', 'deal2', 'deal3', 'magic', 'thud', 'hiss', 'fan', 'flick', 'dice1', 'dice2', 'gavel', 'sting', 'lose', 'place', 'swish', 'laugh1', 'heart', 'toll', 'whoosh', 'subhit', 'clink'] });
 
 let narrateOn = true;
 try { narrateOn = localStorage.getItem('hft-narrate') !== '0'; } catch { /* storage unavailable */ }
@@ -19,14 +19,14 @@ const SOUNDS = {
   tick: () => hit('tick', { vol: 0.4 }),
   vote: () => { hit('stamp', { vol: 0.6 }); hit('pop2', { vol: 0.25 }); },
   reveal: () => { hit('drumroll', { vol: 0.4, cut: 0.7 }); hit('reveal', { vol: 0.75, vary: 0, at: 0.5, duck: 1800 }); },
-  good: () => { hit('success', { vol: 0.65, vary: 0 }); hit('glitter', { vol: 0.35 }); },
-  bad: () => { hit('buzzer', { vol: 0.45, rate: 0.8 }); hit('boing', { vol: 0.35, at: 0.1 }); },
-  boom: () => { hit('bigboom', { vol: 1, duck: 2400, duckTo: 0.1 }); hit('boomtoy', { vol: 0.6 }); },
-  spin: () => { let at = 0; for (let i = 0; i < 18; i++) { hit('ratchet', { vol: 0.4, cut: 0.07, rate: 1.6, at, max: 18 }); at += 0.05 + i * 0.011; } },
-  win: () => { hit('win', { vol: 0.95, vary: 0 }); hit('crowdwin', { vol: 0.5, at: 0.7 }); hit('party', { vol: 0.3, at: 1.5 }); },
-  night: () => { hit('night', { vol: 0.65, vary: 0, duck: 3000, duckTo: 0.2 }); hit('howl', { vol: 0.35, at: 0.5 }); },
-  nightStep: () => hit('bell', { vol: 0.16, rate: 0.7, vary: 0 }),
-  day: () => { hit('day', { vol: 0.65, vary: 0, duck: 2200, duckTo: 0.25 }); hit('rooster', { vol: 0.35, at: 0.25 }); },
+  good: () => { hit('success', { vol: 0.6, vary: 0 }); hit('clink', { vol: 0.35, at: 0.06 }); },
+  bad: () => { hit('buzzer', { vol: 0.35, rate: 0.75 }); hit('subhit', { vol: 0.45 }); },
+  boom: () => { hit('bigboom', { vol: 1, duck: 2600, duckTo: 0.08 }); hit('boomtoy', { vol: 0.6 }); hit('subhit', { vol: 0.8, at: 0.04 }); },
+  spin: () => { let at = 0; for (let i = 0; i < 18; i++) { hit('ratchet', { vol: 0.4, cut: 0.07, rate: 1.1, at, max: 18 }); at += 0.05 + i * 0.011; } },
+  win: () => { hit('win', { vol: 0.95, vary: 0 }); hit('subhit', { vol: 0.5 }); hit('clink', { vol: 0.35, at: 1.4 }); },
+  night: () => { hit('night', { vol: 0.7, vary: 0, duck: 3600, duckTo: 0.12 }); hit('subhit', { vol: 0.6, at: 0.15 }); hit('howl', { vol: 0.4, at: 1.5 }); },
+  nightStep: () => { hit('heart', { vol: 0.5, vary: 0 }); hit('heart', { vol: 0.4, vary: 0, at: 1.05 }); },
+  day: () => { hit('toll', { vol: 0.6, vary: 0, duck: 3000, duckTo: 0.18 }); hit('day', { vol: 0.4, vary: 0, at: 0.4 }); hit('rooster', { vol: 0.3, at: 1.3 }); },
   draw: () => hit('scribble', { vol: 0.3 }),
   pop: () => ui('pop'),
   deal: (n = 6) => run(['deal1', 'deal2', 'deal3'], Math.min(n, 12), 0.055, { vol: 0.35 }),
@@ -34,26 +34,27 @@ const SOUNDS = {
   turnOther: () => hit('swish', { vol: 0.22 }),
   ballot: () => hit('stamp', { vol: 0.38, max: 6 }),
   count: () => hit('place', { vol: 0.35, max: 8 }),
-  tie: () => { hit('sting', { vol: 0.55 }); hit('zap', { vol: 0.4, at: 0.1 }); },
-  out: () => { hit('gavel', { vol: 0.8 }); hit('slam', { vol: 0.55 }); hit('glass', { vol: 0.25, at: 0.08 }); },
-  caught: () => { hit('gavel', { vol: 0.75 }); hit('success', { vol: 0.6, vary: 0, at: 0.2 }); hit('crowdlaugh', { vol: 0.3, at: 0.4 }); },
+  tie: () => { hit('sting', { vol: 0.6 }); hit('subhit', { vol: 0.5 }); },
+  out: () => { hit('gavel', { vol: 0.85 }); hit('slam', { vol: 0.55 }); hit('subhit', { vol: 0.6, at: 0.08 }); },
+  caught: () => { hit('gavel', { vol: 0.8 }); hit('success', { vol: 0.5, vary: 0, at: 0.25 }); hit('laugh1', { vol: 0.35, at: 0.7 }); },
   wrong: () => { hit('gavel', { vol: 0.75 }); hit('lose', { vol: 0.5, vary: 0, at: 0.2 }); },
   bubble: () => hit('pop2', { vol: 0.3 }),
   toss: () => hit('flick', { vol: 0.35 }),
   clank: (v = 0) => { hit('thud', { vol: 0.5, rate: 1 + v * 0.3 }); hit('hiss', { vol: 0.12 + v * 0.35, cut: 0.6 }); },
-  card: () => { hit('woosh2', { vol: 0.4 }); hit('fan', { vol: 0.35, at: 0.05 }); },
-  flip: () => { hit('deal2', { vol: 0.5 }); hit('magic', { vol: 0.35, at: 0.08 }); },
-  land: () => { hit('reveal', { vol: 0.7, vary: 0, duck: 1500 }); hit('sparkle', { vol: 0.4, at: 0.1 }); },
-  guessed: () => { hit('success', { vol: 0.5, vary: 0 }); hit('sparkle', { vol: 0.35, at: 0.05 }); },
-  near: () => hit('boing', { vol: 0.35 }),
-  match: () => { hit('zap', { vol: 0.6 }); hit('magic', { vol: 0.5, at: 0.12 }); hit('glitter', { vol: 0.35, at: 0.25 }); },
+  card: () => { hit('whoosh', { vol: 0.4 }); hit('fan', { vol: 0.3, at: 0.06 }); },
+  flip: () => { hit('deal2', { vol: 0.55 }); hit('subhit', { vol: 0.35, at: 0.06 }); },
+  land: () => { hit('reveal', { vol: 0.65, vary: 0, duck: 1500 }); hit('thud', { vol: 0.5 }); },
+  guessed: () => { hit('success', { vol: 0.5, vary: 0 }); hit('clink', { vol: 0.3, at: 0.05 }); },
+  near: () => hit('heart', { vol: 0.6, vary: 0 }),
+  match: () => { hit('subhit', { vol: 0.5 }); hit('magic', { vol: 0.5, at: 0.1 }); },
   dice: () => { hit('dice1', { vol: 0.55 }); hit('dice2', { vol: 0.4, at: 0.12 }); },
-  death: () => { hit('bell', { vol: 0.5, rate: 0.6, vary: 0 }); hit('thud', { vol: 0.6 }); },
-  shot: () => { hit('woosh1', { vol: 0.5 }); hit('thud', { vol: 0.7, at: 0.22 }); },
+  death: () => { hit('toll', { vol: 0.55, vary: 0 }); hit('subhit', { vol: 0.6, at: 0.5 }); hit('woosh2', { vol: 0.4, at: 0.52 }); hit('woosh2', { vol: 0.4, at: 0.68, rate: 0.9 }); hit('woosh2', { vol: 0.45, at: 0.84, rate: 0.8 }); },
+  shot: () => { hit('bigboom', { vol: 0.8, rate: 1.15, duck: 2400, duckTo: 0.05, cut: 1.1 }); hit('thud', { vol: 0.7, at: 0.05 }); hit('toll', { vol: 0.3, at: 0.9 }); },
   howl: () => hit('howl', { vol: 0.6 }),
-  cock: () => hit('rooster', { vol: 0.4 }),
-  star: () => hit('glitter', { vol: 0.45 }),
-  slam: () => { hit('slam', { vol: 0.8 }); hit('woosh1', { vol: 0.35 }); },
+  cock: () => { hit('toll', { vol: 0.5, vary: 0 }); hit('rooster', { vol: 0.35, at: 0.9 }); },
+  star: () => hit('clink', { vol: 0.4 }),
+  heart: (n = 3) => run(['heart'], n, 0.95, { vol: 0.5, vary: 0 }),
+  slam: () => { hit('slam', { vol: 0.8 }); hit('whoosh', { vol: 0.4 }); },
 };
 
 export function sfx(k, v) { SOUNDS[k]?.(v); }

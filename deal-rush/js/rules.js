@@ -1,15 +1,15 @@
 export const GROUPS = [
-  { id: 'af', name: 'Africa', color: '#b5703c', size: 2, rent: [1, 2], v: 1, cities: ['Lagos', 'Cairo'] },
-  { id: 'sa', name: 'South America', color: '#39b3ee', size: 3, rent: [1, 2, 3], v: 1, cities: ['Lima', 'Bogotá', 'Buenos Aires'] },
-  { id: 'si', name: 'South Asia', color: '#ea4c9d', size: 3, rent: [1, 2, 4], v: 2, cities: ['Dhaka', 'Mumbai', 'Delhi'] },
-  { id: 'se', name: 'Southeast Asia', color: '#fb8b1e', size: 3, rent: [1, 3, 5], v: 2, cities: ['Manila', 'Jakarta', 'Bangkok'] },
-  { id: 'me', name: 'Middle East', color: '#ef4050', size: 3, rent: [2, 3, 6], v: 3, cities: ['Istanbul', 'Doha', 'Dubai'] },
-  { id: 'ce', name: 'Central Europe', color: '#f7c52b', size: 3, rent: [2, 4, 6], v: 3, cities: ['Warsaw', 'Prague', 'Vienna'] },
-  { id: 'oc', name: 'Oceania', color: '#12bfa8', size: 3, rent: [2, 4, 7], v: 4, cities: ['Auckland', 'Melbourne', 'Sydney'] },
-  { id: 'ea', name: 'East Asia', color: '#8b4df5', size: 3, rent: [3, 5, 8], v: 4, cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
-  { id: 'ge', name: 'Global Elite', color: '#34358f', size: 2, rent: [3, 8], v: 4, cities: ['Zurich', 'London'] },
-  { id: 'ap', name: 'Airports', color: '#7486ad', size: 4, rent: [1, 2, 3, 4], v: 2, cities: ['North Gate', 'East Bay', 'South Port', 'West Wind'], noUp: true },
-  { id: 'ut', name: 'Utilities', color: '#7cba2c', size: 2, rent: [1, 2], v: 2, cities: ['Power Grid', 'Waterworks'], noUp: true },
+  { id: 'af', name: 'Africa', color: '#8c5a30', size: 2, rent: [1, 2], v: 1, cities: ['Lagos', 'Cairo'] },
+  { id: 'sa', name: 'South America', color: '#6fb4dc', size: 3, rent: [1, 2, 3], v: 1, cities: ['Lima', 'Bogotá', 'Buenos Aires'] },
+  { id: 'si', name: 'South Asia', color: '#b52c74', size: 3, rent: [1, 2, 4], v: 2, cities: ['Dhaka', 'Mumbai', 'Delhi'] },
+  { id: 'se', name: 'Southeast Asia', color: '#cf6417', size: 3, rent: [1, 3, 5], v: 2, cities: ['Manila', 'Jakarta', 'Bangkok'] },
+  { id: 'me', name: 'Middle East', color: '#b01f2b', size: 3, rent: [2, 3, 6], v: 3, cities: ['Istanbul', 'Doha', 'Dubai'] },
+  { id: 'ce', name: 'Central Europe', color: '#dcb53c', size: 3, rent: [2, 4, 6], v: 3, cities: ['Warsaw', 'Prague', 'Vienna'] },
+  { id: 'oc', name: 'Oceania', color: '#12806f', size: 3, rent: [2, 4, 7], v: 4, cities: ['Auckland', 'Melbourne', 'Sydney'] },
+  { id: 'ea', name: 'East Asia', color: '#7040b4', size: 3, rent: [3, 5, 8], v: 4, cities: ['Seoul', 'Hong Kong', 'Tokyo'] },
+  { id: 'ge', name: 'Global Elite', color: '#2a50ae', size: 2, rent: [3, 8], v: 4, cities: ['Zurich', 'London'] },
+  { id: 'ap', name: 'Airports', color: '#a3abb6', size: 4, rent: [1, 2, 3, 4], v: 2, cities: ['North Gate', 'East Bay', 'South Port', 'West Wind'], noUp: true },
+  { id: 'ut', name: 'Utilities', color: '#93ad3e', size: 2, rent: [1, 2], v: 2, cities: ['Power Grid', 'Waterworks'], noUp: true },
 ];
 export const G = Object.fromEntries(GROUPS.map((g) => [g.id, g]));
 
@@ -17,16 +17,16 @@ const WILD_PAIRS = [['af', 'sa', 1], ['si', 'se', 2], ['me', 'ce', 3], ['oc', 'e
 const RENT_PAIRS = [['af', 'sa'], ['si', 'se'], ['me', 'ce'], ['oc', 'ea'], ['ge', 'ap'], ['ap', 'ut']];
 
 export const ACTIONS = {
-  payday: { name: 'Payday', icon: '💸', v: 1, text: 'Draw 2 cards.' },
-  house: { name: 'Housewarming', icon: '🎁', v: 2, text: 'Every other player pays you 2M.' },
-  debt: { name: 'Debt Collector', icon: '🧾', v: 3, text: 'One player pays you 5M.' },
-  swipe: { name: 'Swipe', icon: '🫳', v: 3, text: "Take one city from another player. Not from a complete set." },
-  swap: { name: 'Swap', icon: '🔁', v: 3, text: 'Swap one of your cities for one of theirs. Not from complete sets.' },
-  takeover: { name: 'Hostile Takeover', icon: '🏴', v: 5, text: 'Take a complete set from another player, upgrades included.' },
-  veto: { name: 'Veto', icon: '✋', v: 4, text: 'Cancel an action played against you. A Veto can be vetoed.' },
-  double: { name: 'Double Up', icon: '✖️', v: 1, text: 'Play with a rent card to double the rent. Uses a play.' },
-  sky: { name: 'Skyscraper', icon: '🏢', v: 3, text: 'Add to a complete set: +3M rent. Not Airports or Utilities.' },
-  term: { name: 'Terminal', icon: '🛫', v: 4, text: 'Add to a set with a Skyscraper: +4M rent.' },
+  payday: { name: 'Payday', v: 1, text: 'Draw 2 cards.' },
+  house: { name: 'Housewarming', v: 2, text: 'Every other player pays you 2M.' },
+  debt: { name: 'Debt Collector', v: 3, text: 'One player pays you 5M.' },
+  swipe: { name: 'Swipe', v: 3, text: "Take one city from another player. Not from a complete set." },
+  swap: { name: 'Swap', v: 3, text: 'Swap one of your cities for one of theirs. Not from complete sets.' },
+  takeover: { name: 'Hostile Takeover', v: 5, text: 'Take a complete set from another player, upgrades included.' },
+  veto: { name: 'Veto', v: 4, text: 'Cancel an action played against you. A Veto can be vetoed.' },
+  double: { name: 'Double Up', v: 1, text: 'Play with a rent card to double the rent. Uses a play.' },
+  sky: { name: 'Skyscraper', v: 3, text: 'Add to a complete set: +3M rent. Not Airports or Utilities.' },
+  term: { name: 'Terminal', v: 4, text: 'Add to a set with a Skyscraper: +4M rent.' },
 };
 const ACTION_COUNTS = { payday: 10, house: 3, debt: 3, swipe: 3, swap: 3, takeover: 2, veto: 3, double: 2, sky: 3, term: 2 };
 const MONEY_COUNTS = { 1: 6, 2: 5, 3: 3, 4: 3, 5: 2, 10: 1 };
@@ -100,7 +100,7 @@ export function addPlayer(s, { id, name, emoji, color, bot }) {
   let p = P(s, id);
   if (p) { p.on = true; p.name = name || p.name; return p; }
   const spectator = s.phase !== 'lobby' || seated(s).length >= MAX_PLAYERS;
-  p = { id, name, emoji: emoji || '🙂', color: color || '#ffb020', bot: !!bot, on: true, spectator, wins: 0 };
+  p = { id, name, emoji: emoji || '💎', color: color || '#b98a34', bot: !!bot, on: true, spectator, wins: 0 };
   s.players.push(p);
   return p;
 }

@@ -47,7 +47,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
   if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) { p.on = false; p.offAt = Date.now(); }
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length + 1;
-    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, avatar: `${n % 12}-${(n * 5) % 9}`, color: ['#ff8c42', '#06d6a0', '#2e86de', '#ff5c8a', '#8e6cff'][n % 5], bot: true });
+    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, avatar: `${n % 12}-${(n * 5) % 9}`, color: ['#6b4a2c', '#38524a', '#3d4d5e', '#5a3a3a', '#4c4658'][n % 5], bot: true });
   };
   for (let i = 0; i < bots; i++) addBot();
 
@@ -244,7 +244,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: cleanAvatar(m.avatar), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb020' });
+        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: cleanAvatar(m.avatar), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#b98b2e' });
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);
         flush();

@@ -52,7 +52,7 @@ export function addPlayer(B, { id, name, emoji, color, bot }) {
   let nm = name || 'Player';
   let k = 2;
   while (B.players.some((x) => x.name === nm)) nm = `${name} ${k++}`;
-  p = { id, name: nm, emoji: emoji || '🙂', color: color || '#ff4f8b', bot: !!bot, on: true, spectator, score: 0, where: B.mode === 'offline' ? 'here' : 'away' };
+  p = { id, name: nm, emoji: emoji || '🙂', color: color || '#a3322b', bot: !!bot, on: true, spectator, score: 0, where: B.mode === 'offline' ? 'here' : 'away' };
   B.players.push(p);
   return p;
 }

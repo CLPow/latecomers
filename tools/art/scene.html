@@ -1,211 +1,168 @@
-<!doctype html><meta charset="utf-8">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=ZCOOL+KuaiLe&family=Noto+Serif+SC:wght@900&display=swap" rel="stylesheet">
-<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
-<style>html,body{margin:0;background:transparent;overflow:hidden}</style>
+<!doctype html><meta charset="utf-8"><title>wait</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@700;900&family=Bodoni+Moda:opsz,wght@28,600&display=swap" rel="stylesheet">
+<style>body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/n/three/build/three.module.js","three/addons/":"/n/three/examples/jsm/","three/examples/jsm/":"/n/three/examples/jsm/","three-mesh-bvh":"/n/three-mesh-bvh/build/index.module.js","three-gpu-pathtracer":"/n/three-gpu-pathtracer/build/index.module.js"}}</script>
 <script type="module">
 import * as T from 'three';
 import { RoundedBoxGeometry as RB } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { WebGLPathTracer, GradientEquirectTexture } from 'three-gpu-pathtracer';
+
 const q = new URLSearchParams(location.search);
-const game = q.get('g');
-const kind = q.get('k');
-await Promise.all(['700 80px Fredoka', '80px "ZCOOL KuaiLe"', '900 80px "Noto Serif SC"'].map((f) => document.fonts.load(f, '1!中發万東笑+$')));
-let seed = [...(game + kind)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 2147483647, 7);
-const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const PI = Math.PI;
-const C = { r: '#ff4f5e', p: '#ff5f97', o: '#ff8b3d', y: '#ffc933', g: '#35c46a', m: '#2fd3c0', b: '#3f9bff', v: '#8a63ff', w: '#fffdf8', k: '#2c2350', n: '#a8683a', s: '#b9c3dc' };
-const vinyl = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.12, ...o });
-const gold = () => new T.MeshPhysicalMaterial({ color: '#ffb81f', metalness: 0.55, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.1 });
-const G = (...kids) => { const g = new T.Group(); g.add(...kids.flat()); return g; };
-const at = (o, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0, s = 1) => { o.position.set(x, y, z); o.rotation.set(rx, ry, rz); o.scale.multiplyScalar(s); return o; };
-const mesh = (g, m) => { const o = new T.Mesh(g, m); o.castShadow = o.receiveShadow = true; return o; };
-const box = (w, h, d, c, r = 0.12) => mesh(new RB(w, h, d, 6, Math.min(r, w / 2.01, h / 2.01, d / 2.01)), c.isMaterial ? c : vinyl(c));
-const ball = (r, c) => mesh(new T.SphereGeometry(r, 48, 36), c.isMaterial ? c : vinyl(c));
-const tube = (r1, r2, h, c, n = 48) => mesh(new T.CylinderGeometry(r1, r2, h, n), c.isMaterial ? c : vinyl(c));
-const ring = (r, t, c) => mesh(new T.TorusGeometry(r, t, 28, 72), c.isMaterial ? c : vinyl(c));
-const cone = (r, h, c, n = 48) => mesh(new T.ConeGeometry(r, h, n), c.isMaterial ? c : vinyl(c));
-function puff(pts, depth, c, bevel = 0.08) {
-  const s = new T.Shape();
-  pts.forEach(([x, y], i) => (i ? s.lineTo(x, y) : s.moveTo(x, y)));
-  s.closePath();
-  const g = new T.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 8, curveSegments: 24 });
-  g.center();
-  return mesh(g, c.isMaterial ? c : vinyl(c));
+const game = q.get('g'), kind = q.get('k'), N = +q.get('n') || 240;
+const W = innerWidth, H = innerHeight, PI = Math.PI;
+await Promise.all(['900 40px "Noto Serif SC"', '600 40px "Bodoni Moda"'].map((f) => document.fonts.load(f, '中發白東福1A')));
+let sd = 11 + game.length * 7;
+const R = () => (sd = sd * 16807 % 2147483647) / 2147483647;
+const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
+const tx = (w, h, f) => { const x = new T.CanvasTexture(cv(w, h, f)); x.colorSpace = T.SRGBColorSpace; return x; };
+
+const wrapStroke = (x, w, y, k, ph, h) => { for (const o of [-h, 0, h]) { x.beginPath(); for (let i = 0; i <= w; i += 16) x.lineTo(i, y + o + Math.sin(i / w * 4 * PI + ph) * k + Math.sin(i / w * 22 * PI + ph) * 1.4); x.stroke(); } };
+const woodTex = (base, lite, dark) => (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < 900; i++) { const a = R(); x.strokeStyle = `rgba(${a > 0.5 ? lite : dark},${0.05 + R() * 0.2})`; x.lineWidth = 0.5 + R() * 3; wrapStroke(x, w, R() * h, R() * 14, R() * 6, h); } };
+const speck = (base, n, a, b) => (x, w, h) => { x.fillStyle = base; x.fillRect(0, 0, w, h); for (let i = 0; i < n; i++) { x.fillStyle = R() > 0.5 ? a : b; x.fillRect(R() * w, R() * h, 1 + R() * 2, 1 + R()); } };
+const marble = (x, w, h) => { x.fillStyle = '#0d0d10'; x.fillRect(0, 0, w, h); for (let i = 0; i < 26; i++) { let a = R() * w, b = R() * h, d = R() * 7; x.strokeStyle = `rgba(214,190,146,${0.05 + R() * 0.24})`; x.lineWidth = 0.6 + R() * 2; x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 60; k++) { d += (R() - 0.5) * 0.8; a += Math.cos(d) * 16; b += Math.sin(d) * 16; x.lineTo(a, b); } x.stroke(); } };
+const steel = (x, w, h) => { x.fillStyle = '#1b2022'; x.fillRect(0, 0, w, h); for (let i = 0; i < 2600; i++) { x.fillStyle = R() > 0.5 ? 'rgba(190,210,205,.05)' : 'rgba(0,0,0,.13)'; x.fillRect(0, R() * h, w, 0.5 + R() * 1.4); } };
+const rockT = (x, w, h) => { speck('#3a2e26', 26000, 'rgba(150,120,95,.13)', 'rgba(0,0,0,.28)')(x, w, h); for (let i = 0; i < 90; i++) { x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 1 + R() * 2; let a = R() * w, b = R() * h; x.beginPath(); x.moveTo(a, b); for (let k = 0; k < 6; k++) { a += (R() - 0.5) * 90; b += (R() - 0.5) * 90; x.lineTo(a, b); } x.stroke(); } };
+
+if (kind.startsWith('tex-')) {
+  const TEX = {
+    felt: (x, w, h) => { for (let i = 0; i < 9000; i++) { x.fillStyle = R() > 0.5 ? 'rgba(255,255,255,.1)' : 'rgba(0,0,0,.2)'; x.fillRect(R() * w, R() * h, 1 + R() * 2, 1); } },
+    wood: woodTex('#2a170d', '112,64,33', '8,3,2'), rosewood: woodTex('#2c0f0b', '120,44,30', '10,2,2'),
+    marble, steel, rock: rockT,
+  };
+  const c = cv(W, H, TEX[kind.slice(4)]);
+  document.body.style.background = 'transparent';
+  document.body.append(c);
+  document.title = 'ok';
+  throw new Error('texture');
 }
-const star = (r, c, d = 0.18) => puff([...Array(10)].map((_, i) => { const a = i / 10 * PI * 2 + PI / 2; const k = i % 2 ? r * 0.52 : r; return [Math.cos(a) * k, Math.sin(a) * k]; }), d, c, r * 0.16);
-const bolt = (c, k = 1) => puff([[0.1, 1], [-0.55, -0.12], [-0.08, -0.12], [-0.22, -1], [0.55, 0.22], [0.06, 0.22], [0.42, 1]].map(([x, y]) => [x * k, y * k]), 0.22 * k, c, 0.09 * k);
-function decal(w, h, px, draw) {
-  const c = document.createElement('canvas');
-  c.width = px; c.height = Math.round(px * h / w);
-  draw(c.getContext('2d'), c.width, c.height);
-  const t = new T.CanvasTexture(c);
-  t.colorSpace = T.SRGBColorSpace; t.anisotropy = 16;
-  const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshPhysicalMaterial({ map: t, transparent: true, roughness: 0.62, clearcoat: 0.12, clearcoatRoughness: 0.5, envMapIntensity: 0.35 }));
-  m.receiveShadow = true;
-  return m;
-}
-const label = (w, h, text, { font = 'Fredoka', size = 0.7, fill = '#fff', stroke = '', bg = '', weight = 700, dy = 0.03 } = {}) => decal(w, h, 512, (x, W, H) => {
-  if (bg) { x.fillStyle = bg; x.beginPath(); x.roundRect(4, 4, W - 8, H - 8, Math.min(W, H) * 0.16); x.fill(); }
-  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
-  x.font = `${weight} ${H * size}px "${font}"`;
-  if (stroke) { x.lineWidth = H * 0.12; x.strokeStyle = stroke; x.strokeText(text, W / 2, H * (0.5 + dy)); }
-  x.fillStyle = fill; x.fillText(text, W / 2, H * (0.5 + dy));
-});
-function card(c, glyph, { w = 1.5, h = 2.2, body = C.w, txt = c } = {}) {
-  const f = decal(w * 0.86, h * 0.9, 560, (x, W, H) => {
-    x.fillStyle = c; x.beginPath(); x.roundRect(0, 0, W, H, W * 0.13); x.fill();
-    if (!glyph) return;
-    x.save(); x.translate(W / 2, H / 2); x.beginPath(); x.arc(0, 0, W * 0.37, 0, 7); x.fillStyle = '#fffdf6'; x.fill(); x.restore();
-    x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = txt; x.font = `700 ${W * (glyph.length > 1 ? 0.5 : 0.66)}px Fredoka`; x.fillText(glyph, W / 2, H / 2 + W * 0.03);
-    x.fillStyle = '#fff'; x.font = `700 ${W * 0.17}px Fredoka`; x.fillText(glyph, W * 0.14, H * 0.085);
-    x.save(); x.translate(W * 0.86, H * 0.915); x.rotate(PI); x.fillText(glyph, 0, 0); x.restore();
+
+if (kind.startsWith('night')) {
+  const c = cv(W, H, (x, w, h) => {
+    const port = h > w, u = Math.min(w, h);
+    let L = x.createLinearGradient(0, 0, 0, h);
+    [[0, '#080204'], [0.3, '#2a0608'], [0.52, '#150305'], [1, '#030102']].forEach((a) => L.addColorStop(...a)); x.fillStyle = L; x.fillRect(0, 0, w, h);
+    const mx = w * 0.5, my = h * (port ? 0.2 : 0.27), mr = u * (port ? 0.22 : 0.2);
+    let g = x.createRadialGradient(mx, my, mr * 0.8, mx, my, u * 0.95); g.addColorStop(0, 'rgba(214,48,26,.55)'); g.addColorStop(1, 'rgba(110,8,8,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.save(); x.beginPath(); x.arc(mx, my, mr, 0, 7); x.clip();
+    g = x.createRadialGradient(mx - mr * 0.3, my - mr * 0.35, mr * 0.1, mx, my, mr * 1.1); g.addColorStop(0, '#ee8a58'); g.addColorStop(0.6, '#bf3820'); g.addColorStop(1, '#63100c'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    for (const [n, b, s] of [[34, 0.05, 0.28], [70, 0.018, 0.11], [90, 0.006, 0.05]]) { x.filter = `blur(${mr * b}px)`; for (let i = 0; i < n; i++) { x.fillStyle = `rgba(${R() > 0.38 ? '58,8,8' : '255,176,118'},${0.07 + R() * 0.17})`; x.beginPath(); x.ellipse(mx + (R() - 0.5) * mr * 2, my + (R() - 0.5) * mr * 2, mr * s * (0.3 + R()), mr * s * (0.25 + R() * 0.7), R() * 3, 0, 7); x.fill(); } }
+    x.filter = 'none'; x.restore();
+    for (let i = 0; i < 9; i++) { x.filter = `blur(${u * 0.03}px)`; x.fillStyle = `rgba(20,3,5,${0.22 + R() * 0.3})`; x.beginPath(); x.ellipse(R() * w, my + (R() - 0.3) * mr * 1.6, w * (0.12 + R() * 0.2), u * (0.012 + R() * 0.02), 0, 0, 7); x.fill(); } x.filter = 'none';
+    const pine = (X, Y, P, c2) => { x.fillStyle = c2; x.beginPath(); x.moveTo(X, Y - P); const n = 15; for (let i = 1; i <= n; i++) { const y = Y - P + P * i / n, d = P * 0.19 * i / n; x.lineTo(X + d * (0.75 + R() * 0.5), y + R() * P * 0.02); x.lineTo(X + d * 0.42, y - P * 0.01); } for (let i = n; i >= 1; i--) { const y = Y - P + P * i / n, d = P * 0.19 * i / n; x.lineTo(X - d * 0.42, y - P * 0.01); x.lineTo(X - d * (0.75 + R() * 0.5), y + R() * P * 0.02); } x.fill(); };
+    const fog = (y, a) => { x.filter = `blur(${u * 0.05}px)`; for (let i = 0; i < 10; i++) { x.fillStyle = `rgba(150,44,34,${a * R()})`; x.beginPath(); x.ellipse(R() * w, y + R() * u * 0.08, w * (0.14 + R() * 0.2), u * (0.03 + R() * 0.04), 0, 0, 7); x.fill(); } x.filter = 'none'; };
+    const base = port ? 0.37 : 0.56;
+    [[0, 0.16, 0.16, '#3a0c0c', 34], [0.05, 0.25, 0.2, '#1c0607', 26], [0.12, 0.34, 0.3, '#090304', 18]].forEach(([dy, a, b, c2, n]) => { const y = h * (base + dy); const k = port ? n * 0.7 : n * 1.3; for (let i = 0; i < k; i++) pine((i + R() * 0.8) * w / k, y + 20, u * (a + R() * b), c2); x.fillStyle = c2; x.fillRect(0, y, w, h); fog(y + 8, 0.32); });
+    L = x.createLinearGradient(0, h * (base + 0.02), 0, h); L.addColorStop(0, 'rgba(3,1,2,0)'); L.addColorStop(0.35, 'rgba(3,1,2,.84)'); L.addColorStop(1, '#020102'); x.fillStyle = L; x.fillRect(0, h * (base + 0.02), w, h);
   });
-  f.position.z = 0.096;
-  return G(box(w, h, 0.18, body, 0.09), f);
+  document.body.append(c);
+  document.title = 'ok';
+  throw new Error('painted');
 }
-function die(c, pip, n = [5, 3, 6], s = 1) {
-  const g = G(box(s, s, s, c, s * 0.2));
-  const L = { 1: [[0, 0]], 2: [[-1, 1], [1, -1]], 3: [[-1, 1], [0, 0], [1, -1]], 4: [[-1, 1], [1, 1], [-1, -1], [1, -1]], 5: [[-1, 1], [1, 1], [0, 0], [-1, -1], [1, -1]], 6: [[-1, 1], [1, 1], [-1, 0], [1, 0], [-1, -1], [1, -1]] };
-  n.forEach((k, f) => L[k].forEach(([a, b]) => {
-    const o = mesh(new T.CylinderGeometry(s * (k === 1 ? 0.15 : 0.095), s * (k === 1 ? 0.15 : 0.095), 0.03, 28), vinyl(k === 1 ? C.r : pip));
-    const u = a * s * 0.24, v = b * s * 0.24, e = s * 0.5;
-    if (f === 0) { o.position.set(u, v, e); o.rotation.x = PI / 2; } else if (f === 1) { o.position.set(u, e, v); } else { o.position.set(e, v, u); o.rotation.z = PI / 2; }
-    g.add(o);
-  }));
-  return g;
-}
-const coin = (r = 0.5, t = '$') => { const f = label(r * 1.3, r * 1.3, t, { fill: '#9a5a00', size: 0.86 }); f.position.z = r * 0.17; const b = tube(r, r, r * 0.3, gold()); b.rotation.x = PI / 2; const e = ring(r * 0.86, r * 0.09, gold()); e.position.z = r * 0.14; return G(b, e, f); };
-function house(c, roof, k = 1) {
-  const g = G(box(1, 0.86, 1, c, 0.09));
-  g.add(at(puff([[-0.68, 0], [0.68, 0], [0, 0.62]], 1.06, roof, 0.07), 0, 0.72, 0));
-  g.add(at(box(0.26, 0.42, 0.08, C.k, 0.04), -0.2, -0.2, 0.5), at(box(0.26, 0.26, 0.08, '#ffeaa0', 0.05), 0.24, 0.06, 0.5), at(box(0.18, 0.44, 0.18, C.w, 0.04), 0.32, 0.86, 0));
-  g.scale.setScalar(k);
-  return g;
-}
-function tower(c, floors = 5, k = 1) {
-  const h = floors * 0.42 + 0.3;
-  const g = G(box(1, h, 1, c, 0.12));
-  for (let i = 0; i < floors; i++) for (const x of [-0.24, 0.24]) g.add(at(box(0.27, 0.22, 0.08, i % 2 ? '#ffe89a' : '#ffffff', 0.05), x, -h / 2 + 0.4 + i * 0.42, 0.5), at(box(0.08, 0.22, 0.27, '#ffe89a', 0.04), 0.5, -h / 2 + 0.4 + i * 0.42, x));
-  g.add(at(box(0.7, 0.16, 0.7, C.w, 0.06), 0, h / 2 + 0.06, 0));
-  g.scale.setScalar(k);
-  return g;
-}
-function bomb(c = C.k, k = 1) {
-  const fuse = mesh(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 1.05, 0], [0.05, 1.4, 0], [0.4, 1.6, 0], [0.72, 1.42, 0]].map((p) => new T.Vector3(...p))), 32, 0.075, 14), vinyl('#f3e3c4'));
-  return at(G(ball(1, c), at(tube(0.32, 0.36, 0.26, C.s), 0, 1, 0), fuse, at(star(0.34, C.y, 0.08), 0.78, 1.46, 0.05), at(star(0.2, C.o, 0.1), 0.78, 1.46, 0.16)), 0, 0, 0, 0, 0, 0, k);
-}
-function cat(c = C.o, k = 1) {
-  const eye = (x) => G(at(ball(0.27, C.w), x, 0.1, 0.86), at(ball(0.165, C.k), x * 0.96, 0.1, 1.04), at(ball(0.055, C.w), x * 0.96 + 0.07, 0.18, 1.18));
-  const ear = (x) => G(at(cone(0.4, 0.72, c, 4), x, 0.95, 0, 0, PI / 4, -x * 0.42), at(cone(0.22, 0.42, C.p, 4), x * 0.99, 0.92, 0.17, 0.1, PI / 4, -x * 0.42));
-  const head = ball(1.08, c); head.scale.set(1.12, 0.93, 1);
-  const wh = [-1, 1].flatMap((s) => [-0.1, 0.12].map((y) => at(tube(0.02, 0.02, 0.62, C.w), s * 1.02, -0.22 + y, 0.72, 0, s * 0.5, PI / 2 + s * y)));
-  return at(G(head, eye(-0.44), eye(0.44), ear(-0.68), ear(0.68), at(ball(0.21, C.w), -0.16, -0.28, 0.95), at(ball(0.21, C.w), 0.16, -0.28, 0.95), at(ball(0.1, C.p), 0, -0.15, 1.12), wh, at(box(0.13, 0.36, 0.1, '#d9541c', 0.05), 0, 0.72, 0.76, -0.62), at(box(0.1, 0.26, 0.1, '#d9541c', 0.05), -0.25, 0.7, 0.75, -0.62), at(box(0.1, 0.26, 0.1, '#d9541c', 0.05), 0.25, 0.7, 0.75, -0.62)), 0, 0, 0, 0, 0, 0, k);
-}
-const flask = (c, k = 1) => at(G(cone(0.85, 1.4, vinyl(c, { transmission: 0.25, thickness: 1 })), at(tube(0.24, 0.24, 0.75, vinyl(C.w, { transmission: 0.4, thickness: 0.4 })), 0, 0.7, 0), at(ring(0.26, 0.07, C.w), 0, 1.06, 0, PI / 2), at(ball(0.13, C.w), 0.2, -0.3, 0.52), at(ball(0.08, C.w), -0.1, -0.05, 0.5)), 0, 0, 0, 0, 0, 0, k);
-const pick = (k = 1) => at(G(at(tube(0.1, 0.13, 2.5, C.n), 0, -0.2, 0), at(mesh(new T.TorusGeometry(1.2, 0.17, 20, 48, PI * 0.62), vinyl(C.s, { metalness: 0.4 })), 0, -0.22, 0, 0, 0, PI * 0.19), at(box(0.4, 0.34, 0.4, C.r, 0.08), 0, 0.96, 0)), 0, 0, 0, 0, 0, 0, k);
-const nugget = (k = 1) => { const g = new T.IcosahedronGeometry(0.6, 1); const p = g.attributes.position; const seen = {}; for (let i = 0; i < p.count; i++) { const key = [p.getX(i), p.getY(i), p.getZ(i)].map((v) => v.toFixed(2)).join(); const s = seen[key] ??= 0.86 + R() * 0.3; p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s); } g.computeVertexNormals(); const m = gold(); m.flatShading = true; return at(mesh(g, m), 0, 0, 0, 0, 0, 0, k); };
-const rock = (c = '#8d7bb5', k = 1) => { const n = nugget(k); n.material = vinyl(c, { flatShading: true, roughness: 0.5, clearcoat: 0.4 }); return n; };
-const cart = (k = 1) => { const b = mesh(new T.CylinderGeometry(1.5, 1.05, 1.1, 4), vinyl(C.b)); b.geometry.rotateY(PI / 4); b.scale.set(1.12, 1, 0.8); const wheel = (x, z) => G(at(tube(0.36, 0.36, 0.2, C.k), x, -0.78, z, PI / 2), at(tube(0.14, 0.14, 0.26, C.y), x, -0.78, z, PI / 2)); const heap = [[-0.6, 0.7, 0.1, 1], [0.5, 0.72, 0.15, 1.05], [0, 0.98, -0.1, 1.1], [-0.1, 0.72, 0.42, 0.8], [0.85, 0.66, -0.2, 0.7]].map(([x, y, z, s]) => at(nugget(), x, y, z, R() * 3, R() * 3, 0, s)); return at(G(b, at(box(2.62, 0.2, 1.9, C.w, 0.09), 0, 0.55, 0), wheel(-0.62, 0.68), wheel(0.62, 0.68), wheel(-0.62, -0.68), wheel(0.62, -0.68), heap), 0, 0, 0, 0, 0, 0, k); };
-const lamp = (k = 1) => at(G(tube(0.42, 0.42, 0.7, vinyl('#ffe27a', { emissive: '#ffb300', emissiveIntensity: 0.7 })), at(tube(0.5, 0.56, 0.2, C.r), 0, -0.42, 0), at(tube(0.3, 0.5, 0.26, C.r), 0, 0.46, 0), at(ring(0.36, 0.05, C.s), 0, 0.72, 0)), 0, 0, 0, 0, 0, 0, k);
-function bubble(c, face, k = 1) {
-  const b = box(2.3, 1.7, 0.5, c, 0.24);
-  const tail = at(cone(0.34, 0.8, c), -0.55, -0.98, 0, 0, 0, PI - 0.5);
-  const g = G(b, tail);
-  if (face === 'laugh') g.add(at(mesh(new T.TorusGeometry(0.23, 0.07, 16, 32, PI), vinyl(C.k)), -0.5, 0.18, 0.27), at(mesh(new T.TorusGeometry(0.23, 0.07, 16, 32, PI), vinyl(C.k)), 0.5, 0.18, 0.27), at(mesh(new T.CylinderGeometry(0.56, 0.56, 0.1, 40, 1, false, -PI / 2, PI), vinyl(C.k)), 0, -0.08, 0.25, PI / 2), at(ball(0.2, C.r), 0.02, -0.42, 0.24));
-  else [-0.55, 0, 0.55].forEach((x) => g.add(at(ball(0.2, C.k), x, 0, 0.22)));
-  return at(g, 0, 0, 0, 0, 0, 0, k);
-}
-const mic = (k = 1) => at(G(ball(0.62, vinyl(C.s, { metalness: 0.5 })), at(ring(0.56, 0.09, C.y), 0, -0.24, 0, PI / 2), at(tube(0.42, 0.27, 1.7, C.k), 0, -1.2, 0), at(ball(0.09, C.r), 0, -0.85, 0.36)), 0, 0, 0, 0, 0, 0, k);
-const wheel = (k = 1) => { const g = G(); [C.r, C.y, C.g, C.b, C.p, C.m, C.v, C.o].forEach((c, i) => { const s = mesh(new T.CylinderGeometry(1.1, 1.1, 0.26, 12, 1, false, i * PI / 4, PI / 4), vinyl(c)); s.rotation.x = PI / 2; g.add(s); }); g.add(ring(1.14, 0.13, C.w), at(ball(0.26, C.w), 0, 0, 0.12), at(cone(0.2, 0.5, C.k), 0, 1.25, 0.1, 0, 0, PI)); g.scale.setScalar(k); return g; };
-const pencil = (c = C.y, k = 1) => at(G(tube(0.22, 0.22, 1.9, c, 6), at(cone(0.22, 0.46, '#f5d3a4', 6), 0, -1.18, 0, PI), at(cone(0.08, 0.17, C.k, 12), 0, -1.35, 0, PI), at(tube(0.23, 0.23, 0.16, C.s), 0, 1, 0), at(ball(0.22, C.p), 0, 1.12, 0)), 0, 0, 0, 0, 0, 0, k);
-const wolf = (k = 1) => at(G(ball(0.8, '#8792c4'), at(cone(0.3, 0.7, '#6d78ad', 4), -0.5, 0.72, 0, 0, PI / 4, 0.3), at(cone(0.3, 0.7, '#6d78ad', 4), 0.5, 0.72, 0, 0, PI / 4, -0.3), at(ball(0.36, C.w), 0, -0.24, 0.6), at(ball(0.13, C.k), 0, -0.1, 0.94), at(ball(0.14, C.y), -0.3, 0.16, 0.7), at(ball(0.14, C.y), 0.3, 0.16, 0.7), at(ball(0.07, C.k), -0.3, 0.16, 0.83), at(ball(0.07, C.k), 0.3, 0.16, 0.83)), 0, 0, 0, 0, 0, 0, k);
-const crate = (c, k = 1) => at(G(box(2.5, 1.5, 2, c, 0.14), at(box(0.36, 1.54, 2.05, C.y, 0.08), 0, 0, 0), at(box(2.7, 0.3, 0.3, c, 0.1), 0, 0.72, 1), at(box(0.3, 0.3, 2.2, c, 0.1), -1.2, 0.72, 0), at(box(0.3, 0.3, 2.2, c, 0.1), 1.2, 0.72, 0)), 0, 0, 0, 0, 0, 0, k);
-function tile(txt, col, k = 1) {
-  const f = label(1.16, 1.56, txt, { font: 'Noto Serif SC', weight: 900, fill: col, size: 0.62, dy: 0 });
-  f.position.z = 0.436;
-  const front = box(1.4, 1.9, 0.5, '#fffdf2', 0.14); front.position.z = 0.18;
-  const back = box(1.4, 1.9, 0.5, '#1fae72', 0.14); back.position.z = -0.2;
-  return at(G(front, back, f), 0, 0, 0, 0, 0, 0, k);
-}
-function dots(k = 1) { const t = tile('', '#000'); for (const [x, y, c] of [[-0.3, 0.5, C.b], [0.3, 0.5, C.b], [0, 0, C.r], [-0.3, -0.5, C.g], [0.3, -0.5, C.g]]) t.add(at(ring(0.17, 0.06, c), x, y, 0.44), at(ball(0.08, c), x, y, 0.43)); t.scale.setScalar(k); return t; }
-const pawn = (c, k = 1) => at(G(at(ball(0.42, c), 0, 0.85, 0), at(cone(0.62, 1.5, c), 0, 0.1, 0), at(tube(0.66, 0.72, 0.26, c), 0, -0.6, 0)), 0, 0, 0, 0, 0, 0, k);
-const note = (k = 1) => { const f = label(1.5, 0.66, '$', { fill: '#0c7a3b', bg: '#c9f5cf', size: 0.8 }); f.position.z = 0.1; return at(G(box(1.8, 0.9, 0.18, C.g, 0.07), f), 0, 0, 0, 0, 0, 0, k); };
+
+const wideShot = kind === 'wide' || kind === 'tall';
+const BRASS = '#c79a4b', IV = '#f3ead8', F = '"Bodoni Moda"';
+const WORLD = {
+  hub: { floor: () => M(0xffffff, 0.32, 0, { map: rep(tx(1024, 1024, woodTex('#2c170c', '98,54,26', '10,4,2'))), clearcoat: 0.6, clearcoatRoughness: 0.18 }), key: 0xffd3a0, rim: 0xffc080, env: [0x2a2018, 0x050404] },
+  mahjong: { floor: () => M(0xffffff, 0.3, 0, { map: rep(tx(1024, 1024, woodTex('#31100b', '128,48,32', '12,2,2'))), clearcoat: 0.8, clearcoatRoughness: 0.12 }), key: 0xffdcb0, rim: 0xff9a60, env: [0x2c1a14, 0x060303] },
+  landlords: { floor: () => M('#0a0f1a', 0.22, 0.1, { clearcoat: 1, clearcoatRoughness: 0.08 }), key: 0xffc98a, rim: 0x6f9cff, env: [0x121a30, 0x020307] },
+  'deal-rush': { floor: () => M(0xffffff, wideShot ? 0.16 : 0.62, 0, { map: rep(tx(1024, 1024, marble), 0.6), clearcoat: wideShot ? 1 : 0, clearcoatRoughness: 0.05 }), key: 0xffdca6, rim: 0xffc36e, env: [0x221c14, 0x040303] },
+  'tunnel-traitors': { floor: () => M(0xffffff, 0.92, 0, { map: rep(tx(1024, 1024, rockT)) }), key: 0xffa050, rim: 0x3a5a7a, env: [0x0c0b0c, 0x020202], dim: 0.62 },
+  meowltdown: { floor: () => M(0xffffff, 0.36, 0.7, { map: rep(tx(1024, 1024, steel)) }), key: 0xd8ffd0, rim: 0x7dff6a, env: [0x0f1a14, 0x020403], dim: 0.55 },
+  'mean-meme-card-club': { floor: () => M('#0b0a0c', 0.8, 0, { sheen: 0.6, sheenRoughness: 0.4, sheenColor: new T.Color('#3a3038') }), key: 0xfff0dc, rim: 0xff4a3a, env: [0x1a1618, 0x030203] },
+  'hi-fan-tian': { floor: () => M(0x4a090d, 0.35, 0, { clearcoat: 1, clearcoatRoughness: 0.03 }), key: 0xffdcb4, rim: 0xff7a50, env: [0x3a1a18, 0x080304] },
+};
+WORLD['one-left'] = WORLD.hub;
+const P = WORLD[game];
+function M(c, r = 0.5, m = 0, o = {}) { return new T.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, ...o }); }
+function rep(t, k = 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7 * k, 7 * k); return t; }
+const s = new T.Scene();
+const env = new GradientEquirectTexture(64); env.topColor.set(P.env[0]); env.bottomColor.set(P.env[1]); env.update();
+s.environment = env; s.environmentIntensity = 0.4; s.background = new T.Color(P.env[1]);
+const brass = () => M(BRASS, 0.24, 1);
+const add = (g, m, x = 0, y = 0, z = 0, p = s) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); p.add(o); return o; };
+const shape = (w, h, r) => { const a = new T.Shape(); a.moveTo(-w / 2 + r, -h / 2); a.lineTo(w / 2 - r, -h / 2); a.absarc(w / 2 - r, -h / 2 + r, r, -PI / 2, 0); a.lineTo(w / 2, h / 2 - r); a.absarc(w / 2 - r, h / 2 - r, r, 0, PI / 2); a.lineTo(-w / 2 + r, h / 2); a.absarc(-w / 2 + r, h / 2 - r, r, PI / 2, PI); a.lineTo(-w / 2, -h / 2 + r); a.absarc(-w / 2 + r, -h / 2 + r, r, PI, PI * 1.5); return a; };
+const slab = (tex, edge = IV, d = 0.03, w = 2, h = 2.96) => { const g = new T.Group(), sh = shape(w, h, 0.15); add(new T.ExtrudeGeometry(sh, { depth: d, bevelEnabled: false, curveSegments: 10 }), M(edge, 0.5), 0, 0, 0, g); const fg = new T.ShapeGeometry(sh, 10), p = fg.attributes.position, uv = fg.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / w + 0.5, p.getY(i) / h + 0.5); add(fg, M(0xffffff, 0.38, 0, { map: tex }), 0, 0, d + 0.002, g); s.add(g); return g; };
+const frame = (x, w, h, c = BRASS) => { x.strokeStyle = c; x.lineWidth = 5; x.beginPath(); x.roundRect(26, 26, w - 52, h - 52, 26); x.stroke(); };
+const face = (c, n) => tx(500, 740, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); frame(x, w, h); x.fillStyle = IV; x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `600 380px ${F}`; x.fillText(n, w / 2, h / 2 + 15); x.font = `600 74px ${F}`; x.fillText(n, 80, 94); x.save(); x.translate(w - 80, h - 94); x.rotate(PI); x.fillText(n, 0, 0); x.restore(); });
+const catFace = (eye = '#e8b440') => tx(500, 740, (x, w, h) => { x.fillStyle = '#09090b'; x.fillRect(0, 0, w, h); frame(x, w, h); for (const k of [-1, 1]) { x.save(); x.translate(w / 2 + k * 88, h / 2); x.scale(k, 1); x.beginPath(); x.moveTo(-58, 16); x.quadraticCurveTo(0, -64, 66, -34); x.quadraticCurveTo(44, 44, -58, 16); const g = x.createRadialGradient(4, -6, 4, 4, -6, 64); g.addColorStop(0, '#fff3c0'); g.addColorStop(1, eye); x.fillStyle = g; x.fill(); x.beginPath(); x.ellipse(6, -8, 8, 32, 0, 0, 7); x.fillStyle = '#000'; x.fill(); x.restore(); } });
+const textCard = (b, a, lines) => tx(500, 740, (x, w, h) => { x.fillStyle = b; x.fillRect(0, 0, w, h); x.fillStyle = a; x.font = `600 84px ${F}`; lines.forEach((l, i) => x.fillText(l, 48, 124 + i * 106)); });
+const back = (c = '#123c30') => tx(500, 740, (x, w, h) => { x.fillStyle = c; x.fillRect(0, 0, w, h); x.strokeStyle = BRASS; x.lineWidth = 3; x.beginPath(); x.roundRect(34, 34, w - 68, h - 68, 22); x.stroke(); x.save(); x.clip(); x.globalAlpha = 0.6; for (let i = 0; i < 9; i++) for (let j = 0; j < 13; j++) for (let k = 1; k < 4; k++) { x.beginPath(); x.arc(i * 62 + (j % 2) * 31, j * 62 + 10, k * 10, PI, 0); x.stroke(); } x.restore(); });
+const tile = (ch, c) => { const g = new T.Group(); add(new RB(1.5, 2, 0.62, 5, 0.13), M('#f4ecda', 0.22, 0, { clearcoat: 0.7, clearcoatRoughness: 0.12 }), 0, 0, 0.34, g); add(new RB(1.5, 2, 0.46, 5, 0.13), M('#0e4a37', 0.2, 0, { clearcoat: 0.8, clearcoatRoughness: 0.1 }), 0, 0, 0, g);
+  const t = tx(420, 560, (x, w, h) => { x.fillStyle = '#f6eedc'; x.fillRect(0, 0, w, h); x.textAlign = 'center'; x.textBaseline = 'middle'; if (ch === 'o') for (const [a, b, k] of [[0.3, 0.2, '#1c4f86'], [0.7, 0.2, '#1c4f86'], [0.5, 0.5, '#a51d22'], [0.3, 0.8, '#1b6a45'], [0.7, 0.8, '#1b6a45']]) { x.strokeStyle = x.fillStyle = k; x.lineWidth = 16; x.beginPath(); x.arc(w * a, h * b, 48, 0, 7); x.stroke(); x.beginPath(); x.arc(w * a, h * b, 18, 0, 7); x.fill(); } else { x.fillStyle = c; x.font = '900 330px "Noto Serif SC"'; x.fillText(ch, w / 2, h / 2); } });
+  add(new T.PlaneGeometry(1.2, 1.64), M(0xffffff, 0.3, 0, { map: t }), 0, 0, 0.653, g); s.add(g); return g; };
+const die = (c = IV, pc = '#16110d') => { const g = new T.Group(); add(new RB(0.8, 0.8, 0.8, 5, 0.12), M(c, 0.18, 0, { clearcoat: 1, clearcoatRoughness: 0.06 }), 0, 0, 0, g); const K = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 5: [[-1, -1], [1, 1], [-1, 1], [1, -1], [0, 0]] }; const pip = (n, rot) => { const f = new T.Group(); for (const [a, b] of K[n]) add(new T.CircleGeometry(0.075, 20), M(pc, 0.4), a * 0.21, b * 0.21, 0.402, f); f.rotation.set(...rot); g.add(f); }; pip(5, [-PI / 2, 0, 0]); pip(3, [0, 0, 0]); pip(2, [0, PI / 2, 0]); pip(1, [0, -PI / 2, 0]); s.add(g); return g; };
+const put = (o, x, y, z, ry = 0) => { o.position.set(x, y, z); o.rotation.y = ry; return o; };
+const lay = (o, x, z, r, y = 0) => { o.rotation.set(-PI / 2, 0, r); o.position.set(x, y, z); return o; };
+const stand = (o, x, y, z, ry, rx = 0) => { o.rotation.set(rx, ry, 0, 'YXZ'); o.position.set(x, y, z); return o; };
+const chip = (x, z, n, c) => { for (let i = 0; i < n; i++) { const y = 0.06 + i * 0.125, j = R() * 0.05; add(new T.CylinderGeometry(0.55, 0.55, 0.115, 48), M(c, 0.4), x + j, y, z); add(new T.CylinderGeometry(0.555, 0.555, 0.03, 48), brass(), x + j, y, z); if (i === n - 1) add(new T.RingGeometry(0.3, 0.33, 40), brass(), x + j, y + 0.062, z).rotation.x = -PI / 2; } };
+const tower = (x, z, w, h, c, lit = 0) => { const g = new T.Group(); let y = 0; for (const [k, f] of [[1, 0.62], [0.74, 0.26], [0.48, 0.12]]) { const hh = h * f, ww = w * k; add(new RB(ww, hh, ww, 2, 0.02), M(c, 0.3, 0.2), 0, y + hh / 2, 0, g); const n = Math.max(2, Math.round(ww / 0.15)); for (let i = 0; i <= n; i++) for (const r of [0, 1, 2, 3]) { const a = r * PI / 2, o = -ww / 2 + i * ww / n; const b = add(new T.BoxGeometry(0.026, hh, 0.03), brass(), Math.cos(a) * o + Math.sin(a) * ww / 2, y + hh / 2, -Math.sin(a) * o + Math.cos(a) * ww / 2, g); b.rotation.y = a; }
+  if (lit) for (let i = 0; i < n; i++) for (let j = 1; j < hh / 0.2; j++) for (const r of [0, 1]) if (R() < lit) { const a = r * PI / 2, o = -ww / 2 + (i + 0.5) * ww / n; const b = add(new T.PlaneGeometry(ww / n * 0.6, 0.1), M('#ffcf80', 1, 0, { emissive: '#ffb050', emissiveIntensity: 2.6 }), Math.cos(a) * o + Math.sin(a) * (ww / 2 + 0.006), y + j * 0.2, -Math.sin(a) * o + Math.cos(a) * (ww / 2 + 0.006), g); b.rotation.y = a; } y += hh; } add(new T.CylinderGeometry(0.008, 0.04, h * 0.2, 12), brass(), 0, y + h * 0.1, 0, g); g.position.set(x, 0, z); s.add(g); return g; };
+const lantern = (x, z, k = 1) => { const g = new T.Group(); add(new T.CylinderGeometry(0.62, 0.7, 0.24, 48), brass(), 0, 0.12, 0, g); add(new T.CylinderGeometry(0.6, 0.45, 0.24, 48), brass(), 0, 1.75, 0, g); add(new T.CylinderGeometry(0.22, 0.42, 0.3, 40), brass(), 0, 2.02, 0, g); add(new T.TorusGeometry(0.62, 0.03, 12, 60, PI), brass(), 0, 1.95, 0, g); for (let i = 0; i < 6; i++) { const a = i * PI / 3; add(new T.CylinderGeometry(0.022, 0.022, 1.5, 10), brass(), Math.cos(a) * 0.54, 0.95, Math.sin(a) * 0.54, g); } add(new T.CapsuleGeometry(0.12, 0.34, 6, 20), M(0xffb050, 1, 0, { emissive: 0xff9a3c, emissiveIntensity: 20 }), 0, 0.85, 0, g); g.position.set(x, 0, z); g.scale.setScalar(k); s.add(g); return g; };
+const bar = (x, y, z, r) => { const g = new T.Group(); const sh = new T.Shape(); sh.moveTo(-0.42, 0); sh.lineTo(0.42, 0); sh.lineTo(0.3, 0.34); sh.lineTo(-0.3, 0.34); add(new T.ExtrudeGeometry(sh, { depth: 1.7, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 3 }), M('#e0ac4c', 0.2, 1), 0, 0.03, -0.85, g); g.position.set(x, y, z); g.rotation.y = r; s.add(g); };
+const nugget = (x, z, k, gold = true) => { const o = add(new T.IcosahedronGeometry(k, 0), gold ? M('#e0a840', 0.28, 1) : M('#4a3c32', 0.9), x, k * 0.62, z); o.rotation.set(R() * 3, R() * 3, 0); o.scale.y = 0.8; return o; };
+const pick = (x, z, r) => { const g = new T.Group(); add(new T.CylinderGeometry(0.07, 0.09, 3, 16), M('#4a2c18', 0.6), 0, 0, 0, g); const c = new T.QuadraticBezierCurve3(new T.Vector3(-1.05, 0.95, 0), new T.Vector3(0, 1.75, 0), new T.Vector3(1.05, 0.95, 0)); const h = add(new T.TubeGeometry(c, 30, 0.1, 8), M('#4d5256', 0.35, 1), 0, 0, 0, g); h.scale.z = 0.8; g.rotation.set(-PI / 2, 0, r); g.position.set(x, 0.14, z); s.add(g); };
+const glass = (x, z) => { const g = new T.Group(); add(new T.CylinderGeometry(0.56, 0.5, 1.15, 48), M(0xffffff, 0.02, 0, { transmission: 1, ior: 1.45, thickness: 0.2 }), 0, 0.6, 0, g); add(new T.CylinderGeometry(0.49, 0.45, 0.42, 48), M('#c8701c', 0.03, 0, { transmission: 0.85, ior: 1.33, thickness: 0.4 }), 0, 0.36, 0, g); g.position.set(x, 0, z); s.add(g); };
+const mic = (x, z, r) => { const g = new T.Group(); add(new T.SphereGeometry(0.42, 40, 30), M('#8b8f94', 0.42, 1), 0, 1.35, 0, g); add(new T.CylinderGeometry(0.43, 0.4, 0.12, 40), brass(), 0, 1.12, 0, g); add(new T.CylinderGeometry(0.32, 0.2, 1.7, 40), M('#0c0c0e', 0.35, 0.4), 0, 0.2, 0, g); g.rotation.set(-PI / 2, 0, r); g.position.set(x, 0.42, z); s.add(g); };
+const cup = (x, z) => { const pts = [[0, 0.02], [0.26, 0.02], [0.3, 0.1], [0.5, 0.42], [0.58, 0.72], [0.55, 0.72], [0.46, 0.44], [0.26, 0.14], [0, 0.12]].map((a) => new T.Vector2(...a)); add(new T.LatheGeometry(pts, 60), M('#e9e2d2', 0.16, 0, { clearcoat: 1 }), x, 0, z); const t = add(new T.CircleGeometry(0.5, 48), M('#4a1c06', 0.04), x, 0.52, z); t.rotation.x = -PI / 2; const r = add(new T.TorusGeometry(0.565, 0.012, 10, 60), brass(), x, 0.72, z); r.rotation.x = PI / 2; };
+const rod = (x, z, h = 2.2, c = 0x7dff5a) => { add(new T.CylinderGeometry(0.42, 0.48, 0.3, 40), M('#15191a', 0.35, 1), x, 0.15, z); add(new T.CylinderGeometry(0.42, 0.42, 0.24, 40), M('#15191a', 0.35, 1), x, h, z); add(new T.CylinderGeometry(0.15, 0.15, h - 0.4, 24), M(c, 1, 0, { emissive: c, emissiveIntensity: 5 }), x, h / 2, z); for (let i = 0; i < 5; i++) { const a = i * PI * 0.4; add(new T.CylinderGeometry(0.02, 0.02, h, 8), M('#90989a', 0.3, 1), x + Math.cos(a) * 0.36, h / 2, z + Math.sin(a) * 0.36); } };
+const bomb = (x, z, k = 1) => { const g = new T.Group(); add(new T.SphereGeometry(0.8, 50, 40), M('#0b0b0d', 0.2, 0.3, { clearcoat: 1, clearcoatRoughness: 0.05 }), 0, 0.8, 0, g); add(new T.CylinderGeometry(0.2, 0.22, 0.2, 30), brass(), 0, 1.62, 0, g); add(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 1.7, 0], [0.06, 1.95, 0], [0.32, 2.05, 0.1], [0.5, 1.92, 0.1]].map((p) => new T.Vector3(...p))), 24, 0.035, 10), M('#8a7350', 0.9), 0, 0, 0, g); add(new T.SphereGeometry(0.07, 16, 12), M('#ffb050', 1, 0, { emissive: '#ff8a2c', emissiveIntensity: 40 }), 0.53, 1.9, 0.1, g); g.scale.setScalar(k); g.position.set(x, 0, z); s.add(g); };
+const candle = (x, z, h = 1.2) => { add(new T.CylinderGeometry(0.62, 0.68, 0.1, 40), brass(), x, 0.05, z); add(new T.CylinderGeometry(0.24, 0.26, h, 36), M('#efe3c8', 0.6, 0, { transmission: 0.1 }), x, 0.1 + h / 2, z); const f = add(new T.SphereGeometry(0.085, 20, 16), M('#ffc060', 1, 0, { emissive: '#ff9a3c', emissiveIntensity: 30 }), x, h + 0.32, z); f.scale.y = 2.1; };
+const area = (x, y, z, w, h, i, c, a = 0, b = 0, d = 0) => { const l = new T.RectAreaLight(c, i, w, h); l.position.set(x, y, z); l.lookAt(a, b, d); s.add(l); };
+const RED = '#8e1f23', BLUE = '#173f73', GREEN = '#14563f', OCH = '#a87a22';
 
 const HERO = {
-  'one-left': () => G(at(card('#e33b3b', '7'), -1.45, 0.05, -0.5, 0, 0.1, 0.5), at(card('#f4b81e', '3'), -0.62, 0.42, -0.25, 0, 0.05, 0.18), at(card('#1fa860', '+2'), 0.32, 0.42, 0, 0, 0, -0.14), at(card('#2478e0', '1!'), 1.2, 0.08, 0.3, 0, -0.1, -0.46), at(ring(0.42, 0.18, C.p), -1.75, -1.35, 0.7, 0.6, 0.5), at(star(0.5, C.y), 1.75, 1.55, 0.4, 0, -0.2, 0.2), at(ball(0.34, C.m), 1.65, -1.45, 0.6)),
-  'deal-rush': () => G(at(card(C.b, '', { w: 2.7, h: 3 }), 0, -1.05, -0.2, -PI / 2 + 0.12, 0, 0.1), at(tower(C.p, 5), -0.85, 0.35, -0.1, 0, 0.35), at(tower(C.y, 3), 0.25, -0.1, 0.25, 0, 0.35), at(house(C.m, C.r, 0.82), 1.1, -0.42, 0.65, 0, 0.35), at(coin(0.52), 1.55, 0.95, 0.4, 0, -0.35, 0.15), at(coin(0.4), -1.7, -0.7, 1, 0, 0.5, -0.2), at(bolt(C.o, 0.7), 0.6, 1.65, 0.2, 0, -0.1, -0.2)),
-  landlords: () => G(at(tube(2.05, 1.85, 0.5, C.g), 0, -1.15, 0), at(tube(2.12, 2.12, 0.16, C.w), 0, -0.92, 0), at(tower(C.r, 4), -0.7, 0.2, -0.5, 0, 0.4), at(house(C.y, C.b), 0.72, -0.3, -0.3, 0, 0.2), at(house(C.w, C.g, 0.7), -1.15, -0.5, 0.75, 0, 0.6), at(pawn(C.v, 0.74), 0.15, -0.35, 1.05), at(die(C.w, C.k, [5, 3, 6], 0.86), 1.35, -0.35, 1.05, 0.05, 0.5, 0), at(die(C.r, C.w, [2, 4, 1], 0.66), 1.6, 1.35, 0.3, 0.4, 0.4, 0.4), at(coin(0.42), -1.65, 1.2, 0.3, 0, 0.4, 0.2)),
-  'tunnel-traitors': () => G(at(cart(0.98), 0, -0.45, 0.2, 0.08, 0.42), at(pick(1), 1.12, 0.85, -0.35, 0, -0.2, -0.62), at(lamp(0.86), -1.6, 0.9, 0.2, 0, 0, 0.1), at(nugget(0.75), -1.65, -1.25, 0.9, 0.5, 0.2), at(rock('#9a86cc', 0.8), 1.7, -1.3, 0.8, 0.2, 1)),
-  meowltdown: () => G(at(bomb(C.k, 1.12), 0.15, -0.95, -0.2, 0, 0, -0.12), at(cat(C.o, 1.05), -0.25, 0.72, 0.5, 0.05, 0.22, 0.08), at(ball(0.3, C.o), -0.95, -0.28, 0.98), at(ball(0.3, C.o), 0.42, -0.36, 1.05), at(flask(C.g, 0.72), -1.75, -1.1, 0.5, 0, 0, 0.15), at(bolt(C.y, 0.6), 1.75, 0.95, 0.2, 0, -0.2, -0.25)),
-  'mean-meme-card-club': () => G(at(card(C.k, '', { body: C.k }), -1.05, -0.25, -0.3, 0, 0.18, 0.3, 1.15), at(card(C.w, '', { body: C.w }), 0.05, -0.45, 0, 0, 0, -0.08, 1.15), at(bubble(C.y, 'laugh', 0.92), 0.6, 0.9, 0.6, 0, -0.18, -0.08), at(mic(0.84), 1.5, -0.35, 0.8, 0.1, 0, -0.42), at(bubble(C.p, 'dots', 0.42), -1.5, 1.3, 0.4, 0, 0.2, 0.1)),
-  'hi-fan-tian': () => G(at(crate(C.r, 0.95), 0, -1, 0, 0.12, 0.42), at(wheel(0.86), -0.62, 0.72, 0.1, 0, 0.2, 0.2), at(bomb(C.k, 0.52), 0.68, 0.2, 0.65, 0, 0, -0.2), at(pencil(C.b, 0.8), 1.22, 1, -0.1, 0, 0, -0.5), at(wolf(0.62), 0.42, 1.22, -0.2, 0, -0.1, 0), at(star(0.36, C.y), -1.8, 0.15, 0.4, 0, 0.3, 0.3), at(ball(0.24, C.m), 1.85, -0.2, 0.5)),
-  mahjong: () => G(at(tile('發', '#0f9150'), -1.22, 0.1, -0.2, 0, 0.32, 0.14, 1.12), at(tile('中', '#e02b3c'), 0.12, 0.32, 0.2, 0, 0.05, -0.03, 1.2), at(dots(1.02), 1.5, -0.05, -0.1, 0, -0.28, -0.2), at(die(C.w, C.k, [1, 4, 5], 0.6), -0.95, -1.35, 1, 0.35, 0.5, 0), at(die(C.w, C.k, [6, 2, 3], 0.6), 0.85, -1.4, 1, 0.3, -0.5, 0.1), at(coin(0.4, '福'), 1.75, 1.45, 0.2, 0, -0.3, 0.2)),
-  hub: () => G(at(crate(C.v, 1), 0, -1.15, 0, 0.1, 0.4), at(cat(C.o, 0.68), -0.55, 0.32, 0.4, 0, 0.2, 0.06), at(card('#2478e0', '1!'), 0.95, 0.95, -0.2, 0, -0.2, -0.36, 0.82), at(tile('中', '#e02b3c', 0.66), -1.35, 1.35, -0.2, 0, 0.3, 0.32), at(die(C.w, C.k, [5, 3, 6], 0.7), 0.62, 0.1, 0.8, 0.3, 0.5, 0.2), at(house(C.y, C.r, 0.62), 0.1, 1.5, -0.4, 0, 0.3, -0.08), at(coin(0.38), 1.75, -0.15, 0.7, 0, -0.4, 0.2), at(star(0.36, C.p), -1.75, -0.1, 0.6, 0, 0.3, 0.2)),
+  hub: () => { stand(tile('中', '#a3161c'), -0.1, 1, -0.2, 0.12); lay(slab(face(RED, '1')), 1.25, 0.9, -0.35, 0.01); lay(slab(catFace(), '#111'), -1.35, 1.1, 0.4, 0.02); chip(1.6, -0.7, 5, GREEN); put(die(), 0.15, 0.4, 1.25, 0.4); },
+  'one-left': () => { lay(slab(face(BLUE, '7')), -0.95, 0.2, 0.42, 0.01); lay(slab(face(GREEN, '3')), -0.1, 0, 0.1, 0.05); lay(slab(face(RED, '1')), 0.85, 0.15, -0.22, 0.09); },
+  mahjong: () => { lay(tile('發', '#13633f'), -1.05, 0.75, 0.22, 0.24); stand(tile('中', '#a3161c'), 0, 1, -0.5, 0.05); stand(tile('o'), 1.6, 1, -0.8, -0.32); put(die(RED, IV), 1.05, 0.4, 0.9, 0.5); },
+  landlords: () => { tower(-0.2, -0.3, 1.15, 3.3, '#101624', 0.4); tower(1.1, 0.25, 0.85, 2.1, '#161a24', 0.45); tower(-1.45, 0.35, 0.75, 1.5, '#1b1512', 0.4); },
+  'deal-rush': () => { bar(-0.95, 0, 0.1, 0.1); bar(0.05, 0, 0.05, 0.02); bar(1.02, 0, 0.1, -0.08); bar(-0.45, 0.4, 0.05, 0.08); bar(0.52, 0.4, 0.05, -0.03); bar(0.05, 0.8, 0, 0.18); },
+  'tunnel-traitors': () => { lantern(-0.1, 0); pick(1.3, 0.7, -0.6); for (let i = 0; i < 26; i++) { const a = R() * 7, d = 1.1 + R() * 1.5; nugget(Math.cos(a) * d, Math.sin(a) * d, 0.09 + R() * 0.17, i % 2 === 0); } },
+  meowltdown: () => { stand(slab(catFace('#8fe05a'), '#111', 0.05), 0, 1.46, 0.1, -0.08, -0.1); rod(-1.55, -0.7, 2.5); rod(1.55, -0.7, 2.5); },
+  'mean-meme-card-club': () => { lay(slab(textCard('#0d0d0f', '#f7f3ea', ['My last', 'words:', '_______'])), -0.75, 0.2, 0.24, 0.02); lay(slab(textCard('#f7f3ea', '#101010', ['A second', 'opinion.'])), 0.85, 0.35, -0.2, 0.05); mic(1.1, -1.5, 1.0); },
+  'hi-fan-tian': () => { bomb(-0.65, -0.1, 1); candle(1.05, -0.75, 1.5); put(die(), 0.7, 0.4, 0.9, 0.4); put(die(RED, IV), 1.6, 0.4, 0.5, -0.3); },
 };
-const CARDS = [['#e33b3b', '7'], ['#f4b81e', '3'], ['#1fa860', '9'], ['#2478e0', '4']];
-const PROPS = {
-  'one-left': [() => card(...CARDS[Math.floor(R() * 4)], { w: 1.1, h: 1.6 }), () => ring(0.5, 0.22, C.p), () => ball(0.5, C.y), () => ring(0.45, 0.2, C.b), () => box(0.8, 0.8, 0.8, C.m, 0.22)],
-  'deal-rush': [() => tower(C.p, 4, 0.6), () => coin(0.5), () => house(C.m, C.r, 0.75), () => note(0.7), () => bolt(C.o, 0.6)],
-  landlords: [() => house(C.y, C.r, 0.8), () => tower(C.r, 4, 0.58), () => die(C.w, C.k, [5, 3, 6], 0.8), () => pawn(C.v, 0.7), () => coin(0.46), () => G(at(cone(0.55, 1.1, C.g), 0, 0.4, 0), at(tube(0.13, 0.13, 0.4, C.n), 0, -0.3, 0))],
-  'tunnel-traitors': [() => rock('#a98be0', 1), () => nugget(0.8), () => rock('#7f6bc0', 1.3), () => lamp(0.75), () => pick(0.6), () => puff([[0, 0.8], [0.4, 0.2], [0.24, -0.7], [-0.24, -0.7], [-0.4, 0.2]], 0.3, C.m, 0.1)],
-  meowltdown: [() => flask(C.g, 0.65), () => bomb(C.k, 0.5), () => bolt(C.y, 0.6), () => ball(0.5, C.o), () => cat(C.o, 0.5), () => flask(C.p, 0.55)],
-  'mean-meme-card-club': [() => bubble(C.y, 'laugh', 0.52), () => mic(0.55), () => bubble(C.p, 'dots', 0.45), () => card(C.k, '', { w: 1.1, h: 1.6, body: C.k }), () => star(0.55, C.y), () => card(C.w, '', { w: 1.1, h: 1.6 })],
-  'hi-fan-tian': [() => wheel(0.6), () => bomb(C.k, 0.48), () => pencil(C.b, 0.65), () => star(0.55, C.y), () => wolf(0.6), () => ring(0.45, 0.2, C.m)],
-  mahjong: [() => tile('中', '#e02b3c', 0.62), () => tile('發', '#0f9150', 0.62), () => dots(0.62), () => die(C.w, C.k, [1, 4, 5], 0.7), () => coin(0.46, '福')],
-  hub: [() => die(C.w, C.k, [5, 3, 6], 0.8), () => cat(C.o, 0.55), () => coin(0.48), () => ring(0.5, 0.22, C.p), () => tile('中', '#e02b3c', 0.6), () => house(C.m, C.r, 0.7), () => star(0.55, C.y), () => card('#2478e0', '4', { w: 1.1, h: 1.6 })],
+const RIMS = {
+  hub: [() => (x, z) => stand(tile('中', '#a3161c'), x, 1, z, 0.3), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lantern(x, z), () => (x, z) => lay(slab(face(RED, '1')), x, z, 0.4, 0.01), () => (x, z) => tower(x, z, 1.1, 3, '#0b2c22'), () => (x, z) => put(die(), x, 0.4, z, 0.4), () => (x, z) => lay(slab(catFace(), '#111'), x, z, -0.5, 0.01), () => (x, z) => bar(x, 0, z, 0.5)],
+  'one-left': [() => (x, z) => lay(slab(face([RED, BLUE, GREEN, OCH][Math.floor(R() * 4)], String(1 + Math.floor(R() * 9)))), x, z, R() * 3, 0.01), () => (x, z) => chip(x, z, 3 + Math.floor(R() * 5), [RED, GREEN, '#16130f'][Math.floor(R() * 3)]), () => (x, z) => lay(slab(back(), '#eee'), x, z, R() * 3, 0.01), () => (x, z) => glass(x, z)],
+  mahjong: [() => (x, z) => lay(tile('發', '#13633f'), x, z, R() * 3, 0.24), () => (x, z) => stand(tile('中', '#a3161c'), x, 1, z, R() - 0.5), () => (x, z) => cup(x, z), () => (x, z) => lay(tile('o'), x, z, R() * 3, 0.24), () => (x, z) => put(die(RED, IV), x, 0.4, z, R() * 2)],
+  landlords: [() => (x, z) => tower(x, z, 1.1, 2.4 + R() * 1.6, '#101624', 0.4), () => (x, z) => tower(x, z, 0.9, 1.6 + R(), '#171a22', 0.45), () => (x, z) => tower(x, z, 1.3, 1.3 + R() * 0.6, '#1b1512', 0.4)],
+  'deal-rush': [() => (x, z) => { bar(x, 0, z, 0.3); bar(x + 0.9, 0, z - 0.2, 0.2); bar(x + 0.4, 0.4, z, 0.35); }, () => (x, z) => chip(x, z, 7, '#16130f'), () => (x, z) => bar(x, 0, z, R() * 3), () => (x, z) => chip(x, z, 4, RED)],
+  'tunnel-traitors': [() => (x, z) => { for (let i = 0; i < 9; i++) nugget(x + (R() - 0.5) * 2.4, z + (R() - 0.5) * 2, 0.2 + R() * 0.5, false); }, () => (x, z) => lantern(x, z, 1), () => (x, z) => { for (let i = 0; i < 8; i++) nugget(x + (R() - 0.5) * 1.8, z + (R() - 0.5) * 1.8, 0.1 + R() * 0.2, i % 2 === 0); }, () => (x, z) => pick(x, z, R() * 3)],
+  meowltdown: [() => (x, z) => rod(x, z, 2 + R()), () => (x, z) => lay(slab(catFace('#8fe05a'), '#111'), x, z, R() * 3, 0.01), () => (x, z) => { const t = add(new T.TorusGeometry(0.8, 0.13, 20, 60), M('#5d6668', 0.35, 1), x, 0.13, z); t.rotation.x = PI / 2; }],
+  'mean-meme-card-club': [() => (x, z) => lay(slab(textCard('#0d0d0f', '#f7f3ea', ['Never', 'again', 'with ____'])), x, z, R() - 0.5, 0.01), () => (x, z) => glass(x, z), () => (x, z) => lay(slab(textCard('#f7f3ea', '#101010', ['Your ex.'])), x, z, R() - 0.5, 0.02), () => (x, z) => mic(x, z, R() * 3)],
+  'hi-fan-tian': [() => (x, z) => candle(x, z, 0.9 + R()), () => (x, z) => bomb(x, z, 0.9), () => (x, z) => put(die(), x, 0.4, z, R() * 2), () => (x, z) => lay(slab(back('#1a0b0b'), '#eee'), x, z, R() * 3, 0.01), () => (x, z) => put(die(RED, IV), x, 0.4, z, R() * 2)],
 };
-const FLOOR = { 'one-left': '#7a5cf0', 'deal-rush': '#2f7bf0', landlords: '#38b6f2', 'tunnel-traitors': '#5b3f9e', meowltdown: '#12b7a6', 'mean-meme-card-club': '#9a4df0', 'hi-fan-tian': '#ff5f8f', mahjong: '#12996b', hub: '#7a5cf0' };
-
-const W = innerWidth, H = innerHeight;
-const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-r.setPixelRatio(1); r.setSize(W, H); r.shadowMap.enabled = true; r.shadowMap.type = T.PCFSoftShadowMap;
-r.toneMapping = T.NeutralToneMapping; r.toneMappingExposure = 1.02;
-document.body.append(r.domElement);
-const s = new T.Scene();
-s.environment = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
-s.environmentIntensity = 0.55;
-const key = new T.DirectionalLight('#fff3e0', 2.3);
-key.castShadow = true; key.shadow.mapSize.set(4096, 4096); key.shadow.radius = 7; key.shadow.blurSamples = 20; key.shadow.bias = -0.0004; key.shadow.normalBias = 0.03;
-s.add(key, key.target);
+const fl = add(new T.PlaneGeometry(84, 84), P.floor()); fl.rotation.x = -PI / 2;
+const dim = P.dim || 1;
 let cam;
-const icon = kind === 'icon' || kind === 'mask';
-if (icon) { const f = new T.Color(FLOOR[game]); document.body.style.background = `radial-gradient(circle at 35% 25%, #${f.clone().lerp(new T.Color('#fff'), 0.35).getHexString()}, #${f.getHexString()} 70%)`; }
-if (kind === 'hero' || icon || kind.startsWith('prop')) {
-  const o = kind === 'hero' || icon ? HERO[game]() : PROPS[game][Number(kind.slice(4))]();
-  if (kind.startsWith('prop')) o.rotation.set(0.3, -0.42, 0.14);
-  s.add(o);
-  cam = new T.PerspectiveCamera(26, W / H, 0.1, 100);
-  const b = new T.Box3().setFromObject(o); const c = b.getCenter(new T.Vector3()); const z = b.getSize(new T.Vector3());
-  const d = Math.max(z.x, z.y) / 2 / Math.tan(13 * PI / 180) * (kind === 'mask' ? 1.5 : 1.09) + z.z / 2;
-  cam.position.set(c.x, c.y + d * 0.13, c.z + d); cam.lookAt(c);
-  key.position.set(c.x - 4, c.y + 7, c.z + 7); key.target.position.copy(c);
-  Object.assign(key.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 30 });
-  const rim = new T.DirectionalLight('#cfe0ff', 1.1); rim.position.set(5, 3, -4); s.add(rim);
+const look = (f, p, l) => { cam = new T.PerspectiveCamera(f, W / H, 0.1, 200); cam.position.set(...p); cam.lookAt(...l); cam.updateMatrixWorld(); cam.updateProjectionMatrix(); };
+if (kind === 'hero' || kind === 'icon' || kind === 'mask') {
+  area(-5, 8, 4, 4, 4, 13 * dim, P.key, 0, 0.6, 0); area(3, 15, -4.5, 6, 3, 27 * (dim < 1 ? 0.8 : 1), P.rim, 0, 1, 0); area(5, 4, 7, 4, 4, 1.6 * dim, P.key, 0, 0.6, 0);
+  HERO[game]();
+  const tall = { landlords: 1.6, 'tunnel-traitors': 1, meowltdown: 1.35, 'hi-fan-tian': 0.9 }[game] ?? (game === 'mahjong' || game === 'hub' ? 0.85 : 0.3);
+  const k = (kind === 'mask' ? 1.3 : kind === 'icon' ? 0.95 : 1.06) * ({ landlords: 1.06, meowltdown: 1.02, 'one-left': 0.98 }[game] ?? 0.95);
+  look(28, [0.2 * k, (tall < 0.5 ? 8 : 5) * k + tall * 0.5, (tall < 0.5 ? 6.4 : 8.8) * k], [0, tall, 0.1]);
 } else {
   const port = H > W;
-  const floor = mesh(new T.PlaneGeometry(90, 90), new T.MeshPhysicalMaterial({ color: FLOOR[game], roughness: 0.55, clearcoat: 0.35, clearcoatRoughness: 0.4 }));
-  floor.rotation.x = -PI / 2; floor.castShadow = false; s.add(floor);
-  cam = new T.PerspectiveCamera(port ? 46 : 34, W / H, 0.1, 100);
-  cam.position.set(0, port ? 17 : 15, port ? 7.5 : 8.5); cam.lookAt(0, 0, 0);
-  key.position.set(-8, 15, 6);
-  Object.assign(key.shadow.camera, { left: -16, right: 16, top: 16, bottom: -16, near: 0.1, far: 50 });
-  cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-  const placed = []; const ray = new T.Raycaster(); const plane = new T.Plane(new T.Vector3(0, 1, 0), 0);
+  area(-24, 13, -5, 9, 8, 46 * dim, P.key, 0, 0, 0); area(12, 9, -28, 16, 6, 30 * (dim < 1 ? 0.8 : 1), P.rim, 2, 1, -3); area(26, 12, 8, 7, 7, 9 * dim, P.key, 0, 0, 0);
+  look(port ? 46 : 32, [0, port ? 17 : 14, port ? 8.5 : 11.5], [0, 0, port ? -0.2 : 0]);
+  const placed = [], ray = new T.Raycaster(), plane = new T.Plane(new T.Vector3(0, 1, 0), 0), list = RIMS[game];
   let n = 0;
-  for (let tries = 0; tries < 900 && n < (port ? 17 : 22); tries++) {
-    const x = R() * 2.1 - 1.05, y = R() * 2.1 - 1.05;
-    if (Math.abs(x) < (port ? 0.7 : 0.72) && Math.abs(y) < (port ? 0.8 : 0.66)) continue;
+  for (let i = 0; i < 900 && n < (port ? 13 : 16); i++) {
+    const x = R() * 2.16 - 1.08, y = R() * 2.2 - 1.12;
+    if (Math.abs(x) < 0.8 && Math.abs(y) < (port ? 0.8 : 0.74)) continue;
     ray.setFromCamera(new T.Vector2(x, y), cam);
     const p = ray.ray.intersectPlane(plane, new T.Vector3());
-    if (!p || placed.some((k) => k.distanceTo(p) < 2)) continue;
-    placed.push(p);
-    const list = PROPS[game]; const o = list[n % list.length]();
-    const g = G(o); o.rotation.set(-0.95 + (R() - 0.5) * 0.4, (R() - 0.5) * 0.9, (R() - 0.5) * 1.1);
-    const b = new T.Box3().setFromObject(g);
-    g.position.set(p.x, -b.min.y + 0.02, p.z);
-    s.add(g); n++;
+    if (!p || placed.some((k) => k.distanceTo(p) < 2.9)) continue;
+    placed.push(p); list[n % list.length]()(p.x, p.z); n++;
   }
 }
-r.render(s, cam);
-document.title = 'ok';
+const r = new T.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+r.setPixelRatio(1); r.setSize(W, H); r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.4;
+document.body.append(r.domElement);
+const pt = new WebGLPathTracer(r);
+pt.bounces = 5; pt.transmissiveBounces = 6; pt.filterGlossyFactor = 0.6; pt.tiles.set(2, 2); pt.renderDelay = 0; pt.minSamples = 1; pt.fadeDuration = 0; pt.rasterizeScene = false;
+pt.setScene(s, cam);
+const go = () => { pt.renderSample(); if (pt.samples < N) requestAnimationFrame(go); else document.title = 'ok'; };
+go();
 </script>

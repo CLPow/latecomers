@@ -1,10 +1,12 @@
 import { t, addStrings } from './i18n.js';
 import { esc, patch, slots, seat, onAct, onPick, votesHtml, revealVotes, pop, avatar, ring, setNight } from './ui.js';
-import { ic, GART } from './art.js';
+import { ic, GART, roleArt, roleGlyph, roleFig, claws } from './art.js';
+import { avSvg } from '../../shared/avatars.js';
 import { lineup as wolfLineup, sideAllowed } from './g-wolf.js';
 
 export const icon = GART.wolf;
-export const color = '#5a45d6';
+export const color = '#6e1a16';
+export const glow = '#c3b8a6';
 export const name = () => t('ww_name');
 export const blurb = () => t('ww_blurb');
 
@@ -16,8 +18,8 @@ export const presets = () => [
 ];
 export const extras = (s) => [{ k: 'judge', label: `${ic('eye')}${t('ww_judgeMode')}`, val: s.judge }];
 
-const RI = { wolf: '🐺', vill: '👨‍🌾', seer: '🔮', witch: '🧪', hunter: '🏹', guard: '🛡️', idiot: '🤪' };
-const RC = { wolf: ['#7a1430', '#2a0610'], vill: ['#3a5a2a', '#141f0e'], seer: ['#4b2a8a', '#170c33'], witch: ['#1f6b5c', '#082520'], hunter: ['#8a5a1a', '#2a1a06'], guard: ['#2a4f8a', '#0b1a33'], idiot: ['#8a7a1a', '#2a2406'] };
+const RI = Object.fromEntries(['wolf', 'vill', 'seer', 'witch', 'hunter', 'guard', 'idiot'].map((r) => [r, roleGlyph(r)]));
+const tagOf = (r, bad) => `<b class="tg ${bad ? 'bad' : ''}">${RI[r]}</b>`;
 export const roleName = (r) => t('ww_r_' + r);
 
 let showRole = false;
@@ -30,10 +32,10 @@ let cur = null;
 export function settingsUI(s) {
   return [
     { k: 'wolves', type: 'step', label: t('ww_wolves'), sub: t('ww_wolvesSub'), min: 0, max: 14, val: s.wolves, fmt: (v) => (v ? v : t('uc_auto')) },
-    { k: 'witch', type: 'tog', label: `🧪 ${roleName('witch')}`, sub: t('ww_from', { n: 7 }), val: s.witch },
-    { k: 'hunter', type: 'tog', label: `🏹 ${roleName('hunter')}`, sub: t('ww_from', { n: 8 }), val: s.hunter },
-    { k: 'guard', type: 'tog', label: `🛡️ ${roleName('guard')}`, sub: t('ww_from', { n: 14 }), val: s.guard },
-    { k: 'idiot', type: 'tog', label: `🤪 ${roleName('idiot')}`, sub: t('ww_from', { n: 12 }), val: s.idiot },
+    { k: 'witch', type: 'tog', icon: RI.witch, label: roleName('witch'), sub: t('ww_from', { n: 7 }), val: s.witch },
+    { k: 'hunter', type: 'tog', icon: RI.hunter, label: roleName('hunter'), sub: t('ww_from', { n: 8 }), val: s.hunter },
+    { k: 'guard', type: 'tog', icon: RI.guard, label: roleName('guard'), sub: t('ww_from', { n: 14 }), val: s.guard },
+    { k: 'idiot', type: 'tog', icon: RI.idiot, label: roleName('idiot'), sub: t('ww_from', { n: 12 }), val: s.idiot },
     { k: 'sheriff', type: 'tog', label: t('ww_sheriff'), sub: t('ww_sheriffSub'), val: s.sheriff },
     { k: 'win', type: 'seg', label: t('ww_win'), opts: [['side', t('ww_side')], ['all', t('ww_all')]], val: s.win },
     { k: 'speakSecs', type: 'step', label: t('uc_speak'), min: 15, max: 180, step: 15, val: s.speakSecs, fmt: (v) => t('secs', { n: v }) },
@@ -46,7 +48,7 @@ export function settingsUI(s) {
 export function lineup(s, n) {
   if (n < 6) return `<div class="hint">${t('need', { n: 6 })}</div>`;
   const counts = wolfLineup(n, s).reduce((a, r) => { a[r] = (a[r] || 0) + 1; return a; }, {});
-  return `<div class="lineup">${Object.entries(counts).map(([r, k]) => `<span>${RI[r]} ${roleName(r)} × ${k}</span>`).join('')}</div>${s.win === 'side' && !sideAllowed(n) ? `<div class="hint" style="text-align:left;margin-top:6px">${t('ww_forceAll')}</div>` : ''}`;
+  return `<div class="lineup">${Object.entries(counts).map(([r, k]) => `<span>${RI[r]}${roleName(r)} × ${k}</span>`).join('')}</div>${s.win === 'side' && !sideAllowed(n) ? `<div class="hint" style="text-align:left;margin-top:6px">${t('ww_forceAll')}</div>` : ''}`;
 }
 
 export function rules() { return t('ww_rules'); }
@@ -68,8 +70,8 @@ export function title(c) {
   if (ph === 'point') return { title: g.point?.pk ? t('ww_tPkVote') : t('ww_tPoint'), sub };
   if (ph === 's-point') return { title: t('ww_tSPoint'), sub };
   if (ph === 'verdict') return { title: t('ww_tVerdict'), sub };
-  if (ph === 'shoot') return { title: t('ww_tShoot', { name: c.name(g.shooter) }), sub };
-  if (ph === 'badge') return { title: t('ww_tBadge', { name: c.name(g.badgeFrom) }), sub };
+  if (ph === 'shoot') return { title: g.shooter === c.me ? t('ww_tShootMe') : t('ww_tShoot', { name: c.name(g.shooter) }), sub };
+  if (ph === 'badge') return { title: g.badgeFrom === c.me ? t('ww_tBadgeMe') : t('ww_tBadge', { name: c.name(g.badgeFrom) }), sub };
   if (ph === 'boom') return { title: t('ww_tBoom'), sub };
   return { title: name(), sub };
 }
@@ -105,7 +107,7 @@ export function narration(c) {
   }
   if (ph === 'dawn') {
     const dead = g.lastDeaths;
-    return dead.length ? { seq: ['dawn', 'lastnight', ...dead.map((x) => no(g, x)), 'died'], sub: t('ww_nDawn') + t('ww_nDead', { names: dead.map((x) => `${t('seatN', { n: g.seats.indexOf(x) + 1 })}`).join('、') }) } : { seq: ['dawn', 'peace'], sub: t('ww_nDawn') + t('ww_nPeace') };
+    return dead.length ? { seq: ['dawn', 'lastnight', ...dead.map((x) => no(g, x)), 'died'], sub: t('ww_nDawn') + t('ww_nDead', { names: dead.map((x) => `${t('seatN', { n: g.seats.indexOf(x) + 1 })}`).join(t('sep')) }) } : { seq: ['dawn', 'peace'], sub: t('ww_nDawn') + t('ww_nPeace') };
   }
   if (ph === 'enlist') return { seq: ['enlist'], sub: t('ww_nEnlist') };
   if (['speak', 'pk', 's-speak', 's-pk'].includes(ph)) return { seq: [no(g, spk(g)), 'speak'], sub: t('ww_nSpeak', { name: `${t('seatN', { n: g.seats.indexOf(spk(g)) + 1 })}` }) };
@@ -126,12 +128,12 @@ export function narration(c) {
 export function card(c) {
   const g = c.g;
   const ph = g.phase;
-  if (ph === 'deal') return { icon: GART.wolf, title: t('ww_name'), sub: t('ww_nDeal') };
+  if (ph === 'deal') return { icon: GART.wolf, title: t('ww_name'), sub: t('ww_nDeal'), tone: 'night' };
   const first = STEPS.find((x) => g.present.includes(x));
   if (ph === 'n-' + first || ph === 'n-all') return { icon: ic('moon', 'fill'), title: t('ww_tNight', { d: g.day }), sub: t('ww_closeEyes'), tone: 'night' };
-  if (ph === 'dawn') return { icon: ic('sun', 'fill'), title: t('ww_tDawn', { d: g.day }), sub: g.lastDeaths.length ? t('ww_deadMsg', { names: g.lastDeaths.map((x) => `${t('seatN', { n: g.seats.indexOf(x) + 1 })}`).join('、') }) : t('ww_peace') };
+  if (ph === 'dawn') return { tone: 'dawn', icon: g.lastDeaths.length ? `<span class="slam-row">${g.lastDeaths.slice(0, 3).map((x) => `<span class="slam-av slain" style="--c:${esc(c.P(x)?.color || '#555555')}">${avSvg(c.P(x)?.emoji)}${claws()}</span>`).join('')}</span>` : ic('sun'), title: t('ww_tDawn', { d: g.day }), sub: g.lastDeaths.length ? t('ww_deadMsg', { names: g.lastDeaths.map((x) => `${t('seatN', { n: g.seats.indexOf(x) + 1 })}`).join(t('sep')) }) : t('ww_peace') };
   if (ph === 'vote') return { icon: ic('target'), title: g.pk ? t('ww_tPkVote') : t('ww_tVote'), sub: t('ww_voteQ') };
-  if (ph === 'boom') return { icon: ic('bomb'), title: t('ww_tBoom'), sub: t('ww_nExplode', { n: g.seats.indexOf(g.exploded) + 1 }), tone: 'danger' };
+  if (ph === 'boom') return { icon: roleFig('wolf').replace('"rf"', '"g-img"'), title: t('ww_tBoom'), sub: t('ww_nExplode', { n: g.seats.indexOf(g.exploded) + 1 }), tone: 'danger' };
   return null;
 }
 
@@ -155,13 +157,11 @@ function roleCard(c, mini) {
   const r = pv.role;
   if (c.g.phys) {
     const on = showRole;
-    if (mini) return `<div class="center"><span class="rolemini ${on ? '' : 'hid'}" data-hold role="button">${on ? `${RI[r]} ${roleName(r)}` : t('ww_holdRole')}</span>${on && pv.pack ? ` <span class="hint">🐺 ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join('、'))}</span>` : ''}</div>`;
-    const [c1, c2] = RC[r];
-    return `<div class="rolecard ${on ? '' : 'hide'}" data-hold ${on ? `style="--rc1:${c1};--rc2:${c2}"` : ''}><div class="ri">${on ? RI[r] : ic('hand')}</div><div class="rn">${on ? roleName(r) : t('ww_holdRole')}</div><div class="rd">${on ? t('ww_d_' + r) : t('ww_secret')}</div>${on && pv.pack ? `<div class="rd">🐺 ${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join('、') || '—')}</div>` : ''}</div>`;
+    if (mini) return `<div class="center"><span class="rolemini ${on ? '' : 'hid'}" data-hold role="button">${on ? `${RI[r]} ${roleName(r)}` : t('ww_holdRole')}</span>${on && pv.pack ? ` <span class="hint">${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join(t('sep')))}</span>` : ''}</div>`;
+    return `<div class="rolecard ${on ? '' : 'back hide'}" data-hold>${on ? `<div class="ri">${roleArt(r)}</div>` : ''}<div class="rn">${on ? roleName(r) : t('ww_holdRole')}</div><div class="rd">${on ? t('ww_d_' + r) : t('ww_secret')}</div>${on && pv.pack ? `<div class="rd">${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join(t('sep')) || '—')}</div>` : ''}</div>`;
   }
-  if (mini) return `<div class="center"><span class="rolemini ${showRole ? '' : 'hid'}" data-a="role" role="button">${showRole ? `${RI[r]} ${roleName(r)}` : t('ww_tapRole')}</span>${showRole && pv.pack ? ` <span class="hint">🐺 ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join('、'))}</span>` : ''}</div>`;
-  const [c1, c2] = RC[r];
-  return `<div class="rolecard ${showRole ? '' : 'hide'}" data-a="role" ${showRole ? `style="--rc1:${c1};--rc2:${c2}"` : ''}><div class="ri">${showRole ? RI[r] : ic('question')}</div><div class="rn">${showRole ? roleName(r) : t('ww_tapRole')}</div><div class="rd">${showRole ? t('ww_d_' + r) : t('ww_secret')}</div>${showRole && pv.pack ? `<div class="rd">🐺 ${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join('、') || '—')}</div>` : ''}</div>`;
+  if (mini) return `<div class="center"><span class="rolemini ${showRole ? '' : 'hid'}" data-a="role" role="button">${showRole ? `${RI[r]} ${roleName(r)}` : t('ww_tapRole')}</span>${showRole && pv.pack ? ` <span class="hint">${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join(t('sep')))}</span>` : ''}</div>`;
+  return `<div class="rolecard ${showRole ? `flip ${r === 'wolf' ? 'wolf' : ''}` : 'back hide'}" data-a="role">${showRole ? `<div class="ri">${roleArt(r)}</div>` : ''}<div class="rn">${showRole ? roleName(r) : t('ww_tapRole')}</div><div class="rd">${showRole ? t('ww_d_' + r) : t('ww_secret')}</div>${showRole && pv.pack ? `<div class="rd">${t('ww_pack')}: ${esc(pv.pack.filter((x) => x !== c.me).map(c.name).join(t('sep')) || '—')}</div>` : ''}</div>`;
 }
 
 function deathTag(c, id) {
@@ -182,11 +182,11 @@ function seatsHtml(c, opts = {}) {
       const alive = g.alive.includes(id);
       let tagr = '';
       if (g.sheriff === id) tagr += `<b class="tg star">${ic('star', 'fill')}</b>`;
-      if (g.idiot === id) tagr += '🤪';
-      if (pv.pack && pv.pack.includes(id) && id !== c.me) tagr += '🐺';
+      if (g.idiot === id) tagr += tagOf('idiot');
+      if (pv.pack && pv.pack.includes(id) && id !== c.me) tagr += tagOf('wolf', true);
       if (pv.checks && pv.checks[id]) tagr += pv.checks[id] === 'wolf' ? `<b class="tg bad">${ic('x')}</b>` : `<b class="tg ok">${ic('check')}</b>`;
       const roles = g.roles || (pv.judge ? pv.roles : null);
-      if (roles) tagr = RI[roles[id]] + tagr;
+      if (roles) tagr = tagOf(roles[id], roles[id] === 'wolf') + tagr;
       const cls = [
         alive ? '' : 'dead',
         spk(g) === id && g.turn ? 'spot' : '',
@@ -205,6 +205,10 @@ function nightUi(c) {
   const r = g.phase.slice(2);
   const me = c.me;
   const acting = pv.role === r && pv.alive;
+  const far = c.mode === 'online' || c.where(me) === 'away';
+  const mood = (k) => (far ? `nb-${k}` : '');
+  const fig = (k, st = '') => (far ? `<div class="nfig" ${st}>${roleFig(k)}</div>` : `<div class="moon">${ic('moon', 'fill')}</div>`);
+  c.stage.classList.toggle('night-wolf', far && acting && r === 'wolf');
   if (!acting) {
     const dec = c.mode !== 'online' && pv.playing;
     return {
@@ -218,7 +222,7 @@ function nightUi(c) {
   }
   if (r === 'guard') {
     return {
-      top: `<div class="nightbox"><div class="moon">🛡️</div><div class="nt">${t('ww_guardQ')}</div><div class="ns">${pv.guardLast ? t('ww_guardLast', { name: esc(c.name(pv.guardLast)) }) : ''}</div></div>`,
+      top: `<div class="nightbox ${mood('guard')}">${fig('guard')}<div class="nt">${t('ww_guardQ')}</div><div class="ns">${pv.guardLast ? t('ww_guardLast', { name: esc(c.name(pv.guardLast)) }) : ''}</div></div>`,
       mid: `<div class="actions ctl"><button class="btn ghost" data-a="noguard">${t('ww_noGuard')}</button></div>`,
       seats: seatsHtml(c, { pick: (id) => g.alive.includes(id) && id !== pv.guardLast }),
     };
@@ -227,7 +231,7 @@ function nightUi(c) {
     const picks = pv.picks || {};
     const rows = Object.entries(picks).map(([w, tg]) => `<span>${esc(c.name(w))} → ${tg ? esc(c.name(tg)) : t('ww_noKill')}</span>`).join('');
     return {
-      top: `<div class="nightbox"><div class="moon">🐺</div><div class="nt">${t('ww_wolfQ', { n: g.kills })}</div><div class="ns">${t('ww_wolfHint')}</div></div><div class="wolfpicks">${rows}</div>`,
+      top: `<div class="nightbox ${mood('wolf')}">${far ? claws() : ''}${fig('wolf')}<div class="nt">${t('ww_wolfQ', { n: g.kills })}</div><div class="ns">${t('ww_wolfHint')}</div></div><div class="wolfpicks">${rows}</div>`,
       mid: `<div class="actions ctl">${picks[me] ? `<button class="btn hot" data-a="lock">${t('ww_lock')}</button>` : ''}<button class="btn ghost" data-a="nokill">${t('ww_noKill')}</button></div>`,
       seats: seatsHtml(c, { pick: (id) => g.alive.includes(id), chosen: picks[me] }),
     };
@@ -235,9 +239,9 @@ function nightUi(c) {
   if (r === 'witch') {
     const v = pv.victims || [];
     const pot = pv.potions || {};
-    const vt = v.length ? t('ww_victim', { names: esc(v.map(c.name).join('、')) }) : pot.save ? t('ww_noVictim') : t('ww_usedSave');
+    const vt = v.length ? t('ww_victim', { names: esc(v.map(c.name).join(t('sep'))) }) : pot.save ? t('ww_noVictim') : t('ww_usedSave');
     return {
-      top: `<div class="nightbox"><div class="moon">🧪</div><div class="nt">${vt}</div><div class="ns">${t('ww_potions', { s: ic(pot.save ? 'check' : 'x'), p: ic(pot.poison ? 'check' : 'x') })}</div></div>`,
+      top: `<div class="nightbox ${mood('witch')}">${fig('witch', `style="--e1:${pot.save ? '#6f9a3a' : 'transparent'};--e2:${pot.poison ? '#a8202c' : 'transparent'}"`)}<div class="nt">${vt}</div><div class="ns">${t('ww_potions', { s: ic(pot.save ? 'check' : 'x'), p: ic(pot.poison ? 'check' : 'x') })}</div></div>`,
       mid: `<div class="actions ctl">${pot.save ? v.filter((x) => x !== me).map((x) => `<button class="btn good" data-a="save:${esc(x)}">${t('ww_save', { name: esc(c.name(x)) })}</button>`).join('') : ''}${pot.poison ? `<button class="btn ${witchMode === 'poison' ? 'bad' : 'ghost'}" data-a="poisonmode">${ic('skull')}${witchMode === 'poison' ? t('ww_poisonPick') : t('ww_poison')}</button>` : ''}<button class="btn ghost" data-a="pass">${t('ww_pass')}</button></div>`,
       seats: seatsHtml(c, { pick: witchMode === 'poison' ? (id) => g.alive.includes(id) && id !== me : null }),
     };
@@ -245,7 +249,7 @@ function nightUi(c) {
   if (r === 'seer') {
     const lc = pv.lastCheck;
     return {
-      top: `<div class="nightbox"><div class="moon">🔮</div><div class="nt">${lc ? t('ww_checkRes', { name: esc(c.name(lc.id)), res: lc.res === 'wolf' ? t('ww_bad') : t('ww_good') }) : t('ww_seerQ')}</div></div>`,
+      top: `<div class="nightbox ${mood('seer')}">${fig('seer')}<div class="nt">${lc ? t('ww_checkRes', { name: esc(c.name(lc.id)), res: lc.res === 'wolf' ? t('ww_bad') : t('ww_good') }) : t('ww_seerQ')}</div></div>`,
       mid: '',
       seats: seatsHtml(c, { pick: lc ? null : (id) => g.alive.includes(id) && id !== me }),
     };
@@ -269,10 +273,10 @@ function judgeRender(c) {
   const name = (id) => (id ? `${t('seatN', { n: g.seats.indexOf(id) + 1 })} ${c.rawName(id)}` : '—');
   const rows = [];
   if (ph.startsWith('n-')) {
-    if (g.present.includes('guard')) rows.push(`🛡️ ${t('ww_r_guard')}: ${esc(name(n.guard))}`);
-    rows.push(`🐺 ${t('ww_r_wolf')}: ${esc(Object.entries(n.picks || {}).map(([w, tg]) => `${g.seats.indexOf(w) + 1}→${tg ? g.seats.indexOf(tg) + 1 : '∅'}`).join('  ') || '—')} ⇒ ${esc((n.victims || []).map(name).join('、') || '—')}`);
-    if (g.present.includes('witch')) rows.push(`🧪 ${t('ww_r_witch')}: ${n.save ? ic('heart', 'fill') + esc(name(n.save)) : ''} ${n.poison ? ic('skull') + esc(name(n.poison)) : ''} (${pv.potions?.save ? ic('heart', 'fill') : '—'} ${pv.potions?.poison ? ic('skull') : '—'})`);
-    if (g.present.includes('seer')) rows.push(`🔮 ${t('ww_r_seer')}: ${esc(name(n.seer))}${n.seer ? (pv.checks[n.seer] === 'wolf' ? ` ${ic('x')}` : ` ${ic('check')}`) : ''}`);
+    if (g.present.includes('guard')) rows.push(`${RI.guard} ${t('ww_r_guard')}: ${esc(name(n.guard))}`);
+    rows.push(`${RI.wolf} ${t('ww_r_wolf')}: ${esc(Object.entries(n.picks || {}).map(([w, tg]) => `${g.seats.indexOf(w) + 1}→${tg ? g.seats.indexOf(tg) + 1 : '∅'}`).join('  ') || '—')} ⇒ ${esc((n.victims || []).map(name).join(t('sep')) || '—')}`);
+    if (g.present.includes('witch')) rows.push(`${RI.witch} ${t('ww_r_witch')}: ${n.save ? ic('heart', 'fill') + esc(name(n.save)) : ''} ${n.poison ? ic('skull') + esc(name(n.poison)) : ''} (${pv.potions?.save ? ic('heart', 'fill') : '—'} ${pv.potions?.poison ? ic('skull') : '—'})`);
+    if (g.present.includes('seer')) rows.push(`${RI.seer} ${t('ww_r_seer')}: ${esc(name(n.seer))}${n.seer ? (pv.checks[n.seer] === 'wolf' ? ` ${ic('x')}` : ` ${ic('check')}`) : ''}`);
   }
   let mid = '';
   let pickFn = null;
@@ -281,7 +285,7 @@ function judgeRender(c) {
     const r = ph.slice(2);
     const actors = g.seats.filter((x) => pv.roles[x] === r);
     const live = actors.filter((x) => g.alive.includes(x));
-    rows.unshift(`<b>${RI[r]} ${roleName(r)}: ${esc(actors.map(name).join('、') || '—')}</b> ${live.length ? `· ${t('ww_jTap')}` : `· ${t('ww_jDead')}`}`);
+    rows.unshift(`<b>${RI[r]} ${roleName(r)}: ${esc(actors.map(name).join(t('sep')) || '—')}</b> ${live.length ? `· ${t('ww_jTap')}` : `· ${t('ww_jDead')}`}`);
     if (live.length) {
       if (r === 'wolf') { pickFn = (id) => g.alive.includes(id); chosen = n.victims?.[0]; }
       if (r === 'seer' && !n.seer) pickFn = (id) => g.alive.includes(id) && !live.includes(id);
@@ -358,7 +362,7 @@ function waveUi(c) {
   if (real === 'witch') {
     const v = pv.victims || [];
     const pot = pv.potions || {};
-    const vt = v.length ? t('ww_victim', { names: esc(v.map(c.name).join('、')) }) : pot.save ? t('ww_noVictim') : t('ww_usedSave');
+    const vt = v.length ? t('ww_victim', { names: esc(v.map(c.name).join(t('sep'))) }) : pot.save ? t('ww_noVictim') : t('ww_usedSave');
     return {
       top: box(vt, t('ww_potions', { s: ic(pot.save ? 'check' : 'x'), p: ic(pot.poison ? 'check' : 'x') })),
       mid: `<div class="actions ctl">${pot.save ? v.filter((x) => x !== me).map((x) => `<button class="btn good" data-a="save:${esc(x)}">${t('ww_save', { name: esc(c.name(x)) })}</button>`).join('') : ''}${pot.poison ? `<button class="btn ${witchMode === 'poison' ? 'bad' : 'ghost'}" data-a="poisonmode">${ic('skull')}${witchMode === 'poison' ? t('ww_poisonPick') : t('ww_poison')}</button>` : ''}<button class="btn ghost" data-a="pass">${t('ww_pass')}</button></div>`,
@@ -389,7 +393,7 @@ function phoneDown(c) {
   if (ph === 'vote' || ph === 's-vote') return null;
   let sub = '';
   if (g.turn) sub = t('ww_speaking', { name: esc(c.name(spk(g))), i: g.turn.i + 1, n: g.turn.order.length });
-  else if (ph === 'dawn') sub = g.lastDeaths.length ? t('ww_deadMsg', { names: esc(g.lastDeaths.map(c.name).join('、')) }) : t('ww_peace');
+  else if (ph === 'dawn') sub = g.lastDeaths.length ? t('ww_deadMsg', { names: esc(g.lastDeaths.map(c.name).join(t('sep'))) }) : t('ww_peace');
   else if (ph === 'point' || ph === 's-point') return { top: card(ic('hand'), ph === 'point' ? t('ww_pointQ') : t('ww_sPointQ'), '') + myRole, mid: boom ? `<div class="actions ctl">${boom}</div>` : '' };
   else if (ph === 'verdict' && g.lastVote) { const L = g.lastVote; sub = L.idiot ? t('ww_idiotMsg', { name: esc(c.name(L.idiot)) }) : L.out[0] ? t('ww_outMsg', { name: esc(c.name(L.out[0])) }) : t('ww_noOut'); }
   else if (ph === 'shoot') sub = t('ww_shooting', { name: esc(c.name(g.shooter)) });
@@ -420,6 +424,7 @@ export function render(c) {
   cur = c;
   holdSetup(c);
   const night = g.phase.startsWith('n-') || g.phase === 'deal';
+  c.stage.classList.remove('night-wolf');
   setNight(night);
   const s = slots(c.stage, 'ww:' + g.phase, ['top', 'mid', 'seats', 'log']);
   onAct(c.stage, (a) => act(c, a));
@@ -452,11 +457,11 @@ export function render(c) {
   } else {
     const myRole = roleCard(c, true);
     if (ph === 'dawn') {
-      top = `<div class="nightbox"><div class="moon sun">${ic('sun', 'fill')}</div><div class="nt">${g.lastDeaths.length ? t('ww_deadMsg', { names: esc(g.lastDeaths.map(c.name).join('、')) }) : t('ww_peace')}</div></div>${myRole}`;
+      top = `<div class="nightbox"><div class="moon sun">${ic('sun', 'fill')}</div><div class="nt">${g.lastDeaths.length ? t('ww_deadMsg', { names: esc(g.lastDeaths.map(c.name).join(t('sep'))) }) : t('ww_peace')}</div></div>${myRole}`;
       seats = seatsHtml(c);
     } else if (ph === 'enlist') {
       const on = g.enlist.cands.includes(me);
-      top = `<div class="big-msg">${t('ww_enlistQ')}</div><div class="hint">${t('ww_cands')}: ${esc(g.enlist.cands.map(c.name).join('、') || '—')}</div>${myRole}`;
+      top = `<div class="big-msg">${t('ww_enlistQ')}</div><div class="hint">${t('ww_cands')}: ${esc(g.enlist.cands.map(c.name).join(t('sep')) || '—')}</div>${myRole}`;
       mid = pv.playing ? `<div class="actions ctl"><button class="btn ${on ? 'ghost' : 'gold'}" data-a="enlist">${on ? t('ww_unenlist') : t('ww_enlist')}</button></div>` : '';
       seats = seatsHtml(c, { voted: g.enlist.cands });
     } else if (g.turn) {
@@ -499,7 +504,7 @@ export function render(c) {
 function logHtml(c) {
   const g = c.g;
   const rows = g.log.slice(-10).reverse().map((e) => {
-    if (e.k === 'dawn') return t('ww_lDawn', { d: e.day, names: e.dead.length ? e.dead.map(c.name).join('、') : t('ww_peaceShort') });
+    if (e.k === 'dawn') return t('ww_lDawn', { d: e.day, names: e.dead.length ? e.dead.map(c.name).join(t('sep')) : t('ww_peaceShort') });
     if (e.k === 'voted') return t('ww_lVoted', { d: e.day, name: c.name(e.id) });
     if (e.k === 'novote') return t('ww_lNoVote', { d: e.day });
     if (e.k === 'idiot') return t('ww_lIdiot', { name: c.name(e.id) });
@@ -592,6 +597,8 @@ export function resultDetail(c, r) {
 
 addStrings({
   zh: {
+    ww_sentenceSub: '{name}，这是大家的决定。',
+    ww_sentence: '处决', ww_tBadgeMe: '你的警徽', ww_tShootMe: '你的最后一枪',
     ww_nStep_all: '所有人行动中',
     ww_nAllOpen: '所有人请拿起手机，按提示操作。完成后放下手机，闭上眼睛。',
     ww_nWitchWave: '请所有人再拿起一次手机，按提示操作，完成后放下手机。',
@@ -600,11 +607,11 @@ addStrings({
     ww_confirm: '确认',
     ww_wolfConfirm: '确认袭击',
     ww_nightDone: '完成！放下手机，闭上眼睛',
-    ww_outQuiet: '你已出局，请保持安静',
+    ww_outQuiet: '你已经死了。死人不说话',
     ww_phoneDown: '放下手机，抬头聊天',
     ww_eyesClosed: '天黑请闭眼，手机放下',
     ww_holdRole: '按住查看身份',
-    ww_yourSpeak: '轮到你发言！',
+    ww_yourSpeak: '该你说话了',
     ww_speaking: '{name} 发言中 · {i}/{n}',
     ww_nextSpk: '下一位',
     ww_tPoint: '现场指认',
@@ -632,7 +639,7 @@ addStrings({
     ww_explode: '自爆',
     ww_explodeConfirm: '再按一次确认自爆（你会出局，直接进入黑夜）',
     ww_nExplode: '{n}号狼人自爆！直接进入黑夜。',
-    ww_tBoom: '狼人自爆！',
+    ww_tBoom: '狼人自爆',
     wwp_six: '新手 6 人局',
     wwpd_six: '2 狼 + 预言家女巫猎人，规则最简单',
     wwp_nine: '预女猎 9 人局',
@@ -642,7 +649,7 @@ addStrings({
     wwp_big: '按人数自动',
     wwpd_big: '任何人数都能开，自动配狼和神（大局推荐）',
     ww_judgeMode: '真人法官（房主当法官不参加）',
-    ww_blurb: 'App 当法官：天黑请闭眼，狼人请睁眼',
+    ww_blurb: '天黑以后，桌边有人不是人。',
     ww_wolves: '狼人数量',
     ww_wolvesSub: '自动：约三分之一',
     ww_from: '满 {n} 人才有',
@@ -650,19 +657,19 @@ addStrings({
     ww_sheriffSub: '第一天竞选警长，警长投票算 1.5 票',
     ww_win: '胜利条件',
     ww_forceAll: '9 人以下或 18 人以上自动改用屠城，避免一边倒。',
-    ww_doneNight: '已完成，闭眼等天亮',
+    ww_doneNight: '做完了。闭眼，等天亮',
     ww_side: '屠边（杀光神或民）',
     ww_all: '屠城（杀光所有好人）',
     ww_night: '夜晚每步时间',
     ww_voteSub: '默认不限时，全部投完就结束；房主可以催一下（20 秒）。',
     ww_r_wolf: '狼人', ww_r_vill: '村民', ww_r_seer: '预言家', ww_r_witch: '女巫', ww_r_hunter: '猎人', ww_r_guard: '守卫', ww_r_idiot: '白痴',
-    ww_d_wolf: '每晚和狼队友一起选一个人袭击。白天装成好人。',
-    ww_d_vill: '没有技能，靠推理和投票找出狼人。',
-    ww_d_seer: '每晚查验一个人是好人还是狼人。',
-    ww_d_witch: '一瓶解药救人，一瓶毒药杀人，各用一次，同一晚只能用一瓶，不能自救。',
-    ww_d_hunter: '死亡时可以开枪带走一个人（被毒死不能开枪）。',
-    ww_d_guard: '每晚守护一个人不被狼袭击，不能连续两晚守同一个人。',
-    ww_d_idiot: '被投票出局时翻牌免死，但之后不能再投票。',
+    ww_d_wolf: '每晚和同伴挑一个人下手。白天，学他们哭。',
+    ww_d_vill: '没有能力。只有嘴，和一张票。',
+    ww_d_seer: '每晚看穿一个人：好人，或狼人。',
+    ww_d_witch: '一瓶救人，一瓶杀人，各用一次。同一晚只能用一瓶，不能自救。',
+    ww_d_hunter: '你死的时候，可以带走一个人（被毒死除外）。',
+    ww_d_guard: '每晚守住一个人，不能连续两晚守同一个。',
+    ww_d_idiot: '被投票处决时亮牌免死，但从此没有投票权。',
     ww_sub: '第 {d} 天 · 存活 {n} 人',
     ww_tDeal: '查看身份',
     ww_tNight: '第 {d} 夜',
@@ -670,7 +677,7 @@ addStrings({
     ww_tDawn: '第 {d} 天',
     ww_tEnlist: '警长竞选',
     ww_tSpeak_speak: '{name} 发言', ww_tSpeak_pk: 'PK：{name} 发言', ww_tSpeak_last: '{name} 遗言', 'ww_tSpeak_s-speak': '竞选：{name} 发言', 'ww_tSpeak_s-pk': '竞选 PK：{name}',
-    ww_tVote: '放逐投票', ww_tPkVote: 'PK 投票', ww_tSVote: '警长投票', ww_tVerdict: '投票结果', ww_tShoot: '{name} 开枪', ww_tBadge: '{name} 移交警徽',
+    ww_tVote: '处决投票', ww_tPkVote: 'PK 投票', ww_tSVote: '警长投票', ww_tVerdict: '判决', ww_tShoot: '{name} 开枪', ww_tBadge: '{name} 移交警徽',
     ww_nDeal: '请查看自己的身份，不要让别人看到。',
     ww_nDark: '天黑请闭眼。',
     ww_nOpen_guard: '守卫请睁眼，选择今晚要守护的人。',
@@ -688,32 +695,32 @@ addStrings({
     ww_nOut: '{name}被放逐。',
     ww_nNoOut: '平票，无人出局。',
     ww_tapRole: '点一下查看身份',
-    ww_secret: '别让人看到！',
+    ww_secret: '只给你一个人看',
     ww_pack: '狼队友',
     ww_dealHint: '记住你的身份，然后点“记住了”。',
     ww_closeEyes: '天黑请闭眼',
     ww_decoy: '为了不暴露身份，随便点一个人假装操作。',
-    ww_guardQ: '今晚守护谁？',
+    ww_guardQ: '今晚守谁的门？',
     ww_guardLast: '昨晚守了 {name}',
     ww_noGuard: '空守',
-    ww_wolfQ: '今晚袭击谁？（{n} 人）',
-    ww_wolfHint: '点头像选择，狼队友会看到你的选择',
-    ww_noKill: '空刀',
-    ww_lock: '确定袭击',
-    ww_victim: '今晚倒下的是：{names}',
+    ww_wolfQ: '今晚吃谁？（{n} 人）',
+    ww_wolfHint: '同伴看得到你的选择',
+    ww_noKill: '今晚不动手',
+    ww_lock: '动手',
+    ww_victim: '倒在你面前的是：{names}',
     ww_noVictim: '今晚没人倒下',
-    ww_usedSave: '解药已用，看不到倒下的人',
+    ww_usedSave: '解药用完了，你什么也看不到',
     ww_potions: '解药 {s} · 毒药 {p}',
     ww_save: '救 {name}',
     ww_poison: '用毒药',
     ww_poisonPick: '点一个人毒杀',
     ww_pass: '什么都不做',
-    ww_seerQ: '查验谁？',
+    ww_seerQ: '你想看穿谁？',
     ww_checkRes: '{name} 是 {res}',
     ww_good: '好人',
     ww_bad: '狼人',
-    ww_deadMsg: '昨晚 {names} 死亡',
-    ww_peace: '昨晚是平安夜',
+    ww_deadMsg: '{names} 没能醒来',
+    ww_peace: '昨晚没有死人。别高兴太早',
     ww_peaceShort: '平安夜',
     ww_enlistQ: '要竞选警长吗？',
     ww_cands: '候选人',
@@ -721,17 +728,17 @@ addStrings({
     ww_unenlist: '不上了',
     ww_quit: '退水',
     ww_what_speak: '发言中', ww_what_pk: 'PK 发言', ww_what_last: '遗言', 'ww_what_s-speak': '竞选发言', 'ww_what_s-pk': '竞选 PK',
-    ww_yourTurn: '轮到你了！',
-    ww_voteQ: '你要放逐谁？',
+    ww_yourTurn: '该你说话了',
+    ww_voteQ: '谁该死？',
     ww_sVoteQ: '投给谁当警长？',
     ww_noVote: '你不能投票',
     ww_sheriffW: '警长 1.5 票',
-    ww_idiotMsg: '{name} 翻牌：白痴！免于出局，但失去投票权',
-    ww_outMsg: '{name} 被放逐',
-    ww_noOut: '平票，无人出局',
-    ww_shootQ: '你可以开枪带走一个人',
-    ww_shooting: '{name} 正在决定开枪…',
-    ww_noShoot: '不开枪',
+    ww_idiotMsg: '{name} 亮牌：白痴。死不了，也投不了票',
+    ww_outMsg: '{name} 被处决',
+    ww_noOut: '票数相同，今天没人死',
+    ww_shootQ: '你要死了。带谁走？',
+    ww_shooting: '{name} 举起了枪…',
+    ww_noShoot: '放下枪',
     ww_badgeQ: '把警徽交给谁？',
     ww_badging: '{name} 正在移交警徽…',
     ww_tear: '撕掉警徽',
@@ -744,8 +751,8 @@ addStrings({
     ww_lNoSheriff: '没有警长',
     ww_lBadge: '警徽交给 {name}',
     ww_lTorn: '警徽被撕掉',
-    ww_wolfWin: '狼人胜利！',
-    ww_goodWin: '好人胜利！',
+    ww_wolfWin: '狼人吃饱了',
+    ww_goodWin: '最后一匹狼死了',
     ww_rules: `<h3>阵营</h3><p><b>狼人</b>每晚袭击一个人；<b>好人</b>（村民和神职）白天发言推理，投票放逐狼人。</p>
 <h3>神职</h3><ul><li>预言家：每晚查验一个人是好是坏。</li><li>女巫：一瓶解药、一瓶毒药，各用一次，同一晚只能用一瓶，不能自救。</li><li>猎人：死亡时可以开枪带走一人（被毒不能开枪）。</li><li>守卫（14 人以上）：每晚守护一人，不能连续守同一人；同一晚又守又救的人会死。</li><li>白痴：被投票出局时翻牌免死，之后不能投票。</li></ul>
 <h3>流程</h3><p>App 当法官，会念出“天黑请闭眼”等台词。夜晚有身份的人在手机上行动，其他人也会看到一个假装操作的画面，不会暴露身份。白天公布死讯，第一晚死的人有遗言，然后按顺序发言、投票。平票的人 PK 再说一次，再平票就无人出局。</p>
@@ -754,6 +761,8 @@ addStrings({
 <h3>线下</h3><p>大家围坐，旁白只从房主手机或大屏播放。夜晚请真的闭眼，轮到你时睁眼看手机。</p>`,
   },
   en: {
+    ww_sentenceSub: '{name}. The village insists.',
+    ww_sentence: 'Condemned', ww_tBadgeMe: 'Your badge', ww_tShootMe: 'Your last shot',
     ww_nStep_all: 'Everyone acts',
     ww_nAllOpen: "Everyone, pick up your phone and follow the prompt. When you're done, put it down and close your eyes.",
     ww_nWitchWave: 'Everyone, pick up your phone once more and follow the prompt, then put it down.',
@@ -762,11 +771,11 @@ addStrings({
     ww_confirm: 'Confirm',
     ww_wolfConfirm: 'Confirm attack',
     ww_nightDone: 'Done! Put your phone down and close your eyes',
-    ww_outQuiet: "You're out. Please stay quiet",
+    ww_outQuiet: 'You’re dead. The dead are quiet',
     ww_phoneDown: 'Phones down, eyes up',
     ww_eyesClosed: 'Night: close your eyes, phone down',
     ww_holdRole: 'Hold to see your role',
-    ww_yourSpeak: 'Your turn to speak!',
+    ww_yourSpeak: 'Speak',
     ww_speaking: '{name} is speaking · {i}/{n}',
     ww_nextSpk: 'Next speaker',
     ww_tPoint: 'Point to vote',
@@ -794,7 +803,7 @@ addStrings({
     ww_explode: 'Self-destruct',
     ww_explodeConfirm: 'Tap again to self-destruct (you die and night falls at once)',
     ww_nExplode: 'Werewolf number {n} self-destructs! Night falls at once.',
-    ww_tBoom: 'A werewolf self-destructs!',
+    ww_tBoom: 'A wolf shows itself',
     wwp_six: 'Beginner 6',
     wwpd_six: '2 wolves + Seer, Witch, Hunter. Simplest rules',
     wwp_nine: 'Classic 9',
@@ -804,7 +813,7 @@ addStrings({
     wwp_big: 'Auto by player count',
     wwpd_big: 'Works for any group size, wolves and gods set automatically (best for big games)',
     ww_judgeMode: 'Human judge (host moderates, doesn’t play)',
-    ww_blurb: 'The app is the moderator. Night falls, wolves open your eyes',
+    ww_blurb: 'After dark, not everyone at this table is human.',
     ww_wolves: 'Werewolves',
     ww_wolvesSub: 'Auto: about a third',
     ww_from: 'Added from {n} players',
@@ -812,19 +821,19 @@ addStrings({
     ww_sheriffSub: 'Elect a sheriff on day 1. The sheriff’s vote counts 1.5',
     ww_win: 'Win rule',
     ww_forceAll: 'Below 9 or above 18 players, Everyone mode is used automatically to keep it balanced.',
-    ww_doneNight: 'Done. Close your eyes until morning',
+    ww_doneNight: 'It’s done. Close your eyes',
     ww_side: 'Kill all gods or all villagers',
     ww_all: 'Kill the whole village',
     ww_night: 'Night step time',
     ww_voteSub: 'No limit by default: ends when everyone has voted. The host can hurry (20 s).',
     ww_r_wolf: 'Werewolf', ww_r_vill: 'Villager', ww_r_seer: 'Seer', ww_r_witch: 'Witch', ww_r_hunter: 'Hunter', ww_r_guard: 'Guard', ww_r_idiot: 'Fool',
-    ww_d_wolf: 'Each night, choose someone to attack with your pack. Act innocent by day.',
-    ww_d_vill: 'No power. Reason, argue and vote out the wolves.',
-    ww_d_seer: 'Each night, check whether one player is good or a wolf.',
-    ww_d_witch: 'One heal and one poison, once each. Only one per night, and you can’t heal yourself.',
-    ww_d_hunter: 'When you die, shoot one player (not if poisoned).',
-    ww_d_guard: 'Protect one player each night. Not the same player two nights running.',
-    ww_d_idiot: 'If voted out, reveal yourself and survive, but you lose your vote.',
+    ww_d_wolf: 'Each night you and your pack choose someone. By day, mourn them.',
+    ww_d_vill: 'No powers. A mouth and a vote.',
+    ww_d_seer: 'Each night, see one player for what they are.',
+    ww_d_witch: 'One vial saves, one kills. Once each, one per night, never yourself.',
+    ww_d_hunter: 'When you die, take someone with you. Not if poisoned.',
+    ww_d_guard: 'Stand at one door each night. Never the same door twice running.',
+    ww_d_idiot: 'Voted out? Show the card and live, but never vote again.',
     ww_sub: 'Day {d} · {n} alive',
     ww_tDeal: 'Your role',
     ww_tNight: 'Night {d}',
@@ -832,7 +841,7 @@ addStrings({
     ww_tDawn: 'Day {d}',
     ww_tEnlist: 'Sheriff election',
     ww_tSpeak_speak: '{name} speaks', ww_tSpeak_pk: 'Tie-break: {name}', ww_tSpeak_last: '{name}’s last words', 'ww_tSpeak_s-speak': 'Campaign: {name}', 'ww_tSpeak_s-pk': 'Campaign tie-break: {name}',
-    ww_tVote: 'Banish vote', ww_tPkVote: 'Tie-break vote', ww_tSVote: 'Sheriff vote', ww_tVerdict: 'Vote result', ww_tShoot: '{name} shoots', ww_tBadge: '{name} passes the badge',
+    ww_tVote: 'The vote', ww_tPkVote: 'Tie-break vote', ww_tSVote: 'Sheriff vote', ww_tVerdict: 'The verdict', ww_tShoot: '{name} shoots', ww_tBadge: '{name} passes the badge',
     ww_nDeal: 'Check your role. Keep it secret.',
     ww_nDark: 'Night falls, everyone close your eyes. ',
     ww_nOpen_guard: 'Guard, open your eyes. Who will you protect?',
@@ -850,32 +859,32 @@ addStrings({
     ww_nOut: '{name} is banished.',
     ww_nNoOut: 'A tie. Nobody is banished.',
     ww_tapRole: 'Tap to see your role',
-    ww_secret: 'Keep it hidden!',
+    ww_secret: 'For your eyes only',
     ww_pack: 'Your pack',
     ww_dealHint: 'Remember your role, then tap “Got it”.',
     ww_closeEyes: 'Close your eyes',
     ww_decoy: 'Tap anyone to look busy, so nobody can tell your role.',
-    ww_guardQ: 'Who do you protect tonight?',
+    ww_guardQ: 'Whose door tonight?',
     ww_guardLast: 'Last night: {name}',
     ww_noGuard: 'Protect nobody',
-    ww_wolfQ: 'Who do you attack? ({n})',
-    ww_wolfHint: 'Tap a player. Your pack sees your pick',
-    ww_noKill: 'No attack',
-    ww_lock: 'Confirm attack',
-    ww_victim: 'Tonight’s victim: {names}',
-    ww_noVictim: 'Nobody was attacked',
-    ww_usedSave: 'Heal used: you can’t see the victim',
+    ww_wolfQ: 'Who dies tonight? ({n})',
+    ww_wolfHint: 'Your pack sees where you point',
+    ww_noKill: 'Spare them all',
+    ww_lock: 'Do it',
+    ww_victim: 'Dying at your door: {names}',
+    ww_noVictim: 'Nobody was touched tonight',
+    ww_usedSave: 'The cure is gone. You can’t see who fell',
     ww_potions: 'Heal {s} · Poison {p}',
     ww_save: 'Save {name}',
     ww_poison: 'Use poison',
     ww_poisonPick: 'Tap someone to poison',
     ww_pass: 'Do nothing',
-    ww_seerQ: 'Who do you check?',
+    ww_seerQ: 'Whose face do you look behind?',
     ww_checkRes: '{name} is {res}',
     ww_good: 'good',
     ww_bad: 'a wolf',
-    ww_deadMsg: '{names} died last night',
-    ww_peace: 'A peaceful night',
+    ww_deadMsg: '{names} did not wake up',
+    ww_peace: 'Nobody died. Don’t get used to it',
     ww_peaceShort: 'peaceful',
     ww_enlistQ: 'Run for sheriff?',
     ww_cands: 'Candidates',
@@ -883,17 +892,17 @@ addStrings({
     ww_unenlist: 'Withdraw',
     ww_quit: 'Drop out',
     ww_what_speak: 'Speaking', ww_what_pk: 'Tie-break speech', ww_what_last: 'Last words', 'ww_what_s-speak': 'Campaign speech', 'ww_what_s-pk': 'Campaign tie-break',
-    ww_yourTurn: 'Your turn!',
-    ww_voteQ: 'Who do you banish?',
+    ww_yourTurn: 'Speak',
+    ww_voteQ: 'Who hangs?',
     ww_sVoteQ: 'Who should be sheriff?',
     ww_noVote: 'You can’t vote',
     ww_sheriffW: 'Sheriff counts 1.5',
-    ww_idiotMsg: '{name} reveals the Fool! Survives, but loses their vote',
-    ww_outMsg: '{name} is banished',
-    ww_noOut: 'A tie. Nobody is banished',
-    ww_shootQ: 'You may shoot one player',
-    ww_shooting: '{name} is deciding whether to shoot…',
-    ww_noShoot: 'Don’t shoot',
+    ww_idiotMsg: '{name} shows the Fool. Lives, but never votes again',
+    ww_outMsg: '{name} was executed',
+    ww_noOut: 'Deadlock. Nobody dies today',
+    ww_shootQ: 'You’re dying. Who comes with you?',
+    ww_shooting: '{name} raises the gun…',
+    ww_noShoot: 'Lower the gun',
     ww_badgeQ: 'Who gets the badge?',
     ww_badging: '{name} is passing the badge…',
     ww_tear: 'Tear up the badge',
@@ -906,8 +915,8 @@ addStrings({
     ww_lNoSheriff: 'No sheriff',
     ww_lBadge: 'Badge passed to {name}',
     ww_lTorn: 'The badge was torn up',
-    ww_wolfWin: 'The werewolves win!',
-    ww_goodWin: 'The village wins!',
+    ww_wolfWin: 'The wolves have eaten',
+    ww_goodWin: 'The last wolf is dead',
     ww_rules: `<h3>Sides</h3><p>The <b>werewolves</b> attack someone each night. The <b>village</b> (villagers and special roles) argues by day and votes to banish the wolves.</p>
 <h3>Special roles</h3><ul><li>Seer: checks one player each night.</li><li>Witch: one heal and one poison, once each, one per night, no self-heal.</li><li>Hunter: shoots one player when killed (not if poisoned).</li><li>Guard: protects one player per night, never the same twice in a row. A player both guarded and healed dies.</li><li>Fool: survives being voted out once, then loses their vote.</li></ul>
 <h3>Flow</h3><p>The app moderates and reads out the lines. At night, players with roles act on their phones while everyone else sees a decoy screen, so nobody gives anything away. In the morning deaths are announced, first-night victims give last words, then everyone speaks in turn and votes. Tied players speak again; a second tie means nobody is banished.</p>

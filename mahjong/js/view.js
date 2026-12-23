@@ -146,17 +146,17 @@ function sizeBoard() {
   const avail = bh - pad - seats - mine - gap * 4;
   const w = inner - sideW * 2;
   const cap = app.display ? 74 : hugeScreen() ? 64 : bigScreen() ? 50 : up ? 34 : lp ? 30 : 50;
-  const low = lp ? 16 : up ? 20 : 20;
+  const low = lp || up ? 15 : 20;
   let pw = cap;
   let cols = 4;
   let mcols = 8;
   let dial = 100;
   for (; pw >= low; pw--) {
     const row = pw * 1.54 + 2;
-    dial = Math.max(lp ? 62 : up ? 104 : 116, Math.min(hugeScreen() ? 250 : bigScreen() ? 210 : up ? 112 : 170, row * (lp ? 2 : 3)));
-    mcols = Math.max(6, Math.min(lp ? 20 : 9, Math.floor(w / (pw + 2))));
+    dial = Math.max(lp ? 62 : up ? (pw < 20 ? 78 : 104) : 116, Math.min(hugeScreen() ? 250 : bigScreen() ? 210 : up ? 112 : 170, row * (lp ? 2 : 3)));
+    mcols = Math.max(6, Math.min(lp ? 20 : up && pw < 20 ? 16 : 9, Math.floor(w / (pw + 2))));
     const fit = Math.floor(((w - dial) / 2 - gap * 2) / (pw + 2));
-    cols = Math.max(3, Math.min(lp ? 7 : 6, fit));
+    cols = Math.max(3, Math.min(lp || (up && pw < 20) ? 7 : 6, fit));
     if (fit < 3) continue;
     const mid = Math.max(dial, Math.ceil(need / cols) * row);
     if (mid + (T.n === 3 ? 1 : 2) * Math.ceil(need / mcols) * row <= avail) break;
@@ -454,14 +454,14 @@ function rushHtml() {
     const acts = r ? `<div class="rr-acts">
         <button class="pp-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>${ic('hand')} ${esc(t('rrTake'))}</button>
         <button class="pp-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>${ic('skip')} ${esc(t('rrPass'))}</button>
-        <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${esc(t('cl_win'))}!</button>
+        <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${esc(t('cl_win'))}</button>
       </div>` : '';
     mid = `<div class="rr-flip"><div class="flip-card" data-rr="take">${tile(R.flip, 'xl')}</div><div class="beat"><i></i></div><small>${esc(t('rrFlipNo', { b: R.beat, m: R.maxBeats }))}</small></div>${acts}`;
     if (R.winners.length) mid += `<div class="rr-wins">${R.winners.map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}</div>`;
   } else if (R.stage === 'reveal' && R.last) {
     const L = R.last;
     mid = L.winners.length ? `<div class="rr-reveal">${L.winners.map((w) => `<div class="rv pp-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${w.hand.map((c) => tile(c, 'sm' + (c === L.tile ? ' got' : ''))).join('')}</div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}</div></div>`).join('')}</div>`
-      : `<div class="rr-reveal none pp-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join('、') }) : t('rushNobodyReady'))}</p></div>`;
+      : `<div class="rr-reveal none pp-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join(getLang() === 'zh' ? '、' : ', ') }) : t('rushNobodyReady'))}</p></div>`;
   } else {
     mid = `<div class="rr-flip"><div class="flip-card wait">${tile(-1, 'xl')}</div><small>${esc(R.round ? t('rushNext') : t('rushFirst'))}</small></div>`;
   }
@@ -477,7 +477,7 @@ function takeEvents(T, fresh) {
 }
 
 function turnSplash() {
-  slam(t('turnYou'), { sub: t('nowDiscard'), art: av(P(app.me.key), 'big'), color: '#ff9340', ms: 900 });
+  slam(t('turnYou'), { sub: t('nowDiscard'), art: av(P(app.me.key), 'big'), color: '#e6bd74', ms: 900 });
 }
 
 function turnCue() {
@@ -570,7 +570,7 @@ export function renderGame() {
     const key = pub.rush ? `${pub.rush.round}:${pub.rush.stage}` : '';
     if (key !== app.rushKey) {
       if (pub.rush?.stage === 'reveal' && pub.rush.last) rushReveal(pub.rush.last);
-      if (pub.rush?.stage === 'beat' && pub.rush.beat === 1) slam(t('rushTitle', { r: pub.rush.round, n: pub.rush.rounds }), { sub: t('rushGo'), art: `<span class="sl-tiles">${tile(31, '', 'style="--w:84px"')}</span>`, color: '#f43f5e', ms: 900 });
+      if (pub.rush?.stage === 'beat' && pub.rush.beat === 1) slam(t('rushTitle', { r: pub.rush.round, n: pub.rush.rounds }), { sub: t('rushGo'), art: `<span class="sl-tiles">${tile(31, '', 'style="--w:84px"')}</span>`, color: '#d63a2c', ms: 900 });
       app.rushKey = key;
     }
     const R = pub.rush;

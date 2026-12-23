@@ -6,13 +6,14 @@ import { t, getLang, toggleLang, onLang, applyI18n } from '../../shared/i18n.js'
 import { note, tilt, ui } from '../../shared/paper.js';
 import { ic } from '../../shared/icons.js';
 import { setMood, setHeat } from '../../shared/audio.js';
-import { burst, sparks, smoke, wave, stream, zap, flash, shake, move, word, slam, clearSlam, fly, boom, win, glow, calmFx } from '../../shared/juice.js';
+import { burst, sparks, smoke, wave, stream, zap, flash, shake, move, word as jxWord, slam, clearSlam, fly, boom, win, glow, calmFx } from '../../shared/juice.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { MAX_PLAYERS, WHEEL_2024, WHEEL_2005, HOUSE_RULE_IDS } from './rules.js';
 import { parse, ED, EDITIONS, LIGHT, DARK, RULE_CHOICES, OPT_CHOICES, decksFor } from './deck.js';
 import { edName, edDesc, cardName, ruleText, dareText, houseRule, optName, ruleName, choiceName, RULES_HTML, callWord, wheelName, roboName, itemName } from './strings.js';
-import { esc, cardHtml, backHtml, colorHex, itemIcon } from './cards.js';
+import { esc, cardHtml, backHtml, colorHex, litHex, mark, itemIcon, signArt } from './cards.js';
+import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
 import { sfx, buzz, unlockAudio } from './fx.js';
 import { initPwa, keepAwake } from './pwa.js';
 import { initHurry } from '../../shared/hurry.js';
@@ -23,10 +24,14 @@ import { isDesk, onFormFactor } from '../../shared/ff.js';
 import { mountChat } from '../../shared/chat.js';
 import { qrSvg } from '../../shared/qr.js';
 
-const EMOJI = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐨', '🐵', '🦉', '🐳'];
-const COLORS = ['#e33b3b', '#f4b81e', '#1fa860', '#2478e0', '#f0459c', '#14b8ab', '#f58320', '#8a5cf0'];
-const NAMES_ZH = ['阿明', '小美', '阿强', '靓仔', '肥仔', '小龙', '阿花', '大头', '咸鱼', '奶茶', '榴莲', '拉茶', '阿杰', '小乐'];
-const NAMES_EN = ['Ah Ming', 'Mei Mei', 'Jason', 'Leng Zai', 'Durian', 'Teh Tarik', 'Kopi', 'Ah Boy', 'Milo', 'Roti', 'Cendol', 'Satay'];
+const COLORS = ['#8e1f23', '#1b4a82', '#17694c', '#8a5f16', '#5b2a6e', '#0d5f62', '#96400d', '#4a4f58'];
+const RED = '#d63a2c';
+const GOLD = '#e6bd74';
+const IVORY = '#f4e7cb';
+const JADE = '#4fae84';
+const STEEL = '#a9bfc6';
+const NAMES_ZH = ['阿明', '老陈', '阿强', '九叔', '龙哥', '小龙', '红姐', '大头', '老鬼', '黑桃', '白兰', '阿杰', '师爷', '十三'];
+const NAMES_EN = ['Ah Ming', 'Victor', 'Jason', 'Marlowe', 'Ruby', 'Lucky', 'Sterling', 'Vesper', 'Dutch', 'Silva', 'Ace', 'Quinn'];
 const TURN_LIST = [10, 15, 20, 30, 45, 60, 90, 120];
 const params = new URLSearchParams(location.search);
 const $ = (s) => document.querySelector(s);
@@ -51,7 +56,7 @@ function loadMe() {
   if (!key) { key = rid(); store('s', 'ol-key', key); }
   let tok = store('s', 'ol-tok');
   if (!tok) { tok = rid() + rid(); store('s', 'ol-tok', tok); }
-  return { key, tok, name: saved.name || '', emoji: saved.emoji || EMOJI[Math.floor(Math.random() * EMOJI.length)], color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)] };
+  return { key, tok, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
 }
 
 const app = {
@@ -113,7 +118,7 @@ function rawName(p) {
   return m ? t('botName', { n: m[1] }) : p.name || '?';
 }
 const nm = (id) => (id === me() ? t('you') : rawName(P(id)));
-const av = (p, cls = '') => `<span class="pp-avatar ${cls}" style="--c:${esc(p?.color || '#2e86de')}">${esc(p?.emoji || '🙂')}</span>`;
+const av = (p, cls = '') => `<span class="pp-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
 const seatedN = () => app.pub.players.filter((x) => !x.spectator).length;
 const activeColors = () => (ed().flip && app.pub.side ? DARK : LIGHT);
 const liveP = (p) => p && !p.dead && !p.fin && p.n > 0;
@@ -153,9 +158,9 @@ function renderHome() {
   if (!app.me.name) { app.me.name = randName(); store('l', 'ol-me', { name: app.me.name, emoji: app.me.emoji, color: app.me.color }); }
   $('#nameIn').value = app.me.name;
   const ma = $('#meAv');
-  ma.textContent = app.me.emoji;
+  ma.innerHTML = avSvg(app.me.emoji);
   ma.style.setProperty('--c', app.me.color);
-  setHtml($('#avPick'), `<div class="sh-label">${esc(t('pickToken'))}</div><div class="pick-row">${EMOJI.map((e) => `<button type="button" data-emoji="${e}" class="${e === app.me.emoji ? 'on' : ''}">${e}</button>`).join('')}</div><div class="sh-label">${esc(t('pickColor'))}</div><div class="pick-row colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`);
+  setHtml($('#avPick'), `<div class="sh-label">${esc(t('pickToken'))}</div><div class="pick-row">${AVATARS.map((e, i) => `<button type="button" data-emoji="${e}" class="${e === app.me.emoji ? 'on' : ''}" aria-label="${esc(t('avatar'))} ${i + 1}">${avSvg(e)}</button>`).join('')}</div><div class="sh-label">${esc(t('pickColor'))}</div><div class="pick-row colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="--c:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div>`);
   const code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code && !$('#codeIn').value) $('#codeIn').value = code;
   const saved = savedHost();
@@ -431,12 +436,12 @@ function mood(pub) {
 }
 
 function dealOut(pub) {
-  say(edName(pub.ed), { sub: t('pre_' + pub.settings.preset), art: cardHtml(edSign(pub.ed)), color: '#ff4f7b', ms: 1000 });
+  say(edName(pub.ed), { sub: t('pre_' + pub.settings.preset), art: cardHtml(edSign(pub.ed)), color: GOLD, ms: 1000 });
   const deck = rectOf($('#deckPile'));
   $$('#opps .opp').slice(0, 10).forEach((el, i) => {
     const to = rectOf(el);
     if (to.left > innerWidth || to.top > innerHeight) return;
-    for (let k = 0; k < 3; k++) fly(backHtml('mini'), deck, to, { delay: i * 60 + k * 90, dur: 420, flip: 180, spin: 20 - k * 20, onLand: () => { if (k === 2) move(el, 'pop'); } });
+    for (let k = 0; k < 3; k++) fly(backHtml('mini'), deck, to, { delay: i * 60 + k * 90, dur: 460, flip: 180, spin: 200 - k * 20, arc: 120, onLand: () => { if (k === 2) { move(el, 'hit'); smoke(el, { n: 4, size: 18 }); } } });
   });
 }
 
@@ -444,10 +449,10 @@ function roundEnd(r) {
   const won = r?.winner === me() || r?.team?.includes(me());
   const w = P(r?.winner);
   const title = !w ? t('tc_over') : won ? t('tc_winYou') : t('tc_win', { name: rawName(w) });
-  say(title, { sub: r?.pts ? t('tc_pts', { n: r.pts }) : won ? '' : t('tc_lose'), art: ic(r?.champion ? 'trophy' : 'crown'), color: won ? '#ffb400' : '#ff4f7b', ms: 1200, now: true });
+  say(title, { sub: r?.pts ? t('tc_pts', { n: r.pts }) : won ? '' : t('tc_lose'), art: ic(r?.champion ? 'trophy' : 'crown'), color: won ? GOLD : RED, ms: 1200, now: true, tone: won ? '' : 'kill' });
   if (won || P(me())?.spectator) { sfx.win(); win(discEl()); return; }
   sfx.lose();
-  if (w) { burst(seatEl(w.id), { n: 34, kinds: ['star', 'card', 'ball'], colors: [w.color, '#ffcf3f', '#ffffff'], speed: 11 }); wave(seatEl(w.id), { color: '#ffcf3f', size: 180 }); }
+  if (w) { burst(seatEl(w.id), { n: 34, kinds: ['card', 'ember', 'leaf'], colors: [w.color, GOLD, IVORY], speed: 11 }); wave(seatEl(w.id), { color: GOLD, size: 180 }); }
 }
 
 function inviteUrl() { return `${location.origin}${location.pathname}?room=${app.code}`; }
@@ -598,7 +603,7 @@ function oppHtml(p, pub) {
     p.team != null ? `<b class="o-tag team t${p.team % 8}">${String.fromCharCode(65 + p.team)}</b>` : '',
     p.power != null ? `<b class="o-tag pow ${p.power ? 'on' : ''}" title="${esc(t('power'))}">${ic('bolt')}</b>` : '',
     p.coin ? `<b class="o-tag coin">${ic('coin')}</b>` : '',
-    pub.link && pub.link.includes(p.id) ? '<b class="o-tag link">∞</b>' : '',
+    pub.link && pub.link.includes(p.id) ? `<b class="o-tag link">${signArt('cuffs')}</b>` : '',
     pub.stack && pub.stack.to === p.id && pub.phase === 'play' ? `<b class="o-tag hitme">+${amtOf(pub.stack)}</b>` : '',
   ].join('');
   return `<button class="opp vt ${turn ? 'turn' : ''} ${p.on || p.bot ? '' : 'off'} ${p.dead ? 'dead' : ''} ${p.fin ? 'finx' : ''} ${uno ? 'uno' : ''}" data-pid="${esc(p.id)}" style="--n:${Math.min(n, 9)}">
@@ -746,36 +751,36 @@ function renderCenter() {
   const mid = $('#table-mid');
   const e = ed();
   const color = pub.pile ? pub.pile.color : pub.color;
-  mid.style.setProperty('--ac', color ? colorHex(color) : '#ffffff');
+  mid.style.setProperty('--ac', color ? litHex(color) : GOLD);
   mid.classList.toggle('ccw', pub.dir < 0);
   mid.classList.toggle('nocolor', !color);
   mid.classList.toggle('row', !!pub.row);
   let piles = '';
   if (pub.piles) {
-    piles = pub.piles.map((p, i) => `<button class="pile dpile ${app.sel.length ? 'target' : ''}" data-pile="${i}" style="--pc:${colorHex(p.c)}">${cardHtml(p.k)}<small>${esc(t('pileN', { n: i + 1 }))} · ${esc(colName(p.c))}</small></button>`).join('');
+    piles = pub.piles.map((p, i) => `<button class="pile dpile ${app.sel.length ? 'target' : ''}" data-pile="${i}" style="--pc:${litHex(p.c)}">${cardHtml(p.k)}<small>${esc(t('pileN', { n: i + 1 }))} · ${mark(p.c, 'in')}${esc(colName(p.c))}</small></button>`).join('');
   } else if (pub.row) {
     piles = `<div class="row-wrap"><small class="row-h">${esc(t('centerRow'))}</small><div class="row">${pub.row.map((k, i) => `<button class="pile rcard ${app.sel.length ? 'target' : ''}" data-pile="${i}">${cardHtml(k)}</button>`).join('')}</div></div>`;
   } else {
     const under = pub.under.map((k, i) => `<div class="und" style="--r:${(tilt('u' + i + pub.round, 14)).toFixed(1)}deg">${cardHtml(k, { mini: false })}</div>`).join('');
-    piles = `<div class="pile disc" id="discPile">${under}<div class="topc">${cardHtml(pub.top)}</div>${pub.color && pub.top && parse(pub.top).wild ? `<span class="wildcol" style="--cc:${colorHex(pub.color)}">${esc(colName(pub.color))}</span>` : ''}</div>`;
+    piles = `<div class="pile disc" id="discPile">${under}<div class="topc">${cardHtml(pub.top)}</div>${pub.color && pub.top && parse(pub.top).wild ? `<span class="wildcol" style="--cc:${colorHex(pub.color)}">${mark(pub.color)}${esc(colName(pub.color))}</span>` : ''}</div>`;
   }
   const deckFace = pub.deckBack ? backHtml('deckc', pub.deckBack) : backHtml('deckc');
   const deck = e.launcher
     ? `<button class="pile deck launcher" id="deckPile" data-action="drawbtn"><span class="ln-body"><span class="ln-cards">${backHtml('')}${backHtml('')}</span><span class="ln-btn"></span></span><small>${esc(t('launcher'))} · ${pub.deck}</small></button>`
     : `<button class="pile deck" id="deckPile" data-action="drawbtn"><span class="dstack" style="--dk:${Math.min(5, Math.ceil(pub.deck / 16))}">${deckFace}</span><small>${esc(t('deck'))} · ${pub.deck}</small></button>`;
   const stack = pub.stack ? `<div class="stackm ${pub.stack.kind}" style="--n:${Math.min(10, pub.stack.amt || 4)}"><b>${pub.stack.kind === 'h' ? '×' : '+'}${pub.stack.kind === 'u' ? '?' : pub.stack.amt}</b><span>${esc(nm(pub.stack.to))}</span>${pub.stack.n > 1 ? `<small>${esc(t('stacked', { n: pub.stack.n }))}</small>` : ''}</div>` : '';
-  const pile = pub.pile ? `<div class="minipile" style="--cc:${colorHex(pub.pile.color)}">${cardHtml(pub.pile.top, { mini: true })}<b>${pub.pile.n}</b><small>${esc(t('pileUp', { col: colName(pub.pile.color) }))}</small></div>` : '';
+  const pile = pub.pile ? `<div class="minipile" style="--cc:${litHex(pub.pile.color)}">${cardHtml(pub.pile.top, { mini: true })}<b>${pub.pile.n}</b><small>${esc(t('pileUp', { col: colName(pub.pile.color) }))}</small></div>` : '';
   const badges = [
     e.flip ? `<span class="cbadge side">${ic(pub.side ? 'moon' : 'sun')}${esc(t(pub.side ? 'darkSide' : 'lightSide'))}</span>` : '',
     pub.x2 ? `<span class="cbadge">×2 ${esc(t('x2on'))}</span>` : '',
     pub.need2 ? `<span class="cbadge warn">${esc(t('need2b', { a: nm(pub.need2) }))}</span>` : '',
-    pub.link ? `<span class="cbadge">∞ ${esc(nm(pub.link[0]))} + ${esc(nm(pub.link[1]))}</span>` : '',
+    pub.link ? `<span class="cbadge">${signArt('cuffs')}${esc(nm(pub.link[0]))} + ${esc(nm(pub.link[1]))}</span>` : '',
     pub.decks > 1 ? `<span class="cbadge soft">${esc(t('chipDecks', { n: pub.decks }))}</span>` : '',
   ].join('');
   const rulesBox = Object.keys(pub.hrules || {}).length ? `<div class="hrules">${Object.entries(pub.hrules).map(([n, r]) => `<span><b>${n}</b> ${esc(houseRule(r))}</span>`).join('')}</div>` : '';
   const liar = pub.liar && pub.phase === 'play' ? `<div class="liarbar"><span>${av(P(pub.liar.by), 'xs')} ${esc(t('liarClaim', { a: nm(pub.liar.by), c: cn(pub.liar.claim) }))}</span>${pub.liar.by !== me() && liveP(P(me())) ? `<button class="pp-btn small danger" data-action="liar">${esc(t('callLiar'))}</button>` : ''}<i style="--d:${pub.liar.left}ms"></i></div>` : '';
   const shown = pub.shown ? `<div class="shownbar">${esc(t('shownHand', { a: nm(pub.shown.pid) }))}<span>${pub.shown.keys.map((k) => cardHtml(k, { mini: true })).join('')}</span></div>` : '';
-  const flow = (c) => `<svg class="flow ${c}" viewBox="0 0 64 150" aria-hidden="true"><path d="M52 138C12 112 10 52 42 18M20 20l25-6 6 25"/><path d="M52 138C12 112 10 52 42 18M20 20l25-6 6 25"/></svg>`;
+  const flow = (c) => `<svg class="flow ${c}" viewBox="0 0 64 150" aria-hidden="true"><path d="M50 138C16 112 14 54 44 20M22 24l24-7 5 25"/><path d="M50 138C16 112 14 54 44 20M22 24l24-7 5 25"/></svg>`;
   setHtml(mid, `<div class="plate toy-table"></div><div class="felt"><div class="piles ${pub.piles ? 'dos2' : pub.row ? 'dos1' : ''}">${flow('fl')}${deck}${piles}${flow('fr')}</div>${stack}${pile}<div class="cbadges">${badges}</div>${liar}${shown}${rulesBox}</div>`);
 }
 
@@ -878,7 +883,7 @@ function renderHand() {
     const r = slot.getBoundingClientRect();
     const dx = deck.left + deck.width / 2 - (r.left + r.width / 2);
     const dy = deck.top + deck.height / 2 - (r.top + r.height / 2);
-    slot.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(-24deg) rotateY(180deg) scale(.7)`, opacity: 0 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) rotate(-10deg) rotateY(90deg) scale(1.1)`, opacity: 1, offset: 0.45 }, { transform: 'translate(0,0) rotate(3deg) scale(1.08)', opacity: 1, offset: 0.82 }, { transform: 'none', opacity: 1 }], { duration: 440, delay: Math.min(k, 12) * 70, easing: 'cubic-bezier(.2,.8,.2,1.1)', fill: 'backwards' });
+    slot.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(-24deg) rotateY(180deg) scale(.7)`, opacity: 0 }, { transform: `translate(${dx * 0.5}px, ${dy * 0.5 - 60}px) rotate(-10deg) rotateY(90deg) scale(1.1)`, opacity: 1, offset: 0.45 }, { transform: 'translate(0,-10px) rotate(2deg) scale(1.05)', opacity: 1, offset: 0.78 }, { transform: 'translate(0,2px) scale(.99)', opacity: 1, offset: 0.92 }, { transform: 'none', opacity: 1 }], { duration: 480, delay: Math.min(k, 12) * 70, easing: 'cubic-bezier(.3,.1,.3,1)', fill: 'backwards' });
     if (k === 0) setTimeout(() => sfx.deal(), 40);
     k++;
   }
@@ -1007,6 +1012,7 @@ function timerTick() {
 }
 setInterval(timerTick, 500);
 
+const word = (at, text, o = {}) => jxWord(at, text, { ...o, size: Math.min(o.size || 34, (innerWidth - 40) / ([...text].length * (/[\u3400-\u9fff]/.test(text) ? 1.05 : 0.56))) });
 let slamBusy = 0;
 function say(title, { ms = 1100, now = false, ...o } = {}) {
   const at = performance.now();
@@ -1019,9 +1025,9 @@ function say(title, { ms = 1100, now = false, ...o } = {}) {
 function turnCall() {
   sfx.turn();
   buzz([40, 40, 40]);
-  glow($('#nowLine'), { color: '#ffcf3f' });
+  glow($('#nowLine'), { color: GOLD });
   if (slamBusy > performance.now()) return;
-  say(t('turnYou'), { color: '#ff4f7b', ms: 560, rays: false, tone: 'light' });
+  say(t('turnYou'), { color: GOLD, ms: 560, rays: false, tone: 'light' });
 }
 
 function clampRect(r) {
@@ -1041,10 +1047,11 @@ function flood(c) {
   const p = $('#table-mid .plate');
   if (!p) return;
   const col = colorHex(c);
+  const lit = litHex(c);
   const d = discEl();
-  wave(d, { color: '#ffffff', size: 300, width: 30, life: 40, squash: 0.62 });
-  wave(d, { color: col, size: 380, width: 46, life: 48, delay: 90, squash: 0.62 });
-  burst(d, { n: 34, colors: [col, '#ffffff', col], kinds: ['ball', 'ring', 'cube'], speed: 12 });
+  wave(d, { color: lit, size: 400, width: 36, life: 46, squash: 0.62 });
+  burst(d, { n: 30, colors: [lit, lit, GOLD], kinds: ['ember'], speed: 12, size: 9 });
+  smoke(d, { n: 10, color: col, size: 60, speed: 5 });
   if (calmFx()) return;
   const f = document.createElement('i');
   f.className = 'flood';
@@ -1063,23 +1070,25 @@ function drawFly(pid, n) {
   for (let i = 0; i < c; i++) fly(backHtml('mini'), deck, rectOf(el), { delay: i * 65, dur: 400, flip: 180, spin: i % 2 ? 30 : -30, arc: 110, onLand: () => { if (i === c - 1) { move(seatEl(pid), n > 1 ? 'hit' : 'pop'); smoke(seatEl(pid), { n: 5, size: 20 }); } } });
 }
 
-const RED = '#f43f5e';
 function stackHit(e) {
   const amt = Number(e.amt) || 4;
   const label = Number(e.amt) ? `+${e.amt}` : '+?';
   const el = $('.stackm') || discEl();
   const p = Math.min(1, amt / 14);
+  const to = seatEl(e.to);
   sfx.stack(amt);
   move(el, 'thud', { ms: 480 });
-  shake(0.22 + p * 0.78);
+  shake(0.3 + p * 0.7);
   wave(el, { color: RED, size: 100 + amt * 22, width: 12 + amt * 2, life: 28 + amt });
-  burst(el, { n: 8 + amt * 4, kinds: ['card', 'shard', 'card'], colors: [RED, '#ffcf3f', '#ffffff'], speed: 7 + p * 9, size: 12 });
+  burst(el, { n: 10 + amt * 3, kinds: ['shard', 'card', 'shard'], colors: ['#7a100c', '#2a0a08', IVORY], speed: 8 + p * 10, size: 12, gravity: 0.5 });
+  sparks(el, { n: 12 + amt * 3, color: '#ff8a4a', speed: 14 + p * 12 });
+  smoke(el, { n: 6 + amt, color: '#3a0e0b', size: 40 + amt * 3, speed: 4 });
+  if (amt >= 4) flash('#6d0d08', 0.18 + p * 0.3, 260);
   if (amt >= 8) { sfx.boom(); boom(el, { color: RED, power: 0.5 + p * 0.7 }); }
-  const to = seatEl(e.to);
-  zap(el, to, { color: '#ffcf3f', width: 4 + p * 7 });
-  move(to, 'hit');
-  if (amt >= 10) say(`${label}!`, { sub: nm(e.to), color: RED, ms: 800 });
-  else word(wordEl(e.to), label, { color: RED, size: 34 + amt * 3 });
+  zap(el, to, { color: '#ff6a4a', width: 4 + p * 7 });
+  setTimeout(() => { move(seatEl(e.to), 'hit'); sparks(seatEl(e.to), { n: 10 + amt, color: '#ff8a4a', speed: 12 }); smoke(seatEl(e.to), { n: 6, color: '#3a0e0b' }); }, 110);
+  if (amt >= 10) say(label, { sub: nm(e.to), color: RED, ms: 800, tone: 'kill' });
+  else word(wordEl(e.to), label, { color: RED, size: 40 + amt * 4 });
   if (e.to === me()) buzz([60, 30, 60]);
 }
 
@@ -1089,18 +1098,21 @@ function hitSeat(pid, text, { color = RED, size = 40 } = {}) {
   move(el, 'hit');
   word(wordEl(pid), text, { color, size: pid === me() ? size * 1.5 : size });
   smoke(el, { n: 8, size: 26 });
+  sparks(el, { n: 10, color: '#ff8a4a', speed: 9 });
 }
 
 function worldTurn(side) {
   sfx.flip();
   const g = $('#game');
-  if (!calmFx()) g.animate([{ transform: 'perspective(1400px) rotateY(180deg) scale(.7)' }, { transform: 'perspective(1400px) rotateY(80deg) scale(.82)', offset: 0.45 }, { transform: 'perspective(1400px) rotateY(-8deg) scale(1.03)', offset: 0.85 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,.6,.3,1)' });
+  if (!calmFx()) g.animate([{ transform: 'perspective(1400px) rotateY(180deg) scale(.7)' }, { transform: 'perspective(1400px) rotateY(80deg) scale(.82)', offset: 0.45 }, { transform: 'none' }], { duration: 900, easing: 'cubic-bezier(.3,.5,.2,1)' });
   $$('#hand .hc').forEach((h, i) => move(h.firstElementChild, 'flip', { ms: 520, delay: i * 45 }));
-  const c = side ? '#8a5cf0' : '#ffcf3f';
-  wave(null, { color: c, size: 520, width: 60, life: 46 });
-  burst(null, { n: 60, colors: side ? ['#f0459c', '#14b8ab', '#f58320', '#8a5cf0'] : ['#e33b3b', '#f4b81e', '#1fa860', '#2478e0'], kinds: ['card', 'ring', 'ball'], speed: 15, life: 80 });
-  shake(0.7);
-  say(t(side ? 'tc_dark' : 'tc_light'), { art: ic(side ? 'moon' : 'sun'), color: side ? '#a06bff' : '#ffb400', ms: 1100, now: true });
+  const c = side ? '#c2261b' : GOLD;
+  flash(side ? '#5d0906' : '#f7deb0', 0.5, 420);
+  wave(null, { color: c, size: 560, width: 60, life: 50 });
+  burst(null, { n: 60, colors: side ? ['#c2261b', '#ff6a3c', '#5b0c09'] : [GOLD, IVORY, '#cf8f3a'], kinds: ['ember', 'card', 'ember'], speed: 15, life: 80, gravity: side ? -0.04 : 0.3 });
+  smoke(null, { n: side ? 26 : 10, color: side ? '#2a0605' : '#6b5a48', size: 120, speed: 8, life: 90 });
+  shake(side ? 0.9 : 0.5);
+  say(t(side ? 'tc_dark' : 'tc_light'), { art: ic(side ? 'moon' : 'sun'), color: c, ms: 1100, now: true, tone: side ? 'kill' : '' });
 }
 
 const ACT_WORD = { skip: 'stk_skip', wskip: 'stk_skip', fskip: 'stk_skip', skipall: 'stk_skipall', wskip2: 'stk_skip2', rev: 'stk_rev', wrev: 'stk_rev', frev: 'stk_rev', discall: 'stk_discall', wdiscall: 'stk_discall', trade: 'stk_swap', wswap: 'stk_swap', wfswap: 'stk_swap' };
@@ -1108,26 +1120,31 @@ const ACT_WORD = { skip: 'stk_skip', wskip: 'stk_skip', fskip: 'stk_skip', skipa
 function playLand(e, f) {
   const d = discEl();
   $$('.topc.wait').forEach((x) => x.classList.remove('wait'));
-  const col = colorHex(f.wild ? e.c || 'w' : f.c);
+  const lit = litHex(f.wild ? e.c || 'w' : f.c);
+  const heavy = (f.d || 0) >= 4;
   sfx.play();
-  move(d, 'thud', { ms: 340 });
-  wave(d, { color: col, size: 110, width: 14, life: 22, squash: 0.7 });
-  burst(d, { n: 12, colors: [col, '#ffffff'], kinds: ['cube', 'ball'], speed: 6, size: 8, life: 34 });
-  if (f.wild) sfx.wild();
+  move(d, 'thud', { ms: heavy ? 440 : 320 });
+  wave(d, { color: lit, size: heavy ? 190 : 100, width: heavy ? 26 : 12, life: heavy ? 32 : 20, squash: 0.7 });
+  smoke(d, { n: heavy ? 14 : 5, size: heavy ? 54 : 26, speed: 4 });
+  sparks(d, { n: heavy ? 34 : 9, color: heavy ? '#ff8a4a' : lit, speed: heavy ? 20 : 9 });
+  if (heavy) { sfx.slam(); shake(0.5 + Math.min(0.4, f.d * 0.04)); flash('#6d0d08', 0.3, 260); burst(d, { n: 16, kinds: ['shard'], colors: ['#7a100c', '#1a0605', '#3a2a1c'], speed: 13, size: 11, gravity: 0.5 }); }
+  else if (f.d) shake(0.24);
+  if (f.wild && !heavy) sfx.wild();
   if (f.wild && e.c) flood(e.c);
-  if (e.jump) { sfx.slam(); shake(0.4); sparks(d, { n: 26 }); word(d, t('stk_jump'), { color: '#1fa860', size: 48 }); }
+  if (e.jump) { sfx.slam(); shake(0.4); sparks(d, { n: 26, color: JADE }); word(wordEl(e.pid), t('stk_jump'), { color: JADE, size: 40 }); }
   const k = ACT_WORD[f.s];
   if (!k) return;
   if (k === 'stk_rev') {
     sfx.rev();
     $$('.flow').forEach((x) => move(x, 'spin', { ms: 620 }));
-    word(d, t(k), { color: '#8a5cf0', size: 44 });
+    wave(d, { color: STEEL, size: 260, width: 18, life: 34, squash: 0.6 });
+    word(d, t(k), { color: STEEL, size: 44 });
   } else if (k.startsWith('stk_skip')) {
     sfx.skip();
     word(d, t(k), { color: RED, size: 44 });
-    if (k === 'stk_skip') { const v = seatEl(skipped(e.pid)); move(v, 'wobble'); smoke(v, { n: 8, size: 26 }); }
-    if (k === 'stk_skipall') { shake(0.5); $$('#opps .opp').forEach((o, i) => move(o, 'wobble', { delay: i * 40 })); }
-  } else word(d, t(k), { color: '#14a99d', size: 44 });
+    if (k === 'stk_skip') { const v = seatEl(skipped(e.pid)); zap(d, v, { color: '#ff6a4a', width: 3 }); move(v, 'hit'); smoke(v, { n: 8, size: 26 }); }
+    if (k === 'stk_skipall') { shake(0.5); wave(d, { color: RED, size: 460, width: 30, life: 40, squash: 0.6 }); $$('#opps .opp').forEach((o, i) => { move(o, 'hit', { delay: i * 40 }); smoke(o, { n: 3, size: 20, delay: i * 40 }); }); }
+  } else word(d, t(k), { color: GOLD, size: 44 });
 }
 const skipped = (pid) => nextLive(pid);
 
@@ -1150,7 +1167,7 @@ function playEvents(evs) {
         const f = parse(e.card);
         if (e === lastPlay && !calmFx()) $('.topc')?.classList.add('wait');
         const big = f.wild || f.d;
-        run(() => fly(cardHtml(e.card), from, rectOf(discEl()), { dur: big ? 420 : 320, spin: e.pid === m ? 360 : 300, flip: e.pid === m ? 0 : 360, arc: big ? 150 : 90, trail: f.wild ? '#ffcf3f' : colorHex(f.c), cls: 'big', onLand: () => playLand(e, f) }));
+        run(() => fly(cardHtml(e.card), from, rectOf(discEl()), { dur: big ? 420 : 320, spin: e.pid === m ? 176 : 188, flip: e.pid === m ? 0 : 360, arc: big ? 150 : 90, scale: big ? 1.12 : 1, trail: litHex(f.wild ? 'w' : f.c), cls: 'big', onLand: () => playLand(e, f) }));
         delay += 160;
         break;
       }
@@ -1159,7 +1176,7 @@ function playEvents(evs) {
         run(() => {
           const from = srcOf(e.pid);
           const to = discEl();
-          e.ks.forEach((k, i) => fly(cardHtml(k), from, rectOf(to), { delay: i * 120, spin: 180, trail: '#ffffff', onLand: () => { const at = discEl(); sfx.play(); move(at, 'thud'); burst(at, { n: 14, speed: 7, size: 9, colors: [colorHex(parse(k).c), '#ffffff'] }); } }));
+          e.ks.forEach((k, i) => fly(cardHtml(k), from, rectOf(to), { delay: i * 120, spin: 180, trail: litHex(parse(k).c), onLand: () => { const at = discEl(); sfx.play(); move(at, 'thud'); smoke(at, { n: 5, size: 26 }); sparks(at, { n: 12, color: litHex(parse(k).c), speed: 9 }); } }));
           if (e.color) { setTimeout(() => flood(parse(e.on).c), 460); sfx.wild(); }
         });
         delay += 160;
@@ -1179,19 +1196,19 @@ function playEvents(evs) {
         run(() => {
           const el = seatEl(e.pid);
           sfx.rev();
-          fly(ic('shield', 'shieldfx'), discEl(), el, { dur: 320, onLand: () => { wave(el, { color: '#36d6c3', size: 130 }); sparks(el, { color: '#36d6c3' }); zap(el, seatEl(e.to)); word(el, t('stk_deflect'), { color: '#14a99d', size: 38 }); } });
+          fly(ic('shield', 'shieldfx'), discEl(), el, { dur: 320, onLand: () => { wave(el, { color: STEEL, size: 130 }); sparks(el, { color: STEEL, n: 26 }); zap(el, seatEl(e.to), { color: STEEL }); setTimeout(() => move(seatEl(e.to), 'hit'), 90); word(el, t('stk_deflect'), { color: STEEL, size: 38 }); } });
         });
         delay += 240;
         break;
       case 'press':
         run(() => {
           const l = $('#deckPile');
-          if (!e.num) { sfx.click(); move(l, 'wobble', { ms: 300 }); smoke(l, { n: 5, size: 22 }); return; }
+          if (!e.num) { sfx.click(); move(l, 'hit', { ms: 260 }); smoke(l, { n: 6, size: 26 }); sparks(l, { n: 5, speed: 6 }); word(l, t('pressDud'), { color: STEEL, size: 28, ms: 800 }); return; }
           sfx.boom();
-          boom(l, { color: '#ff9340', power: Math.min(1.1, 0.5 + e.num * 0.08) });
-          burst(l, { n: 20 + e.num * 4, kinds: ['card'], colors: ['#8a5cf0', '#ff4f7b', '#ffffff'], speed: 17, dir: -Math.PI / 2, cone: 1.4, size: 15, life: 70 });
+          boom(l, { color: '#ff7a2c', power: Math.min(1.1, 0.5 + e.num * 0.08) });
+          burst(l, { n: 20 + e.num * 4, kinds: ['card'], colors: ['#0e3324', '#7a100c', IVORY], speed: 17, dir: -Math.PI / 2, cone: 1.4, size: 15, life: 70 });
           drawFly(e.pid, e.num);
-          say(`+${e.num}!`, { sub: nm(e.pid), color: '#ff7a1a', ms: 760 });
+          say(`+${e.num}`, { sub: nm(e.pid), color: '#ff7a2c', ms: 760, tone: e.num > 5 ? 'kill' : '' });
           buzz(80);
         });
         delay += 300;
@@ -1201,8 +1218,8 @@ function playEvents(evs) {
         run(() => {
           const a = seatEl(e.pid);
           const b = seatEl(e.with);
-          for (let i = 0; i < 4; i++) { fly(backHtml('mini'), a, b, { delay: i * 60, dur: 560, spin: 200, trail: '#ffcf3f' }); fly(backHtml('mini'), b, a, { delay: i * 60, dur: 560, spin: -200, arc: 40, trail: '#36d6c3', onLand: () => { if (i === 3) { move(a, 'pop'); move(b, 'pop'); } } }); }
-          word(b, t('stk_swap'), { color: '#14a99d', size: 42 });
+          for (let i = 0; i < 4; i++) { fly(backHtml('mini'), a, b, { delay: i * 60, dur: 560, spin: 200, trail: GOLD }); fly(backHtml('mini'), b, a, { delay: i * 60, dur: 560, spin: -200, arc: 40, trail: STEEL, onLand: () => { if (i === 3) [a, b].forEach((x) => { move(x, 'hit'); smoke(x, { n: 6 }); }); } }); }
+          word(b, t('stk_swap'), { color: GOLD, size: 42 });
           sfx.rev();
         });
         delay += 260;
@@ -1212,27 +1229,25 @@ function playEvents(evs) {
           const s = app.pub.order.filter((id) => liveP(P(id)));
           s.slice(0, 14).forEach((id, i) => fly(backHtml('mini'), seatEl(id), seatEl(nextLive(id)), { delay: i * 40, dur: 620, spin: 360 }));
           $$('.flow').forEach((x) => move(x, 'spin', { ms: 700 }));
-          say(t('tc_rotate'), { art: ic('rotate'), color: '#14b8ab', ms: 900 });
+          say(t('tc_rotate'), { art: ic('rotate'), color: STEEL, ms: 900 });
           sfx.rev();
         });
         break;
       case 'call':
         run(() => {
           const el = seatEl(e.pid);
-          const c = P(e.pid)?.color || RED;
           sfx.one();
-          say(callWord(ed().dos), { sub: e.pid === m ? t(ed().dos ? 'tc_cards' : 'tc_card') : rawName(P(e.pid)), art: backHtml(), color: c, ms: 860 });
-          wave(el, { color: c, size: 170 });
-          wave(el, { color: '#ffffff', size: 120, delay: 120 });
-          sparks(el, { n: 24, color: '#ffcf3f' });
-          move(el, 'pop');
+          say(callWord(ed().dos), { sub: e.pid === m ? t(ed().dos ? 'tc_cards' : 'tc_card') : rawName(P(e.pid)), art: backHtml(), color: RED, ms: 860, rays: false, tone: 'last' });
+          [0, 520].forEach((delay) => wave(el, { color: RED, size: 190, width: 20, life: 34, delay }));
+          smoke(el, { n: 10, color: '#3a0e0b', size: 40 });
+          move(el, 'hit', { ms: 520 });
         });
         break;
       case 'caught':
         run(() => {
           sfx.caught();
-          fly(ic('hand', 'handfx'), seatEl(e.by), seatEl(e.pid), { dur: 360, arc: 60, onLand: () => { shake(0.5); burst(seatEl(e.pid), { n: 26, colors: [RED, '#ffcf3f'] }); move(seatEl(e.pid), 'hit'); drawFly(e.pid, 2); } });
-          say(t('tc_caught', { a: nm(e.pid) }), { sub: t('tc_caughtSub', { b: nm(e.by) }), color: RED, ms: 1000, art: ic('hand') });
+          fly(ic('hand', 'handfx'), seatEl(e.by), seatEl(e.pid), { dur: 360, arc: 60, onLand: () => { shake(0.5); sparks(seatEl(e.pid), { n: 26, color: '#ff6a4a' }); smoke(seatEl(e.pid), { n: 10 }); move(seatEl(e.pid), 'hit'); drawFly(e.pid, 2); } });
+          say(t('tc_caught', { a: nm(e.pid) }), { sub: t('tc_caughtSub', { b: nm(e.by) }), color: RED, ms: 1000, art: ic('hand'), tone: 'kill' });
         });
         break;
       case 'challenge':
@@ -1240,44 +1255,52 @@ function playEvents(evs) {
           zap(seatEl(e.by), seatEl(e.pid), { width: 9 });
           sfx[e.guilty ? 'caught' : 'skip']();
           move(seatEl(e.guilty ? e.by : e.pid), 'hit');
-          say(t(e.guilty ? 'tc_guilty' : 'tc_clean'), { sub: t(e.guilty ? 'tc_guiltySub' : 'tc_cleanSub', { a: nm(e.by), b: nm(e.pid) }), art: ic(e.guilty ? 'eye' : 'shield'), color: e.guilty ? RED : '#1fa860', ms: 1100 });
+          say(t(e.guilty ? 'tc_guilty' : 'tc_clean'), { sub: t(e.guilty ? 'tc_guiltySub' : 'tc_cleanSub', { a: nm(e.by), b: nm(e.pid) }), art: ic(e.guilty ? 'eye' : 'shield'), color: e.guilty ? RED : JADE, ms: 1100 });
         });
         break;
       case 'mercy':
-        run(() => { sfx.caught(); boom(seatEl(e.pid), { color: '#8a5cf0' }); say(t('tc_mercy', { a: nm(e.pid) }), { sub: t('tc_mercySub', { n: e.num }), art: ic('skull'), color: RED }); });
+        run(() => {
+          const el = seatEl(e.pid);
+          sfx.dead();
+          boom(el, { color: '#8e1f23', power: 0.8 });
+          smoke(el, { n: 30, color: '#141010', size: 90, speed: 5, life: 110, rise: -0.09 });
+          burst(el, { n: 30, kinds: ['card', 'shard'], colors: ['#1a1512', '#3a0e0b', '#0e3324'], speed: 12, life: 90, gravity: 0.4 });
+          say(t('tc_mercy', { a: nm(e.pid) }), { sub: t('tc_mercySub', { n: e.num }), art: ic('skull'), color: RED, ms: 1400, tone: 'kill' });
+          if (e.pid === m) buzz([200, 80, 300]);
+        });
         break;
       case 'out':
-        run(() => { const el = seatEl(e.pid); sfx.pop(); move(el, 'spin'); burst(el, { n: 40, kinds: ['star', 'card', 'ball'], speed: 11 }); wave(el, { color: '#ffcf3f', size: 170 }); word(el, t('l_out', { a: nm(e.pid) }), { color: '#1fa860', size: 32 }); });
+        run(() => { const el = seatEl(e.pid); sfx.wild(); move(el, 'pop'); burst(el, { n: 34, kinds: ['leaf', 'ember', 'card'], colors: [GOLD, IVORY, '#cf8f3a'], speed: 11 }); wave(el, { color: GOLD, size: 170 }); word(el, t('l_out', { a: nm(e.pid) }), { color: GOLD, size: 32 }); });
         break;
-      case 'again': case 'x2': case 'power': run(() => { const el = seatEl(e.pid); move(el, 'pop'); wave(el, { color: e.k === 'power' && !e.on ? RED : '#2ecf8f', size: 90, width: 10 }); sfx.pop(); }); break;
+      case 'again': case 'x2': case 'power': run(() => { const el = seatEl(e.pid); move(el, 'pop'); wave(el, { color: e.k === 'power' && !e.on ? RED : JADE, size: 90, width: 10 }); sfx.pop(); }); break;
       case 'allflip': run(() => { $$('#opps .opp').forEach((o, i) => { move(o, 'flip', { delay: i * 50 }); sparks(o, { n: 6, delay: i * 50 }); }); sfx.wild(); }); break;
       case 'discall': case 'discnum': case 'shed':
-        run(() => { stream(seatEl(e.pid), discEl(), { n: Math.min(12, e.num || 1), kind: 'card', color: e.c ? colorHex(e.c) : '#8a5cf0', dur: 420, gap: 45, onHit: (i, last) => { sfx.play(); if (last) { move(discEl(), 'thud'); wave(discEl(), { color: e.c ? colorHex(e.c) : '#ffffff', size: 170 }); } } }); });
+        run(() => { stream(seatEl(e.pid), discEl(), { n: Math.min(12, e.num || 1), kind: 'card', color: e.c ? litHex(e.c) : GOLD, dur: 420, gap: 45, onHit: (i, last) => { sfx.play(); if (last) { move(discEl(), 'thud'); wave(discEl(), { color: e.c ? litHex(e.c) : IVORY, size: 170 }); } } }); });
         break;
-      case 'coin': run(() => { const el = seatEl(e.pid); fly(ic('coin', 'coinfx'), el, discEl(), { flip: 720, arc: 160, onLand: () => { sparks(discEl(), { n: 22 }); sfx.wild(); } }); }); break;
+      case 'coin': run(() => { const el = seatEl(e.pid); fly(ic('coin', 'coinfx'), el, discEl(), { flip: 720, arc: 160, onLand: () => { sparks(discEl(), { n: 22 }); move(discEl(), 'thud'); sfx.coin(); } }); }); break;
       case 'spin': run(() => spinWheel(e)); delay += 1350; break;
-      case 'team': run(() => { zap(seatEl(e.pid), seatEl(e.to), { color: '#36d6c3' }); move(seatEl(e.to), 'pop'); sfx.wild(); }); break;
+      case 'team': run(() => { zap(seatEl(e.pid), seatEl(e.to), { color: GOLD }); move(seatEl(e.to), 'pop'); sparks(seatEl(e.to), { n: 12 }); sfx.wild(); }); break;
       case 'teamDraw': run(() => { [e.pid, e.also].forEach((id) => { drawFly(id, 2); hitSeat(id, '+2'); }); sfx.take(); }); break;
       case 'passed': run(() => { for (let i = 0; i < Math.min(4, e.num); i++) fly(backHtml('mini'), seatEl(e.pid), seatEl(e.to), { delay: i * 70, spin: 90 }); sfx.draw(); }); break;
-      case 'link': run(() => { const a = seatEl(e.a); const b = seatEl(e.b); zap(a, b, { color: '#ff4f7b', width: 10 }); [a, b].forEach((x) => { move(x, 'wobble'); wave(x, { color: '#ff4f7b', size: 100 }); }); word(b, t('tc_link'), { color: '#ff4f7b' }); sfx.wild(); }); break;
+      case 'link': run(() => { const a = seatEl(e.a); const b = seatEl(e.b); zap(a, b, { color: STEEL, width: 10 }); [a, b].forEach((x) => { move(x, 'hit'); wave(x, { color: STEEL, size: 100 }); sparks(x, { n: 10, color: STEEL }); }); word(b, t('tc_link'), { color: STEEL }); sfx.skip(); }); break;
       case 'item': run(() => itemFx(e)); break;
-      case 'robo': run(() => { sfx.slam(); shake(0.35); say(t('tc_robo'), { sub: roboName(e.e), art: ic('robot'), color: '#2478e0', ms: 1200 }); }); break;
-      case 'final': run(() => { sfx.boom(); boom(discEl(), { color: '#8a5cf0', power: 1.1 }); say(t('tc_final', { n: e.num }), { art: ic('skull'), color: RED }); }); break;
-      case 'sudden': run(() => { sfx.boom(); boom(discEl(), { color: RED, power: 1.1 }); $$('#opps .opp').slice(0, 12).forEach((o) => stream($('#deckPile'), o, { n: 4, kind: 'card', color: '#8a5cf0' })); say(t('tc_sudden'), { art: ic('warn'), color: RED }); }); break;
-      case 'liar': run(() => { zap(seatEl(e.pid), seatEl(e.by)); sfx[e.honest ? 'pop' : 'caught'](); hitSeat(e.honest ? e.pid : e.by, '+1'); say(t(e.honest ? 'tc_liarTrue' : 'tc_liarLie', { a: nm(e.by) }), { sub: cn(e.real), art: cardHtml(e.real), color: e.honest ? '#1fa860' : RED }); }); break;
-      case 'duelEnd': run(() => { if (e.loser) { sfx.slam(); hitSeat(e.loser, `+${e.num}`); drawFly(e.loser, e.num); } say(e.loser ? t('tc_duelLose', { a: nm(e.loser) }) : t('l_duelNone'), { sub: e.loser ? `+${e.num}` : '', art: ic('bolt'), color: '#ff9340', ms: 1000 }); }); break;
-      case 'pointEnd': run(() => { sfx.slam(); $$('#opps .opp').forEach((o, i) => move(o, 'pop', { delay: i * 40 })); }); break;
-      case 'rule': run(() => { sfx.wild(); say(t('tc_rule', { v: e.v }), { sub: houseRule(e.rule), art: ic('pencil'), color: '#8a5cf0' }); }); break;
+      case 'robo': run(() => { sfx.slam(); shake(0.35); say(t('tc_robo'), { sub: roboName(e.e), art: ic('robot'), color: STEEL, ms: 1200 }); }); break;
+      case 'final': run(() => { sfx.boom(); boom(discEl(), { color: RED, power: 1.1 }); say(t('tc_final', { n: e.num }), { art: ic('skull'), color: RED, tone: 'kill' }); }); break;
+      case 'sudden': run(() => { sfx.boom(); boom(discEl(), { color: RED, power: 1.1 }); $$('#opps .opp').slice(0, 12).forEach((o) => stream($('#deckPile'), o, { n: 4, kind: 'card', color: '#7a100c' })); say(t('tc_sudden'), { art: ic('skull'), color: RED, tone: 'kill' }); }); break;
+      case 'liar': run(() => { zap(seatEl(e.pid), seatEl(e.by)); sfx[e.honest ? 'pop' : 'caught'](); hitSeat(e.honest ? e.pid : e.by, '+1'); say(t(e.honest ? 'tc_liarTrue' : 'tc_liarLie', { a: nm(e.by) }), { sub: cn(e.real), art: cardHtml(e.real), color: e.honest ? JADE : RED }); }); break;
+      case 'duelEnd': run(() => { if (e.loser) { sfx.slam(); hitSeat(e.loser, `+${e.num}`); drawFly(e.loser, e.num); } say(e.loser ? t('tc_duelLose', { a: nm(e.loser) }) : t('l_duelNone'), { sub: e.loser ? `+${e.num}` : '', art: signArt('show'), color: '#ff7a2c', ms: 1000 }); }); break;
+      case 'pointEnd': run(() => { sfx.slam(); shake(0.3); $$('#opps .opp').forEach((o, i) => move(o, 'hit', { delay: i * 40 })); }); break;
+      case 'rule': run(() => { sfx.wild(); say(t('tc_rule', { v: e.v }), { sub: houseRule(e.rule), art: signArt('quill'), color: GOLD }); }); break;
       case 'raceEnd': run(() => (e.losers || []).forEach((id) => { hitSeat(id, '+1'); drawFly(id, 1); })); break;
-      case 'dareGo': run(() => { sfx.wild(); sparks(seatEl(e.pid), { n: 20 }); move(seatEl(e.pid), 'spin'); }); break;
-      case 'dareEnd': run(() => { if (e.ok) { sfx.win(); burst(seatEl(e.pid), { n: 40, kinds: ['star', 'ball'] }); } else { sfx.caught(); hitSeat(e.pid, '+2'); drawFly(e.pid, 2); } }); break;
-      case 'reshuffle': run(() => { move($('#deckPile'), 'spin', { ms: 700 }); burst($('#deckPile'), { n: 24, kinds: ['card'], colors: ['#8a5cf0', '#ffffff'], speed: 8 }); sfx.deal(); }); break;
-      case 'allDraw': run(() => { for (const p of app.pub.players) if (p.id !== e.pid && liveP(p)) drawFly(p.id, Math.min(2, e.num)); sfx.take(); say(t('tc_allDraw', { n: e.num }), { art: cardHtml(e.num > 1 ? 'w:down2' : 'w:down1'), color: '#2478e0', ms: 900 }); }); break;
-      case 'ohana': run(() => { sfx.wild(); say(t('tc_ohana'), { art: ic('heart'), color: '#ff4f7b' }); }); break;
-      case 'pile': run(() => { flood(e.c); say(t('tc_pile'), { sub: colName(e.c), color: colorHex(e.c), ms: 900 }); }); break;
+      case 'dareGo': run(() => { sfx.wild(); sparks(seatEl(e.pid), { n: 20 }); wave(seatEl(e.pid), { color: RED, size: 150 }); move(seatEl(e.pid), 'pop'); }); break;
+      case 'dareEnd': run(() => { if (e.ok) { sfx.wild(); burst(seatEl(e.pid), { n: 34, kinds: ['leaf', 'ember'], colors: [GOLD, IVORY] }); } else { sfx.caught(); hitSeat(e.pid, '+2'); drawFly(e.pid, 2); } }); break;
+      case 'reshuffle': run(() => { move($('#deckPile'), 'spin', { ms: 700 }); burst($('#deckPile'), { n: 24, kinds: ['card'], colors: ['#0e3324', IVORY], speed: 8 }); sfx.deal(); }); break;
+      case 'allDraw': run(() => { for (const p of app.pub.players) if (p.id !== e.pid && liveP(p)) drawFly(p.id, Math.min(2, e.num)); sfx.take(); say(t('tc_allDraw', { n: e.num }), { art: cardHtml(e.num > 1 ? 'w:down2' : 'w:down1'), color: '#5493dc', ms: 900 }); }); break;
+      case 'ohana': run(() => { sfx.slam(); shake(0.3); say(t('tc_ohana'), { art: signArt('four'), color: GOLD }); }); break;
+      case 'pile': run(() => { flood(e.c); say(t('tc_pile'), { sub: colName(e.c), art: signArt('pile'), color: litHex(e.c), ms: 900 }); }); break;
       case 'rowAdd': run(() => { e.ks.forEach((k, i) => fly(cardHtml(k), seatEl(e.pid), $('.row') || discEl(), { delay: i * 90, spin: 180, onLand: () => sfx.play() })); }); break;
       case 'color': run(() => flood(e.c)); break;
-      case 'timeout': case 'hurry': run(() => { if (e.pid) { move(seatEl(e.pid), 'wobble'); sfx.tick(); } }); break;
+      case 'timeout': case 'hurry': run(() => { if (e.pid) { move(seatEl(e.pid), 'hit'); wave(seatEl(e.pid), { color: RED, size: 90, width: 10 }); sfx.tick(); } }); break;
       default: break;
     }
     delay += 110;
@@ -1295,14 +1318,15 @@ function playEvents(evs) {
 function itemFx(e) {
   const el = seatEl(e.pid);
   const others = $$('#opps .opp').filter((o) => o.dataset.pid !== e.pid);
-  if (e.item === 'bomb') { sfx.boom(); boom(el, { power: 0.9 }); }
-  if (e.item === 'lightning') { others.slice(0, 10).forEach((o) => zap(discEl(), o)); flash('#fff4c4', 0.4); sfx.skip(); }
-  if (e.item === 'mushroom') { move(el, 'spin'); sparks(el, { n: 26 }); sfx.wild(); }
-  if (e.item === 'banana' || e.item === 'shell') { move(el, 'wobble'); smoke(el); sfx.skip(); }
-  say(itemName(e.item), { sub: t('itemd_' + e.item), art: `<span class="item-art">${itemIcon(e.item)}</span>`, color: '#ff9340', ms: 1200 });
+  if (e.item === 'bomb') { sfx.boom(); boom(el, { power: 0.9 }); others.forEach((o) => move(o, 'hit')); }
+  if (e.item === 'lightning') { others.slice(0, 10).forEach((o) => { zap(discEl(), o, { color: '#bfd8f0', width: 6 }); setTimeout(() => move(o, 'hit'), 80); }); flash('#dce9f7', 0.45); shake(0.5); sfx.slam(); }
+  if (e.item === 'mushroom') { move(el, 'pop'); sparks(el, { n: 40, color: '#7fb7f0', speed: 22 }); smoke(el, { n: 14, color: '#5a6672' }); sfx.wild(); }
+  if (e.item === 'banana') { smoke(el, { n: 18, color: '#0b0a0a', size: 60 }); move(el, 'hit'); sfx.skip(); }
+  if (e.item === 'shell') { zap(discEl(), el, { color: '#ff6a4a', width: 8 }); wave(el, { color: RED, size: 150 }); sparks(el, { n: 26, color: '#ff8a4a' }); move(el, 'hit'); sfx.slam(); }
+  say(itemName(e.item), { sub: t('itemd_' + e.item), art: `<span class="item-art">${itemIcon(e.item)}</span>`, color: '#ff7a2c', ms: 1200 });
 }
 
-const WHEEL_COLS = ['#e33b3b', '#2478e0', '#14824a', '#b87800', '#d6267f', '#0b7f76', '#c25a00', '#7a4df0', '#3a3a8c', '#a8325e'];
+const WHEEL_COLS = ['#8e1f23', '#1b4a82', '#17694c', '#8a5f16', '#16110d', '#0d5f62', '#8a3a0b', '#4a2a7d', '#2b2f36', '#74193f'];
 function spinWheel(e) {
   const list = e.wheel === '2005' ? WHEEL_2005 : WHEEL_2024;
   const i = list.indexOf(e.res);
@@ -1319,21 +1343,22 @@ function spinWheel(e) {
   const iv = setInterval(() => { sfx.tick(); if (++ticks > 9) clearInterval(iv); }, 110);
   setTimeout(() => {
     sfx.wild();
-    burst(box, { n: 50, speed: 13 });
-    wave(box, { color: '#ffcf3f', size: 220 });
-    box.animate([{ opacity: 1 }, { opacity: 0, scale: 1.3 }], { duration: 240, delay: 160, fill: 'both' }).onfinish = () => box.remove();
-    say(wheelName(e.res), { sub: nm(e.pid), color: '#ff4f7b', ms: 1000, now: true });
+    sparks(box, { n: 50, speed: 20 });
+    shake(0.35);
+    wave(box, { color: GOLD, size: 240 });
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 240, delay: 160, fill: 'both' }).onfinish = () => box.remove();
+    say(wheelName(e.res), { sub: nm(e.pid), color: GOLD, ms: 1000, now: true });
   }, 1100);
 }
 
 function pickList(title, items, cb, { sub = '', tag = null, lock = false, cancel = true } = {}) {
-  const card = modal(`<h2>${esc(title)}</h2>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}<div class="pick-list">${items.map((it, i) => `<button class="pick ${it.cls || ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${it.html}</button>`).join('')}</div>${cancel ? `<div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('cancel'))}</button></div>` : ''}`, { wide: items.length > 4, tag, lock });
+  const card = modal(`<h2>${esc(title)}</h2>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}<div class="pick-list">${items.map((it, i) => `<button class="pick ${it.cls || ''}" style="${it.st || ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${it.html}</button>`).join('')}</div>${cancel ? `<div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('cancel'))}</button></div>` : ''}`, { wide: items.length > 4, tag, lock });
   card.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { const it = items[Number(b.dataset.i)]; closeModal(); ui('tap'); cb(it.v); }));
 }
 
 function colorPick(title, cb, opt = {}) {
   const cs = activeColors();
-  pickList(title, cs.map((c) => ({ v: c, cls: 'colorpick', html: `<span class="swatch" style="--cc:${colorHex(c)}"></span><b>${esc(colName(c))}</b><small>${esc(t('youHave', { n: app.hand.filter((x) => parse(x.k).c === c).length }))}</small>` })), cb, opt);
+  pickList(title, cs.map((c) => ({ v: c, cls: 'colorpick', st: `--cc:${colorHex(c)}`, html: `<span class="swatch">${mark(c)}</span><b>${esc(colName(c))}</b><small>${esc(t('youHave', { n: app.hand.filter((x) => parse(x.k).c === c).length }))}</small>` })), cb, opt);
 }
 
 function targetPick(title, cb, { filter = (p) => p.id !== me(), self = false, opt = {} } = {}) {
@@ -1350,7 +1375,7 @@ function playCard(id, el) {
   const r = rules();
   const jump = !myTurn() && jumpLocal(c);
   if (!myTurn() && !jump) { openCardPeek(el); return; }
-  if (myTurn() && !canPlayLocal(c)) { sfx.bad(); move(el, 'wobble', { ms: 380 }); toast(app.priv.drawn != null && c.id !== app.priv.drawn ? t('err_only_drawn') : t('cantPlay')); return; }
+  if (myTurn() && !canPlayLocal(c)) { sfx.bad(); move(el, 'hit', { ms: 300 }); toast(app.priv.drawn != null && c.id !== app.priv.drawn ? t('err_only_drawn') : t('cantPlay')); return; }
   const real = parse(c.k);
   const o = { id };
   const go = () => {
@@ -1693,7 +1718,7 @@ function renderResults() {
     <div class="sh-actions">${isHost() ? `${scoring && !champ ? `<button class="pp-btn big primary" data-action="next">${esc(t('nextRound'))}</button>` : `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button>`}<button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
   renderTable();
   $('#stage').scrollTop = 0;
-  burst($('.pp-podium .crown'), { n: 40, delay: 1500, kinds: ['star', 'ball', 'card'], speed: 10 });
+  burst($('.pp-podium .crown'), { n: 40, delay: 1500, kinds: ['leaf', 'ember'], colors: [GOLD, IVORY], speed: 10 });
 }
 
 function openBoard() {

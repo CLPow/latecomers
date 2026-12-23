@@ -12,18 +12,18 @@ import { logo } from '../../shared/logos.js';
 import { sheet, ui } from '../../shared/paper.js';
 import * as J from '../../shared/juice.js';
 import { ic } from '../../shared/icons.js';
+import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
 import { setLang, onLang, applyI18n, t as st } from '../../shared/i18n.js';
 import { t, getLang, cardName, cardRule, roleName, roleDesc, packName, packDesc, toolName, quickLines, botLine, botName } from './strings.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import * as R from './rules.js';
-import { Board, tileSvg, actionArt, ART, TOOL_ART, ROLE_ART, deco, strip } from './board.js';
+import { Board, tileSvg, actionArt, ART, TOOL_ART, ROLE_ART, roleScene, deco, strip } from './board.js';
 import { sfx, unlockAudio, center } from './fx.js';
 import { setMood, setHeat, kickMusic, duck } from './music.js';
 import { initPwa, keepAwake } from './pwa.js';
 
-const AVATARS = ['⛏️', '🧔', '👷', '👩‍🔧', '🧑‍🚒', '🤠', '🦫', '🐀', '🦡', '🐻', '🦉', '🐸', '👹', '🧌', '🧙', '🥷', '🕵️', '🤖', '👽', '💀', '🦝', '🐲', '🧛', '🧟'];
-const COLORS = ['#ff8c42', '#ef476f', '#06d6a0', '#2e86de', '#8e6cff', '#ff5c8a', '#14b8a6', '#ffd166', '#f97316', '#e5e7eb'];
+const COLORS = ['#b5662a', '#9c2f2a', '#2f7a5c', '#2d5f97', '#6a4a8a', '#a8823a', '#2c7480', '#8a3a5e', '#5c6b34', '#7c7f86'];
 const PRESETS = [
   { id: 'quick', icon: '⚡', patch: { packs: [], rounds: 1, turnSecs: 20, traitors: 0, hand: 0 } },
   { id: 'classic', icon: '⛏️', patch: { packs: [], rounds: 3, turnSecs: 0, traitors: 0, hand: 0 } },
@@ -57,7 +57,7 @@ function loadMe() {
   return {
     key,
     name: saved.name || '',
-    avatar: saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
+    avatar: saved.avatar || newAvatar(),
     color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)],
   };
 }
@@ -152,12 +152,12 @@ function show(screen) {
   setMood(screen === 'game' ? 'play' : 'lobby');
 }
 
-const avatar = (p, extra = '') => `<span class="pp-avatar ${extra}" style="--c:${esc(p?.color || '#888')}">${esc(p?.avatar || '❔')}</span>`;
+const avatar = (p, extra = '') => `<span class="pp-avatar ${extra}" style="--c:${esc(p?.color || '#6b5a48')}">${avSvg(p?.avatar)}</span>`;
 const P = (id) => app.pub?.players.find((p) => p.id === id);
 const meP = () => P(app.me.key);
 const isHost = () => app.role === 'host';
 const myTurn = () => app.pub && app.pub.phase === 'play' && app.pub.turn === app.me.key;
-const nm = (id) => { const p = P(id); return p ? `${p.avatar} ${p.name}` : t('someone'); };
+const nm = (id) => { const p = P(id); return p ? p.name : t('someone'); };
 const claimText = (c) => (P(c.pid)?.bot && c.says ? botLine(c.says, c.goal + 1, c.pid + c.goal) : c.text);
 
 function langLabel() { return getLang() === 'zh' ? 'EN' : '中文'; }
@@ -183,7 +183,7 @@ function renderHome() {
   $('#nameIn').value = app.me.name;
   const av = $('#meAv');
   av.style.setProperty('--c', app.me.color);
-  av.innerHTML = `${esc(app.me.avatar)}<i>${ic('rotate')}</i>`;
+  av.innerHTML = `${avSvg(app.me.avatar)}<i>${ic('rotate')}</i>`;
   const code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code) $('#codeIn').value = code;
   const saved = savedHost();
@@ -193,7 +193,7 @@ function renderHome() {
 }
 
 function openAvatar() {
-  openSheet(`<h3>${esc(t('avatarTitle'))}</h3><div class="tt-avgrid">${AVATARS.map((a) => `<button type="button" data-av="${a}" class="${a === app.me.avatar ? 'on' : ''}">${a}</button>`).join('')}</div><div class="sh-label">${esc(t('colourTitle'))}</div><div class="tt-colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
+  openSheet(`<h3>${esc(t('avatarTitle'))}</h3><div class="tt-avgrid">${AVATARS.map((a) => `<button type="button" data-av="${a}" class="${a === avId(app.me.avatar) ? 'on' : ''}">${avSvg(a)}</button>`).join('')}</div><div class="sh-label">${esc(t('colourTitle'))}</div><div class="tt-colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
 }
 
 function saveMe() {
@@ -362,7 +362,7 @@ function onPriv(priv) {
   if (prev && priv.rid === prev.rid) {
     for (const [pid, role] of Object.entries(priv.intel)) {
       if (prev.intel[pid] !== role) {
-        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front"><div class="ric">${ROLE_ART[role]}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div></div></div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`);
+        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front">${roleScene(role)}<div class="rname">${esc(roleName(role))}</div></div></div></div><div class="rtell"><p class="rdesc">${esc(roleDesc(role))}</p></div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`, { cls: 'tt-rolesheet' }).el.parentElement.classList.add('tt-roleback', 'lit', role === 'traitor' ? 'evil' : 'good');
       }
     }
     for (const gi of Object.keys(priv.peeks)) if (prev.peeks[gi] === undefined) { sfx.scan(); app.board?.scan(gi); }
@@ -404,7 +404,7 @@ function onPub(raw) {
     const known = new Set(prev.players.map((x) => x.id));
     for (const x of pub.players) {
       if (known.has(x.id) || x.id === app.me.key) continue;
-      toast(t(x.spectator ? 'watching' : 'joinedMine', { who: `${x.avatar} ${x.name}` }));
+      toast(t(x.spectator ? 'watching' : 'joinedMine', { who: x.name }));
     }
   }
   renderGame();
@@ -581,8 +581,8 @@ function claimBubble(e) {
   b.style.left = x + 'px';
   b.style.top = y + 'px';
   if (c) {
-    J.wave(c, { color: e.auto ? '#c9bdf2' : e.says === 'gold' ? '#ffcf3f' : '#b9b5cb', size: c.size * 1.2 });
-    if (!e.auto) J.stream(b, c, { n: 5, kind: e.says === 'gold' ? 'coin' : 'cube', color: e.says === 'gold' ? '#ffc02e' : '#a79ec9', size: 11, dur: 420, arc: 50 });
+    J.wave(c, { color: e.auto ? '#6b5a48' : e.says === 'gold' ? '#f0b44c' : '#8d949b', size: c.size * 1.2 });
+    if (!e.auto) J.stream(b, c, { n: 5, kind: e.says === 'gold' ? 'coin' : 'shard', color: e.says === 'gold' ? '#d9a13f' : '#5d646b', size: 11, dur: 420, arc: 50 });
   }
   const life = e.voice ? 9000 : 6500;
   setTimeout(() => b.classList.add('out'), life);
@@ -598,36 +598,49 @@ function playVoice(k) {
 function showRoleCard(sub) {
   const role = app.priv?.role;
   if (!role) return;
-    const pub = app.pub;
+  const pub = app.pub;
   const inPlay = pub.rolesInPlay;
+  const evil = role === 'traitor';
   const s = openSheet(`<div class="tt-rolewrap role-${role}">
       <p class="sh-fine">${esc(sub)}</p>
       <div class="tt-rolecard" id="roleCard"><div class="flip">
-        <div class="face back"><span class="tt-mini">${logo('tunnel-traitors')}</span><b>${esc(t('roleBack'))}</b></div>
-        <div class="face front"><div class="ric">${ROLE_ART[role]}</div><div class="rname">${esc(roleName(role))}</div><p>${esc(roleDesc(role))}</p></div>
+        <div class="face back"><i class="bk"></i><b>${esc(t('roleBack'))}</b></div>
+        <div class="face front">${roleScene(role)}<div class="rname">${esc(roleName(role))}</div></div>
       </div></div>
-      <p class="sh-fine">${inPlay ? esc(t('roleHidden', { t: inPlay.traitors, n: pub.order.length })) : ''}</p>
+      <div class="rtell"><p class="rdesc">${esc(roleDesc(role))}</p>
+      <p class="sh-fine">${inPlay ? esc(t('roleHidden', { t: inPlay.traitors, n: pub.order.length })) : ''}</p></div>
       <div class="tt-acts"><button class="pp-btn primary big" data-close>${esc(t('roleGo'))}</button></div>
-    </div>`);
+    </div>`, { cls: 'tt-rolesheet ' + (evil ? 'evil' : 'good') });
+  s.el.parentElement.classList.add('tt-roleback', evil ? 'evil' : 'good');
   sfx.reveal();
   const rc = s.el.querySelector('#roleCard');
   setTimeout(() => {
     if (!rc.isConnected) return;
     rc.classList.add('on');
+    s.el.parentElement.classList.add('lit');
     sfx.flip();
     setTimeout(() => {
       if (!rc.isConnected) return;
-      const col = getComputedStyle(rc).getPropertyValue('--rc').trim() || '#ffcf3f';
-      J.wave(rc, { color: col, size: 280, width: 26 });
-      J.burst(rc, { n: 34, colors: [col, '#ffffff', '#ffcf3f'], kinds: ['star', 'ball', 'shard'], speed: 13 });
-      J.move(rc, 'thud');
-    }, 380);
+      const col = getComputedStyle(rc).getPropertyValue('--rc').trim() || '#e0893c';
+      const r = rc.getBoundingClientRect();
+      if (evil) {
+        const at = { x: r.left + r.width * 0.54, y: r.top + r.height * 0.64 };
+        sfx.stab();
+        J.shake(0.5, rc);
+        J.sparks(at, { n: 16, color: '#ff6a52', speed: 12 });
+        J.burst(at, { n: 14, colors: ['#8f1710', '#3a0705'], kinds: ['shard'], speed: 9, size: 6, gravity: 0.5 });
+        J.smoke(rc, { n: 12, color: '#4a0d0a', size: 90, speed: 5, life: 110 });
+      } else {
+        sfx.lantern();
+        J.wave(rc, { color: col, size: 250, width: 12, life: 44 });
+        J.burst({ x: r.left + r.width / 2, y: r.bottom }, { n: 26, colors: [col, '#ffd9a0'], kinds: ['ember'], speed: 6, size: 6, life: 120, gravity: -0.05, cone: Math.PI * 0.9 });
+      }
+    }, calm() ? 0 : evil ? 560 : 420);
   }, calm() ? 0 : 620);
 }
 
 function callTurn() {
-  const c = center($('#board'));
-  J.word({ x: c.x, y: c.y - 40 }, t('turnYou'), { color: '#ff4f7b', size: isPhoneUi() ? 38 : 60, ms: 850, rise: 34, tilt: -3 });
+  J.move($('.tt-game .sh-turn-strip'), 'pop');
   $$('#hand .tcard').forEach((x, i) => J.move(x, 'pop', { ms: 300, delay: i * 35 }));
 }
 const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -640,16 +653,16 @@ async function roundOver() {
   if (res.roles) {
     const trs = pub.order.filter((id) => res.roles[id] === 'traitor').map(P).filter(Boolean);
     sfx.sting();
-    J.flash('#2a0f4e', 0.75, 420);
+    app.board?.gutter(0.28, 2200);
     J.shake(0.6);
     trs.forEach((p, i) => setTimeout(() => {
       const row = rowCenter(p.id);
       if (!row) return;
       J.move(rowOf(p.id), 'hit');
-      J.burst(row, { n: 12, colors: ['#f4335f', '#2c2350'], kinds: ['shard'] });
+      J.burst(row, { n: 12, colors: ['#8f1710', '#2a0c09'], kinds: ['shard'], size: 7 });
     }, 300 + i * 90));
     J.slam(trs.length ? t('revealTitle') : t('revealNone'), {
-      color: '#f4335f', ms: 1500, sub: trs.length > 6 ? t('revealMore', { n: trs.length }) : trs.map((p) => p.name).join(', '),
+      color: '#c8362f', ms: 1500, sub: trs.length > 6 ? t('revealMore', { n: trs.length }) : trs.map((p) => p.name).join(', '),
       art: trs.length ? `<div class="tt-tr-list n${Math.min(6, trs.length)}">${trs.slice(0, 6).map((p) => `<span>${avatar(p)}<i>${ART.knife}</i></span>`).join('')}</div>` : ART.d,
     });
     await wait(1650);
@@ -690,12 +703,12 @@ function showResult() {
       <div class="tt-acts">${isHost() ? `<button class="pp-btn primary" data-action="next">${esc(t('nextNow'))}</button>` : ''}<button class="pp-btn ghost" data-close>${esc(t('seeBoard'))}</button></div>`, { cls: 'tt-resultsheet' });
   s.el.querySelectorAll('.tt-rrow:not(.head)').forEach((r, i) => { r.style.animationDelay = i * 35 + 'ms'; });
   const meGot = res.pay[app.me.key] || 0;
-  if (dig) { sfx.gold(); J.burst(s.el, { n: 50, kinds: ['coin', 'star'], colors: ['#ffc02e', '#ffe98f'], speed: 17, cone: Math.PI }); } else { sfx.fail(); J.smoke(s.el, { n: 20, size: 70, color: '#5a3dbb', speed: 8 }); }
+  if (dig) { sfx.gold(); J.burst(s.el, { n: 40, kinds: ['leaf', 'ember', 'star'], colors: ['#d9a13f', '#ffe39a'], speed: 15, size: 8, life: 90, cone: Math.PI }); } else { sfx.fail(); J.smoke(s.el, { n: 20, size: 110, color: '#5e0f0a', speed: 7, life: 90 }); }
   if (meGot) setTimeout(() => {
     const mine = s.el.querySelector('.tt-rrow.me .tot');
     if (!mine) return;
     J.stream({ x: innerWidth / 2, y: innerHeight * 0.2 }, mine, { n: Math.min(12, 3 + meGot * 2), onHit: () => { sfx.coin(); J.move(mine, 'pop', { ms: 200 }); } });
-    J.word(mine, `+${meGot}`, { color: '#e08700', size: 38 });
+    J.word(mine, `+${meGot}`, { color: '#f0b44c', size: 38 });
   }, 500);
   updateResultTimer();
 }
@@ -713,7 +726,7 @@ function showFinal() {
     const top = $('#results .p1');
     if (!top || $('#results').hidden) return;
     J.move(top.querySelector('.pp-avatar'), 'thud');
-    J.wave(top, { color: '#ffcf3f', size: 260, width: 26 });
+    J.wave(top, { color: '#f0b44c', size: 260, width: 14 });
     J.toys(top, { n: isPhoneUi() ? 30 : 60 });
     J.fireworks(isPhoneUi() ? 2 : 4);
   }, 1650);
@@ -872,7 +885,7 @@ function animateLog(e) {
   if (mine && e.a !== 'claim' && e.a !== 'reveal') app.src = null;
   const send = (k, to, onLand, opt = {}) => {
     sfx.throwCard();
-    J.fly(actChip(k), from, to, { dur: 340, spin: 360, scale: 0.9, onLand, ...opt });
+    J.fly(actChip(k), from, to, { dur: 340, spin: 14, flip: 360, scale: 0.9, onLand, ...opt });
   };
   const deck = center($('#phaseSub'));
   switch (e.a) {
@@ -885,7 +898,7 @@ function animateLog(e) {
       if (calm()) { el.style.visibility = ''; sfx.dig(); break; }
       sfx.throwCard();
       const s = Math.round(c.size);
-      J.fly(`<div class="fx-tile" style="width:${s}px;height:${s}px">${el.innerHTML}</div>`, from, c, { dur: mine ? 260 : 360, from: mine ? 1.2 : 0.4, scale: 1, spin: mine ? 0 : 360, arc: 90, onLand: land });
+      J.fly(`<div class="fx-tile" style="width:${s}px;height:${s}px">${el.innerHTML}</div>`, from, c, { dur: mine ? 260 : 360, from: mine ? 1.2 : 0.4, scale: 1, spin: mine ? 0 : 8, flip: mine ? 0 : 360, arc: 90, onLand: land });
       setTimeout(() => { el.style.visibility = ''; }, 900);
       break;
     }
@@ -896,15 +909,15 @@ function animateLog(e) {
     case 'break': {
       const to = stand(e.target);
       send(e.k || 'brk-' + e.tool, to, () => {
-        sfx.smash();
+        if (e.tool === 'l') sfx.shatter(); else sfx.smash();
         J.shake(e.target === app.me.key ? 0.6 : 0.3);
-        if (e.target === app.me.key) J.flash('#f4335f', 0.4);
+        if (e.target === app.me.key) { J.flash('#7a120c', 0.45); b.gutter(0.45, 1000); }
         J.move(rowOf(e.target), 'hit');
-        J.sparks(to, { n: 24, color: e.tool === 'l' ? '#ffcf3f' : '#ffffff' });
-        J.burst(to, { n: 20, kinds: ['shard', 'cube'], colors: e.tool === 'l' ? ['#ffcf3f', '#fff3b8', '#ff9340'] : ['#c9d1f3', '#8a5a2b', '#ff9340'], speed: 12 });
-        if (e.tool === 'l') J.smoke(to, { n: 8, color: '#2c2350', size: 30 });
-        J.wave(to, { color: '#f4335f', size: 120 });
-        J.word(to, t('fxBroken', { tool: toolName(e.tool) }), { color: '#f4335f', size: 26 });
+        J.sparks(to, { n: 26, color: e.tool === 'l' ? '#ffb45e' : '#dfe6ea', speed: 15 });
+        J.burst(to, { n: 20, kinds: ['shard'], colors: e.tool === 'l' ? ['#e9d2a8', '#b98a52', '#5a4028'] : ['#a9b2b8', '#6d4526', '#3a2413'], speed: 13, size: 8, gravity: 0.5 });
+        J.smoke(to, { n: 8, color: '#3a2f27', size: 40 });
+        J.wave(to, { color: '#c8362f', size: 120, width: 9 });
+        J.word(to, t('fxBroken', { tool: toolName(e.tool) }), { color: '#e8604e', size: 28 });
       });
       break;
     }
@@ -913,9 +926,9 @@ function animateLog(e) {
       send(e.k || 'fix-' + e.tool, to, () => {
         sfx.fix();
         J.move(rowOf(e.target), 'pop');
-        J.wave(to, { color: '#2ecf8f', size: 130 });
-        J.burst(to, { n: 18, kinds: ['star', 'ball'], colors: ['#2ecf8f', '#ffffff', '#ffcf3f'], speed: 9 });
-        J.word(to, t('fxFixed', { tool: toolName(e.tool) }), { color: '#0b9a66', size: 26 });
+        J.wave(to, { color: '#c9a06a', size: 130, width: 9 });
+        J.burst(to, { n: 18, kinds: ['ember'], colors: ['#ffb45e', '#e0893c'], speed: 8, size: 7 });
+        J.word(to, t('fxFixed', { tool: toolName(e.tool) }), { color: '#d9c39a', size: 28 });
       });
       break;
     }
@@ -925,10 +938,13 @@ function animateLog(e) {
       send('cave', c, () => {
         sfx.rumble();
         b.crack(e.x, e.y, true);
-        J.shake(0.7);
-        J.boom(c, { color: '#a28be6', power: 0.6 });
-        J.burst({ x: c.x, y: c.y - c.size * 2 }, { n: 22, kinds: ['cube', 'shard'], colors: ['#a28be6', '#7b62c9', '#cfc1ff'], speed: 5, gravity: 0.7, size: 16 });
-        J.word(c, strip(t('fxCave')), { color: '#ff9340', size: 40 });
+        J.shake(1);
+        b.gutter(0.3, 1500);
+        J.burst({ x: c.x, y: c.y - c.size * 2.4 }, { n: 34, kinds: ['shard'], colors: ['#4c4238', '#2a231d', '#17130f', '#6b5a48'], speed: 4, gravity: 0.85, size: 17, life: 74, floor: c.y + c.size * 0.4 });
+        J.burst(c, { n: 18, kinds: ['shard'], colors: ['#6d4526', '#3a2413'], speed: 13, size: 10, gravity: 0.6, delay: 120 });
+        J.smoke(c, { n: 26, color: '#6b5a48', size: 80, speed: 7, life: 110 });
+        setTimeout(() => J.smoke(c, { n: 14, color: '#3a3029', size: 120, speed: 5, life: 130 }), 180);
+        J.word(c, strip(t('fxCave')), { color: '#e0893c', size: 44, ms: 1500, rise: 20 });
       }, { dur: 260 });
       break;
     }
@@ -938,9 +954,10 @@ function animateLog(e) {
       send('dyn', c, () => {
         sfx.boom();
         b.crack(e.x, e.y, true);
-        J.boom(c, { color: '#ff8b3d', power: 1.4 });
+        J.boom(c, { color: '#ff7a2c', power: 1.4 });
+        b.gutter(0.35, 1800);
         J.slam(strip(t('fxBoom')), { art: ART.dyn, color: '#ff7a1c', ms: 900, sub: nm(e.pid) });
-      }, { dur: 300, spin: 720 });
+      }, { dur: 300, spin: 540, flip: 0 });
       break;
     }
     case 'flood': case 'pump': {
@@ -948,8 +965,8 @@ function animateLog(e) {
       if (!c) { sfx.splash(); break; }
       send(e.a, c, () => {
         sfx.splash();
-        J.wave(c, { color: '#7fd8ff', size: c.size * 1.6, squash: 0.6 });
-        J.burst(c, { n: 24, kinds: ['ball'], colors: ['#35b4f5', '#bfeaff', '#ffffff'], speed: 10, cone: Math.PI });
+        J.wave(c, { color: '#6fa9bd', size: c.size * 1.6, squash: 0.6, width: 10 });
+        J.burst(c, { n: 24, kinds: ['ember'], colors: ['#3f7f96', '#a9d6e4'], speed: 10, size: 7, gravity: 0.7, cone: Math.PI });
       });
       break;
     }
@@ -960,33 +977,36 @@ function animateLog(e) {
       send('survey', c, () => {
         sfx.scan();
         b.scan(e.goal);
-        J.wave(c, { color: '#8fd6ff', size: c.size * 1.7 });
-        J.wave(c, { color: '#3f8cff', size: c.size * 1.2, delay: 160 });
-        J.word({ x: c.x, y: c.y - c.size * 0.6 }, t('fxScan'), { color: '#3f8cff', size: 26 });
+        J.wave(c, { color: '#a9cfe6', size: c.size * 1.7, width: 8 });
+        J.wave(c, { color: '#4b86cc', size: c.size * 1.2, width: 8, delay: 160 });
+        J.word({ x: c.x, y: c.y - c.size * 0.6 }, t('fxScan'), { color: '#a9cfe6', size: 28 });
       });
       break;
     }
-    case 'claim': sfx.chat(); claimBubble(e); break;
+    case 'claim': sfx.claim(); claimBubble(e); break;
     case 'reveal': {
       const g = app.pub.goals[e.goal];
       const c = g && at(g.x, g.y);
       if (e.gold) {
         sfx.gold();
         if (c) {
-          J.boom(c, { color: '#ffc02e', power: 0.8 });
-          J.burst(c, { n: 60, kinds: ['coin', 'star'], colors: ['#ffc02e', '#ffe98f', '#ffcf3f'], speed: 20, cone: Math.PI * 0.8, size: 16, life: 90 });
-          for (let k = 1; k < 5; k++) setTimeout(() => J.burst(c, { n: 20, kinds: ['coin'], colors: ['#ffc02e'], speed: 17, cone: Math.PI * 0.6, size: 15, life: 80 }), k * 170);
+          b.flare(g.x, g.y);
+          J.flash('#ffdf9a', 0.6, 520);
+          J.shake(0.5);
+          J.wave(c, { color: '#fff1d0', size: 420, width: 20, life: 52 });
+          J.sparks(c, { n: 60, color: '#ffd27a', speed: 24, life: 46 });
+          J.burst(c, { n: 60, kinds: ['leaf', 'ember', 'shard'], colors: ['#d9a13f', '#ffe39a', '#a8690f'], speed: 19, cone: Math.PI * 0.9, size: 10, life: 110 });
+          for (let k = 1; k < 4; k++) setTimeout(() => J.burst(c, { n: 22, kinds: ['ember'], colors: ['#ffcf6b', '#fff1d0'], speed: 12, size: 9, life: 110, gravity: -0.02 }), k * 200);
         }
-        J.slam(strip(t('goldTitle')), { sub: t('goldSub', { name: P(e.pid)?.name || t('someone') }), art: ART.gold, color: '#ff9f1c', ms: 1300 });
-        J.fireworks(3);
+        J.slam(strip(t('goldTitle')), { sub: t('goldSub', { name: P(e.pid)?.name || t('someone') }), art: ART.gold, color: '#f0b44c', ms: 1300 });
       } else {
         sfx.rock();
         if (!c) break;
         J.shake(0.35);
         b.crack(g.x, g.y);
-        J.smoke(c, { n: 14, color: '#b9b5cb', size: 34 });
-        J.burst(c, { n: 16, kinds: ['cube', 'shard'], colors: ['#938da9', '#d9d3ec', '#6b6190'], speed: 9 });
-        J.word({ x: c.x, y: c.y - 20 }, strip(t('rockFloat')), { color: '#6f698a', size: 32 });
+        J.smoke(c, { n: 16, color: '#5d646b', size: 46 });
+        J.burst(c, { n: 16, kinds: ['shard'], colors: ['#474a4f', '#24262a', '#6d757c'], speed: 9, size: 10, gravity: 0.5 });
+        J.word({ x: c.x, y: c.y - 20 }, strip(t('rockFloat')), { color: '#a9b2b8', size: 34 });
       }
       break;
     }
@@ -997,7 +1017,7 @@ function animateLog(e) {
       setTimeout(() => {
         J.move(rowOf(e.target), 'wobble');
         J.fly('<div class="fx-back"></div>', to, { x: to.x + 60, y: innerHeight + 80 }, { dur: 620, spin: 540, arc: 120 });
-        J.burst(to, { n: 12, colors: ['#4b2f9e', '#8a63ff'], kinds: ['shard'] });
+        J.burst(to, { n: 12, colors: ['#1a1512', '#5e0f0a'], kinds: ['shard'], size: 8 });
       }, 480);
       break;
     }
@@ -1006,9 +1026,9 @@ function animateLog(e) {
       send(e.a, to, () => {
         sfx.chain();
         J.move(rowOf(e.target), e.a === 'shack' ? 'thud' : 'pop');
-        J.wave(to, { color: e.a === 'shack' ? '#5a68c8' : '#ffcf3f', size: 130, width: 20 });
-        J.burst(to, { n: 16, kinds: e.a === 'shack' ? ['ring'] : ['shard', 'ring'], colors: ['#c9d1f3', '#8b98d2'], speed: 9 });
-        J.word(to, t(e.a === 'shack' ? 'fxLocked' : 'fxFree'), { color: e.a === 'shack' ? '#5a68c8' : '#0b9a66', size: 30 });
+        J.wave(to, { color: e.a === 'shack' ? '#8d949b' : '#e0893c', size: 130, width: 10 });
+        J.burst(to, { n: 16, kinds: e.a === 'shack' ? ['band'] : ['shard', 'band'], colors: ['#8d949b', '#4b5157'], speed: 9 });
+        J.word(to, t(e.a === 'shack' ? 'fxLocked' : 'fxFree'), { color: e.a === 'shack' ? '#b9c0c6' : '#e0893c', size: 32 });
         if (e.a === 'shack') J.shake(0.3);
       });
       break;
@@ -1027,15 +1047,16 @@ function animateLog(e) {
       send(e.k || e.a, to, () => {
         if (e.a === 'pick') sfx.coin(); else if (e.a === 'interro') sfx.scan(); else sfx.flip();
         J.move(rowOf(e.target || e.pid), 'pop');
-        J.wave(to, { color: '#8a63ff', size: 120 });
-        J.sparks(to, { n: 14, color: '#c39bff' });
+        J.wave(to, { color: '#b9a37c', size: 120, width: 8 });
+        J.sparks(to, { n: 14, color: '#ffd9a0' });
+        if (e.a === 'interro' || e.a === 'badge') b.gutter(0.5, 800);
       });
       break;
     }
     case 'round':
       sfx.deal();
       $$('#hand .tcard').forEach((c, i) => J.fly('<div class="fx-back"></div>', deck, c, { dur: 380, delay: i * 60, spin: 180 }));
-      J.slam(t('round', { r: e.round, n: app.pub.settings.rounds }), { art: ART.d, color: '#ff9340', ms: 700, rays: false });
+      J.slam(t('round', { r: e.round, n: app.pub.settings.rounds }), { art: ART.l, color: '#e0893c', ms: 700, rays: false });
       break;
     default: break;
   }
@@ -1053,12 +1074,12 @@ function onFx(m) {
     return;
   }
   const c = rowCenter(m.from) || { x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight - 160 };
-  if (m.k === 'react') { sfx.pop(); J.word(c, m.e, { size: 46, tilt: 8, rise: 110 }); J.move(rowOf(m.from)?.querySelector('.pp-avatar'), 'pop'); return; }
+  if (m.k === 'react') { sfx.pop(); J.word(c, m.e, { size: 46, rise: 110 }); J.move(rowOf(m.from)?.querySelector('.pp-avatar'), 'pop'); return; }
   if (m.k === 'chat') {
     sfx.chat();
     const b = document.createElement('div');
     b.className = 'tt-chatb';
-    b.innerHTML = `<b>${esc(p.avatar)} ${esc(p.name)}</b>`;
+    b.innerHTML = `<b>${esc(p.name)}</b>`;
     b.appendChild(document.createTextNode(m.text));
     const row = rowOf(m.from);
     const r = row && row.offsetParent ? row.getBoundingClientRect() : null;
@@ -1194,9 +1215,9 @@ function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
   const s = openSheet(`<div class="tt-inv"><h3>${esc(t('inviteTitle'))}</h3><div class="code">${esc(app.code)}</div><div class="tt-qr" id="invQr"></div>
-    <div class="tt-acts"><a class="pp-btn" style="background:#12944a;color:#fff" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
+    <div class="tt-acts"><a class="pp-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
     <div class="tt-acts"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div></div>`);
-  try { s.el.querySelector('#invQr').innerHTML = qrSvg(url, { dark: '#2b2170' }); } catch { /* qr failed */ }
+  try { s.el.querySelector('#invQr').innerHTML = qrSvg(url, { dark: '#120b06' }); } catch { /* qr failed */ }
 }
 
 function copyInvite() {
@@ -1536,7 +1557,7 @@ function fitHand() {
   if (n > 1) {
     const w = cards[0].offsetWidth;
     const avail = el.clientWidth - 30;
-    const step = Math.max(w * 0.6, Math.min(w - 6, (avail - w) / (n - 1)));
+    const step = Math.max(w * 0.88, Math.min(w - 6, (avail - w) / (n - 1)));
     el.style.setProperty('--ml', `${(step - w).toFixed(1)}px`);
   }
   hs.update();
@@ -1758,7 +1779,7 @@ document.addEventListener('click', async (e) => {
   const react = e.target.closest('[data-react]');
   if (react) {
     send({ t: 'react', e: react.dataset.react });
-    if (app.role === 'client') { const c = center(react); J.word(c, react.dataset.react, { size: 46, tilt: 8, rise: 110 }); }
+    if (app.role === 'client') { const c = center(react); J.word(c, react.dataset.react, { size: 46, rise: 110 }); }
     return;
   }
   const handCard = e.target.closest('#hand .tcard');

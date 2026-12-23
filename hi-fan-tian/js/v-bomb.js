@@ -4,7 +4,8 @@ import { esc, patch, slots, onPick, onAct, pop, ring } from './ui.js';
 import { ic, GART } from './art.js';
 
 export const icon = GART.bomb;
-export const color = '#e8590c';
+export const color = '#a8481c';
+export const glow = '#e08a3c';
 export const name = () => t('bo_name');
 export const blurb = () => t('bo_blurb');
 
@@ -165,7 +166,7 @@ function act(c, a) {
 }
 
 export function resultHero(c, r) {
-  const losers = r.losers.map((id) => esc(c.name(id))).join('、');
+  const losers = r.losers.map((id) => esc(c.name(id))).join(t('sep'));
   return `<div class="rh">${losers ? t('bo_loser', { names: losers }) : t('bo_noLoser')}</div><div class="rs">${r.booms.map((b) => `${esc(c.name(b.id))} ${ic('bomb')} ${b.n}`).join(' · ')}</div>`;
 }
 
@@ -173,14 +174,14 @@ addStrings({
   zh: {
     bo_name: '数字炸弹',
     bop_one: '一炸定输赢',
-    bopd_one: '谁先踩中炸弹谁输，一局一分钟',
+    bopd_one: '谁先踩中谁输，一分钟的事',
     bop_three: '炸三个',
     bopd_three: '炸到第三个人才结束',
     bop_lives: '三条命',
     bopd_lives: '每人 3 颗心，活到最后的赢',
     bop_big: '1 到 1000',
-    bopd_big: '数字更大，更紧张',
-    bo_blurb: '轮流猜数字，范围越缩越小，踩中炸弹就输',
+    bopd_big: '数字更多，拖得更久',
+    bo_blurb: '轮流报数，范围越收越紧。谁踩中，谁完。',
     bo_max: '数字范围',
     bo_rounds: '局数',
     bo_turn: '每人思考时间',
@@ -189,36 +190,36 @@ addStrings({
     bo_cards: '功能卡',
     bo_cardsSub: '每人每局各一张：跳过、反转、指定',
     bo_sub: '第 {r}/{n} 局',
-    bo_tBoom: '{name} 踩中炸弹！',
-    bo_tYou: '轮到你！',
+    bo_tBoom: '{name} 炸了',
+    bo_tYou: '轮到你',
     bo_tTurn: '轮到 {name}',
-    bo_boomMsg: '{name} 踩中了炸弹！炸弹是 <b>{n}</b>',
+    bo_boomMsg: '就是 <b>{n}</b>。{name} 自己挑的',
     bo_left: '还剩 {n} 个数字',
     bo_yourTurn: '选一个数字，或者用功能卡',
     bo_pickWho: '点一个人，让他接下一棒',
     bo_thinking: '正在选数字…',
     bo_skip: '跳过',
     bo_sub2: '已炸 {n}/{m} 人',
-    bo_out: '你被炸出局了，看大家继续',
+    bo_out: '你已经炸了，看别人吧',
     bo_waitTurn: '轮到 {name}，炸到 {goal} 人结束（已炸 {n}）',
-    bo_noChain: '上一个人刚用了功能卡，你必须猜数字！',
+    bo_noChain: '上一个人用了卡，你没得躲，报数',
     bo_rev: '反转',
     bo_pick: '指定',
-    bo_loser: '{names} 被炸最多次！',
-    bo_noLoser: '没人被炸？太神了',
+    bo_loser: '炸得最惨：{names}',
+    bo_noLoser: '居然都活着',
     bo_rules: `<h3>玩法</h3><p>大家围成一圈，炸弹里藏着一个数字。箭头指到谁，谁就猜一个范围内的数字：猜大了上限变小，猜小了下限变大，范围越来越小。<b>刚好猜中炸弹的人被炸！</b></p><h3>命和结束</h3><p>每人有几颗心（看玩法），被炸一次少一颗，没心就出局。炸到设定的人数（例如 3 人）游戏就结束，被炸的人接受惩罚。</p><h3>功能卡</h3><ul><li><b>跳过</b>：不猜，传给下一个。</li><li><b>反转</b>：改变方向。</li><li><b>指定</b>：点名谁接下一棒。</li></ul><p>每人每轮各一张。上一个人刚用了卡，下一个人就必须猜。</p><h3>看得见的紧张</h3><p>轮到的人输入数字时，大家都能看到他正在打什么</p>`,
   },
   en: {
     bo_name: 'Number Bomb',
     bop_one: 'Sudden death',
-    bopd_one: 'First to hit the bomb loses. About a minute',
+    bopd_one: 'First to hit it loses. Takes a minute',
     bop_three: 'Three blasts',
     bopd_three: 'Ends when three players have blown up',
     bop_lives: 'Three lives',
     bopd_lives: 'Everyone gets 3 hearts. Last one standing wins',
     bop_big: '1 to 1000',
-    bopd_big: 'Bigger range, more tension',
-    bo_blurb: 'Guess in turns as the range shrinks. Hit the bomb and you lose',
+    bopd_big: 'More numbers, longer dread',
+    bo_blurb: 'Call a number. The range closes in. Someone gets it.',
     bo_max: 'Number range',
     bo_rounds: 'Rounds',
     bo_turn: 'Thinking time',
@@ -227,23 +228,23 @@ addStrings({
     bo_cards: 'Power cards',
     bo_cardsSub: 'One each per round: Skip, Reverse, Pick',
     bo_sub: 'Round {r}/{n}',
-    bo_tBoom: '{name} hit the bomb!',
-    bo_tYou: 'Your turn!',
+    bo_tBoom: '{name} is gone',
+    bo_tYou: 'Your number',
     bo_tTurn: '{name}’s turn',
-    bo_boomMsg: '{name} hit the bomb! It was <b>{n}</b>',
+    bo_boomMsg: 'It was <b>{n}</b>. {name} chose it',
     bo_left: '{n} numbers left',
     bo_yourTurn: 'Pick a number, or play a card',
     bo_pickWho: 'Tap who goes next',
     bo_thinking: 'Picking a number…',
     bo_skip: 'Skip',
     bo_sub2: '{n}/{m} blown up',
-    bo_out: 'You blew up. Watch the rest',
+    bo_out: 'You’re in pieces. Watch the rest',
     bo_waitTurn: '{name}’s turn. Ends after {goal} blasts ({n} so far)',
-    bo_noChain: 'The last player used a card, so you must guess!',
+    bo_noChain: 'The last player ducked. You can’t. Pick a number',
     bo_rev: 'Reverse',
     bo_pick: 'Pick',
-    bo_loser: '{names} got blown up the most!',
-    bo_noLoser: 'Nobody exploded? Legendary',
+    bo_loser: 'Most often in pieces: {names}',
+    bo_noLoser: 'Somehow, everyone lived',
     bo_rules: `<h3>How to play</h3><p>Everyone sits around a bomb hiding a secret number. Whoever the arrow points at guesses a number in range: too high and the top drops, too low and the bottom rises. <b>Hit the bomb exactly and you blow up!</b></p><h3>Lives and the end</h3><p>Each player has some hearts (depends on the preset). A blast costs one; no hearts means you are out. The game ends after the set number of blasts (e.g. 3), and those players take the penalty.</p><h3>Power cards</h3><ul><li><b>Skip</b>: pass without guessing.</li><li><b>Reverse</b>: flip the direction.</li><li><b>Pick</b>: choose who goes next.</li></ul><p>One of each per round. After a card, the next player must guess.</p><h3>Visible tension</h3><p>Everyone sees the active player’s number as they type it</p>`,
   },
 });

@@ -3,8 +3,8 @@ import * as R from './rules.js';
 import { botStep } from './bots.js';
 
 const SAVE_KEY = 'ol-host';
-const BOT_EMOJI = ['🤖', '👾', '🦾', '🛰️', '🧠', '⚙️', '🎰', '🕹️'];
-const BOT_COLORS = ['#e8453c', '#f5c02b', '#2fa84f', '#2f78d6', '#e7469a', '#16b3a6', '#f08a24', '#7b4fd6'];
+const BOT_EMOJI = ['♠', '🐍', '🎩', '🦅', '🗡', '🦂', '🥃', '🕷'];
+const BOT_COLORS = ['#8e1f23', '#8a5f16', '#17694c', '#1b4a82', '#74193f', '#0d5f62', '#96400d', '#5b2a6e'];
 
 function ticker(fn) {
   try {
@@ -29,7 +29,7 @@ export function clearSavedHost() {
   try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
 }
 
-const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🙂');
+const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🃏');
 const ids = (v, n = 60) => (Array.isArray(v) ? v.slice(0, n).map(Number).filter(Number.isFinite) : []);
 const str = (v, n = 40) => (typeof v === 'string' ? v.slice(0, n) : undefined);
 
@@ -214,7 +214,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffb020' });
+        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16' });
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);
         flush();

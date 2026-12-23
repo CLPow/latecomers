@@ -38,31 +38,31 @@ export function cleanChat(m) {
 const CSS = `
 .pp-chat { display: flex; flex-direction: column; min-height: 0; gap: 8px; }
 .pp-chat-feed { flex: 1 1 auto; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 4px; overscroll-behavior: contain; }
-.pp-chat-empty { margin: auto; color: var(--ink-mute, #9a90c4); font-size: 13px; text-align: center; padding: 12px; }
+.pp-chat-empty { margin: auto; color: var(--ink-mute, #9a8769); font-size: 13px; text-align: center; padding: 12px; }
 .pp-chat-msg { display: flex; gap: 6px; align-items: baseline; font-size: 14px; line-height: 1.35; animation: ppChatIn .22s ease-out both; overflow-wrap: anywhere; }
-.pp-chat-msg b { flex-shrink: 0; font: 700 13px var(--display, "Fredoka", system-ui, sans-serif); color: var(--cc, var(--accent, #2e86de)); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-chat-msg.me b { color: var(--ink-soft, #6c5fa3); }
+.pp-chat-msg b { flex-shrink: 0; font: 700 13px var(--display, system-ui, sans-serif); color: var(--cc, var(--accent, #cfa157)); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-chat-msg.me b { color: var(--ink-soft, #c6b596); }
 .pp-chat-msg.emo span { font-size: 22px; line-height: 1; }
 .pp-chat-form { display: flex; gap: 6px; }
-.pp-chat-form input { flex: 1; min-width: 0; height: 44px; border: 3px solid transparent; border-radius: 14px; padding: 0 12px; background: var(--paper-3, #ece6ff); color: var(--ink, #3b2a78); outline: 0; font: 600 15px var(--body, system-ui, sans-serif); }
-.pp-chat-form input:focus { border-color: var(--accent, #ff4f7b); }
-.pp-chat-form button { height: 44px; padding: 0 16px 3px; border: 0; border-radius: 14px; box-shadow: var(--gloss), var(--shadow-s); background: var(--accent, #2e86de); color: var(--on-accent, #fff); font: 700 14px var(--display, "Fredoka", system-ui, sans-serif); cursor: pointer; }
+.pp-chat-form input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--rim); border-radius: 6px; padding: 0 12px; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); outline: 0; font: 600 15px var(--body, system-ui, sans-serif); }
+.pp-chat-form input:focus { border-color: var(--accent, #cfa157); }
+.pp-chat-form button { height: 44px; padding: 0 16px; border: 0; border-radius: 6px; box-shadow: var(--gloss), var(--shadow-s); background: var(--accent, #cfa157); color: var(--on-accent, #fff); font: 700 14px var(--display, system-ui, sans-serif); cursor: pointer; }
 .pp-chat-emo { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
-.pp-chat-emo button { width: auto; min-width: 0; height: 40px; border: 0; border-radius: 12px; background: var(--paper-3, #ece6ff); font-size: 18px; line-height: 1; padding: 0; cursor: pointer; transition: transform .12s; }
+.pp-chat-emo button { width: auto; min-width: 0; height: 40px; border: 0; border-radius: 6px; background: var(--paper-3, #2d2018); font-size: 18px; line-height: 1; padding: 0; cursor: pointer; transition: transform .12s; }
 .pp-chat-emo button:active { transform: scale(.88); }
 @keyframes ppChatIn { from { opacity: 0; transform: translateY(6px); } }
 .pp-float-emo { position: fixed; z-index: 70; pointer-events: none; font-size: 34px; line-height: 1; animation: ppFloatEmo 1.9s cubic-bezier(.2,.7,.3,1) forwards; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
 @keyframes ppFloatEmo { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -18px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -110px) scale(1); opacity: 0; } }
-.pp-bubble { position: fixed; z-index: 70; pointer-events: none; max-width: 200px; padding: 5px 10px; border: var(--line); border-radius: 12px; background: #fff; color: #3b2a78; font: 700 13px/1.3 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-s); transform: translate(-50%, -100%); animation: ppBubble 3.4s ease forwards; overflow-wrap: anywhere; }
+.pp-bubble { position: fixed; z-index: 70; pointer-events: none; max-width: 200px; padding: 5px 10px; border: var(--line); border-radius: 6px; background: #1e150f; color: #f3e8d3; font: 700 13px/1.3 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-s); transform: translate(-50%, -100%); animation: ppBubble 3.4s ease forwards; overflow-wrap: anywhere; }
 @keyframes ppBubble { 0% { opacity: 0; margin-top: 8px; } 8%, 85% { opacity: 1; margin-top: 0; } 100% { opacity: 0; } }
 [data-ppchat] { position: relative; }
-[data-ppchat] .pp-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red, #ef476f); color: #fff; font: 700 11px/18px var(--display, "Fredoka", system-ui, sans-serif); text-align: center; border: 2px solid var(--paper, #f3efff); }
-.pp-chat-sheet-back { position: fixed; inset: 0; z-index: 85; background: rgba(45, 22, 110, .55); display: flex; align-items: flex-end; justify-content: center; animation: ppPeekFade .15s ease-out both; }
-.pp-chat-sheet { width: min(520px, 100%); height: min(70vh, 560px); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--paper-2, #ffffff); color: var(--ink, #3b2a78); border: var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; box-shadow: var(--shadow-s); animation: ppSheetUp .22s cubic-bezier(.2,.9,.3,1) both; }
-.pp-chat-sheet header { display: flex; justify-content: space-between; align-items: center; font: 700 18px var(--display, "Fredoka", system-ui, sans-serif); }
-.pp-chat-sheet header button { width: 42px; height: 42px; border: 0; border-radius: 14px; background: var(--paper-3, #ece6ff); color: inherit; font-size: 16px; }
+[data-ppchat] .pp-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red, #c8362f); color: #fff; font: 700 11px/18px var(--display, system-ui, sans-serif); text-align: center; border: 2px solid var(--paper, #17100b); }
+.pp-chat-sheet-back { position: fixed; inset: 0; z-index: 85; background: rgba(5, 3, 2, .8); display: flex; align-items: flex-end; justify-content: center; animation: ppPeekFade .15s ease-out both; }
+.pp-chat-sheet { width: min(520px, 100%); height: min(70vh, 560px); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: var(--shadow-s); animation: ppSheetUp .22s cubic-bezier(.2,.9,.3,1) both; }
+.pp-chat-sheet header { display: flex; justify-content: space-between; align-items: center; font: 700 18px var(--display, system-ui, sans-serif); }
+.pp-chat-sheet header button { width: 42px; height: 42px; border: 0; border-radius: 6px; background: var(--paper-3, #2d2018); color: inherit; font-size: 16px; }
 .pp-chat-sheet .pp-chat { flex: 1; }
-@media (orientation: landscape) and (max-height: 540px) { .pp-chat-sheet-back { justify-content: flex-end; align-items: stretch; } .pp-chat-sheet { width: min(380px, 50vw); height: 100%; border-radius: 20px 0 0 20px; border: var(--line); border-right: 0; padding-right: max(14px, env(safe-area-inset-right)); } }
+@media (orientation: landscape) and (max-height: 540px) { .pp-chat-sheet-back { justify-content: flex-end; align-items: stretch; } .pp-chat-sheet { width: min(380px, 50vw); height: 100%; border-radius: 6px 0 0 20px; border: var(--line); border-right: 0; padding-right: max(14px, env(safe-area-inset-right)); } }
 @keyframes ppSheetUp { from { transform: translateY(40%); opacity: 0; } }
 @keyframes ppPeekFade { from { opacity: 0; } }
 `;
@@ -180,7 +180,7 @@ export function mountChat(el, { emoji = true } = {}) {
   style();
   el.classList.add('pp-chat');
   el.innerHTML = `<div class="pp-chat-feed" role="log" aria-live="polite"></div>
-    ${emoji ? `<div class="pp-chat-emo">${EMOJI.map((e) => `<button type="button" data-emo="${e}" aria-label="${e}">${e}</button>`).join('')}</div>` : ''}
+    ${emoji ? `<div class="pp-chat-emo">${EMOJI.map((e) => `<button type="button" data-emo="${e}" aria-label="${e}">${e.replace("\uFE0F", "")}\uFE0E</button>`).join('')}</div>` : ''}
     <form class="pp-chat-form" autocomplete="off"><input maxlength="${MAX_LEN}" enterkeyhint="send" placeholder="${esc(t('ch_ph'))}" aria-label="${esc(t('ch_ph'))}"><button type="submit">${esc(t('ch_send'))}</button></form>`;
   const feed = el.querySelector('.pp-chat-feed');
   const input = el.querySelector('input');

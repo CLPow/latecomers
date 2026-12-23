@@ -23,12 +23,13 @@ import { initHurry } from '../../shared/hurry.js';
 import { initLobby } from '../../shared/lobby.js';
 import { qrSvg } from '../../shared/qr.js';
 import { mountChat } from '../../shared/chat.js';
+import { AVATARS, avSvg } from '../../shared/avatars.js';
 import { isDesk, onFormFactor } from '../../shared/ff.js';
 import * as narr from './narrator.js';
 
 const VIEWS = { undercover: vUndercover, draw: vDraw, bomb: vBomb, truth: vTruth, meld: vMeld, wolf: vWolf };
-const EMOJI = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐨', '🐵', '🦉', '🐳', '🐲', '🦖', '🐰', '🐻', '🐷', '🐔'];
-const COLORS = ['#ff3d7f', '#ffb020', '#3ddc84', '#22d3ee', '#9b6bff', '#ff7a45', '#f4d03f', '#2ec4b6'];
+const EMOJI = AVATARS;
+const COLORS = ['#a3322b', '#b8782c', '#3f7a4c', '#2f7280', '#64508f', '#8f4f2c', '#9c8438', '#3f5f8f'];
 const params = new URLSearchParams(location.search);
 const rid = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
 
@@ -50,7 +51,7 @@ function loadMe() {
     key,
     name: saved.name || '',
     emoji: saved.emoji || EMOJI[Math.floor(Math.random() * EMOJI.length)],
-    color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)],
+    color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
     where: saved.where || 'away',
   };
 }
@@ -136,7 +137,7 @@ function renderHome() {
   if (!app.me.name) { app.me.name = randName(); saveMe(true); }
   $('#nameIn').value = app.me.name;
   patch($('#meAv'), `${avatar(app.me, 'big')}<i>${ic('pencil')}</i>`);
-  patch($('#avPick'), `<div class="pick-row">${EMOJI.map((e) => `<button data-emo="${e}" class="${e === app.me.emoji ? 'on' : ''}" aria-label="${e}">${e}</button>`).join('')}</div><div class="pick-row colors">${COLORS.map((c) => `<button data-col="${c}" class="${c === app.me.color ? 'on' : ''}" style="background:${c}" aria-label="${c}"></button>`).join('')}</div>`);
+  patch($('#avPick'), `<div class="pick-row">${EMOJI.map((e) => `<button data-emo="${e}" class="${e === app.me.emoji ? 'on' : ''}" aria-label="${e}">${avSvg(e)}</button>`).join('')}</div><div class="pick-row colors">${COLORS.map((c) => `<button data-col="${c}" class="${c === app.me.color ? 'on' : ''}" style="--c:${c}" aria-label="${c}"></button>`).join('')}</div>`);
   const code = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
   if (code) $('#codeIn').value = code;
   const saved = savedHost();
@@ -410,9 +411,12 @@ function narrateHere(pub) {
 }
 
 let doneFx = false;
+const localBots = (pub) => (pub ? { ...pub, players: pub.players.map((p) => { const m = p.bot && /^(?:Bot|机器人) (\d+)$/.exec(p.name); return m ? { ...p, name: t('botN', { n: m[1] }) } : p; }) } : pub);
+
 function onPub(pub) {
   const prev = app.pub;
-  app.pub = pub;
+  app.pub = localBots(pub);
+  pub = app.pub;
   checkVoiceMode();
   if (prev && prev.phase !== pub.phase && pub.phase === 'done') doneFx = true;
   scheduleRender();
@@ -509,10 +513,11 @@ function hurryCheck() {
 }
 
 let cardAt = 0;
+const TONES = { night: ['#c8362f', 2700], dawn: ['#9fb0b4', 2500], danger: ['#c8362f', 1500] };
 function titleCard({ icon, title, sub, tone }) {
-  cardAt = Date.now();
-  const color = tone === 'night' ? '#7a5cff' : tone === 'danger' ? '#f43f5e' : VIEWS[app.pub.game].color;
-  mv.slam(title || '', { sub, art: icon, color, ms: 1200, tone: tone || '' });
+  const [color, ms] = TONES[tone] || [VIEWS[app.pub.game].glow || '#cfa157', 1350];
+  cardAt = Date.now() + ms - 1200;
+  mv.slam(title || '', { sub, art: icon, color, ms, tone: tone || '', rays: tone !== 'night' && tone !== 'dawn' });
 }
 
 let lastTurnKey = '';
@@ -530,7 +535,7 @@ function turnLayer(V, c) {
   const nextMe = !app.display && tn.next === app.me.key;
   strip.hidden = false;
   strip.className = 'turn-strip' + (mine ? ' mine' : nextMe ? ' soon' : '');
-  strip.style.setProperty('--tc', p?.color || '#ff3d7f');
+  strip.style.setProperty('--tc', p?.color || '#cfa157');
   patch(strip, mine
     ? `<b>${esc(t('turnYou'))}</b><span>${esc(tn.what || '')}</span>`
     : `<span class="tw">${avatar(p)}<b>${esc(t('turnOf', { name: p?.name || '?' }))}</b></span>${tn.next ? `<span class="tn">${nextMe ? esc(t('turnNextYou')) : esc(t('turnNext', { name: P(tn.next)?.name || '?' }))}</span>` : ''}`);
@@ -546,7 +551,7 @@ function splash(tn) {
   const phys = app.pub.mode === 'offline' || (app.pub.mode === 'hybrid' && myWhere() === 'here');
   buzz(phys ? [140, 70, 140, 70, 260] : [90, 50, 90]);
   sfx('turn');
-  mv.slam(t('turnYou'), { sub: phys ? t('turnShow') : tn.what || '', art: `<span class="slam-av" style="--c:${esc(me?.color || '#ff5f8f')}">${esc(me?.emoji || '')}</span>`, color: VIEWS[app.pub.game].color, ms: phys ? 1300 : 850 });
+  mv.slam(t('turnYou'), { sub: phys ? t('turnShow') : tn.what || '', art: `<span class="slam-av" style="--c:${esc(me?.color || '#8f2a24')}">${avSvg(me?.emoji)}</span>`, color: VIEWS[app.pub.game].glow || '#cfa157', ms: phys ? 1300 : 850 });
 }
 
 const MODE_IC = { online: 'globe', offline: 'house', hybrid: 'swap' };
@@ -673,8 +678,8 @@ function setRow(r) {
   else if (r.type === 'seg') ctl = `<div class="seg">${r.opts.map(([v, l]) => `<button data-set="${r.k}" data-v="${esc(v)}" class="${String(r.val) === String(v) ? 'on' : ''}">${esc(l)}</button>`).join('')}</div>`;
   else if (r.type === 'pair') ctl = `<div class="pairrow"><input data-pair="${r.k}" data-side="civ" maxlength="12" placeholder="${esc(t('uc_civPh'))}" value="${esc(r.val?.civ || '')}"><input data-pair="${r.k}" data-side="uw" maxlength="12" placeholder="${esc(t('uc_ucPh'))}" value="${esc(r.val?.uw || '')}"></div>`;
   else if (r.type === 'chips') ctl = `<div class="chips">${r.opts.map(([v, l]) => `<button class="chip ${r.val.includes(v) ? 'on' : ''}" data-set="${r.k}" data-chip="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
-  if (r.type === 'chips' || r.type === 'seg' || r.type === 'pair') return `<div class="setblock"><div class="setrow"><span>${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div>${ctl}</div>`;
-  return `<div class="setrow"><span>${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span>${ctl}</div>`;
+  if (r.type === 'chips' || r.type === 'seg' || r.type === 'pair') return `<div class="setblock"><div class="setrow"><span>${r.icon || ''}${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span></div>${ctl}</div>`;
+  return `<div class="setrow"><span>${r.icon || ''}${esc(r.label)}${r.sub ? `<small>${esc(r.sub)}</small>` : ''}</span>${ctl}</div>`;
 }
 
 function changeSetting(el) {
@@ -739,7 +744,7 @@ function renderDone() {
     <div class="result-hero">${hero}</div>
     ${V.resultDetail ? V.resultDetail(c, r) : ''}
     ${!r.penalty && pts.length ? `<div class="card"><h3>${t('pointsGained')}</h3><div class="ptlist">${pts.map(([id, v]) => `<div class="${(r.winners || []).includes(id) ? 'win' : ''}">${avatar(P(id))}<span class="nm">${esc(c.name(id))}</span><span class="pt ${v ? '' : 'z'}">+${v}</span></div>`).join('')}</div></div>` : ''}
-    ${canPen ? `<div class="hint">${esc(t('penaltyFor', { names: losers.map((id) => c.rawName(id)).join('、') }))}</div>` : ''}
+    ${canPen ? `<div class="hint">${esc(t('penaltyFor', { names: losers.map((id) => c.rawName(id)).join(t('sep')) }))}</div>` : ''}
     <div class="actions host-only">
       ${canPen ? `<button class="btn big bad" data-done="penalty">${t('doPenalty')}</button>` : ''}
       <button class="btn big hot" data-done="again">${r.penalty && pub.prevResult ? t('again') : t('again')}</button>
@@ -918,7 +923,7 @@ onLang(() => {
   applyI18n();
   if ($('#home').hidden === false) renderHome();
   $('#stage')._key = null;
-  if (app.pub) render();
+  if (app.pub) { app.pub = localBots(app.pub); render(); }
 });
 
 document.body.style.setProperty('--mc', app.me.color);

@@ -1,10 +1,12 @@
 import { t, addStrings } from './i18n.js';
 import { esc, patch, slots, seat, onAct, pop, avatar } from './ui.js';
 
-import { ic, GART } from './art.js';
+import { ic, GART, roleGlyph } from './art.js';
+import { avSvg } from '../../shared/avatars.js';
 
 export const icon = GART.meld;
-export const color = '#0b86c4';
+export const color = '#2a626c';
+export const glow = '#a9c4c2';
 export const name = () => t('md_name');
 export const blurb = () => t('md_blurb');
 
@@ -14,7 +16,7 @@ export const presets = () => [
   { id: 'long', icon: ic('trophy'), name: t('mdp_long'), desc: t('mdpd_long'), patch: { rounds: 12, answerSecs: 0 } },
 ];
 
-const COW = '<span class="cow" role="img" aria-label="cow">🐄</span>';
+const COW = `<b class="tg bad cow">${roleGlyph('sheep')}</b>`;
 let sel = null;
 
 export function settingsUI(s) {
@@ -49,7 +51,7 @@ function groupsHtml(c) {
     const herd = g.herd && gr.key === g.herd;
     const pts = g.gained ? g.gained[gr.ids[0]] : null;
     const cow = gr.ids.length === 1 && g.cow === gr.ids[0] && g.phase === 'score';
-    return `<div class="grp ${herd ? 'top herd' : ''} ${sel === gr.key ? 'sel' : ''} ${cow ? 'cow' : ''}" style="--d:${(i * step).toFixed(2)}s" ${c.host && g.phase === 'groups' ? `data-a="g:${esc(gr.key)}" role="button"` : ''}><div class="gh"><span>${esc(gr.label)}</span><i>${gr.ids.length}</i></div><div class="gm">${gr.ids.map((id) => `<span data-mem="${esc(id)}" ${c.host && g.phase === 'groups' && gr.ids.length > 1 ? `data-a="s:${esc(id)}"` : ''}>${esc(c.P(id)?.emoji || '')} ${esc(c.name(id))}</span>`).join('')}</div>${herd ? `<div class="gp">${ic('heart', 'fill')} ${t('md_herd')} +1</div>` : pts === 0 && g.phase === 'score' ? `<div class="gp z">${cow ? COW + t('md_cowGet') : '+0'}</div>` : ''}</div>`;
+    return `<div class="grp ${herd ? 'top herd' : ''} ${sel === gr.key ? 'sel' : ''} ${cow ? 'cow' : ''}" style="--d:${(i * step).toFixed(2)}s" ${c.host && g.phase === 'groups' ? `data-a="g:${esc(gr.key)}" role="button"` : ''}><div class="gh"><span>${esc(gr.label)}</span><i>${gr.ids.length}</i></div><div class="gm">${gr.ids.map((id) => `<span data-mem="${esc(id)}" ${c.host && g.phase === 'groups' && gr.ids.length > 1 ? `data-a="s:${esc(id)}"` : ''}>${avSvg(c.P(id)?.emoji)}${esc(c.name(id))}</span>`).join('')}</div>${herd ? `<div class="gp">${ic('heart', 'fill')} ${t('md_herd')} +1</div>` : pts === 0 && g.phase === 'score' ? `<div class="gp z">${cow ? COW + t('md_cowGet') : '+0'}</div>` : ''}</div>`;
   }).join('')}</div>`;
 }
 
@@ -109,19 +111,19 @@ addStrings({
     md_name: '心有灵犀',
     md_and: '、',
     md_herd: '大多数',
-    md_cowGet: '粉红牛！',
-    md_cowMoved: '粉红牛跑到 {name} 那里了！拿着它不能赢',
+    md_cowGet: '黑羊！',
+    md_cowMoved: '黑羊归 {name}。牵着它，谁也赢不了',
     md_nowGroups: '看看大家写了什么…房主可以合并意思一样的答案',
-    md_nowHerd: '和最多人一样的 +1 分！',
-    md_nowTie: '最多人的答案平手，这题没人得分',
-    md_nowNone: '没有人写到一样的答案，这题没人得分',
+    md_nowHerd: '随大流的 +1 分',
+    md_nowTie: '两派一样多，这题没人得分',
+    md_nowNone: '各想各的，没人得分',
     mdp_std: '标准',
     mdpd_std: '8 题，每题 30 秒',
     mdp_quick: '快速',
     mdpd_quick: '5 题，每题 20 秒',
     mdp_long: '马拉松',
     mdpd_long: '12 题，看谁最懂大家',
-    md_blurb: '同一个题目，大家写答案，和最多人一样就得分',
+    md_blurb: '写下大家都会写的答案。与众不同要付代价。',
     md_rounds: '题数',
     md_ans: '作答时间',
     md_merge: '归类时间',
@@ -132,32 +134,32 @@ addStrings({
     md_tScore: '得分',
     md_ph: '一个词就好',
     md_send: '提交',
-    md_hint: '猜大部分人会写什么！',
+    md_hint: '别想自己，想他们',
     md_wait: '等其他人…',
     md_hostMerge: '房主：先点一组再点另一组可以合并；点名字可以拆出来。',
     md_top: '目前排名',
-    md_win: '{name} 和大家最心有灵犀！',
-    md_winMany: '{name} 并列和大家最心有灵犀！',
-    md_winSub: '跟最多人想到一块去的人赢',
-    md_rules: `<h3>玩法</h3><p>每题大家同时写一个答案（例如「说一种早餐」），揭晓时从最少人的答案开始，<b>最后亮出人数最多的那一组</b>。和最多人一样的每人 <b>+1 分</b>；如果最多人的两组一样多，这题没人得分。</p><h3>粉红牛</h3><p>如果只有一个人写了跟所有人都不一样的答案，他就拿到粉红牛。拿着粉红牛的人<b>不能赢</b>，直到另一个人接手。</p><h3>归类</h3><p>「nasi lemak」和「椰浆饭」算一样吗？房主可以把意思相同的答案合并。</p>`,
+    md_win: '{name} 最没主见，也赢了',
+    md_winMany: '{name} 并列最随大流',
+    md_winSub: '最像大家的人赢',
+    md_rules: `<h3>玩法</h3><p>每题大家同时写一个答案（例如「说一种早餐」），揭晓时从最少人的答案开始，<b>最后亮出人数最多的那一组</b>。和最多人一样的每人 <b>+1 分</b>；如果最多人的两组一样多，这题没人得分。</p><h3>黑羊</h3><p>如果只有一个人写了跟所有人都不一样的答案，他就拿到黑羊。拿着黑羊的人<b>不能赢</b>，直到另一个人接手。</p><h3>归类</h3><p>「nasi lemak」和「椰浆饭」算一样吗？房主可以把意思相同的答案合并。</p>`,
   },
   en: {
     md_name: 'Mind Meld',
     md_and: ' & ',
     md_herd: 'The herd',
-    md_cowGet: 'Pink Cow!',
-    md_cowMoved: 'The Pink Cow moves to {name}! You can’t win holding it',
+    md_cowGet: 'Black Sheep!',
+    md_cowMoved: '{name} gets the Black Sheep. Nobody wins while holding it',
     md_nowGroups: 'See what everyone wrote… the host can merge matching answers',
-    md_nowHerd: 'Matching the biggest group scores +1!',
-    md_nowTie: 'Tie for the biggest group, so nobody scores',
-    md_nowNone: 'Nobody matched anyone, so nobody scores',
+    md_nowHerd: 'The crowd scores +1',
+    md_nowTie: 'Two camps, dead even. Nobody scores',
+    md_nowNone: 'Not one shared thought. Nobody scores',
     mdp_std: 'Standard',
     mdpd_std: '8 prompts, 30 s each',
     mdp_quick: 'Quick',
     mdpd_quick: '5 prompts, 20 s each',
     mdp_long: 'Marathon',
     mdpd_long: '12 prompts. Who knows the crowd best?',
-    md_blurb: 'Everyone answers the same prompt. Match the most people to score',
+    md_blurb: 'Write what everyone else will. Originality is punished.',
     md_rounds: 'Prompts',
     md_ans: 'Answer time',
     md_merge: 'Grouping time',
@@ -168,13 +170,13 @@ addStrings({
     md_tScore: 'Scores',
     md_ph: 'One word is enough',
     md_send: 'Submit',
-    md_hint: 'Guess what most people will write!',
+    md_hint: 'Don’t think like you. Think like them',
     md_wait: 'Waiting for others…',
     md_hostMerge: 'Host: tap one group, then another, to merge them. Tap a name to split it out.',
     md_top: 'Standings',
-    md_win: '{name} is most in sync with the group!',
-    md_winMany: '{name} are tied as most in sync with the group!',
-    md_winSub: 'Whoever thinks like the crowd wins',
-    md_rules: `<h3>How to play</h3><p>Everyone answers the same prompt at once (e.g. “Name a breakfast food”). Answers are revealed from the smallest group up, <b>ending with the biggest herd</b>. Everyone in the single biggest group scores <b>+1</b>; if two groups tie for biggest, nobody scores.</p><h3>Pink Cow</h3><p>If exactly one person’s answer matches nobody, they get the Pink Cow. Whoever holds it <b>can’t win</b> until someone else takes it.</p><h3>Grouping</h3><p>Is “nasi lemak” the same as “椰浆饭”? The host can merge answers that mean the same thing.</p>`,
+    md_win: '{name} thinks exactly like everyone',
+    md_winMany: '{name} think exactly like everyone',
+    md_winSub: 'Most ordinary mind wins',
+    md_rules: `<h3>How to play</h3><p>Everyone answers the same prompt at once (e.g. “Name a breakfast food”). Answers are revealed from the smallest group up, <b>ending with the biggest herd</b>. Everyone in the single biggest group scores <b>+1</b>; if two groups tie for biggest, nobody scores.</p><h3>Black Sheep</h3><p>If exactly one person’s answer matches nobody, they get the Black Sheep. Whoever holds it <b>can’t win</b> until someone else takes it.</p><h3>Grouping</h3><p>Is “nasi lemak” the same as “椰浆饭”? The host can merge answers that mean the same thing.</p>`,
   },
 });

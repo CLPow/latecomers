@@ -1,3 +1,4 @@
+import { AVATARS, avSvg } from '../../shared/avatars.js';
 import * as X from './box.js';
 import { t, addStrings, word, pickLang } from './i18n.js';
 import { esc } from './ui.js';
@@ -7,8 +8,8 @@ import { sfx, unlockAudio } from './fx.js';
 import { keepAwake } from './pwa.js';
 import { resultHero as ucHero } from './v-undercover.js';
 
-const COLORS = ['#ff3d7f', '#ffb020', '#3ddc84', '#22d3ee', '#9b6bff', '#ff7a45', '#f4d03f', '#2ec4b6'];
-const EMO = ['🦊', '🐼', '🐸', '🦁', '🐙', '🦄', '🐯', '🐧', '🐨', '🐵', '🦉', '🐳'];
+const COLORS = ['#a3322b', '#b8782c', '#3f7a4c', '#2f7280', '#64508f', '#8f4f2c', '#9c8438', '#3f5f8f'];
+const EMO = AVATARS;
 const BACK = ic('play', 'back-ic');
 const GAMES = ['undercover', 'bomb', 'truth'].map((id) => [id, GART[id]]);
 
@@ -114,16 +115,16 @@ export function startPass({ el, me, exit, toast }) {
     }
     if (gg.phase === 'speak' || gg.phase === 'pk') {
       const cur = gg.turns.order[gg.turns.i];
-      return `<div class="panel center"><div class="hint">${gg.phase === 'pk' ? t('uc_tPk') : t('uc_roundN', { n: gg.round })}</div><div class="ci emo">${esc(P(cur)?.emoji)}</div><div class="big-msg">${t('pp_speak', { name: esc(nm(cur)) })}</div><div class="hint" id="passTimer"></div><button class="btn big hot" data-p="done">${t('pp_next')}</button></div>${aliveList()}`;
+      return `<div class="panel center"><div class="hint">${gg.phase === 'pk' ? t('uc_tPk') : t('uc_roundN', { n: gg.round })}</div><div class="ci emo"><span class="av spk" style="--c:${P(cur)?.color}">${avSvg(P(cur)?.emoji)}</span></div><div class="big-msg">${t('pp_speak', { name: esc(nm(cur)) })}</div><div class="hint" id="passTimer"></div><button class="btn big hot" data-p="done">${t('pp_next')}</button></div>${aliveList()}`;
     }
     if (gg.phase === 'point') {
       const slots = gg.set.multi && gg.alive.length >= 16 ? Math.ceil(gg.alive.length / 12) : 1;
-      return `<div class="panel center"><div class="big-msg">${t('uc_pointMsg')}</div><p class="hint">${t('uc_pointHost', { n: slots })}</p><div class="seats">${gg.alive.map((id) => `<div class="seat pickable ${S.sel.includes(id) ? 'chosen' : ''}" data-p="sel:${id}"><span class="av" style="--c:${P(id).color}">${esc(P(id).emoji)}</span><span class="nm">${esc(nm(id))}</span></div>`).join('')}</div><div class="actions"><button class="btn ghost" data-p="none">${t('uc_nobody')}</button><button class="btn hot" data-p="out" ${S.sel.length ? '' : 'disabled'}>${t('uc_confirmOut')}</button></div></div>`;
+      return `<div class="panel center"><div class="big-msg">${t('uc_pointMsg')}</div><p class="hint">${t('uc_pointHost', { n: slots })}</p><div class="seats">${gg.alive.map((id) => `<div class="seat pickable ${S.sel.includes(id) ? 'chosen' : ''}" data-p="sel:${id}"><span class="av" style="--c:${P(id).color}">${avSvg(P(id).emoji)}</span><span class="nm">${esc(nm(id))}</span></div>`).join('')}</div><div class="actions"><button class="btn ghost" data-p="none">${t('uc_nobody')}</button><button class="btn hot" data-p="out" ${S.sel.length ? '' : 'disabled'}>${t('uc_confirmOut')}</button></div></div>`;
     }
-    if (gg.phase === 'pkintro') return `<div class="panel center"><div class="big-msg">${t('uc_tieMsg', { names: esc(gg.pk.ids.map(nm).join('、')) })}</div><p class="hint">${t('uc_tieHint')}</p><button class="btn big hot" data-p="next">${t('next')}</button></div>`;
+    if (gg.phase === 'pkintro') return `<div class="panel center"><div class="big-msg">${t('uc_tieMsg', { names: esc(gg.pk.ids.map(nm).join(t('sep'))) })}</div><p class="hint">${t('uc_tieHint')}</p><button class="btn big hot" data-p="next">${t('next')}</button></div>`;
     if (gg.phase === 'reveal') {
       const L = gg.last;
-      const outs = L.out.map((id) => `${esc(nm(id))}${gg.set.reveal ? ' · ' + t({ civ: 'uc_civ', uc: 'uc_ucName', blank: 'uc_blank' }[gg.roles[id]]) : ''}`).join('、');
+      const outs = L.out.map((id) => `${esc(nm(id))}${gg.set.reveal ? ' · ' + t({ civ: 'uc_civ', uc: 'uc_ucName', blank: 'uc_blank' }[gg.roles[id]]) : ''}`).join(t('sep'));
       return `<div class="panel center"><div class="big-msg">${L.out.length ? t('uc_outMsg', { names: outs }) : t('uc_stillTie')}</div><button class="btn big hot" data-p="next">${t('next')}</button></div>`;
     }
     if (gg.phase === 'guess') {
@@ -137,7 +138,7 @@ export function startPass({ el, me, exit, toast }) {
 
   function aliveList() {
     const gg = g();
-    return `<div class="seats">${gg.ids.map((id) => `<div class="seat ${gg.alive.includes(id) ? '' : 'dead'} ${gg.turns && gg.turns.order[gg.turns.i] === id ? 'spot' : ''}"><span class="av" style="--c:${P(id).color}">${esc(P(id).emoji)}</span><span class="nm">${esc(nm(id))}</span></div>`).join('')}</div>`;
+    return `<div class="seats">${gg.ids.map((id) => `<div class="seat ${gg.alive.includes(id) ? '' : 'dead'} ${gg.turns && gg.turns.order[gg.turns.i] === id ? 'spot' : ''}"><span class="av" style="--c:${P(id).color}">${avSvg(P(id).emoji)}</span><span class="nm">${esc(nm(id))}</span></div>`).join('')}</div>`;
   }
 
   function bombHtml() {
@@ -165,8 +166,8 @@ export function startPass({ el, me, exit, toast }) {
   function doneHtml() {
     const r = S.B.result;
     let head = '';
-    if (r.game === 'undercover') head = `${ucHero({ W, name: nm, P }, r)}<div class="rs">${esc(Object.entries(r.roles).filter(([, v]) => v !== 'civ').map(([id]) => nm(id)).join('、'))}</div>`;
-    else if (r.game === 'bomb') head = `${t('bo_loser', { names: esc(r.losers.map(nm).join('、')) })}`;
+    if (r.game === 'undercover') head = `${ucHero({ W, name: nm, P }, r)}<div class="rs">${esc(Object.entries(r.roles).filter(([, v]) => v !== 'civ').map(([id]) => nm(id)).join(t('sep')))}</div>`;
+    else if (r.game === 'bomb') head = `${t('bo_loser', { names: esc(r.losers.map(nm).join(t('sep'))) })}`;
     else head = `${t('td_over')}`;
     return `<div class="result-hero">${r.game === 'undercover' ? head : `<div class="rh">${head}</div>`}</div><div class="actions"><button class="btn big hot" data-p="again">${t('again')}</button><button class="btn big ghost" data-p="setup">${t('nextGame')}</button></div>`;
   }

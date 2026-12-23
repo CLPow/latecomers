@@ -7,8 +7,8 @@
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#f4ead8",
-  "theme_color": "#f4ead8",
+  "background_color": "#120605",
+  "theme_color": "#120605",
   "categories": [
     "games",
     "entertainment"
