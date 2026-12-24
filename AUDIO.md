@@ -102,6 +102,17 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `whoosh.mp3` | [Freesound 877977](https://freesound.org/people/Qvantor/sounds/877977/) | Whoosh Deep Heavy | Qvantor | CC0 1.0 | 1.60 | 13,417 |
 | `subhit.mp3` | [Freesound 873707](https://freesound.org/people/CAT-FOX_ALEX/sounds/873707/) | Impact-Sub Drop 2-#C | CAT-FOX_ALEX | CC0 1.0 | 2.20 | 18,224 |
 | `clink.mp3` | [Freesound 573157](https://freesound.org/people/fleurescence/sounds/573157/) | wine glass clink | fleurescence | CC0 1.0 | 1.40 | 11,745 |
+| `rtune1.mp3` | [Freesound 652596](https://freesound.org/people/exsil/sounds/652596/) | Vintage Radio Tuning 5.WAV | exsil | CC0 1.0 | 0.60 | 5,267 |
+| `rtune2.mp3` | [Freesound 652596](https://freesound.org/people/exsil/sounds/652596/) | Vintage Radio Tuning 5.WAV | exsil | CC0 1.0 | 0.60 | 5,267 |
+| `rtune3.mp3` | [Freesound 652596](https://freesound.org/people/exsil/sounds/652596/) | Vintage Radio Tuning 5.WAV | exsil | CC0 1.0 | 0.60 | 5,267 |
+| `rtune4.mp3` | [Freesound 652596](https://freesound.org/people/exsil/sounds/652596/) | Vintage Radio Tuning 5.WAV | exsil | CC0 1.0 | 0.60 | 5,267 |
+| `rlock.mp3` | [Freesound 881759](https://freesound.org/people/Qvantor/sounds/881759/) | Radio Tuning Static | Qvantor | CC0 1.0 | 1.88 | 15,716 |
+| `rstatic.mp3` | [Mixkit 2561](https://mixkit.co/free-sound-effects/radio/) | Radio static fx | Mixkit | Mixkit Sound Effects Free License | 0.85 | 7,357 |
+| `rknob.mp3` | [Freesound 629301](https://freesound.org/people/greatsoundstube/sounds/629301/) | Press radio knob.wav | greatsoundstube | CC0 1.0 | 0.35 | 3,386 |
+| `rwheel.mp3` | [Freesound 431818](https://freesound.org/people/Audy_Leonard/sounds/431818/) | Button click wheel.wav | Audy_Leonard | CC0 1.0 | 0.09 | 1,296 |
+| `rswitch1.mp3` | [Freesound 512948](https://freesound.org/people/miaglen/sounds/512948/) | Radio Switch On 1 | miaglen | CC0 1.0 | 0.15 | 1,714 |
+| `rswitch2.mp3` | [Freesound 512947](https://freesound.org/people/miaglen/sounds/512947/) | Radio Switch On 2 | miaglen | CC0 1.0 | 0.16 | 1,714 |
+| `rhum.mp3` | [Freesound 875961](https://freesound.org/people/loganzsound/sounds/875961/) | Tube Amp Hum Close | loganzsound | CC0 1.0 | 3.00 | 24,493 |
 
 ## Music and cues
 

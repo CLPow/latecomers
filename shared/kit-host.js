@@ -1,6 +1,6 @@
 import { createHost } from './net.js';
+import { newAvatar } from './avatars.js';
 
-const BOT_EMOJI = ['♠', '🐍', '🎩', '🦅', '🗡', '🦂', '🥃', '🕷'];
 const BOT_COLORS = ['#8e1f23', '#8a5f16', '#17694c', '#1b4a82', '#74193f', '#0d5f62', '#96400d', '#5b2a6e'];
 const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '♠');
 
@@ -49,7 +49,7 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
     const used = s.players.filter((p) => p.bot).map((p) => Number(/\d+$/.exec(p.name)?.[0]));
     let n = 1;
     while (used.includes(n)) n++;
-    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, emoji: BOT_EMOJI[n % BOT_EMOJI.length], color: BOT_COLORS[n % BOT_COLORS.length], bot: true });
+    R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, emoji: newAvatar(s.players.map((p) => p.emoji)), color: BOT_COLORS[n % BOT_COLORS.length], bot: true });
   };
 
   function save(force) {

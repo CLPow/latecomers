@@ -1,6 +1,7 @@
 """Cut, level and encode the recorded sound effects in shared/sfx, and write AUDIO.md.
 
 Usage: python -I tools/make-sfx.py <raw-dir> <dir with *-source.json> [more source dirs...]
+Add --only key,key after the folders to build just those sounds and update their rows.
 Every sound is trimmed, folded to mono and levelled to the same loudest-50 ms loudness, so the
 per-sound volumes in each game's fx.js mean the same thing for every sound.
 """
@@ -19,6 +20,17 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'rtune1': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 10.6},
+    'rtune2': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 13.8},
+    'rtune3': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 17.6},
+    'rtune4': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 23.4},
+    'rlock': {"max": 1.9, "fade": 0.5, "start": 2.1},
+    'rstatic': {"max": 0.85, "fade": 0.3, "start": 0.15, "lp": 7000},
+    'rknob': {"max": 0.35, "fade": 0.12, "start": 0.33},
+    'rwheel': {"max": 0.09, "fade": 0.03, "start": 5.62},
+    'rswitch1': {"max": 0.2, "fade": 0.05},
+    'rswitch2': {"max": 0.2, "fade": 0.05},
+    'rhum': {"max": 3.0, "fade": 1.6, "start": 12},
     'deal1': {"max": 0.4, "fade": 0.1},
     'card1': {"max": 0.4, "fade": 0.1},
     'deal2': {"max": 0.4, "fade": 0.1},
@@ -123,7 +135,7 @@ db = lambda x: 20 * np.log10(max(x, 1e-9))
 
 def make(args):
     raw, key, cut = args
-    src = next(p for e in ('.mp3', '.ogg', '.wav') if (p := raw / (key + e)).exists())
+    src = next(p for e in ('.mp3', '.ogg', '.wav') if (p := raw / (cut.get('src', key) + e)).exists())
     fx = [f"asetrate={round(SR * cut.get('rate', 1))}", f'aresample={SR}'] + ([f"lowpass=f={cut['lp']}"] if 'lp' in cut else []) + (['apad=pad_dur=0.6', 'aecho=0.9:0.6:38|83|141|227:0.34|0.26|0.19|0.12'] if 'verb' in cut else [])
     pcm = subprocess.run(['ffmpeg', '-v', 'error', '-i', str(src), '-af', ','.join([f'aresample={SR}'] + fx), '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-'], capture_output=True, check=True).stdout
     x = np.frombuffer(pcm, np.float32).reshape(-1, 2).mean(1).astype(np.float64)
@@ -145,20 +157,29 @@ def make(args):
 
 
 def main():
-    raw, sources = Path(sys.argv[1]), {}
-    for d in sys.argv[2:]:
+    args = sys.argv[1:]
+    only = args.pop(args.index('--only') + 1).split(',') if '--only' in args else None
+    raw, sources = Path(args[0]), {}
+    for d in [a for a in args[1:] if a != '--only']:
         for f in Path(d).glob('*-source.json'):
             j = json.loads(f.read_text(encoding='utf-8'))
             sources[j['name']] = j
     OUT.mkdir(exist_ok=True)
     with ThreadPoolExecutor(8) as pool:
-        done = list(pool.map(make, [(raw, k, c) for k, c in CUTS.items()]))
+        done = list(pool.map(make, [(raw, k, c) for k, c in CUTS.items() if not only or k in only]))
     lines = ['# Audio', '', 'Every recorded sound is free for commercial use with no credit required. Built with `tools/make-sfx.py`.', '',
              '| File | Source | Title | Author | Licence | Seconds | Bytes |', '| --- | --- | --- | --- | --- | ---: | ---: |']
     for k, sec, _, size in done:
-        j = sources.get(k)
+        j = sources.get(CUTS[k].get('src', k))
         row = (f"[{j['site'].split(' ')[0]} {j['id']}]({j['page']})", j['title'], j['author'], j['licence'].split(' (')[0]) if j else ('[Kenney](https://kenney.nl/assets/category:Audio) casino-audio / impact-sounds', k, 'Kenney', 'CC0 1.0')
         lines.append(f"| `{k}.mp3` | {' | '.join(row)} | {sec:.2f} | {size:,} |")
+    if only:
+        doc = ROOT / 'AUDIO.md'
+        old = [r for r in doc.read_text(encoding='utf-8').split('\n') if not any(r.startswith(f'| `{k}.mp3`') for k in only)]
+        last = max(i for i, r in enumerate(old) if r.startswith('| `'))
+        doc.write_text('\n'.join(old[:last + 1] + lines[6:] + old[last + 1:]), encoding='utf-8', newline='\n')
+        print(len(done), 'sounds added', sum(d[3] for d in done) // 1024, 'KB')
+        return
     lines += ['', '## Music and cues', '', 'Original compositions, written in `tools/make-music.py` and rendered with FluidSynth and the GeneralUser GS soundfont (its licence allows commercial use of rendered music).',
               'Each game has `audio/bed.mp3` (always playing) and `audio/hot.mp3` (tension layer, same length); `audio/music.json` holds the tempo, loop length and the 0.25 s wrap at each end.',
               'Cues in `shared/sfx`: ' + ', '.join(f'`{p.name}`' for p in sorted(OUT.glob('*.mp3')) if p.stem not in CUTS) + '.', '']

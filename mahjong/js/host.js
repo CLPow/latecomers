@@ -236,7 +236,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
           return;
         }
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key || key in Object.prototype) return;
+        if (!key || key === me.key || key in Object.prototype || S.players.some((p) => p.bot && p.id === key)) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
         const tok = String(m.tok || '').slice(0, 40);
         const known = tokOf.get(key);

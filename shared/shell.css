@@ -117,3 +117,4 @@ body.sh-my-turn .sh-turn-glow { opacity: 1; animation: shPulse 1.6s ease-in-out 
 .sh-feedback-hide .fb-tab { display: none !important; }
 .q-low .sh-now, .q-low .sh-hero { transform: none; }
 @media (max-width: 520px) { .sh-top .sh-brand span[data-t] { display: none; } }
+.sh-screen { overflow-x: clip; }

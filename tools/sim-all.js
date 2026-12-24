@@ -10,6 +10,7 @@ const runs = [
   ['hi-fan-tian', ['2']],
   ['mahjong', ['400']],
   ['one-left', ['2', '2,4,10,20']],
+  ['fine-tuning', ['5']],
 ];
 const only = process.argv.slice(2);
 const queue = runs.filter(([g]) => !only.length || only.includes(g));

@@ -72,6 +72,7 @@ const WORLD = {
   'hi-fan-tian': { floor: () => M(0x4a090d, 0.35, 0, { clearcoat: 1, clearcoatRoughness: 0.03 }), key: 0xffdcb4, rim: 0xff7a50, env: [0x3a1a18, 0x080304] },
 };
 WORLD['one-left'] = WORLD.hub;
+WORLD['fine-tuning'] = { ...WORLD.hub, rim: 0x8dffb0 };
 const P = WORLD[game];
 function M(c, r = 0.5, m = 0, o = {}) { return new T.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, ...o }); }
 function rep(t, k = 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7 * k, 7 * k); return t; }
@@ -108,9 +109,19 @@ const rod = (x, z, h = 2.2, c = 0x7dff5a) => { add(new T.CylinderGeometry(0.42, 
 const bomb = (x, z, k = 1) => { const g = new T.Group(); add(new T.SphereGeometry(0.8, 50, 40), M('#0b0b0d', 0.2, 0.3, { clearcoat: 1, clearcoatRoughness: 0.05 }), 0, 0.8, 0, g); add(new T.CylinderGeometry(0.2, 0.22, 0.2, 30), brass(), 0, 1.62, 0, g); add(new T.TubeGeometry(new T.CatmullRomCurve3([[0, 1.7, 0], [0.06, 1.95, 0], [0.32, 2.05, 0.1], [0.5, 1.92, 0.1]].map((p) => new T.Vector3(...p))), 24, 0.035, 10), M('#8a7350', 0.9), 0, 0, 0, g); add(new T.SphereGeometry(0.07, 16, 12), M('#ffb050', 1, 0, { emissive: '#ff8a2c', emissiveIntensity: 40 }), 0.53, 1.9, 0.1, g); g.scale.setScalar(k); g.position.set(x, 0, z); s.add(g); };
 const candle = (x, z, h = 1.2) => { add(new T.CylinderGeometry(0.62, 0.68, 0.1, 40), brass(), x, 0.05, z); add(new T.CylinderGeometry(0.24, 0.26, h, 36), M('#efe3c8', 0.6, 0, { transmission: 0.1 }), x, 0.1 + h / 2, z); const f = add(new T.SphereGeometry(0.085, 20, 16), M('#ffc060', 1, 0, { emissive: '#ff9a3c', emissiveIntensity: 30 }), x, h + 0.32, z); f.scale.y = 2.1; };
 const area = (x, y, z, w, h, i, c, a = 0, b = 0, d = 0) => { const l = new T.RectAreaLight(c, i, w, h); l.position.set(x, y, z); l.lookAt(a, b, d); s.add(l); };
+const radio = (x, z, k = 1, ry = 0) => {
+  const g = new T.Group(); add(new RB(3, 2, 1.3, 6, 0.24), M(0xffffff, 0.28, 0, { map: tx(1024, 1024, woodTex('#4a1f0e', '140,70,34', '20,6,2')), clearcoat: 1, clearcoatRoughness: 0.08 }), 0, 1, 0, g);
+  const ft = tx(1000, 560, (c, w, h) => { const gr = c.createRadialGradient(500, 520, 20, 500, 520, 480); gr.addColorStop(0, '#fff2cc'); gr.addColorStop(0.7, '#eccb86'); gr.addColorStop(1, '#b07c38'); c.fillStyle = '#1a0c06'; c.fillRect(0, 0, w, h); c.beginPath(); c.arc(500, 520, 470, PI, 0); c.fillStyle = gr; c.fill(); [[-18, 18, '#e2a63c'], [-10, 10, '#c4582a'], [-4, 4, '#1f7a4a']].forEach(([a, b, f]) => { c.beginPath(); c.moveTo(500, 520); c.arc(500, 520, 400, PI * (1 + (64 + a) / 100), PI * (1 + (64 + b) / 100)); c.fillStyle = f; c.fill(); }); c.strokeStyle = '#3d230d'; for (let i = 0; i <= 50; i++) { const a = PI * (1 + i / 50), l = i % 5 ? 436 : 420; c.lineWidth = i % 5 ? 3 : 7; c.beginPath(); c.moveTo(500 + Math.cos(a) * l, 520 + Math.sin(a) * l); c.lineTo(500 + Math.cos(a) * 456, 520 + Math.sin(a) * 456); c.stroke(); } });
+  add(new T.PlaneGeometry(2.3, 1.29), M(0xffffff, 0.35, 0, { map: ft, emissive: 0xffffff, emissiveMap: ft, emissiveIntensity: 0.55 }), 0, 1.12, 0.656, g);
+  for (const [w, h, px, py] of [[2.44, 0.07, 0, 1.79], [2.44, 0.07, 0, 0.45], [0.07, 1.41, -1.19, 1.12], [0.07, 1.41, 1.19, 1.12]]) add(new RB(w, h, 0.07, 3, 0.02), brass(), px, py, 0.67, g);
+  const nd = add(new T.CylinderGeometry(0.008, 0.018, 1.02, 12), M('#a81d14', 0.3), 0, 0, 0, g); const na = PI * 0.36; nd.position.set(Math.cos(na) * 0.5, 0.56 + Math.sin(na) * 0.5, 0.71); nd.rotation.z = na - PI / 2;
+  const eye = add(new T.CylinderGeometry(0.2, 0.2, 0.08, 40), brass(), 0, 0.6, 0.7, g); eye.rotation.x = PI / 2; const gl = add(new T.CylinderGeometry(0.15, 0.15, 0.1, 40), M('#5dff94', 0.3, 0, { emissive: '#3dff7c', emissiveIntensity: 2.6 }), 0, 0.6, 0.71, g); gl.rotation.x = PI / 2;
+  for (const s1 of [-1, 1]) { const kn = add(new T.CylinderGeometry(0.17, 0.2, 0.16, 40), brass(), s1 * 0.98, 0.24, 0.73, g); kn.rotation.x = PI / 2; }
+  g.scale.setScalar(k); g.position.set(x, 0, z); g.rotation.y = ry; s.add(g); return g; };
 const RED = '#8e1f23', BLUE = '#173f73', GREEN = '#14563f', OCH = '#a87a22';
 
 const HERO = {
+  'fine-tuning': () => { radio(0, -0.1, 1.12, -0.16); },
   hub: () => { stand(tile('中', '#a3161c'), -0.1, 1, -0.2, 0.12); lay(slab(face(RED, '1')), 1.25, 0.9, -0.35, 0.01); lay(slab(catFace(), '#111'), -1.35, 1.1, 0.4, 0.02); chip(1.6, -0.7, 5, GREEN); put(die(), 0.15, 0.4, 1.25, 0.4); },
   'one-left': () => { lay(slab(face(BLUE, '7')), -0.95, 0.2, 0.42, 0.01); lay(slab(face(GREEN, '3')), -0.1, 0, 0.1, 0.05); lay(slab(face(RED, '1')), 0.85, 0.15, -0.22, 0.09); },
   mahjong: () => { lay(tile('發', '#13633f'), -1.05, 0.75, 0.22, 0.24); stand(tile('中', '#a3161c'), 0, 1, -0.5, 0.05); stand(tile('o'), 1.6, 1, -0.8, -0.32); put(die(RED, IV), 1.05, 0.4, 0.9, 0.5); },
@@ -122,6 +133,7 @@ const HERO = {
   'hi-fan-tian': () => { bomb(-0.65, -0.1, 1); candle(1.05, -0.75, 1.5); put(die(), 0.7, 0.4, 0.9, 0.4); put(die(RED, IV), 1.6, 0.4, 0.5, -0.3); },
 };
 const RIMS = {
+  'fine-tuning': [() => (x, z) => radio(x, z, 0.95, R() - 0.5), () => (x, z) => glass(x, z), () => (x, z) => mic(x, z, R() * 3), () => (x, z) => chip(x, z, 4, GREEN), () => (x, z) => candle(x, z, 1)],
   hub: [() => (x, z) => stand(tile('中', '#a3161c'), x, 1, z, 0.3), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lantern(x, z), () => (x, z) => lay(slab(face(RED, '1')), x, z, 0.4, 0.01), () => (x, z) => tower(x, z, 1.1, 3, '#0b2c22'), () => (x, z) => put(die(), x, 0.4, z, 0.4), () => (x, z) => lay(slab(catFace(), '#111'), x, z, -0.5, 0.01), () => (x, z) => bar(x, 0, z, 0.5)],
   'one-left': [() => (x, z) => lay(slab(face([RED, BLUE, GREEN, OCH][Math.floor(R() * 4)], String(1 + Math.floor(R() * 9)))), x, z, R() * 3, 0.01), () => (x, z) => chip(x, z, 3 + Math.floor(R() * 5), [RED, GREEN, '#16130f'][Math.floor(R() * 3)]), () => (x, z) => lay(slab(back(), '#eee'), x, z, R() * 3, 0.01), () => (x, z) => glass(x, z)],
   mahjong: [() => (x, z) => lay(tile('發', '#13633f'), x, z, R() * 3, 0.24), () => (x, z) => stand(tile('中', '#a3161c'), x, 1, z, R() - 0.5), () => (x, z) => cup(x, z), () => (x, z) => lay(tile('o'), x, z, R() * 3, 0.24), () => (x, z) => put(die(RED, IV), x, 0.4, z, R() * 2)],
@@ -139,7 +151,7 @@ const look = (f, p, l) => { cam = new T.PerspectiveCamera(f, W / H, 0.1, 200); c
 if (kind === 'hero' || kind === 'icon' || kind === 'mask') {
   area(-5, 8, 4, 4, 4, 13 * dim, P.key, 0, 0.6, 0); area(3, 15, -4.5, 6, 3, 27 * (dim < 1 ? 0.8 : 1), P.rim, 0, 1, 0); area(5, 4, 7, 4, 4, 1.6 * dim, P.key, 0, 0.6, 0);
   HERO[game]();
-  const tall = { landlords: 1.6, 'tunnel-traitors': 1, meowltdown: 1.35, 'hi-fan-tian': 0.9 }[game] ?? (game === 'mahjong' || game === 'hub' ? 0.85 : 0.3);
+  const tall = { landlords: 1.6, 'fine-tuning': 1.05, 'tunnel-traitors': 1, meowltdown: 1.35, 'hi-fan-tian': 0.9 }[game] ?? (game === 'mahjong' || game === 'hub' ? 0.85 : 0.3);
   const k = (kind === 'mask' ? 1.3 : kind === 'icon' ? 0.95 : 1.06) * ({ landlords: 1.06, meowltdown: 1.02, 'one-left': 0.98 }[game] ?? 0.95);
   look(28, [0.2 * k, (tall < 0.5 ? 8 : 5) * k + tall * 0.5, (tall < 0.5 ? 6.4 : 8.8) * k], [0, tall, 0.1]);
 } else {

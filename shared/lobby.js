@@ -27,6 +27,7 @@ const THEMES = {
   landlords: { a: '#8fb0ea', b: '#0b1220' },
   'tunnel-traitors': { a: '#e0893c', b: '#1c130c' },
   'mean-meme-card-club': { a: '#d8483a', b: '#141012' },
+  'fine-tuning': { a: '#e0b15c', b: '#1f7a4a' },
   'one-left': { a: '#d8ab5e', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
 };
