@@ -20,6 +20,15 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'corkpop': {"max": 0.5, "fade": 0.2, "start": 0.88},
+    'corkpop2': {"max": 0.8, "fade": 0.35, "start": 0.45},
+    'winepour': {"src": "pour", "max": 1.7, "fade": 0.6, "start": 5.2},
+    'bottlesmash': {"src": "smash", "max": 1.2, "fade": 0.5, "start": 0.49},
+    'chalk1': {"src": "chalk", "max": 0.3, "fade": 0.1, "start": 1.61},
+    'chalk2': {"src": "chalk", "max": 0.3, "fade": 0.1, "start": 1.93},
+    'chalk3': {"src": "chalk", "max": 0.3, "fade": 0.1, "start": 3.02},
+    'clinkb': {"max": 0.9, "fade": 0.4, "start": 0.34},
+    'creak': {"max": 1.2, "fade": 0.3, "start": 1.98},
     'airchime': {"src": "chime", "max": 2.6, "fade": 0.8},
     'cabintone': {"src": "tone", "max": 1.0, "fade": 0.4},
     'beltclick': {"src": "belt", "max": 0.25, "fade": 0.08, "start": 0.2},

@@ -31,6 +31,7 @@ const THEMES = {
   'know-it-all': { a: '#ffcf72', b: '#26345c' },
   'big-two': { a: '#f0b48c', b: '#6d1a27' },
   'red-eye': { a: '#9fc0ff', b: '#1c2f63' },
+  'cellar-list': { a: '#b9d58a', b: '#33451f' },
   'one-left': { a: '#d8ab5e', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
 };

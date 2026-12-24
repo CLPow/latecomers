@@ -131,6 +131,15 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `flyover.mp3` | [Mixkit 1579](https://mixkit.co/free-sound-effects/airport/) | Low airplane flying over | Mixkit | Mixkit Sound Effects Free License | 2.50 | 20,523 |
 | `takeoff.mp3` | [Mixkit 1577](https://mixkit.co/free-sound-effects/airport/) | Jet airplane engine taking off | Mixkit | Mixkit Sound Effects Free License | 2.00 | 16,552 |
 | `planeland.mp3` | [Mixkit 1586](https://mixkit.co/free-sound-effects/discover/landing/) | Vintage airplane landing | Mixkit | Mixkit Sound Effects Free License | 2.40 | 19,687 |
+| `corkpop.mp3` | [Freesound 575527](https://freesound.org/people/dr19/sounds/575527/) | Cork pop | dr19 | CC0 1.0 | 0.50 | 4,640 |
+| `corkpop2.mp3` | [Freesound 785283](https://freesound.org/people/JimmySolorzano/sounds/785283/) | Wine Cork | JimmySolorzano | CC0 1.0 | 0.80 | 6,939 |
+| `winepour.mp3` | [Freesound 757258](https://freesound.org/people/HenKonen/sounds/757258/) | Wine pouring | HenKonen | CC0 1.0 | 1.70 | 14,253 |
+| `bottlesmash.mp3` | [Freesound 212698](https://freesound.org/people/dasebr/sounds/212698/) | Breaking a glass bottle | dasebr | CC0 1.0 | 1.20 | 10,074 |
+| `chalk1.mp3` | [Freesound 619018](https://freesound.org/people/mrrap4food/sounds/619018/) | Chalk writing on board.mp3 | mrrap4food | CC0 1.0 | 0.30 | 2,968 |
+| `chalk2.mp3` | [Freesound 619018](https://freesound.org/people/mrrap4food/sounds/619018/) | Chalk writing on board.mp3 | mrrap4food | CC0 1.0 | 0.30 | 2,968 |
+| `chalk3.mp3` | [Freesound 619018](https://freesound.org/people/mrrap4food/sounds/619018/) | Chalk writing on board.mp3 | mrrap4food | CC0 1.0 | 0.30 | 2,968 |
+| `clinkb.mp3` | [Freesound 608711](https://freesound.org/people/somatik7/sounds/608711/) | Bottles 5 | somatik7 | CC0 1.0 | 0.90 | 7,775 |
+| `creak.mp3` | [Freesound 525019](https://freesound.org/people/gecop/sounds/525019/) | door iron.wav | gecop | CC0 1.0 | 1.20 | 10,074 |
 
 ## Music and cues
 

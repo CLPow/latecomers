@@ -14,6 +14,7 @@ const runs = [
   ['know-it-all', ['4']],
   ['big-two', ['2']],
   ['red-eye', ['1']],
+  ['cellar-list', ['2']],
 ];
 const only = process.argv.slice(2);
 const queue = runs.filter(([g]) => !only.length || only.includes(g));
