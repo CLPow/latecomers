@@ -37,6 +37,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   const lastPriv = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
+  const tokOf = new Map(resume?.toks || []);
   let seq = resume ? (resume.seq || 0) + 1000 : 0;
   let queued = false;
   let saveAt = 0;
@@ -56,7 +57,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     const now = Date.now();
     if (now - saveAt < 1500) return;
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], at: now, me, seq })); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], toks: [...tokOf], at: now, me, seq })); } catch { /* quota */ }
   }
 
   function flush() {
@@ -141,6 +142,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (cid) net.send(cid, { t: 'kicked' });
         R.removePlayer(s, m.pid);
         cidOf.delete(m.pid);
+        pidOf.delete(cid);
         break;
       }
       case 'hurry': {
@@ -154,10 +156,11 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
       case 'lobby':
         R.backToLobby(s);
         break;
-      case 'again':
+      case 'again': {
         R.backToLobby(s);
-        R.startGame(s);
+        if (R.startGame(s)) onToast();
         break;
+      }
       default:
         return act(me.key, m);
     }
@@ -181,8 +184,12 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
       if (!m || typeof m !== 'object') return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
+        if (!key || key === me.key || key in Object.prototype) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'taken' }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);

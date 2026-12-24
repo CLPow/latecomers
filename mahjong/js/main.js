@@ -49,7 +49,9 @@ function loadMe() {
   const saved = store('l', 'mj-me') || {};
   let key = store('s', 'mj-key');
   if (!key) { key = rid(); store('s', 'mj-key', key); }
-  return { key, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
+  let tok = store('s', 'mj-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'mj-tok', tok); }
+  return { key, tok, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
 }
 app.me = loadMe();
 app.prefs = { win: false, pass: false, hint: true, ...(store('l', 'mj-prefs') || {}) };
@@ -220,7 +222,7 @@ function beginJoin(code, display = false) {
   document.body.classList.toggle('display', display);
   setUrl(code, display);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send(display ? { t: 'join', display: true } : { t: 'join', key: app.me.key, name: app.me.name, emoji: app.me.emoji, color: app.me.color, where: app.me.where });
+  const join = () => app.client && app.client.send(display ? { t: 'join', display: true } : { t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color, where: app.me.where });
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -228,6 +230,8 @@ function beginJoin(code, display = false) {
       if (m.t === 'welcome') {
         if (!app.welcomed) { toast(display ? t('tvOn') : t('joined')); if (!display) { hit('join', { room: code }); syncPrefs(); } }
         app.welcomed = true;
+        app.seq = -1;
+        app.tseq = -1;
         if (m.spectator) toast(t('spectate'));
       } else if (m.t === 'state') {
         if (m.seq < app.seq && m.seq > 2) return;
@@ -247,9 +251,10 @@ function beginJoin(code, display = false) {
         app.precvAt = performance.now();
         app.privN++;
         if (app.pub && app.pub.phase === 'play') renderGame();
-      } else if (m.t === 'fx') onFx(m);
+      } else if (m.t === 'fx') { if (m.k !== 'react' || m.from !== app.me.key) onFx(m); }
       else if (m.t === 'rejoin') join();
       else if (m.t === 'kicked') { toast(t('kicked')); leaveRoom(true); }
+      else if (m.t === 'taken') { toast(t('seatTaken')); leaveRoom(true); }
       else if (m.t === 'err') errToast(m.err);
     },
     onClose: () => { if (app.welcomed) toast(t('hiccup')); },

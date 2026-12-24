@@ -53,7 +53,7 @@ export function seated(s) {
 export function addPlayer(s, { id, name, avatar, color, bot = false }) {
   let p = P(s, id);
   if (p) {
-    Object.assign(p, { name, avatar, color, on: true });
+    Object.assign(p, { name, avatar, color, on: true, left: false });
     return p;
   }
   const full = seated(s).length >= MAX_PLAYERS;
@@ -65,13 +65,14 @@ export function addPlayer(s, { id, name, avatar, color, bot = false }) {
 export function removePlayer(s, id, now = Date.now()) {
   const p = P(s, id);
   if (!p) return;
-  if (s.phase === 'lobby' || p.spectator || p.out || !s.order.includes(id)) {
+  if (s.phase === 'lobby' || p.spectator || !s.order.includes(id)) {
     s.players = s.players.filter((x) => x !== p);
     delete s.hands[id];
     return;
   }
   p.on = false;
   p.left = true;
+  if (p.out || s.phase !== 'play') return;
   eliminate(s, id, now, true);
 }
 
@@ -166,7 +167,7 @@ export function startGame(s, rng = Math.random, now = Date.now()) {
     p.place = 0;
     p.left = false;
   }
-  s.players = s.players.filter((p) => p.on || p.bot);
+  s.players = s.players.filter((p) => p.on || (p.bot && !p.left));
   const seats = seated(s).slice(0, MAX_PLAYERS);
   for (const p of s.players) if (!seats.includes(p)) p.spectator = true;
   const n = seats.length;
@@ -203,6 +204,8 @@ export function startGame(s, rng = Math.random, now = Date.now()) {
   s.winner = null;
   s.bomb = null;
   s.pending = null;
+  s.pendingSave = null;
+  s.giveTo = null;
   s.sudden = false;
   s.startedAt = now;
   s.deckVer++;
@@ -227,7 +230,7 @@ export function backToLobby(s) {
   s.order = [];
   s.turn = null;
   s.log = [];
-  s.players = s.players.filter((p) => p.on || p.bot);
+  s.players = s.players.filter((p) => p.on || (p.bot && !p.left));
   for (const p of s.players) { p.out = false; p.spectator = false; p.place = 0; }
   const keep = s.players.slice(0, MAX_PLAYERS);
   for (const p of s.players) if (!keep.includes(p)) p.spectator = true;
@@ -434,7 +437,7 @@ export function draw(s, pid, bottom = false, now = Date.now()) {
   s.deckVer++;
   if (card.k === 'meltdown') {
     s.bomb = { card, pid };
-    ev(s, 'meltdown', { by: pid, bottom, cool: count(s, pid, 'coolant') }, now);
+    ev(s, 'meltdown', { by: pid, bottom, cool: count(s, pid, 'coolant') ? 1 : 0 }, now);
     stage(s, 'defuse', count(s, pid, 'coolant') ? DEFUSE_MS : DOOM_MS, now, pid);
     return null;
   }
@@ -571,11 +574,19 @@ function eliminate(s, pid, now, quiet = false) {
   s.hands[pid] = [];
   if (quiet) {
     ev(s, 'left', { by: pid }, now);
-    const m = s.deck.findIndex((c) => c.k === 'meltdown');
-    if (m >= 0) { s.removed.push(...s.deck.splice(m, 1)); s.deckVer++; }
-    if (s.bomb && s.bomb.pid === pid) { s.removed.push(s.bomb.card); s.bomb = null; s.pendingSave = null; }
+    const holding = !!s.bomb && s.bomb.pid === pid;
+    if (holding) {
+      s.removed.push(s.bomb.card);
+      s.bomb = null;
+    } else {
+      const m = s.deck.findIndex((c) => c.k === 'meltdown');
+      if (m >= 0) { s.removed.push(...s.deck.splice(m, 1)); s.deckVer++; }
+    }
     if (checkWin(s, now)) return;
     if (s.pending && s.pending.by === pid) s.pending = null;
+    if (s.pendingSave && s.pendingSave.by === pid) s.pendingSave = null;
+    if (s.bomb) return;
+    if (holding) { afterBoom(s, now); return; }
     if (s.turn === pid) beginTurn(s, nextAlive(s, pid), 1, now);
     else if (s.who === pid) {
       if (s.stage === 'give') { s.giveTo = null; act(s, now); }
@@ -612,6 +623,8 @@ function boom(s, now) {
 function afterBoom(s, now) {
   const tp = P(s, s.turn);
   if (!tp || tp.out) {
+    s.pending = null;
+    s.pendingSave = null;
     beginTurn(s, nextAlive(s, s.turn), 1, now);
     return;
   }

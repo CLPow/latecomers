@@ -5,7 +5,12 @@ const mode = process.argv[3] || 'mixed';
 const sizes = (process.argv[4] || '2,3,5,8,16,30,40').split(',').map(Number);
 
 let seed = 12345;
-const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+const rng = () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+  return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+};
 const origRandom = Math.random;
 Math.random = rng;
 
@@ -48,6 +53,55 @@ for (const n of sizes) {
   }
   console.log(`n=${n}: ok`);
 }
+const seat = {};
+const leaves = {};
+for (let r = 0; r < runs * 25; r++) {
+  const away = r % 2 === 1;
+  const n = 3 + (r % 5);
+  const s = R.newGame('h');
+  for (let i = 0; i < n; i++) R.addPlayer(s, { id: 'p' + i, name: 'P' + i, avatar: 0, color: '#fff', bot: !away });
+  s.settings = settingsFor(r);
+  if (away) s.settings.house.timer = false;
+  let now = 1_000_000;
+  const err = R.startGame(s, rng, now);
+  if (err) { console.log('start error', n, err); fails++; continue; }
+  if (away) for (const p of s.players) { p.on = false; p.offAt = 0; }
+  const total = R.totalCards(s);
+  const first = [...s.order];
+  let steps = 0;
+  let last = 0;
+  let since = now;
+  while (s.phase === 'play') {
+    now += 250;
+    steps++;
+    if (away && rng() < 0.004) {
+      const p = s.players.filter((x) => !x.out)[Math.floor(rng() * s.players.filter((x) => !x.out).length)];
+      const who = p.id === s.bomb?.pid ? 'bomb' : p.id === s.turn ? 'turn' : p.id === s.who ? 'who' : 'other';
+      leaves[`${s.stage}/${who}`] = (leaves[`${s.stage}/${who}`] || 0) + 1;
+      R.removePlayer(s, p.id, now);
+      const left = s.players.filter((x) => !x.out).length;
+      const bombs = [s.deck, ...Object.values(s.hands)].flat().filter((c) => c.k === 'meltdown' || c.k === 'critical').length + (s.bomb ? 1 : 0);
+      if (s.phase === 'play' && bombs < left - 1) { console.log('too few bombs after a leave', bombs, left, s.stage); fails++; }
+      if (s.phase === 'play' && s.bomb && !['defuse', 'doom', 'place'].includes(s.stage)) { console.log('orphan bomb', s.stage); fails++; }
+    }
+    R.botStep(s, now, rng);
+    R.tick(s, now, rng);
+    if (s.phase === 'play' && R.totalCards(s) !== total) { console.log('card leak with leavers', R.totalCards(s), total, s.stage); fails++; break; }
+    if (s.turnId !== last) { last = s.turnId; since = now; }
+    if (now - since > 60000) { console.log('stuck with leavers', s.stage, s.turn, s.who); fails++; break; }
+  }
+  if (s.phase !== 'over') continue;
+  R.removePlayer(s, s.winner, now);
+  if (!s.winner || !s.players.some((p) => p.id === s.winner && p.place === 1)) { console.log('winner lost after leaving the results'); fails++; }
+  if (!away) {
+    const e = (seat[n] = seat[n] || { games: 0, min: 0, wins: Array(n).fill(0) });
+    e.games++;
+    e.min += (steps * 250) / 60000;
+    e.wins[first.indexOf(s.winner)]++;
+  }
+}
+console.log('leaves by stage/role', leaves);
+for (const [n, e] of Object.entries(seat)) console.log(`${n} bots, ${e.games} games, ${(e.min / e.games).toFixed(1)} min, wins by turn order: ${e.wins.map((w) => (w / e.games * 100).toFixed(0) + '%').join(' ')}`);
 Math.random = origRandom;
 console.log(`games ${stats.games}, fails ${fails}, avg game ${(stats.minutes / Math.max(1, stats.games)).toFixed(1)} min (bot pace)`);
 console.log('last-40 event mix', stats.kinds);

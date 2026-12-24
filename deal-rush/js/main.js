@@ -53,8 +53,11 @@ function loadMe() {
   const saved = store('l', 'dr-me') || {};
   let key = store('s', 'dr-key');
   if (!key) { key = rid(); store('s', 'dr-key', key); }
+  let tok = store('s', 'dr-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'dr-tok', tok); }
   return {
     key,
+    tok,
     name: saved.name || '',
     emoji: saved.emoji ? avId(saved.emoji) : newAvatar(),
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -237,7 +240,7 @@ function beginJoin(code) {
   document.body.classList.remove('is-host');
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
+  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -253,11 +256,12 @@ function beginJoin(code) {
         onPub(m.pub);
       } else if (m.t === 'hand') {
         app.hand = m.hand || [];
-        if (app.pub && app.pub.phase !== 'lobby') { renderHand(); }
-      } else if (m.t === 'fx') onFx(m);
+        if (app.pub && app.pub.phase !== 'lobby') { renderHand(); stagePrompts(); }
+      } else if (m.t === 'fx') { if (m.k !== 'react' || m.from !== app.me.key) onFx(m); }
       else if (m.t === 'rejoin') join();
       else if (m.t === 'kicked') { toast(t('kicked')); leaveRoom(true); }
-      else if (m.t === 'err') { errToast(m.err); if (m.a === 'pay' || m.a === 'discard') setTimeout(() => { if (app.pub) stagePrompts(); }, 60); }
+      else if (m.t === 'taken') { toast(t('seatTaken')); leaveRoom(true); }
+      else if (m.t === 'err') { app.waiting = null; errToast(m.err); if (m.a === 'pay' || m.a === 'discard') setTimeout(() => { if (app.pub) stagePrompts(); }, 60); }
     },
     onClose: () => { if (app.welcomed) toast(t('hiccup')); },
     onError: (e) => {
@@ -306,8 +310,9 @@ function act(a, extra = {}) {
   if (res) { errToast(res); if (a === 'pay' || a === 'discard') setTimeout(() => { if (app.pub) stagePrompts(); }, 60); }
   if (app.role === 'client') {
     let n = 0;
+    app.waiting = m;
     const again = () => {
-      if (!app.client || !app.pub || app.pub.turnId !== m.ctx || n++ >= 2) return;
+      if (!app.client || !app.pub || app.waiting !== m || app.pub.turnId !== m.ctx || n++ >= 2) return;
       app.client.send(m);
       setTimeout(again, 2500);
     };
@@ -629,6 +634,7 @@ function renderTable() {
   $('#dock').hidden = showRes || !me;
   $('#dock').classList.toggle('watch', !!me?.spectator);
   renderHand();
+  fitMine();
   const ttl = `${myTurn() && pub.phase === 'play' ? '● ' : ''}${t('gameName')}`;
   if (document.title !== ttl) document.title = ttl;
   timerTick();
@@ -692,6 +698,46 @@ function peekCard(el) {
 }
 bindPeek(document.getElementById('table'), '[data-k]', { pick: fullCard, opts: () => ({ natural: true, cls: 'dr-peek', width: 10, maxH: 10 }) });
 
+function fitMine() {
+  const cols = $('#mine .cols');
+  if (!cols || !cols.clientHeight) return;
+  const board = cols.parentElement;
+  const k = `${cols.clientWidth}x${cols.clientHeight}`;
+  if (board._fit === k) return;
+  board._fit = k;
+  const max = isDesk() ? (innerHeight <= 760 ? 54 : 60) : Math.min(43, Math.floor(innerWidth / 8.5));
+  const over = () => cols.scrollHeight > cols.clientHeight + 1 || cols.scrollWidth > cols.clientWidth + 1;
+  let tw = max;
+  for (; tw >= 12; tw -= tw > 30 ? 3 : 2) {
+    board.style.setProperty('--tw', `${tw}px`);
+    board.classList.toggle('tight', tw < 34);
+    board.classList.toggle('tiny', tw < 20);
+    if (!over()) break;
+  }
+  app.mineSmall = tw < 34;
+}
+
+function fitPay() {
+  const list = $('.dr-sheet .pay-list');
+  if (!list) return;
+  for (let w = isDesk() ? 84 : 72; w >= 50; w -= 4) {
+    list.style.setProperty('--mw', `${w}px`);
+    if (list.scrollHeight <= list.clientHeight + 1) return;
+  }
+  list.style.setProperty('--mw', '60px');
+}
+
+let fitAt = '';
+function refit() {
+  const k = `${innerWidth}x${$('#table').clientHeight}x${$('#mat').clientHeight}`;
+  if (k === fitAt || !app.pub || app.pub.phase === 'lobby') return;
+  fitAt = k;
+  layoutFan();
+  fitMine();
+  fitPay();
+}
+if (window.ResizeObserver) { const ro = new ResizeObserver(refit); ro.observe($('#table')); ro.observe($('#mat')); }
+
 function layoutFan() {
   const hand = $('#hand');
   const hs = initHScroll(hand);
@@ -715,7 +761,7 @@ function layoutFan() {
   });
   hs?.update();
 }
-addEventListener('resize', () => { if (app.pub && app.pub.phase !== 'lobby') layoutFan(); });
+addEventListener('resize', refit);
 
 let hurryUi = null;
 function hurryTick() {
@@ -1289,7 +1335,7 @@ function boardSheet(pid) {
   const notes = p.bank.map((b) => cardHtml(b.k, { mini: true })).join('');
   const safety = GROUPS.filter((g) => gCount(p, g.id)).map((g) => `<li><span class="dot" style="--g:${g.color}"></span>${esc(gName(g.id))}: ${esc(gComplete(p, g.id) ? t('safeSet') : t('looseSet'))}</li>`).join('');
   modal(`<div class="bs-head">${av(p)}<div><h2>${esc(rawName(p))}</h2><p class="bs-stats">${ic('lock')}${esc(t('setsOf', { n: p.sets.length, g: goal() }))} ${ic('coin')}${p.worth}M ${ic('cards')}${p.hand}</p></div></div>
-    <div class="cols sheetcols">${colsHtml(p) || `<p class="empty-note">${esc(t('noCities'))}</p>`}</div>
+    <div class="cols sheetcols">${colsHtml(p, { movable: pid === app.me.key && canPlay() }) || `<p class="empty-note">${esc(t('noCities'))}</p>`}</div>
     ${notes ? `<h3 class="set-h">${esc(t('bank'))}</h3><div class="bs-bank">${notes}</div>` : ''}
     ${safety ? `<ul class="safety">${safety}</ul>` : ''}
     <div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { wide: true });
@@ -1305,7 +1351,7 @@ function stagePrompts() {
     const vetoes = app.hand.filter((c) => c.k === 'veto').length;
     const imTarget = pd.targets.includes(me) && pd.chain[me] % 2 === 0;
     const counters = pd.by === me ? pd.targets.filter((x) => pd.chain[x] % 2 === 1) : [];
-    const key = `react:${pub.turnId}`;
+    const key = `react:${pub.turnId}:${vetoes}`;
     if (tag === key) return;
     if (imTarget) {
       const who = nm(pd.by);
@@ -1332,7 +1378,7 @@ function stagePrompts() {
     return;
   }
   if (modalTag() === 'pay') closeModal();
-  if (pub.stage === 'discard' && pub.turn === me) {
+  if (pub.stage === 'discard' && pub.turn === me && app.hand.length > HAND_MAX) {
     if (modalTag() === 'discard') return;
     discardModal(app.hand.length - HAND_MAX);
     return;
@@ -1363,6 +1409,7 @@ function payModal(owed, to) {
   card.querySelectorAll('.pay-item').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.id); if (sel.has(id)) sel.delete(id); else sel.add(id); ui('tap'); upd(); }));
   card.querySelector('#payGo').addEventListener('click', () => { closeModal(); act('pay', { ids: [...sel] }); });
   upd();
+  fitPay();
 }
 
 function discardModal(n) {
@@ -1371,6 +1418,7 @@ function discardModal(n) {
   const upd = () => { card.querySelectorAll('.pay-item').forEach((b) => b.classList.toggle('on', sel.has(Number(b.dataset.id)))); card.querySelector('#discGo').disabled = sel.size !== n; };
   card.querySelectorAll('.pay-item').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.id); if (sel.has(id)) sel.delete(id); else if (sel.size < n) sel.add(id); ui('tap'); upd(); }));
   card.querySelector('#discGo').addEventListener('click', () => { closeModal(); act('discard', { ids: [...sel] }); });
+  fitPay();
 }
 
 function ranking() {
@@ -1511,11 +1559,13 @@ document.addEventListener('click', (e) => {
     cardMenu(Number(hc.dataset.id), hc.querySelector('.card'));
     return;
   }
-  const mv = e.target.closest('#mine .movable');
+  const mv = e.target.closest('.sheetcols .movable') || (!app.mineSmall && e.target.closest('#mine .movable'));
   if (mv && canPlay()) {
     const i = cardInfo(mv.dataset.k);
     pickList(t('moveTo'), i.gs.map((g) => ({ v: g, html: `<span class="sw" style="--g:${G[g].color}">${building(g, 2)}</span><b>${esc(gName(g))}</b>` })), (g) => act('move', { id: Number(mv.dataset.cid), g }));
+    return;
   }
+  if (app.mineSmall && e.target.closest('#mine .cols')) boardSheet(app.me.key);
 });
 
 $('#nameIn').addEventListener('change', saveMe);

@@ -6,6 +6,7 @@ import { HURRY_MS } from '../../shared/hurry.js';
 
 export const MAX_PLAYERS = 40;
 export const DEFAULTS = { mode: 'classic', rs: 'my4', minFan: 3, cap: 10, claimSecs: 4, turnSecs: 0, length: 'rounds', rounds: 1, minutes: 30, fill3: 'three', play: 'online', beatSecs: 6, rushRounds: 5 };
+const OFF_MS = 15000;
 export const CAPS = [0, 5, 8, 10, 13];
 
 export function newRoom(hostId) {
@@ -20,7 +21,7 @@ export function addPlayer(S, p) {
   const spectator = S.phase !== 'lobby' || seated(S).length >= MAX_PLAYERS;
   ex = { id: p.id, name: p.name, emoji: p.emoji, color: p.color, bot: !!p.bot, fill: !!p.fill, on: true, spectator, where: p.where || 'here' };
   S.players.push(ex);
-  if (spectator && S.phase !== 'lobby' && S.mode === 'rush' && S.rush && !p.fill) {
+  if (spectator && S.phase !== 'lobby' && S.mode === 'rush' && S.rush && !p.fill && seated(S).length < MAX_PLAYERS) {
     ex.spectator = false;
     addRushPlayer(S.rush, p.id);
   }
@@ -31,12 +32,14 @@ export function removePlayer(S, id) {
   const i = S.players.findIndex((x) => x.id === id);
   if (i < 0) return;
   if (S.phase === 'lobby') S.players.splice(i, 1);
-  else S.players[i].on = false;
+  else Object.assign(S.players[i], { on: false, offAt: 0 });
 }
 
 export function setConnected(S, id, on) {
   const p = S.players.find((x) => x.id === id);
-  if (p) p.on = on;
+  if (!p) return;
+  p.on = on;
+  if (!on) p.offAt = Date.now();
 }
 
 export function planTables(n, fill3) {
@@ -117,7 +120,7 @@ export function tableOf(S, pid) {
 }
 
 const P = (S, id) => S.players.find((p) => p.id === id);
-const isAuto = (S, id) => { const p = P(S, id); return !p || p.bot || !p.on; };
+const isAuto = (S, id, now) => { const p = P(S, id); return !p || p.bot || (!p.on && now - (p.offAt || 0) >= OFF_MS); };
 
 function autoTurn(S, rng, now) {
   return (T, s, forced) => {
@@ -134,15 +137,15 @@ export function step(S, now, rng, fast = false) {
   if (S.mode === 'rush') {
     const Rr = S.rush;
     if (rushTick(Rr, rng, now, () => finish(S))) changed = true;
-    for (const pid of Rr.pids) if (isAuto(S, pid) && rushBot(Rr, pid, rng, fast ? now + 1e5 : now)) changed = true;
+    for (const pid of Rr.pids) if (isAuto(S, pid, now) && rushBot(Rr, pid, rng, fast ? now + 1e5 : now)) changed = true;
     return changed;
   }
   const auto = autoTurn(S, rng, now);
   for (const T of S.tables) {
     if (T.stage === 'done') continue;
     const key = 't' + T.id;
-    if (T.stage === 'discard' && T.auto[T.turn]?.win && T.drawn != null && !isAuto(S, T.seats[T.turn]) && !R.selfWin(T, T.turn, now)) { changed = true; continue; }
-    if (T.stage === 'discard' && isAuto(S, T.seats[T.turn])) {
+    if (T.stage === 'discard' && T.auto[T.turn]?.win && T.drawn != null && !isAuto(S, T.seats[T.turn], now) && !R.selfWin(T, T.turn, now)) { changed = true; continue; }
+    if (T.stage === 'discard' && isAuto(S, T.seats[T.turn], now)) {
       if (fast || now >= (S.botAt[key] || 0)) {
         if (!fast && !S.botAt[key]) S.botAt[key] = now + 500 + Math.floor(rng() * 600);
         if (fast || now >= S.botAt[key]) { S.botAt[key] = 0; auto(T, T.turn, true); changed = true; }
@@ -152,7 +155,9 @@ export function step(S, now, rng, fast = false) {
       if (now - (T.claim.deadline - (T.claim.any ? T.claimMs : 700)) >= wait) {
         for (const s in T.claim.opts) {
           if (T.stage !== 'claim' || !T.claim) break;
-          if (!T.claim.resp[s] && isAuto(S, T.seats[s])) { botClaim(T, Number(s), now); changed = true; }
+          if (T.claim.resp[s]) continue;
+          const pid = T.seats[s];
+          if (isAuto(S, pid, now) || (!P(S, pid).on && T.claim.opts[s].some((o) => o.a === 'win'))) { botClaim(T, Number(s), now); changed = true; }
         }
       }
     } else S.botAt[key] = 0;
@@ -212,7 +217,7 @@ export function act(S, pid, m, now) {
 export function publicView(S, now) {
   const tot = totals(S);
   return {
-    phase: S.phase, mode: S.mode || S.settings.mode, hostId: S.hostId, settings: S.settings, game: S.game,
+    phase: S.phase, mode: S.phase === 'lobby' ? S.settings.mode : S.mode, hostId: S.hostId, settings: S.settings, game: S.game,
     players: S.players.map((p) => ({ id: p.id, name: p.name, emoji: p.emoji, color: p.color, bot: p.bot, fill: p.fill, on: p.on, spectator: p.spectator, where: p.where })),
     tables: S.tables.map((T) => ({ id: T.id, rs: T.rs, n: T.n, seats: T.seats, pts: T.pts, handNo: T.handNo, wind: T.wind, dealer: T.dealer, done: T.stage === 'done' })),
     totals: tot, endsIn: S.endsAt ? Math.max(0, S.endsAt - now) : 0, winners: S.winners,

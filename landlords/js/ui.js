@@ -264,7 +264,7 @@ function buildHome() {
   });
   $('#resumeBtn').onclick = () => {
     if (H.savedHost()) { fx.unlockAudio(); H.resumeHost(); return; }
-    const r = lastRoom(); if (r) { codeIn.value = r.code; $('#joinBtn').click(); } };
+    const r = lastRoom(); if (r) { H.useKey(r.key); codeIn.value = r.code; $('#joinBtn').click(); } };
   $('#forgetBtn').onclick = () => { save('last', ''); H.forget(); renderResume(); };
   if (!isLow()) {
     gsap.from('#heroLogo', { y: 46, opacity: 0, duration: 1.1, ease: 'power3.out', clearProps: 'transform,opacity' });
@@ -295,7 +295,7 @@ function lastRoom() {
   } catch { /* bad json */ }
   return null;
 }
-export function rememberRoom(code) { save('last', JSON.stringify({ code, at: Date.now() })); }
+export function rememberRoom(code, key) { save('last', JSON.stringify({ code, key, at: Date.now() })); }
 
 export function rejoinNow() { $('#joinBtn').click(); }
 
@@ -687,6 +687,13 @@ function applyCam() {
     st.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
   }
   const vp = $('#viewport');
+  const fitted = isPhone() && cam.s <= cam.fit * 1.02;
+  if (vp.classList.contains('fitted') !== fitted) vp.classList.toggle('fitted', fitted);
+  if (fitted) {
+    vp.style.setProperty('--ctop', `${Math.round(cam.y + 92 * cam.s)}px`);
+    vp.style.setProperty('--cleft', `${Math.round(cam.x + 92 * cam.s)}px`);
+    vp.style.setProperty('--csize', `${Math.round(816 * cam.s)}px`);
+  }
   if (!isPhone() && cam.fit && cam.s <= cam.fit * 1.02) {
     vp.style.setProperty('--ctop', `${Math.round(cam.y + 92 * cam.s)}px`);
     vp.style.setProperty('--cbot', `${Math.round((boxes ? boxes.v.height : vp.clientHeight) - cam.y - 908 * cam.s)}px`);
@@ -696,15 +703,24 @@ function applyCam() {
   }
 }
 
+let hud = null;
 function hudSpace() {
-  if (isLand()) return { top: 38, bottom: 14, left: 72, right: 176 };
-  if (isPhone()) return { top: 44, bottom: 104, left: 0, right: 0 };
-  return { top: 0, bottom: 14, left: 0, right: 56 };
+  if (!isPhone()) return { top: 0, bottom: 14, left: 0, right: 56 };
+  if (hud) return hud;
+  const v = $('#viewport').getBoundingClientRect();
+  if (isLand()) {
+    const left = Math.round($('.tabbar').getBoundingClientRect().right - v.left) + 8;
+    const size = Math.min(v.height - 8, v.width - left - 270);
+    hud = { top: 4, bottom: 4, left, right: v.width - left - size };
+  } else {
+    hud = { top: 2, bottom: Math.round(v.bottom - $('#dock').getBoundingClientRect().top) + 4, left: 0, right: 0 };
+  }
+  return hud;
 }
 
 const maxZoom = () => Math.max(cam.fit * 4, 1.2);
 
-function startZoom() {
+function closeZoom() {
   if (isLand()) return Math.max(cam.fit * 2.2, 0.85);
   if (isPhone()) return cam.fit * 2.4;
   return cam.fit;
@@ -733,6 +749,20 @@ function clampCam() {
     cam.y += v.top + hs.top + (v.height - hs.top - hs.bottom) / 2 - (b.top + b.height / 2);
     return;
   }
+  if (isPhone()) {
+    const hs = hudSpace();
+    const L = v.left + hs.left;
+    const R = v.right - hs.right;
+    const T = v.top + hs.top;
+    const B = v.bottom - hs.bottom;
+    const px = (R - L) * 0.2;
+    const py = (B - T) * 0.2;
+    if (b.left > L + px) cam.x -= b.left - L - px;
+    else if (b.right < R - px) cam.x += R - px - b.right;
+    if (b.top > T + py) cam.y -= b.top - T - py;
+    else if (b.bottom < B - py) cam.y += B - py - b.bottom;
+    return;
+  }
   const mx = v.width * 0.2;
   const my = v.height * 0.16;
   if (b.width < v.width - 2 * mx) cam.x += v.left + v.width / 2 - (b.left + b.width / 2);
@@ -745,23 +775,30 @@ function clampCam() {
 
 function fitCam(keepZoom = false, whole = false) {
   boxes = null;
+  hud = null;
   if (isPhone() && zoomOk && !$('#stage').style.zoom) {
     const hs = hudSpace();
     cam.fit = Math.min(winW - hs.left - hs.right, winH - hs.top - hs.bottom) / 1040;
-    $('#stage').style.zoom = String(startZoom());
+    $('#stage').style.zoom = String(closeZoom());
     cam.fit = 1;
   }
   const r = $('#viewport').getBoundingClientRect();
   if (!r.width) return;
   const ratio = cam.fit ? cam.s / cam.fit : 1;
   const hs = hudSpace();
+  if (isPhone()) {
+    const g = $('#game').style;
+    g.setProperty('--lb', `${Math.round(r.right - hs.right + 10)}px`);
+    g.setProperty('--ob', `${Math.round(innerHeight - r.bottom + hs.bottom)}px`);
+    g.setProperty('--ot', `${Math.round(r.top + 2)}px`);
+  }
   const availH = r.height - hs.top - hs.bottom;
   const availW = r.width - hs.left - hs.right;
   cam.fit = Math.min(availW, availH) / (isPhone() ? 1040 : 1062);
   cam.s = cam.fit;
   cam.x = hs.left + (availW - 1000 * cam.s) / 2;
   cam.y = hs.top + (availH - 1000 * cam.s) / 2;
-  cam.s = whole ? cam.fit : keepZoom ? cam.fit * Math.max(1, ratio) : startZoom();
+  cam.s = whole ? cam.fit : keepZoom ? cam.fit * Math.max(1, ratio) : cam.fit;
   clampCam();
   applyCam();
 }
@@ -868,7 +905,14 @@ function setupCamera() {
   $('#zoomFit').onclick = () => {
     gsap.killTweensOf(cam);
     paper('tap');
-    fitCam(false, true);
+    if (!isPhone() || cam.s > cam.fit * 1.05) { fitCam(false, true); return; }
+    cam.s = closeZoom();
+    const on = cam.follow;
+    cam.follow = true;
+    followActive(0);
+    cam.follow = on;
+    clampCam();
+    applyCam();
   };
   $('#followBtn').onclick = (e) => {
     cam.follow = !cam.follow;
@@ -978,7 +1022,7 @@ async function run() {
     try { render(s); } catch (err) { console.error(err); }
   }
   busy = false;
-  if (latest && latest.phase !== 'lobby') { renderActions(latest); renderNow(latest); }
+  if (latest && latest.phase !== 'lobby') { renderActions(latest); renderNow(latest); renderPicking(latest); }
 }
 
 function enterGame(s) {
@@ -1129,7 +1173,7 @@ function renderNow(s) {
 const isPhone = () => ffPhone();
 let winW = innerWidth;
 let winH = innerHeight;
-addEventListener('resize', () => { winW = innerWidth; winH = innerHeight; boxes = null; }, { capture: true, passive: true });
+addEventListener('resize', () => { winW = innerWidth; winH = innerHeight; boxes = null; hud = null; }, { capture: true, passive: true });
 const isLand = () => ffPhone() && winW > winH && winH <= 600;
 let layoutKey = '';
 let sheetTab = null;
@@ -1143,6 +1187,8 @@ function applyLayout() {
   const dice = $('#diceArea');
   if (phone) $('#dockDice').append(dice);
   else $('#logo').after(dice);
+  if (phone && !isLand()) $('#viewport').append($('#dockDice'));
+  else $('#actions').before($('#dockDice'));
   const talk = ['.side-chat', '#emotes', '#feed', '#chatForm'].map((q) => $(q));
   (phone ? $('#side') : $('#sideR')).append(...talk);
   if (!phone) closeSheet();
@@ -1945,10 +1991,14 @@ function renderCells(s) {
     cells[i].classList.toggle('crash', mm < 0.999);
     propShown[i] = { o: pr.o, h: pr.h, m: pr.m, z: pr.z, t: pr.t };
   });
-  const p = me();
-  document.body.classList.toggle('picking', s.phase === 'playing' && s.stage === 'teleport' && !!p && s.players[s.turn].id === p.id && !busy);
+  renderPicking(s);
   setPot(s.pot);
   renderSkyline(s);
+}
+
+function renderPicking(s) {
+  const p = me();
+  document.body.classList.toggle('picking', s.phase === 'playing' && s.stage === 'teleport' && !!p && s.players[s.turn].id === p.id && !busy);
 }
 
 function badge(i, cls) {
@@ -2370,11 +2420,11 @@ function renderBuy(s) {
     }
     return;
   }
-  const key = `${s.turnId}:${s.pending}:${getLang()}`;
+  const c = s.players[s.turn];
+  const key = `${s.turnId}:${s.pending}:${getLang()}:${c.id === H.me() && c.cash >= SPACES[s.pending].price}`;
   if (box.dataset.key === key) return;
   box.dataset.key = key;
   box.innerHTML = '';
-  const c = s.players[s.turn];
   const sp = SPACES[s.pending];
   const d = deedEl(s, s.pending, c.id !== H.me());
   const acts = el('div', 'deed-actions');

@@ -1,4 +1,4 @@
-import { newState, addPlayer, startGame, act, tick, netWorth } from '../js/rules.js';
+import { newState, addPlayer, startGame, act, tick, netWorth, actCtx, StaleAction } from '../js/rules.js';
 import { botStep } from '../js/bot.js';
 import { PACKS, HOUSE_RULES } from '../js/packs.js';
 
@@ -68,3 +68,89 @@ for (let g = 0; g < games; g++) {
 console.log('ok, total turns', totalTurns);
 console.log('pack features seen:', JSON.stringify(seen));
 console.log('rejected bot actions:', Object.keys(errors).length ? JSON.stringify(errors) : 'none');
+
+const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+const HUMAN = {
+  roll: (s, p) => (p.inJail && p.cash >= 50 && Math.random() < 0.5 ? { t: 'payJail' } : { t: 'roll' }),
+  buy: (s, p) => (Math.random() < 0.6 ? { t: 'buy' } : { t: 'decline' }),
+  bus: (s) => ({ t: 'busPick', n: s.choices[0] }),
+  teleport: () => ({ t: 'teleport', sp: Math.floor(Math.random() * 64) }),
+  end: () => ({ t: 'end' }),
+};
+const leftDuring = {};
+for (let g = 0; g < games * 2; g++) {
+  const s = newState({ mode: 'rounds', rounds: 12, turnSeconds: g % 3 ? 0 : 30, packs: g % 2 ? ALL : {}, house: {} });
+  const n = 3 + (g % 6);
+  for (let i = 0; i < n; i++) addPlayer(s, { name: 'P' + i, bot: i === n - 1 });
+  let now = 0;
+  startGame(s, [], now);
+  let since = 0;
+  let last = '';
+  while (s.phase === 'playing') {
+    now += 300;
+    const ev = [];
+    const cur = s.players[s.turn];
+    if (Math.random() < 0.02) {
+      const pool = s.players.filter((p) => !p.bot && p.connected);
+      const p = Math.random() < 0.6 && !cur.bot && cur.connected ? cur : pool[Math.floor(Math.random() * pool.length)];
+      if (p && pool.length > 1) {
+        p.connected = false;
+        const k = p === cur ? s.stage : 'away';
+        leftDuring[k] = (leftDuring[k] || 0) + 1;
+        if (p === cur) s.turnEnds = s.turnEnds ? Math.min(s.turnEnds, now + 12000) : now + 12000;
+      }
+    }
+    tick(s, now, ev);
+    if (s.phase !== 'playing') break;
+    const c = s.players[s.turn];
+    const others = s.players.filter((p) => !p.bankrupt && p !== c);
+    try {
+      if (s.stage === 'auction' && Math.random() < 0.2) {
+        const p = others[Math.floor(Math.random() * others.length)];
+        if (p.connected && p.cash > s.auction.bid + 10 && s.auction.bid < 300) act(s, p.id, { t: 'bid', amt: s.auction.bid + 10 }, ev, now);
+      } else if (!c.bot && c.connected && Math.random() < 0.3 && s.stage !== 'auction') {
+        if (others.length && Math.random() < 0.1) act(s, c.id, { t: 'propose', to: others[0].id, give: { cash: Math.min(c.cash, 20) }, get: { cash: 0, props: [] } }, ev, now);
+        const ctx = actCtx(s);
+        const a = { ...HUMAN[s.stage](s, c), ctx };
+        act(s, c.id, a, ev, now);
+        let stale = false;
+        try { if (s.phase === 'playing') act(s, c.id, a, ev, now); else stale = true; } catch (e) { stale = e instanceof StaleAction; }
+        assert(stale, `a repeated ${a.t} was accepted twice`);
+      } else if (Math.random() < 0.05) {
+        const tr = s.trades.find((t) => { const p = s.players.find((q) => q.id === t.to); return p.bot || p.connected; });
+        if (tr) act(s, tr.to, { t: 'tradeReply', id: tr.id, accept: Math.random() < 0.5 }, ev, now);
+      }
+    } catch (e) {
+      if (!/Not enough cash|3 open offers|trade is empty/.test(e.message)) throw e;
+    }
+    const step = s.phase === 'playing' && botStep(s, now, false);
+    if (step) act(s, step.pid, step.a, ev, now);
+    const key = `${s.turnId}:${s.stage}:${s.step}:${s.auction?.bid}`;
+    if (key !== last) { last = key; since = now; }
+    assert(now - since < 60000, `stuck with players away: ${s.stage}, connected=${s.players[s.turn].connected}`);
+    assert(s.players.every((p) => p.cash >= 0), 'negative cash');
+    assert(s.props.every((pr) => !pr || !pr.o || !s.players.find((p) => p.id === pr.o).bankrupt), 'bankrupt owner');
+  }
+}
+console.log('players leaving mid-stage: ok', JSON.stringify(leftDuring));
+
+const seatWins = {};
+for (let g = 0; g < games * 5; g++) {
+  const s = newState({ mode: 'classic' });
+  for (let i = 0; i < 4; i++) addPlayer(s, { name: 'B' + i, bot: true });
+  let now = 0;
+  startGame(s, [], now);
+  const order = s.players.map((p) => p.id);
+  while (s.phase === 'playing') {
+    now += 700;
+    tick(s, now, []);
+    const step = s.phase === 'playing' && botStep(s, now, false);
+    if (step) act(s, step.pid, step.a, [], now);
+  }
+  const seat = order.indexOf(s.winner) + 1;
+  const e = (seatWins[seat] = seatWins[seat] || { wins: 0, rounds: 0, minutes: 0 });
+  e.wins++;
+  e.rounds += s.round;
+  e.minutes += now / 60000;
+}
+console.log('classic 4 bots, by turn order:', Object.entries(seatWins).map(([k, v]) => `seat ${k} ${(v.wins / (games * 5) * 100).toFixed(1)}% (avg ${Math.round(v.rounds / v.wins)} rounds, ${Math.round(v.minutes / v.wins)} min)`).join(', '));

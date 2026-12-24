@@ -27,7 +27,7 @@ export const FAN_TABLE = {
   hk: [['pingHu', 1], ['ziMo', 1], ['menQing', 1], ['noFlower', 1], ['ownFlower', 1], ['ownSeason', 1], ['dragon', 1], ['seatWind', 1], ['roundWind', 1], ['robKong', 1], ['haiDi', 1], ['hunYaoJiu', 1], ['flowerSet', 2], ['seasonSet', 2], ['kongBloom', 2], ['pengPeng', 3], ['hunYiSe', 3], ['sevenPairs', 4], ['xiaoSanYuan', 5], ['xiaoSiXi', 6], ['qingYiSe', 7], ['daSanYuan', 8], ['ziYiSe', 10], ['qingYaoJiu', 10], ['jiuLian', 10], ['siAnKe', 10], ['daSiXi', 13], ['shiBaLuoHan', 13], ['shiSanYao', 13], ['tianHu', 13], ['diHu', 13]],
   tw: [['dealer', 1], ['streak', '2N'], ['menQing', 1], ['ziMo', 1], ['menQingZiMo', 3], ['seatWind', 1], ['roundWind', 1], ['dragon', 1], ['ownFlowerTw', 1], ['duTing', 1], ['kongBloom', 1], ['haiDi', 1], ['heDi', 1], ['robKong', 1], ['pingHuTw', 2], ['quanQiu', 2], ['flowerKong', 2], ['sanAnKe', 2], ['pengPeng', 4], ['xiaoSanYuan', 4], ['hunYiSe', 4], ['siAnKeTw', 5], ['wuAnKe', 8], ['daSanYuan', 8], ['xiaoSiXi', 8], ['qingYiSe', 8], ['baXian', 8], ['ziYiSe', 16], ['tianHu', 16], ['diHu', 16], ['renHu', 16], ['daSiXi', 16]],
 };
-FAN_TABLE.my3 = FAN_TABLE.my4;
+FAN_TABLE.my3 = FAN_TABLE.my4.filter(([k]) => k !== 'shiSanYao');
 
 const TILE = {
   zh: { suit: ['万', '筒', '索'], num: ['一', '二', '三', '四', '五', '六', '七', '八', '九'], hon: ['东风', '南风', '西风', '北风', '红中', '发财', '白板'], bonus: ['梅', '兰', '菊', '竹', '春', '夏', '秋', '冬', '猫', '老鼠', '公鸡', '蜈蚣'] },
@@ -119,7 +119,7 @@ addStrings({
     needMore: '再来 {n} 人就能开始', needMore1: '人数不够，加个机器人或叫朋友。', readyGo: '{n} 人就位 · {s}', readyRush: '{n} 人就位', tvLobby: '电视已连上，等房主开始。', tvCount: '{n} 台电视',
     inviteMsg: '牌局开了，差你一个。房间码', copyLink: '复制链接', share: '分享', close: '关闭', copied: '链接已复制', tvHint: '电视或电脑打开这个链接就能当桌面：', copyTv: '复制电视链接',
     opening: '房间开好了。', cantReach: '连不上服务器，检查一下网络。', joining: '正在加入 {code}…', joined: '进来了。', spectate: '已经开打，你先看着。', hiccup: '网络卡了一下，正在重连…',
-    notFound: '找不到房间 {code}', cantConnect: '连不上，检查一下网络再试。', kicked: '房主请你离场了。', needName: '先报个名字', codeLen: '房间码是 5 个字母',
+    notFound: '找不到房间 {code}', cantConnect: '连不上，检查一下网络再试。', kicked: '房主请你离场了。', seatTaken: '这个座位已经有人在用了。', needName: '先报个名字', codeLen: '房间码是 5 个字母',
     tvTitle: '电视当桌面', tvBody: '在电视或电脑上输入房间码，这台设备只显示牌桌，不用拿牌。', tvOn: '电视已连上牌桌', tvWatching: '正在显示 {n} 号桌',
     you: '你', botName: '机器人 {n}', dealerTag: '庄', handCount: '手牌数', wind0: '东', wind1: '南', wind2: '西', wind3: '北',
     roundLine: '{w}风圈 第 {n} 局', tilesLeft: '剩 {n} 张', turnOfShort: '{name} 出牌', claimWait: '等人吃碰…', drawShort: '流局', lastBy: '{name} 刚打的', physNote: '牌桌在房主手机或电视上，这里是你的牌架。',
@@ -163,7 +163,7 @@ addStrings({
     needMore: '{n} more to start', needMore1: 'Not enough players. Add a bot or invite a friend.', readyGo: '{n} seated · {s}', readyRush: '{n} players seated', tvLobby: 'TV connected. Waiting for the host.', tvCount: '{n} TV',
     inviteMsg: 'There is a seat at the mahjong table. Room code', copyLink: 'Copy link', share: 'Share', close: 'Close', copied: 'Link copied', tvHint: 'Open this on a TV or laptop to show the table:', copyTv: 'Copy TV link',
     opening: 'Your room is open.', cantReach: 'Can’t reach the server. Check your connection.', joining: 'Joining {code}…', joined: 'You’re in.', spectate: 'The game has started. You’re watching for now.', hiccup: 'Connection dropped, reconnecting…',
-    notFound: 'Room {code} not found', cantConnect: 'Couldn’t connect. Check your network and try again.', kicked: 'The host removed you from the room.', needName: 'Type a name first', codeLen: 'Room codes have 5 letters',
+    notFound: 'Room {code} not found', cantConnect: 'Couldn’t connect. Check your network and try again.', kicked: 'The host removed you from the room.', seatTaken: 'That seat is already taken.', needName: 'Type a name first', codeLen: 'Room codes have 5 letters',
     tvTitle: 'TV as the table', tvBody: 'Type the room code on a TV or laptop. It shows the table only, no hand.', tvOn: 'TV connected to the table', tvWatching: 'Showing table {n}',
     you: 'You', botName: 'Bot {n}', dealerTag: 'Dealer', handCount: 'Tiles in hand', wind0: 'East', wind1: 'South', wind2: 'West', wind3: 'North',
     roundLine: '{w} round · hand {n}', tilesLeft: '{n} tiles left', turnOfShort: '{name} to play', claimWait: 'Claims open…', drawShort: 'Draw', lastBy: 'Just thrown by {name}', physNote: 'The table is on the host’s phone or the TV. This is your rack.',

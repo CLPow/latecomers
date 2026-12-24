@@ -132,10 +132,13 @@ function sizeBoard() {
   const up = portraitPhone();
   const need = longest <= 8 ? 8 : longest <= 12 ? 12 : longest <= 18 ? 18 : longest;
   const bh = b.clientHeight;
-  const top = b.querySelector('.s-top')?.offsetHeight || 0;
-  const seats = up ? b.querySelector('.srow')?.offsetHeight || 0 : top;
-  const mine = b.querySelector('.pm .seat')?.offsetHeight || 0;
-  const key = `${vp.w}x${vp.h}:${app.display}:${need}:${bh}:${seats}:${mine}:${T.n}`;
+  const phone = lp || up;
+  const seatH = () => {
+    const mineH = b.querySelector('.pm .seat')?.offsetHeight || 0;
+    return [up ? Math.max(0, ...[...b.querySelectorAll('.srow .seat')].map((e) => e.offsetHeight)) : b.querySelector('.s-top')?.offsetHeight || 0, mineH];
+  };
+  const shown = T.melds.map((m, i) => m.length * 4 + T.flowers[i].length).join();
+  const key = `${vp.w}x${vp.h}:${app.display}:${need}:${bh}:${shown}:${phone ? '' : seatH()}:${T.n}`;
   if (b._k === key) return;
   b._k = key;
   const cs = getComputedStyle(tb);
@@ -143,25 +146,42 @@ function sizeBoard() {
   const pad = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom) + parseFloat(cs.borderTopWidth) * 2;
   const inner = tb.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
   const sideW = up ? 0 : [...b.querySelectorAll('.s-left, .s-right')].reduce((a, e) => Math.max(a, e.offsetWidth), 0) + parseFloat(cs.columnGap);
-  const avail = bh - pad - seats - mine - gap * 4;
   const w = inner - sideW * 2;
   const cap = app.display ? 74 : hugeScreen() ? 64 : bigScreen() ? 50 : up ? 34 : lp ? 30 : 50;
-  const low = lp || up ? 15 : 20;
   let pw = cap;
   let cols = 4;
   let mcols = 8;
   let dial = 100;
-  for (; pw >= low; pw--) {
-    const row = pw * 1.54 + 2;
-    dial = Math.max(lp ? 62 : up ? (pw < 20 ? 78 : 104) : 116, Math.min(hugeScreen() ? 250 : bigScreen() ? 210 : up ? 112 : 170, row * (lp ? 2 : 3)));
-    mcols = Math.max(6, Math.min(lp ? 20 : up && pw < 20 ? 16 : 9, Math.floor(w / (pw + 2))));
-    const fit = Math.floor(((w - dial) / 2 - gap * 2) / (pw + 2));
-    cols = Math.max(3, Math.min(lp || (up && pw < 20) ? 7 : 6, fit));
-    if (fit < 3) continue;
-    const mid = Math.max(dial, Math.ceil(need / cols) * row);
-    if (mid + (T.n === 3 ? 1 : 2) * Math.ceil(need / mcols) * row <= avail) break;
+  const plan = (low, avail) => {
+    for (pw = cap; pw >= low; pw--) {
+      const row = pw * 1.54 + 2;
+      const small = phone && pw < 20;
+      dial = Math.max(lp ? (pw < 15 ? 52 : 62) : up ? (pw < 15 ? 60 : small ? 78 : 104) : 116, Math.min(hugeScreen() ? 250 : bigScreen() ? 210 : up ? 112 : 170, row * (lp ? 2 : 3)));
+      mcols = Math.max(6, Math.min(lp ? 26 : small ? 20 : 9, Math.floor(w / (pw + 2))));
+      const fit = Math.floor(((w - dial) / 2 - gap * 2) / (pw + 2));
+      cols = Math.max(3, Math.min(small ? 10 : lp ? 7 : 6, fit));
+      if (fit < 3) continue;
+      const mid = Math.max(dial, Math.ceil(need / cols) * row);
+      if (mid + (T.n === 3 ? 1 : 2) * Math.ceil(need / mcols) * row <= avail) return true;
+    }
+    pw = low;
+    return false;
+  };
+  if (phone || (vp.w >= 900 && vp.h <= 800 && !app.display)) {
+    const room = bh - pad;
+    for (const [sw, low] of phone ? [[19, 15], [16, 15], [13, 14], [11, 13], [10, 9]] : [[22, 20], [19, 18], [16, 14]]) {
+      b.style.setProperty('--sw', `${sw}px`);
+      const [seats, mine] = seatH();
+      const sides = up ? 0 : Math.max(0, ...[...b.querySelectorAll('.s-left, .s-right')].map((e) => [...e.children].reduce((a, c) => a + c.offsetHeight + 4, -4)));
+      const head = b.querySelector('.s-top');
+      const topW = lp && head ? [...head.children].reduce((a, c) => a + c.scrollWidth + 10, 0) : 0;
+      if (plan(low, room - seats - mine - gap * 4) && sides <= room && topW <= w) break;
+    }
+  } else {
+    const [seats, mine] = seatH();
+    plan(20, bh - pad - seats - mine - gap * 4);
   }
-  b.style.setProperty('--pw', `${Math.max(low, pw)}px`);
+  b.style.setProperty('--pw', `${pw}px`);
   b.style.setProperty('--pcols', cols);
   b.style.setProperty('--mcols', mcols);
   b.style.setProperty('--dial', `${Math.round(dial)}px`);
@@ -170,13 +190,46 @@ function sizeBoard() {
 function sizeRack(count, gaps, drawn) {
   const r = $('#rack');
   if (!r._hs) r._hs = initHScroll(r);
-  const two = portraitPhone() && count > 8;
+  const up = portraitPhone();
+  const lp = landPhone();
+  const two = up && count > 8;
   const cols = two ? Math.ceil(count / 2) : count;
-  const key = `${vp.w}x${vp.h}:${$('#myMelds')?.offsetWidth}`;
-  if (r._k !== key) { r._k = key; r._w = r.offsetWidth - 28; }
-  const max = landPhone() ? Math.min(46, Math.floor(vp.h / 7.6)) : hugeScreen() ? 104 : bigScreen() ? 84 : vp.w > 900 ? 68 : 54;
-  const min = landPhone() ? 32 : 34;
-  const tw = Math.max(min, Math.min(max, Math.floor((r._w - (two ? 0 : gaps * 5 + (drawn ? 14 : 0))) / Math.max(1, cols)) - 2));
+  const spare = two ? 0 : gaps * 5 + (drawn ? 14 : 0);
+  let tw;
+  if (up || lp) {
+    const dock = $('#dock');
+    const cs = getComputedStyle(dock);
+    const W = dock.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    const mm = $('#myMelds .mm');
+    const nM = mm ? mm.querySelectorAll('.mt').length : 0;
+    const mGap = mm ? mm.children.length * 7 : 0;
+    const tag = $('#myMelds .me-tag')?.offsetWidth || 0;
+    const H = $('#table').clientHeight || vp.h;
+    const max = up ? Math.min(54, Math.floor(H * (two ? 0.076 : 0.1))) : Math.min(46, Math.floor(H / 7.6));
+    const per = (w) => Math.floor((w - spare) / Math.max(1, cols)) - 1;
+    let mw = 30;
+    let stack = false;
+    if (lp) {
+      mw = 20;
+      const room = W - 138 - count * (Math.min(37, max) + 1) - spare;
+      const one = nM ? Math.floor((room - tag - mGap) / nM) - 1 : 20;
+      stack = one < 12 || room < Math.max(tag, 150);
+      if (nM) mw = Math.max(12, Math.min(20, stack ? Math.floor((W - tag - 200 - mGap) / nM) - 1 : one));
+      tw = Math.min(max, per(stack ? W - 16 : W - 138 - Math.max(tag + nM * (mw + 1) + mGap, 150)));
+    } else {
+      tw = Math.min(max, per(W - (two ? 28 : 18)));
+      if (nM) mw = Math.max(12, Math.min(30, Math.floor(H * 0.045), Math.floor((W - mGap) / nM) - 1));
+    }
+    tw = Math.max(28, tw);
+    dock.classList.toggle('stack', stack);
+    dock.style.setProperty('--mm', `${mw}px`);
+  } else {
+    $('#dock').classList.remove('stack');
+    const key = `${vp.w}x${vp.h}:${$('#myMelds')?.offsetWidth}`;
+    if (r._k !== key) { r._k = key; r._w = r.offsetWidth - 28; }
+    const max = hugeScreen() ? 104 : bigScreen() ? 84 : vp.w > 900 ? 68 : 54;
+    tw = Math.max(34, Math.min(max, Math.floor((r._w - spare) / Math.max(1, cols)) - 2));
+  }
   r.style.setProperty('--tw', `${tw}px`);
   r.style.setProperty('--rcols', cols);
   r.classList.toggle('two', two);
@@ -291,7 +344,7 @@ function renderHelper() {
   const waitsChips = (w) => w.map((c) => { const n = rush ? '' : remaining(T, hand, c); return `<span class="wt">${tile(c, 'xs')}${rush ? '' : `<b class="${n ? '' : 'zero'}">×${n}</b>`}</span>`; }).join('');
   if (hint?.now) ting = `<span class="ting-l">${esc(t('tingNow'))}</span>${waitsChips(hint.now)}`;
   else if (hint?.by && lc != null && hint.by.has(lc)) ting = `<span class="ting-l">${esc(t('tingIf', { t: tileName(lc) }))}</span>${waitsChips(hint.by.get(lc))}`;
-  else if (hint?.by) ting = `<span class="ting-l soft">${esc(t('tingDots'))}</span>`;
+  else if (hint?.by) ting = `<span class="ting-l soft dots">${esc(t('tingDots'))}</span>`;
   const toggles = rush ? `<button class="atg ${app.prefs.win ? 'on' : ''}" data-pref="win">${esc(t('autoWin'))}</button>`
     : `<button class="atg ${app.prefs.win ? 'on' : ''}" data-pref="win">${esc(t('autoWin'))}</button><button class="atg ${app.prefs.pass ? 'on' : ''}" data-pref="pass">${esc(t('autoPass'))}</button>`;
   const show = T || rush;
@@ -306,7 +359,7 @@ function renderMyMelds() {
   const melds = T.melds[s].map((m) => `<span class="ms">${setTiles(m, 'sm')}</span>`).join('');
   const fl = T.flowers[s].map((c) => tile(c, 'sm')).join('');
   const sw = (s - T.dealer + T.n) % T.n;
-  setHtml(el, `<span class="me-tag vt" data-pid="${esc(app.me.key)}"><span class="wd ${s === T.dealer ? 'dealer' : ''}">${WINDS[sw]}</span>${s === T.dealer ? `<span class="dl">${esc(t('dealerTag'))}</span>` : ''}<b class="pt">${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>${melds}${fl ? `<span class="fl">${fl}</span>` : ''}`);
+  setHtml(el, `<span class="me-tag vt" data-pid="${esc(app.me.key)}"><span class="wd ${s === T.dealer ? 'dealer' : ''}">${WINDS[sw]}</span>${s === T.dealer ? `<span class="dl">${esc(t('dealerTag'))}</span>` : ''}<b class="pt">${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>${melds || fl ? `<span class="mm">${melds}${fl ? `<span class="fl">${fl}</span>` : ''}</span>` : ''}`);
 }
 
 function previewFor(o, c) {
@@ -625,7 +678,7 @@ function hurryCheck() {
   hurryUi.update(ok ? `${T.id}:${T.handNo}:${T.hurry}` : null, ok ? rawName(p) : '');
 }
 
-export function rerenderRack() { renderRack(); renderHelper(); }
+export function rerenderRack() { renderRack(); renderHelper(); if (app.tbl && app.pub.mode !== 'rush') sizeBoard(); }
 
 export function ranking() {
   const pub = app.pub;
@@ -698,7 +751,7 @@ function bindPeeks() {
   });
   $('#myMelds').addEventListener('click', (e) => {
     if (!e.target.closest('.ms, .fl')) return;
-    const kids = [...$('#myMelds').querySelectorAll(':scope > .ms, :scope > .fl')];
+    const kids = [...$('#myMelds').querySelectorAll('.ms, .fl')];
     if (kids.length) peekTiles(kids, '');
   });
 }
@@ -738,7 +791,19 @@ export function bindRack() {
   };
   rack.addEventListener('pointerup', (e) => end(e, false));
   rack.addEventListener('pointercancel', (e) => end(e, true));
-  addEventListener('resize', () => { if (app.pub && app.pub.phase === 'play') { $('#rack')._k = null; $('#board')._k = null; renderGame(); } });
+  let fitAt = '';
+  const refit = () => {
+    vp.w = innerWidth;
+    vp.h = innerHeight;
+    const k = `${vp.w}x${$('#table').clientHeight}`;
+    if (k === fitAt || app.pub?.phase !== 'play') return;
+    fitAt = k;
+    $('#rack')._k = null;
+    $('#board')._k = null;
+    renderGame();
+  };
+  addEventListener('resize', refit);
+  if (window.ResizeObserver) new ResizeObserver(refit).observe($('#table'));
 }
 
 export function claimClick(b) {

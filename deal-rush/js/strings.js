@@ -314,6 +314,7 @@ const zh = {
   joined: '你已入座。',
   spectate: '游戏进行中，你先观战，下局发牌给你。',
   kicked: '房主把你移出房间了。',
+  seatTaken: '这个座位已经有人在用了。',
   hiccup: '网络卡了一下，重新连接中…',
   notFound: '找不到房间 {code}，检查一下房间号。',
   cantConnect: '连不上，检查一下网络。',
@@ -607,6 +608,7 @@ const en = {
   joined: 'You have a seat.',
   spectate: 'A game is running, so you are watching. You will be dealt in next game.',
   kicked: 'The host removed you from the room.',
+  seatTaken: 'That seat is already taken.',
   hiccup: 'Connection hiccup, reconnecting…',
   notFound: 'Room {code} was not found. Check the code.',
   cantConnect: 'Could not connect. Check your connection.',
@@ -638,10 +640,10 @@ export const RULES = {
   zh: (v) => `<p><b>目标：</b>最先集齐 <b>${v.goal}</b> 套不同颜色的完整城市就赢（5 人以下 3 套，10 人以下 4 套，人越多套数越多）。</p>
     <ul>
       <li>轮到你时先摸 2 张（手上没牌就摸 5 张），然后最多出 <b>${v.plays}</b> 次。</li>
-      <li>一次可以：放一张城市到桌上、把钞票或行动卡存进钱袋、或者出一招。</li>
-      <li>城市不能存钱袋。万能城市可以在你的回合点一下换颜色。</li>
+      <li>一次可以：放一张城市到桌上、把钞票或行动卡存进金库、或者出一招。</li>
+      <li>城市不能存金库。万能城市可以在你的回合点一下换颜色。</li>
       <li><b>收租卡</b>向别人收你拥有颜色的租。城市越多租越贵，整套还能盖 摩天楼（+3M）和 航站楼（+4M）。</li>
-      <li>欠钱时自己挑用钱袋里的钱或桌上的城市付，不找零。付不起就全部给他。</li>
+      <li>欠钱时自己挑用金库里的钱或桌上的城市付，不找零。付不起就全部给他。</li>
       <li><b>我反对</b>挡掉针对你的一招，对方也可以反对回去。</li>
       <li>顺手牵羊、偷天换日抢不了整套里的城市；恶意收购可以抢走一整套。</li>
       <li>回合结束时手牌最多 ${v.hand} 张。每 5 人多加一副牌。</li>

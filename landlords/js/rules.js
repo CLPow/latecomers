@@ -35,6 +35,7 @@ export function newState(settings = {}) {
     props: SPACES.map((_, i) => (ownable(i) ? { o: null, h: 0, m: false, z: null, t: false } : null)),
     turn: 0,
     turnId: 0,
+    step: 0,
     stage: 'roll',
     dice: [3, 4],
     rollAgain: false,
@@ -848,11 +849,11 @@ export function tradeError(s, t) {
 
 export class StaleAction extends Error {}
 export const TURN_ACTS = ['roll', 'payJail', 'useCard', 'buy', 'decline', 'end', 'busPick', 'teleport'];
-export const actCtx = (s) => `${s.turnId}:${s.stage}`;
+export const actCtx = (s) => (s.step == null ? `${s.turnId}:${s.stage}` : `${s.turnId}:${s.stage}:${s.step}`);
 
 export function act(s, pid, a, ev, now = Date.now()) {
   if (s.phase !== 'playing') throw new Error('The game is not running');
-  if (a.ctx && a.ctx !== actCtx(s)) throw new StaleAction('stale');
+  if (a.ctx && a.ctx !== actCtx(s) && a.ctx !== `${s.turnId}:${s.stage}`) throw new StaleAction('stale');
   const p = P(s, pid);
   if (!p || p.bankrupt) throw new Error('You are not in this game');
   const mine = cur(s).id === pid;
@@ -1111,6 +1112,7 @@ export function act(s, pid, a, ev, now = Date.now()) {
     default:
       throw new Error('Unknown action');
   }
+  if (TURN_ACTS.includes(a.t)) s.step = (s.step || 0) + 1;
   if (mine && s.phase === 'playing' && cur(s).id === pid && ['roll', 'payJail', 'useCard', 'buy', 'busPick', 'teleport'].includes(a.t)) {
     s.turnEnds = turnDeadline(s, p, now);
   }

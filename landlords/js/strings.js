@@ -249,7 +249,7 @@ export function trLog(text0, s) {
 
 addStrings({
   zh: {
-    docTitle: '大地主 Landlords', gameName: '大地主', back: '◀ Party Pit', tagline: '买下城市，盖起高楼，收到对手一无所有。2–32 人。',
+    docTitle: '大地主 Landlords', gameName: '大地主', back: '◀ 派对坑', tagline: '买下城市，盖起高楼，收到对手一无所有。2–32 人。',
     blurb: '整座城市都有标价。买下它，盖高它，然后等别人走进来。',
     yourName: '名字', namePh: '例如：夜行人', randomName: '随机名字', pickToken: '选你的徽记', create: '开房间', join: '加入',
     resume: '回去', forget: '忘掉它', resumeTxt: '上次的房间 {code}', install: '📲 安装到主屏幕', howToPlay: '怎么玩', credits: '鸣谢与隐私',

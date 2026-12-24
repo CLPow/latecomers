@@ -75,8 +75,8 @@ function pareto(list) {
 }
 
 function groupOpts(c34, start, len, honor) {
-  let key = honor ? 2000000 : 0;
-  for (let i = 0; i < len; i++) key += c34[start + i] * 5 ** i;
+  let key = honor ? 4e8 : 0;
+  for (let i = 0; i < len; i++) key += c34[start + i] * 9 ** i;
   let r = memo.get(key);
   if (r) return r;
   const a = c34.slice(start, start + len);

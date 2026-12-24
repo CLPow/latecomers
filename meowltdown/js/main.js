@@ -59,8 +59,11 @@ function loadMe() {
   const saved = store('l', 'mow-me') || {};
   let key = store('s', 'mow-key');
   if (!key) { key = rid(); store('s', 'mow-key', key); }
+  let tok = store('s', 'mow-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'mow-tok', tok); }
   return {
     key,
+    tok,
     name: saved.name || '',
     avatar: saved.avatar || `${Math.floor(Math.random() * FURS.length)}-${Math.floor(Math.random() * ACCS.length)}`,
     color: COLORS.includes(saved.color) ? saved.color : COLORS[OLD_COLORS.indexOf(saved.color)] || COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -294,14 +297,18 @@ function beginJoin(code) {
   store('s', 'mow-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
       if (!m) return;
-      if (m.t === 'welcome') {
+      if (m.t === 'welcome' && (m.taken || m.kicked)) {
+        toast(t(m.taken ? 'seatTaken' : 'kicked'), 'bad');
+        leaveRoom(true);
+      } else if (m.t === 'welcome') {
         if (!app.welcomed) { toast(t('joined')); hit('join', { room: code }); }
         app.welcomed = true;
+        app.seq = -1;
         if (m.spectator) toast(t('watching'));
       } else if (m.t === 'state') {
         if (m.seq < app.seq && m.seq > 2) return;
@@ -314,7 +321,8 @@ function beginJoin(code) {
       else if (m.t === 'vo') V.handle(m);
       else if (m.t === 'rejoin') join();
       else if (m.t === 'kicked') { toast(t('kicked'), 'bad'); leaveRoom(true); }
-      else if (m.t === 'err') errToast(m.err);
+      else if (m.t === 'sync') { if (m.seq !== app.seq) join(); }
+      else if (m.t === 'err') { app.resend = null; errToast(m.err); }
     },
     onClose: () => { if (app.welcomed) toast(t('reconnecting')); },
     onError: (e) => {
@@ -367,8 +375,9 @@ function act(a, extra = {}) {
   if (res) errToast(res);
   if (app.role === 'client') {
     let n = 0;
+    app.resend = m;
     const again = () => {
-      if (!app.client || !app.pub || app.pub.turnId !== m.ctx || n++ >= 3) return;
+      if (app.resend !== m || !app.client || !app.pub || app.pub.turnId !== m.ctx || n++ >= 3) return;
       app.client.send(m);
       setTimeout(again, 2200);
     };
@@ -447,7 +456,8 @@ async function pump() {
   await null;
   while (app.queue.length) {
     const { fn } = app.queue.shift();
-    try { await fn(app.queue.length > 3); } catch (e) { console.error(e); }
+    try { await Promise.race([fn(app.queue.length > 3), wait(8000)]); } catch (e) { console.error(e); }
+    app.playAnim = false;
   }
   app.busy = false;
   app.limbo.clear();
@@ -1400,6 +1410,9 @@ function ringSeats(ids, meIdx, W, H, box) {
     const room = 4 * (hw + hh) * 0.86;
     if (room >= n * (sw + 6) && W - sw * 2 >= (col ? 178 : 330 * z) && H - foot - sh * 2 >= (col ? 150 : 120)) { crowded = false; break; }
   }
+  const bare = !desk && crowded && (sw + 4) * (sh + 2) * n > (W * H - 130 * 120) * 0.52;
+  if (bare) return bareSeats(ids, meIdx, W, H, box);
+  box.classList.remove('bare');
   box.classList.toggle('small', sw / z < 66);
   box.style.setProperty('--sw', `${sw}px`);
   box.style.setProperty('--sh', `${sh}px`);
@@ -1409,7 +1422,7 @@ function ringSeats(ids, meIdx, W, H, box) {
   const inner = crowded ? sh * 0.9 : 0;
   const cw = (hw - inner) * 2 - sw - 12;
   const ch = (hh - inner) * 2 - sh - 8;
-  const rs = col ? Math.max(70, Math.min(150, cw / 1.62, ch / 1.52)) : Math.max(80, Math.min(230 * z, cw / 2.75, ch));
+  const rs = col ? Math.max(H < 270 ? 62 : 70, Math.min(150, cw / 1.62, ch / 1.52)) : Math.max(80, Math.min(230 * z, cw / 2.75, ch));
   placeCore(cx, cy, rs, col);
   const coreW = rs * (col ? 1.6 : 2.7);
   const coreH = rs * (col ? 1.5 : 1.02);
@@ -1449,9 +1462,45 @@ function ringSeats(ids, meIdx, W, H, box) {
   return pos;
 }
 
+function bareSeats(ids, meIdx, W, H, box) {
+  const n = ids.length;
+  const rs = Math.max(62, Math.min(120, (H - 150) / 1.3));
+  const h = H - 34;
+  const cx = W / 2;
+  const cy = 4 + h / 2;
+  const slots = (d) => {
+    const cols = Math.floor((W - 4) / (d + 8));
+    const rows = Math.floor(h / (d + 4));
+    const out = [];
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = cx + (c - (cols - 1) / 2) * ((W - 8) / cols);
+        const y = cy + (r - (rows - 1) / 2) * (h / rows);
+        if (Math.abs(x - cx) < (rs * 1.6 + d) / 2 && Math.abs(y - cy) < (rs * 1.5 + d) / 2) continue;
+        out.push({ x, y, edge: Math.min(c, cols - 1 - c, r, rows - 1 - r), a: (Math.atan2(cx - x, y - cy) + Math.PI * 2) % (Math.PI * 2) });
+      }
+    }
+    return out;
+  };
+  const d = [44, 40, 36, 32, 28, 24].find((v) => slots(v).length >= n) || 20;
+  const all = slots(d);
+  const low = Math.max(...all.map((s) => s.y));
+  const mine = all.filter((s) => s.y === low).sort((p, q) => Math.abs(p.x - cx) - Math.abs(q.x - cx))[0];
+  const rest = all.filter((s) => s !== mine).sort((p, q) => p.edge - q.edge).slice(0, n - 1).sort((p, q) => p.a - q.a);
+  const seq = [mine, ...rest];
+  box.classList.add('bare', 'small');
+  box.style.setProperty('--sw', `${d}px`);
+  box.style.setProperty('--sh', `${d}px`);
+  placeCore(cx, cy, rs, true);
+  placeFelt(4, 4, W - 4, H - 28);
+  return ids.map((id, i) => ({ id, ...(seq[(i - meIdx + n) % n] || mine) }));
+}
+
 function chipSeats(ids, meIdx, W, H, box) {
   const n = ids.length;
-  const rs = Math.max(56, Math.min(120, H - 26));
+  const cap = (r, d) => Math.floor((W - r * 2.7 - 54) / (d + 8)) * Math.floor((H - 22) / (d + 4));
+  let rs = Math.max(56, Math.min(120, H - 26));
+  while (rs > 60 && cap(rs, 28) < n) rs -= 4;
   const cw = rs * 2.7;
   placeFelt(4, 2, W - 4, H - 12);
   placeCore(26 + cw / 2, H / 2 - 5, rs, false);
@@ -1463,7 +1512,7 @@ function chipSeats(ids, meIdx, W, H, box) {
   const big = wide || fits(116, 40, 8, 4);
   const tiny = !big && fits(88, 30, 6, 4);
   const dots = !big && !tiny;
-  const ds = [40, 36, 32, 28, 24].find((d) => fits(d, d, 8, 4)) || 22;
+  const ds = [40, 36, 32, 28, 26, 24].find((d) => fits(d, d, 8, 4)) || 22;
   box.classList.toggle('tiny', tiny);
   box.classList.toggle('dots', dots);
   const tcols = Math.ceil(n / Math.max(1, Math.floor((h0 + 4) / 34)));
@@ -2146,9 +2195,9 @@ document.addEventListener('click', async (e) => {
     case 'draw': app.sel = []; hold(b); J.move($('#deck'), 'thud', { ms: 300 }); sfx.click(); act('draw'); break;
     case 'give': if (app.sel.length) { const id = app.sel[0]; app.sel = []; act('give', { ids: [id] }); } break;
     case 'hiss': hold(b); act('hiss'); break;
-    case 'cool': act('cool'); b.disabled = true; break;
+    case 'cool': hold(b); act('cool'); break;
     case 'hold': act('hold'); break;
-    case 'place': act('place', { pos: +$('#placeIn').value }); b.disabled = true; break;
+    case 'place': hold(b); act('place', { pos: +$('#placeIn').value }); break;
     case 'menu': openMenu(); break;
     case 'board': openBoard(); break;
     case 'log': openLog(); break;

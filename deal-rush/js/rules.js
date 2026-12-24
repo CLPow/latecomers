@@ -434,6 +434,7 @@ export function moveWild(s, pid, id, g) {
   const info = infoOf(s, t.id);
   if (info.type !== 'wild' || !info.gs.includes(g) || t.g === g) return 'bad-move';
   t.g = g;
+  s.turnId++;
   fixUps(s, pid);
   ev(s, 'move', { pid, k: kindOf(s, t.id), g });
   checkWin(s, Date.now());
@@ -774,12 +775,13 @@ export function botStep(s, t = Date.now(), rng = Math.random, fast = false) {
   const bot = (id) => P(s, id)?.bot;
   if (s.stage === 'react' && s.pending) {
     const pd = s.pending;
+    const roll = (x, p) => { const k = `${x}:${pd.chain[x]}`; pd.rolled ||= {}; if (k in pd.rolled) return false; pd.rolled[k] = 1; return rng() < p; };
     for (const x of pd.targets) {
       if (pd.chain[x] % 2 === 0 && bot(x) && hasVeto(s, x)) {
         const big = pd.a === 'takeover' || pd.a === 'swipe' || (pd.amount || 0) >= 4;
-        if ((big ? 0.9 : 0.35) > rng() && !veto(s, x, null, t)) { s.botAt = t + BOT_MS; return true; }
+        if (roll(x, big ? 0.9 : 0.35) && !veto(s, x, null, t)) { s.botAt = t + BOT_MS; return true; }
       }
-      if (pd.chain[x] % 2 === 1 && bot(pd.by) && hasVeto(s, pd.by) && rng() < 0.6) {
+      if (pd.chain[x] % 2 === 1 && bot(pd.by) && hasVeto(s, pd.by) && roll(x, 0.6)) {
         if (!veto(s, pd.by, x, t)) { s.botAt = t + BOT_MS; return true; }
       }
     }

@@ -3,6 +3,7 @@ import * as R from './rules.js';
 import { HURRY_MS } from '../../shared/hurry.js';
 
 const SAVE_KEY = 'mow-host';
+const SYNC_MS = 4000;
 
 function ticker(fn) {
   try {
@@ -37,13 +38,20 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
   const lastPriv = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
-  let seq = 0;
+  const tokOf = new Map(resume?.toks || []);
+  let seq = resume ? (resume.seq || 0) + 1000 : 0;
+  let sentAt = 0;
   let queued = false;
   let saveAt = 0;
   let destroyed = false;
 
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, avatar: me.avatar, color: me.color });
+  if (resume) {
+    const away = Math.max(0, Date.now() - (resume.at || Date.now()));
+    if (s.deadline) s.deadline += away;
+    s.startedAt += away;
+  }
   if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) { p.on = false; p.offAt = Date.now(); }
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length + 1;
@@ -98,7 +106,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     const now = Date.now();
     if (now - saveAt < 1500) return;
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], at: now, me })); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], toks: [...tokOf], at: now, me, seq })); } catch { /* quota */ }
   }
 
   function flush() {
@@ -108,6 +116,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
       queued = false;
       if (destroyed) return;
       seq++;
+      sentAt = Date.now();
       const p = pub();
       net.broadcast({ t: 'state', seq, pub: p });
       for (const [pid, cid] of cidOf) {
@@ -182,6 +191,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
         break;
       }
       case 'start': {
+        if (s.phase !== 'lobby') return 'not-now';
         const err = R.startGame(s);
         if (err === 'need-2') onToast('You need at least 2 players. Add a bot or invite a friend.', 'bad');
         if (err === 'need-party') onToast('More than 5 players needs the Party Scaling pack.', 'bad');
@@ -192,7 +202,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
       case 'kick': {
         const cid = cidOf.get(m.pid);
         kicked.add(m.pid);
-        if (cid) net.send(cid, { t: 'kicked' });
+        if (cid) { net.send(cid, { t: 'kicked' }); pidOf.delete(cid); }
         R.removePlayer(s, m.pid);
         cidOf.delete(m.pid);
         break;
@@ -238,8 +248,12 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
       if (!m || typeof m !== 'object') return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
-        if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        if (!key || key === me.key || key in Object.prototype || R.P(s, key)?.bot) return;
+        if (kicked.has(key)) { net.send(cid, { t: 'welcome', kicked: true }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'welcome', taken: true }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
@@ -254,7 +268,8 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
       if (!pid) { net.send(cid, { t: 'rejoin' }); return; }
       if (m.t === 'act') {
         const err = act(pid, m);
-        if (err && err !== 'stale') net.send(cid, { t: 'err', a: m.a, err });
+        if (err === 'stale') sendFull(cid, pid);
+        else if (err) net.send(cid, { t: 'err', a: m.a, err });
         return;
       }
       if (m.t === 'react' || m.t === 'chat') { fx(pid, m); return; }
@@ -267,11 +282,18 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     },
   });
 
+  const flushSave = () => { if (!destroyed) { saveAt = 0; save(); } };
+  addEventListener('pagehide', flushSave);
+
   const stopTick = ticker(() => {
     const now = Date.now();
     let changed = R.botStep(s, now);
     if (R.tick(s, now)) changed = true;
     if (changed) flush();
+    else if (now - sentAt > SYNC_MS) {
+      sentAt = now;
+      net.broadcast({ t: 'sync', seq });
+    }
   });
 
   return {
@@ -281,6 +303,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     debug: () => net.debug(),
     destroy() {
       destroyed = true;
+      removeEventListener('pagehide', flushSave);
       stopTick();
       net.destroy();
       clearSavedHost();

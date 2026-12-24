@@ -26,8 +26,8 @@ const handEl = (s) => (s === mySeat() ? $('#rack') : [...(seatEl(s)?.querySelect
 const dial = () => $('#board .dial') || $('#board');
 const pondEl = (s) => $(`#board .pond[data-seat="${s}"]`);
 const lastOf = (s) => { const k = pondEl(s)?.querySelectorAll('.mt'); return k?.length ? k[k.length - 1] : null; };
-const setsOf = (s) => $$(s === mySeat() ? '#myMelds > .ms' : `#board .seat[data-seat="${s}"] .st-sets > .ms`);
-const flowersOf = (s) => $$(s === mySeat() ? '#myMelds > .fl .mt' : `#board .seat[data-seat="${s}"] .fl .mt`);
+const setsOf = (s) => $$(s === mySeat() ? '#myMelds .ms' : `#board .seat[data-seat="${s}"] .st-sets > .ms`);
+const flowersOf = (s) => $$(s === mySeat() ? '#myMelds .fl .mt' : `#board .seat[data-seat="${s}"] .fl .mt`);
 
 export function snapshot() {
   const T = app.tbl;

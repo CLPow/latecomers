@@ -84,7 +84,8 @@ function scoreMY(ctx, F, cap) {
   if (F.kongs === 4) lim.push('shiBaLuoHan');
   if (ctx.heaven) lim.push('tianHu');
   if (ctx.earth) lim.push('diHu');
-  if (lim.length) return { items: lim.map((k) => [k, cap]), total: cap, limit: true };
+  const top = cap || RS.my4.cap;
+  if (lim.length) return { items: lim.map((k) => [k, top]), total: top, limit: true };
   if (b.none) it.push(['noFlower', 1]);
   if (b.ownF) it.push(['ownFlower', 1]);
   if (b.ownS) it.push(['ownSeason', 1]);

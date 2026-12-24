@@ -39,8 +39,9 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   const lastTbl = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
+  const tokOf = new Map(resume?.toks || []);
   let lastRoom = '';
-  let seq = 0;
+  let seq = resume ? (resume.seq || 0) + 1000 : 0;
   let queued = false;
   let saveAt = 0;
   let destroyed = false;
@@ -61,7 +62,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     const now = Date.now();
     if (now - saveAt < 2000) return;
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s: S, kicked: [...kicked], at: now, me })); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s: S, kicked: [...kicked], toks: [...tokOf], at: now, me, seq })); } catch { /* quota */ }
   }
 
   function flush(force = false) {
@@ -176,6 +177,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (cid) net.send(cid, { t: 'kicked' });
         Room.removePlayer(S, m.pid);
         cidOf.delete(m.pid);
+        pidOf.delete(cid);
         break;
       }
       case 'bot':
@@ -195,11 +197,13 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (err) return err;
         break;
       }
-      case 'again':
+      case 'again': {
         Room.backToLobby(S);
-        Room.startGame(S, Math.random, now);
+        const err = Room.startGame(S, Math.random, now);
+        if (err) onToast(err);
         flush(true);
         return null;
+      }
       default:
         return act(me.key, m);
     }
@@ -232,8 +236,12 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
           return;
         }
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
+        if (!key || key === me.key || key in Object.prototype) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'taken' }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
@@ -269,6 +277,9 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     },
   });
 
+  const flushSave = () => { if (!destroyed) { saveAt = 0; save(); } };
+  addEventListener('pagehide', flushSave);
+
   let lastBeat = 0;
   const stopTick = ticker(() => {
     const now = Date.now();
@@ -284,6 +295,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     debug: () => net.debug(),
     destroy() {
       destroyed = true;
+      removeEventListener('pagehide', flushSave);
       stopTick();
       net.destroy();
       clearSavedHost();

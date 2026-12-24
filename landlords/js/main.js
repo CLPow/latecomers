@@ -46,7 +46,22 @@ function errText(e) {
   return (e && e.message) || t('errConn');
 }
 
+function useKey(k) {
+  try { if (k) sessionStorage.setItem('landlords-key', k); } catch { /* storage unavailable */ }
+}
+
 /* ---------- host ---------- */
+
+const SYNC_MS = 4000;
+
+function ticker(fn) {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(['setInterval(() => postMessage(0), 250);'], { type: 'text/javascript' })));
+    w.onmessage = fn;
+  } catch {
+    setInterval(fn, 250);
+  }
+}
 
 const SAVE_KEY = 'landlords-host';
 const TAB_KEY = 'landlords-tab';
@@ -79,6 +94,7 @@ window.addEventListener('pagehide', () => saveHost(true));
 let pendingEv = null;
 let lastLogSent = 0;
 let seq = 0;
+let sentAt = 0;
 
 function commit(ev) {
   if (pendingEv) {
@@ -97,6 +113,7 @@ function flush() {
   lastLogSent = full.logId;
   const slim = { ...full, log: null, decks: null, cheat: null, cheated: false };
   seq++;
+  sentAt = Date.now();
   app.net.broadcast({ t: 'state', seq, s: slim, lg, ev, now: Date.now() });
   ui.pushUpdate(full, ev);
   saveHost();
@@ -118,7 +135,10 @@ function runAct(pid, a, connId = null) {
   try {
     act(app.state, pid, a, ev, Date.now());
   } catch (e) {
-    if (e instanceof StaleAction) return;
+    if (e instanceof StaleAction) {
+      if (connId) sendFullState(connId);
+      return;
+    }
     if (connId) app.net.send(connId, { t: 'error', msg: e.message });
     else if (pid === app.me) ui.toast(trErr(e.message), 'bad');
     return;
@@ -139,15 +159,16 @@ function handleHostMsg(id, msg) {
   if (!msg || typeof msg !== 'object') return;
   switch (msg.t) {
     case 'join': {
-      const key = String(msg.key || '');
-      let p = app.keys[key] ? P(s, app.keys[key]) : null;
+      const key = String(msg.key || '').slice(0, 64);
+      if (key.length < 8) return;
+      let p = Object.hasOwn(app.keys, key) ? P(s, app.keys[key]) : null;
       if (p) {
         const back = !p.connected;
         p.connected = true;
         if (back && s.phase === 'playing' && s.players[s.turn].id === p.id && !s.settings.turnSeconds && s.stage !== 'auction' && s.hurried !== s.turnId) s.turnEnds = 0;
       } else if (s.phase === 'lobby') {
         if (s.players.length >= MAX_PLAYERS) {
-          app.net.send(id, { t: 'error', msg: 'roomFull' });
+          app.net.send(id, { t: 'welcome', you: null, full: true }, true);
           return;
         }
         p = addPlayer(s, { name: msg.name, emoji: String(msg.emoji || '💎').slice(0, 8) });
@@ -188,6 +209,11 @@ function restore(saved) {
   app.keys = saved.keys || {};
   seq = (saved.seq || 0) + 1000;
   lastLogSent = s.logId;
+  const away = Math.max(0, now - (saved.at || now));
+  if (s.turnEnds) s.turnEnds += away;
+  if (s.endsAt) s.endsAt += away;
+  if (s.auction) s.auction.ends += away;
+  if (s.cheat) s.cheat.at += away;
   for (const p of s.players) if (!p.bot) p.connected = p.id === saved.me;
   if (s.phase === 'playing' && s.stage !== 'auction') {
     const p = s.players[s.turn];
@@ -216,7 +242,7 @@ function host({ name, emoji }, saved = null) {
       const bots = saved ? 0 : Math.min(MAX_PLAYERS - 1, Number(params.get('bots')) || 0);
       for (let i = 0; i < bots; i++) addBot();
       commit([]);
-      setInterval(hostTick, 250);
+      ticker(hostTick);
       window.addEventListener('beforeunload', (e) => {
         if (app.state.phase === 'over' || !Object.values(app.conns).some(Boolean)) return;
         e.preventDefault();
@@ -250,8 +276,12 @@ function host({ name, emoji }, saved = null) {
 let lastBot = 0;
 function hostTick() {
   const s = app.state;
-  if (!s || s.phase !== 'playing') return;
   const now = Date.now();
+  if (s && now - sentAt > SYNC_MS) {
+    sentAt = now;
+    app.net.broadcast({ t: 'sync', seq });
+  }
+  if (!s || s.phase !== 'playing') return;
   const ev = [];
   if (tick(s, now, ev)) commit(ev);
   if (now - lastBot > 650) {
@@ -270,7 +300,7 @@ let retryTimer = null;
 
 function sendAct(a) {
   if (TURN_ACTS.includes(a.t) && app.state) a = { ...a, ctx: actCtx(app.state) };
-  lastAct = { a, at: Date.now() };
+  lastAct = { a, at: Date.now(), seq: lastSeq };
   app.net.send({ t: 'act', a });
   clearTimeout(retryTimer);
   if (!a.ctx) return;
@@ -300,6 +330,13 @@ function join({ code, name, emoji }) {
       if (!msg || typeof msg !== 'object') return;
       switch (msg.t) {
         case 'welcome':
+          if (msg.full) {
+            app.net.destroy();
+            ui.toast(t('roomFull'), 'bad');
+            ui.setHomeStatus(t('roomFull'), 'bad');
+            break;
+          }
+          lastSeq = -1;
           app.role = 'client';
           app.me = msg.you;
           app.hostPid = msg.host;
@@ -308,14 +345,17 @@ function join({ code, name, emoji }) {
             hit('join', { name, room: code });
           }
           history.replaceState(null, '', `?room=${code}`);
-          ui.rememberRoom(code);
+          ui.rememberRoom(code, clientKey());
           markTab('guest', code);
           if (!msg.you) ui.toast(t('spectateNow'));
           if (app.state) ui.pushUpdate(app.state, []);
           break;
         case 'rejoin':
           sendJoin();
-          if (lastAct && Date.now() - lastAct.at < 10000) setTimeout(() => app.net.send({ t: 'act', a: lastAct.a }), 400);
+          if (lastAct && lastAct.seq === lastSeq && Date.now() - lastAct.at < 10000) setTimeout(() => app.net.send({ t: 'act', a: lastAct.a }), 400);
+          break;
+        case 'sync':
+          if (msg.seq !== lastSeq) sendJoin();
           break;
         case 'state': {
           if (typeof msg.seq === 'number') {
@@ -365,6 +405,7 @@ ui.initUI({
   onCreate: host,
   onJoin: join,
   savedHost,
+  useKey,
   resumeHost() { const s = savedHost(); if (s) host({}, s); },
   forget() {
     left = true;
@@ -430,7 +471,9 @@ ui.initUI({
     lastLogSent = 0;
     gameHit = false;
     commit([]);
-    if (again && s.players.length >= 2) setTimeout(() => this.start(), 400);
+    const waiting = Object.keys(app.conns).filter((id) => !app.conns[id] || !P(s, app.conns[id]));
+    waiting.forEach((id) => app.net.send(id, { t: 'rejoin' }));
+    if (again && s.players.length + waiting.length >= 2) setTimeout(() => { if (app.state === s) this.start(); }, waiting.length ? 1500 : 400);
   },
   endGame() {
     if (app.role !== 'host') return;
@@ -444,7 +487,7 @@ ui.initUI({
     commit(ev);
   },
   start() {
-    if (app.role !== 'host') return;
+    if (app.role !== 'host' || app.state.phase !== 'lobby') return;
     const ev = [];
     try {
       startGame(app.state, ev, Date.now());
