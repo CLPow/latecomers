@@ -232,7 +232,7 @@ export function createGame(G) {
     app.client = joinHost(code, {
       onOpen: join,
       onData: (m) => {
-        if (!m) return;
+        if (!m || !app.client) return;
         if (m.t === 'welcome') {
           if (!app.welcomed) { toast(t('k_joined')); track('join', { room: code }); }
           app.welcomed = true;
@@ -464,7 +464,16 @@ export function createGame(G) {
   onFormFactor(() => { if (app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv, { redraw: true }); });
   document.addEventListener('visibilitychange', () => { if (!document.hidden && app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv, { redraw: true }); });
 
-  const kit = { app, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
+  function crew(el, { sort = () => 0, cls = () => '', badge = () => '', sub = (p) => p.score } = {}) {
+    const cap = el.clientWidth ? Math.max(4, Math.floor((el.clientWidth - 40) / 46)) : 8;
+    const list = seated().sort((a, b) => sort(a, b) || (b.id === me()) - (a.id === me()));
+    const more = list.length > cap ? list.length - cap + 1 : 0;
+    const top = more ? list.slice(0, cap - 1) : list;
+    if (more && !top.some((p) => p.id === me())) { const mine = list.find((p) => p.id === me()); if (mine) top[top.length - 1] = mine; }
+    return `${top.map((p) => `<span class="cw vt ${cls(p)} ${p.on || p.bot ? '' : 'off'} ${p.team != null ? 't' + p.team : ''} ${p.id === me() ? 'me' : ''}" data-pid="${esc(p.id)}" title="${esc(nm(p.id))}">${av(p, 'xs')}${badge(p)}<em>${sub(p)}</em></span>`).join('')}${more ? `<span class="cw more">+${more}</span>` : ''}`;
+  }
+
+  const kit = { app, crew, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
   kit.boot = () => {
     applyStatic();
     renderHome();

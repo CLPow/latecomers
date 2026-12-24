@@ -20,6 +20,13 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'deskbell': {"max": 1.9, "fade": 0.9},
+    'pageturn': {"max": 0.8, "fade": 0.2},
+    'breaker1': {"max": 0.7, "fade": 0.3},
+    'breaker2': {"max": 0.7, "fade": 0.3},
+    'lampon': {"max": 0.35, "fade": 0.12},
+    'clock': {"max": 0.9, "fade": 0.2},
+    'roll': {"max": 3.4, "fade": 0.5},
     'rtune1': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 10.6},
     'rtune2': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 13.8},
     'rtune3': {"src": "rtune", "max": 0.6, "fade": 0.2, "start": 17.6},

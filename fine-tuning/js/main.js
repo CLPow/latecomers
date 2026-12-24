@@ -66,7 +66,7 @@ K = createGame(game);
 
 function build() {
   if (dial) return;
-  $('#game').innerHTML = `<div class="ft"><div class="ft-head"></div><div class="ft-dialbox"><div class="ft-dial"></div></div><div class="ft-ends"><span class="l"></span><span class="r"></span></div><div class="ft-panel"></div><div class="ft-crew"></div></div>`;
+  $('#game').innerHTML = `<div class="ft"><div class="ft-head"></div><div class="ft-dialbox"><div class="ft-dial"></div></div><div class="ft-ends"><span class="l"></span><span class="r"></span></div><div class="ft-panel"></div><div class="ft-crew crew"></div></div>`;
   new ResizeObserver(([e]) => $('.ft').style.setProperty('--dw', `${Math.round(e.contentRect.width)}px`)).observe($('.ft-dial'));
   dial = new Dial($('.ft-dial'), { onChange: (v) => { ui.v = v; ui.moved = true; dial.eye(0.15 + 0.35 * Math.abs(Math.sin(v))); } });
 }
@@ -201,15 +201,15 @@ function subtitle(pub) {
 }
 
 function crewHtml(pub) {
-  const cap = $('.ft-crew').clientWidth ? Math.max(4, Math.floor(($('.ft-crew').clientWidth - 40) / 46)) : 8;
   const s = pub.show;
   const done = pub.stage === 'reveal' && ui.step >= 3;
   const hush = pub.stage === 'reveal' && !done;
-  let ids = K.seated().map((p) => p.id);
-  ids.sort((a, b) => (done ? (s.pts[b] || 0) - (s.pts[a] || 0) : 0) || (b === K.me()) - (a === K.me()) || (b === pub.op) - (a === pub.op) || pub.wait.includes(b) - pub.wait.includes(a));
-  const more = ids.length - cap;
-  if (more > 0) ids = ids.slice(0, cap);
-  return `${ids.map((id) => { const p = K.P(id); const pt = done ? s.pts?.[id] || 0 : 0; return `<span class="cw vt ${pub.locked?.includes(id) ? 'lk' : ''} ${pub.op === id ? 'op' : ''} ${p.on || p.bot ? '' : 'off'} ${p.team != null ? 't' + p.team : ''}" data-pid="${esc(id)}" title="${esc(K.nm(id))}">${K.av(p, 'xs')}${pub.locked?.includes(id) ? `<i class="ok">${ic('check')}</i>` : ''}${pub.op === id ? `<i class="ok o">${ic('mic')}</i>` : ''}<em>${pt ? '+' + pt : hush ? p.score - gain(pub, id) : p.score}</em></span>`; }).join('')}${more > 0 ? `<span class="cw more">+${more}</span>` : ''}`;
+  return K.crew($('.ft-crew'), {
+    sort: (a, b) => (done ? (s.pts[b.id] || 0) - (s.pts[a.id] || 0) : 0) || (b.id === pub.op) - (a.id === pub.op) || pub.wait.includes(b.id) - pub.wait.includes(a.id),
+    cls: (p) => `${pub.locked?.includes(p.id) ? 'lk' : ''} ${pub.op === p.id ? 'op' : ''}`,
+    badge: (p) => (pub.op === p.id ? `<i class="ok o">${ic('mic')}</i>` : pub.locked?.includes(p.id) ? `<i class="ok">${ic('check')}</i>` : ''),
+    sub: (p) => { const pt = done ? s.pts?.[p.id] || 0 : 0; return pt ? '+' + pt : hush ? p.score - gain(pub, p.id) : p.score; },
+  });
 }
 
 function render(pub, priv = {}, { redraw } = {}) {

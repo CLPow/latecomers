@@ -28,6 +28,7 @@ const THEMES = {
   'tunnel-traitors': { a: '#e0893c', b: '#1c130c' },
   'mean-meme-card-club': { a: '#d8483a', b: '#141012' },
   'fine-tuning': { a: '#e0b15c', b: '#1f7a4a' },
+  'know-it-all': { a: '#ffcf72', b: '#26345c' },
   'one-left': { a: '#d8ab5e', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
 };

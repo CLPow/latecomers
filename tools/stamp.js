@@ -1,7 +1,7 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 
-export const GAMES = ['landlords', 'mean-meme-card-club', 'tunnel-traitors', 'meowltdown', 'deal-rush', 'hi-fan-tian', 'mahjong', 'one-left', 'fine-tuning'];
+export const GAMES = ['landlords', 'mean-meme-card-club', 'tunnel-traitors', 'meowltdown', 'deal-rush', 'hi-fan-tian', 'mahjong', 'one-left', 'fine-tuning', 'know-it-all'];
 const v = Date.now().toString(36);
 const shared = readdirSync('shared').filter((f) => f.endsWith('.js'));
 
@@ -39,7 +39,7 @@ function stampPage(file, mods, entry) {
 }
 
 for (const g of GAMES) {
-  const own = readdirSync(join(g, 'js')).filter((f) => f.endsWith('.js'));
+  const own = readdirSync(join(g, 'js'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => f.replaceAll('\\', '/'));
   const map = Object.fromEntries([
     ...own.map((f) => [`./js/${f}`, `./js/${f}?v=${v}`]),
     ...shared.map((f) => [`../shared/${f}`, `../shared/${f}?v=${v}`]),

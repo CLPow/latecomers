@@ -113,6 +113,13 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `rswitch1.mp3` | [Freesound 512948](https://freesound.org/people/miaglen/sounds/512948/) | Radio Switch On 1 | miaglen | CC0 1.0 | 0.15 | 1,714 |
 | `rswitch2.mp3` | [Freesound 512947](https://freesound.org/people/miaglen/sounds/512947/) | Radio Switch On 2 | miaglen | CC0 1.0 | 0.16 | 1,714 |
 | `rhum.mp3` | [Freesound 875961](https://freesound.org/people/loganzsound/sounds/875961/) | Tube Amp Hum Close | loganzsound | CC0 1.0 | 3.00 | 24,493 |
+| `deskbell.mp3` | [Freesound 879808](https://freesound.org/people/Qvantor/sounds/879808/) | Service Bell Ding | Qvantor | CC0 1.0 | 1.90 | 15,716 |
+| `pageturn.mp3` | [Mixkit 1105](https://mixkit.co/free-sound-effects/discover/page-turn/) | Big paper page turn | Mixkit | Mixkit Sound Effects Free License | 0.78 | 6,730 |
+| `breaker1.mp3` | [Freesound 819469](https://freesound.org/people/NguyenTranhMy67/sounds/819469/) | Switch breaker | NguyenTranhMy67 | CC0 1.0 | 0.65 | 5,894 |
+| `breaker2.mp3` | [Freesound 637863](https://freesound.org/people/kyles/sounds/637863/) | switch breaker flip on off click close various.flac | kyles | CC0 1.0 | 0.70 | 6,103 |
+| `lampon.mp3` | [Freesound 504171](https://freesound.org/people/Joao_Janz/sounds/504171/) | Table Lamp Flip Switch On 1_6 | Joao_Janz | CC0 1.0 | 0.35 | 3,386 |
+| `clock.mp3` | [Mixkit 1063](https://mixkit.co/free-sound-effects/clock/) | Fast wall clock ticking | Mixkit | Mixkit Sound Effects Free License | 0.90 | 7,775 |
+| `roll.mp3` | [Mixkit 577](https://mixkit.co/free-sound-effects/discover/drum-roll/) | Tension and suspense drum roll | Mixkit | Mixkit Sound Effects Free License | 3.40 | 27,837 |
 
 ## Music and cues
 

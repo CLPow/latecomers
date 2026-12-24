@@ -1,0 +1,52 @@
+export default `
+c|1|Which animal is famous for cube-shaped poop?|Wombat;Kangaroo;Hedgehog;Panda|哪种动物以拉方块形的便便出名？|袋熊;袋鼠;刺猬;大熊猫|The corners form inside its stretchy intestines, not on the way out.|方形是在富有弹性的肠子里成形的，并不是出口的形状。
+c|1|Why are flamingos pink?|Because of their food;Because of sunburn;To scare predators;They are born that way|火烈鸟为什么是粉红色的？|吃出来的;晒出来的;为了吓跑天敌;生下来就这样|Chicks hatch gray and take a couple of years to color up.|小火烈鸟刚出生是灰色的，要过两三年才慢慢变粉。
+c|1|What do sea otters sometimes hold so they don't drift apart while resting?|Each other's paws;A big fish;A rock;Their own tails|海獭休息时，有时会抓住什么来避免漂散？|同伴的爪子;一条大鱼;一块石头;自己的尾巴|They also wrap themselves in seaweed like a blanket.|它们还会把海藻缠在身上，像盖了床被子。
+c|1|In which animal does the male get pregnant and give birth?|Seahorse;Penguin;Frog;Octopus|哪种动物是由爸爸怀孕生宝宝的？|海马;企鹅;青蛙;章鱼|One dad can release more than a thousand babies at once.|一位爸爸一次最多能“生”出上千个宝宝。
+c|1|Which is the only kind of mammal that can truly fly?|Bats;Flying squirrels;Sugar gliders;Flying lemurs|唯一真正会飞的哺乳动物是哪一种？|蝙蝠;鼯鼠;蜜袋鼯;鼯猴|About one in every five mammal species belongs to this group.|哺乳动物里，大约每五种就有一种是它们。
+c|1|Besides its mouthparts, what does a butterfly taste with?|Its feet;Its wings;Its eyes;Its belly|蝴蝶除了口器，还用身体哪里尝味道？|脚;翅膀;眼睛;肚子|A mother lands on a leaf and knows at once if it suits her caterpillars.|雌蝶往叶子上一站，就知道适不适合毛毛虫吃。
+c|1|Which bird is the master of flying backwards?|Hummingbird;Eagle;Owl;Pigeon|哪种鸟最擅长倒着飞？|蜂鸟;老鹰;猫头鹰;鸽子|Its wings trace a figure eight, pushing air on both strokes.|它的翅膀画着“8”字，来回扇动都能产生升力。
+c|1|Bamboo belongs to the same plant family as which of these?|Lawn grass;Pine trees;Palm trees;Ferns|竹子和下面哪种植物是一家人？|草坪上的草;松树;棕榈树;蕨类|Some kinds flower only about once in a century, and then die.|有些竹子大约一百年才开一次花，开完就枯死。
+c|1|Which living animals are descended from dinosaurs?|Birds;Crocodiles;Lizards;Turtles|现在活着的哪类动物是恐龙的后代？|鸟;鳄鱼;蜥蜴;乌龟|So a chicken is closer kin to T. rex than any lizard is.|所以鸡和霸王龙的关系，比任何蜥蜴都近。
+c|1|Which mosquitoes bite people?|Only females;Only males;Only young ones;All of them|叮人的蚊子是哪些？|只有雌蚊子;只有雄蚊子;只有小蚊子;所有蚊子|They need the protein for eggs, and their everyday food is nectar.|它们吸血是为了产卵，平时其实靠花蜜填肚子。
+c|1|Why does a sloth usually climb down from its tree about once a week?|To poop;To hunt;To exercise;To sunbathe|树懒大约每周从树上下来一次，通常是为了什么？|拉便便;打猎;锻炼身体;晒太阳|It can drop up to a third of its body weight in one go.|它一次最多能排掉体重的三分之一。
+c|1|Why don't wild polar bears ever eat penguins?|They live poles apart;Penguins taste awful;Penguins swim too fast;Bears are afraid of them|野生北极熊为什么从来不吃企鹅？|一个在北一个在南;企鹅太难吃;企鹅游得太快;北极熊怕企鹅|The Arctic once had its own flightless black-and-white bird, the great auk.|北极一带也曾有过黑白色、不会飞的鸟，叫大海雀。
+c|1|How does a honeybee tell its hive where to find flowers?|By dancing;By drawing in wax;By loud clicking;By changing color|蜜蜂怎么告诉同伴花在哪里？|跳舞;在蜂蜡上画图;大声敲击;改变颜色|The angle of the moves gives the direction compared with the Sun.|舞步的角度，代表花丛相对太阳的方向。
+c|1|What shape are a goat's pupils?|Rectangles;Perfect circles;Stars;Triangles|山羊的瞳孔是什么形状的？|长方形;正圆形;星形;三角形|The wide view helps it spot danger from almost every side.|这样视野特别宽，几乎四面八方的危险都看得到。
+c|1|The killer whale is actually the largest kind of what?|Dolphin;Shark;Seal;Tuna|虎鲸其实是体形最大的哪种动物？|海豚;鲨鱼;海豹;金枪鱼|Grandmothers lead the family and help feed their grown-up sons.|虎鲸家族由奶奶辈带队，还会给成年的儿子喂食。
+c|1|How long can a goldfish remember things?|For months;For 3 seconds;For 1 minute;For 1 hour|金鱼的记忆能保持多久？|好几个月;3秒钟;1分钟;1小时|They can be trained to come for food at a sound or a set time.|金鱼经过训练，听到声音或到了钟点就会来等吃的。
+c|2|What color is a polar bear's skin under its fur?|Black;White;Pink;Yellow|北极熊的毛底下，皮肤是什么颜色？|黑色;白色;粉色;黄色|Its hairs are not white either, just see-through and hollow.|它的毛其实也不是白的，而是透明的空心管。
+c|2|What can't a crocodile do?|Stick its tongue out;Swim backwards;Hold its breath;Climb a riverbank|鳄鱼做不到哪件事？|把舌头伸出来;倒着游;长时间憋气;爬上河岸|A membrane fixes the tongue to the floor of its mouth.|它的舌头被一层膜固定在了嘴巴底部。
+c|2|Sharks have been around longer than which of these?|Trees;Seawater;Bacteria;The Moon|鲨鱼在地球上出现得比哪样还早？|树;海水;细菌;月球|They have survived several great mass extinctions.|它们还挺过了好几次生物大灭绝。
+c|2|Which animal's fingerprints look remarkably like a human's?|Koala;Raccoon;Rabbit;Red panda|哪种动物的指纹和人类像得惊人？|考拉;浣熊;兔子;小熊猫|Even under a microscope, they are hard to tell apart.|就算放到显微镜下，也很难分清楚。
+c|2|Which taste can cats not detect?|Sweet;Sour;Bitter;Savory|猫尝不出哪种味道？|甜味;酸味;苦味;鲜味|A cat begging for ice cream is probably after the fat.|猫想吃你的冰淇淋，多半是冲着里面的脂肪来的。
+c|2|What color does a horseshoe crab's blood turn in air?|Blue;Bright red;Black;Yellow|鲎的血接触空气后是什么颜色？|蓝色;鲜红色;黑色;黄色|It carries oxygen with copper, where our blood uses iron.|它靠铜来运送氧气，而人的血液靠的是铁。
+c|2|What is smaller than an ostrich's eye?|Its own brain;Its own egg;Its own head;Its own foot|鸵鸟身上，什么比它的一只眼睛还小？|它的大脑;它的蛋;它的头;它的脚|Each eye is about 5 cm across, the biggest of any land animal.|它的眼睛直径约5厘米，是陆地动物里最大的。
+c|2|Which sea creature punches fast enough to break aquarium glass?|Mantis shrimp;Hermit crab;Sea urchin;Pufferfish|哪种海洋动物出拳快到能打碎鱼缸玻璃？|虾蛄（皮皮虾）;寄居蟹;海胆;河豚|The strike is so fast that the water around it briefly boils into bubbles.|出拳太快，连周围的水都会瞬间“沸腾”出气泡。
+c|2|What color does a hippo's "sweat" turn soon after it comes out?|Red;Blue;Green;Milky white|河马的“汗”流出来后，很快会变成什么颜色？|红色;蓝色;绿色;奶白色|It works as a natural sunscreen and also holds back germs.|它相当于天然防晒霜，还能抑制细菌。
+c|2|How do dolphins sleep without drowning?|Half the brain at a time;Only on beaches;Inside air bubbles;They never sleep|海豚睡觉时为什么不会淹死？|左右脑轮流睡;只在沙滩上睡;躲在气泡里睡;从来不睡觉|They usually keep one eye open too.|它们睡觉时通常还会睁着一只眼。
+c|2|What does a slowly walking kangaroo use like an extra leg?|Its tail;Its chin;Its pouch;Its ears|袋鼠慢慢走路时，把什么当成一条额外的腿？|尾巴;下巴;育儿袋;耳朵|It pushes about as hard as the other legs put together.|它的推力，差不多抵得上其他几条腿加起来。
+c|2|What do leafcutter ants do with the leaves they carry home?|Grow fungus on them;Eat them fresh;Build roofs;Make beds for eggs|切叶蚁把叶子搬回家做什么？|用来种蘑菇;直接吃掉;盖屋顶;给卵铺床|Ants were growing fungus tens of millions of years before humans farmed anything.|蚂蚁种真菌的历史，比人类种地早了几千万年。
+c|2|What can an owl not do?|Roll its eyes;Turn its head;Close its eyes;See in daylight|猫头鹰做不到哪件事？|转动眼珠;转动脑袋;闭上眼睛;在白天看东西|Its eyes are long tubes fixed in place, so the neck does the turning.|它的眼睛是固定的长筒形，所以只好靠脖子来转。
+c|2|If you shaved a tiger, what would you see on its skin?|Stripes;Spots;Plain pink skin;Plain black skin|把老虎的毛剃光，皮肤上会看到什么？|条纹;斑点;一片粉色;一片黑色|No two of them share the same pattern.|每只老虎的花纹都独一无二。
+c|2|Which of these big cats cannot roar?|Cheetah;Lion;Tiger;Jaguar|下面哪种大型猫科动物不会吼叫？|猎豹;狮子;老虎;美洲豹|Instead it purrs, and it chirps almost like a bird.|它只会打呼噜，还会发出像小鸟一样的叫声。
+c|3|A female clownfish leads the group. When she dies, what happens?|Her mate turns female;The group splits up;A baby takes charge;Two males fight it out|小丑鱼群由雌鱼带头，她死后会发生什么？|她的配偶变成雌鱼;鱼群解散;由鱼宝宝当家;两条雄鱼决斗|By that logic, Nemo's father would have become his mother.|照这个规律，《海底总动员》里尼莫的爸爸会变成妈妈。
+c|3|What can the so-called immortal jellyfish do when hurt or starving?|Turn young again;Turn into stone;Split into fish;Leave the water|所谓的“永生水母”受伤或挨饿时会怎么做？|变回幼年状态;变成石头;分裂成小鱼;离开海水|It is smaller than a fingernail and can still be eaten.|它比指甲盖还小，照样可能被别的动物吃掉。
+c|3|Which organ does a platypus lack?|A stomach;A heart;A liver;A brain|鸭嘴兽身上没有哪个器官？|胃;心脏;肝脏;大脑|Food goes straight from its throat tube to its intestine.|食物经过食道后，会直接进入肠道。
+c|3|Which small furry animal is a close living relative of the elephant?|Rock hyrax;Guinea pig;Rabbit;Beaver|哪种毛茸茸的小动物是大象的近亲？|蹄兔;豚鼠;兔子;河狸|It looks like a chubby rodent but has little tusk-like front teeth.|它长得像胖老鼠，却有一对小小的“象牙”。
+c|3|How do some horned lizards scare off a coyote?|Squirting blood from eyes;Dropping their horns;Barking like a dog;Glowing in the dark|有些角蜥怎么吓退郊狼？|从眼睛喷血;把角甩掉;学狗叫;在黑暗中发光|The spray can travel more than a meter and tastes foul to dogs and their kin.|能喷出一米多远，而且犬科动物觉得味道特别恶心。
+c|3|What part of a reindeer's eyes changes color between summer and winter?|The shiny layer inside;The eyelashes;The white part;The eyelids|驯鹿的眼睛会随冬夏变色，变的是哪一部分？|眼底的反光层;眼睫毛;眼白;眼皮|It goes from gold to blue, helping them see in the dark polar winter.|它会从金色变成蓝色，帮它们看清漆黑的极地冬天。
+c|3|Despite its name, the electric eel is more closely related to what?|Catfish;Moray eels;Sea snakes;Stingrays|电鳗虽然叫“鳗”，其实和谁的亲缘关系更近？|鲶鱼;海鳗;海蛇;黄貂鱼|It also has to come up to the surface to breathe air.|它还得经常浮到水面上来呼吸空气。
+c|3|In some deep-sea anglerfish, what does the tiny male do to his mate?|Fuses onto her body;Lights her lamp;Digs her a nest;Guards her for one day|某些深海鮟鱇鱼的小个子雄鱼，会对雌鱼做什么？|长在她身上;替她点灯;给她挖窝;只守护她一天|He ends up sharing her blood supply for the rest of his life.|从此他的余生都靠她的血液供给营养。
+c|3|What is a giant panda's extra "thumb" really made from?|A wrist bone;A sixth finger;A hard claw;A thick callus|大熊猫多出来的那根“拇指”，其实是什么？|一块腕骨;第六根手指;一根硬爪子;一块厚茧|It helps grip bamboo, which pandas chew for 10 or more hours a day.|它方便抓竹子，毕竟大熊猫每天要啃十几个小时。
+n|1|How many hearts does an octopus have?|一只章鱼有几颗心脏？|3|1|20|1|hearts|颗|One of them stops beating while it swims, so it often prefers to crawl.|游泳时其中一颗会停跳，所以它常常宁愿用爬的。
+n|1|How many compartments does a cow's stomach have?|一头牛的胃分成几个部分？|4|1|30|1|parts|个|A cow spends around 8 hours a day re-chewing its food.|牛每天大约要花8个小时反刍，把食物嚼了又嚼。
+n|1|About how many hours a day can a koala sleep?|考拉一天大约能睡多少个小时？|20|1|24|1|hours|小时|Its eucalyptus leaves are so low in energy that rest is the best plan.|桉树叶的能量实在太低，能躺着就绝不动。
+n|2|About how many months is an African elephant pregnant?|非洲象怀孕大约要多少个月？|22|1|60|1|months|个月|The newborn weighs around 100 kg.|小象一出生就有大约100公斤重。
+n|2|How many eyes does a honeybee have?|一只蜜蜂有几只眼睛？|5|1|40|1|eyes|只|Three of them are tiny light sensors on top of its head.|其中三只是头顶上感受光线的小眼睛。
+n|2|How many legs does a lobster have, counting the two big claws?|算上两只大钳子，一只龙虾有多少条腿？|10|2|60|1|legs|条|It tastes its food with some of those legs.|它还会用其中几条腿来尝味道。
+n|2|About how long is a red kangaroo at birth?|红袋鼠刚出生时大约有多长？|2|1|60|1|cm|厘米|It then crawls up into the pouch all by itself.|这么小的它，还得自己爬进妈妈的育儿袋。
+n|2|About how long can the biggest blue whales grow?|最大的蓝鲸大约能长到多长？|30|5|150|1|m|米|Its tongue alone can weigh about 3 tonnes, like a small elephant.|光是舌头就能有三吨左右，相当于一头小个子大象。
+n|2|About how fast can an ostrich sprint?|鸵鸟冲刺时，时速大约能到多少公里？|70|10|250|5|km/h|公里|One stride can cover 3 to 5 meters.|它一步就能跨出3到5米。
+n|3|About how many days does an emperor penguin dad keep the egg warm without eating?|帝企鹅爸爸不吃东西，大约要连续孵蛋多少天？|65|5|300|5|days|天|He balances it on his feet, under a warm fold of belly skin.|他把蛋放在脚背上，用肚皮的褶子盖住保暖。
+`.trim();
