@@ -15,7 +15,7 @@ addStrings({
   },
   en: {
     pl_code: 'Room code', pl_scan: 'Scan to join', pl_copy: 'Copy link', pl_copied: 'Link copied. Send it to your friends!', pl_share: 'Share', pl_hide: 'Hide code', pl_show: 'Show code',
-    pl_how: 'Friends open the link, scan the code, or type the room code on the Party Pit home page.', pl_need: '{n} more to start', pl_ready: 'Ready! {n} players', pl_readyHost: 'Start whenever you like', pl_readyGuest: 'Waiting for the host…',
+    pl_how: 'Friends open the link, scan the code, or type the room code on the Party Pit home page.', pl_need: '{n} more to start', pl_ready: 'Ready! {n} {n:player|players}', pl_readyHost: 'Start whenever you like', pl_readyGuest: 'Waiting for the host…',
     pl_joined: '{name} joined', pl_tab_room: 'Room', pl_tab_chat: 'Chat', pl_tab_setup: 'Setup', pl_chat: 'Chat', pl_players: 'Players', pl_qr_big: 'Tap the QR to enlarge',
   },
 });
@@ -32,6 +32,7 @@ const THEMES = {
   'big-two': { a: '#f0b48c', b: '#6d1a27' },
   'red-eye': { a: '#9fc0ff', b: '#1c2f63' },
   'cellar-list': { a: '#b9d58a', b: '#33451f' },
+  'wild-heart': { a: '#ff9db5', b: '#5a1840' },
   'one-left': { a: '#d8ab5e', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
 };

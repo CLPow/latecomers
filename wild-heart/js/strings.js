@@ -1,0 +1,38 @@
+import { addStrings } from '../../shared/i18n.js';
+
+addStrings({
+  zh: {
+    gameName: '红心会馆', tagline: '两两搭档的掼蛋。红心级牌能变成任何牌。',
+    f_players: '1–40 人', f_mins: '约 20 分钟', f_voice: '可以语音',
+    h1: '和对家一队', h1b: '你和对面的人是搭档。先出完牌的一队升级。', h2: '红心级牌是百搭', h2b: '打几级，那张红心就能代替除王以外的任何牌。', h3: '炸弹最大', h3b: '四张同点就是炸弹，能压任何普通牌型。', h4: '名次决定升几级', h4b: '搭档包揽前两名升 3 级，一三名升 2 级，一四名升 1 级。',
+    mode: '玩法', m_quick: '一局定胜负', m_quick_d: '只打一副，没有进贡', m_club: '会馆三局', m_club_d: '打三副，等级高的一队赢', m_climb: '一路打到 A', m_climb_d: '从 2 打到 A，打 A 三次不过退回 2', m_easy: '轻松打到 A', m_easy_d: '打 A 三次不过只退回 K',
+    timer: '出牌时间', off: '不限时', sec: '{n} 秒', counts: '显示剩余张数', counts_d: '关闭后，剩 10 张以内才报牌', autopass: '要不起自动过', autopass_d: '没有能出的牌时自动过', on: '开', offS: '关',
+    seatT: '和谁搭档？', seatD: '点一个座位坐过去。座位上有人时，对方同意才会交换。', mix: '重新随机', begin: '发牌', beginWait: '等房主发牌', table: '{n} 号桌', tables: '各桌', you: '你', asked: '等对方同意', wants: '{name} 想和你换座', swapB: '交换', T0: '红队', T1: '蓝队', mate: '搭档',
+    lvl: '打 {r}', wildIs: '百搭', us: '我们', them: '对手', dealN: '第 {n} 副', dealOf: '第 {n} / {m} 副', ladder: '等级', tries: '打 A 第 {n} 次',
+    pass: '不出', hint: '提示', play: '出牌', arrange: '理牌', group: '成组', ungroup: '还原', noflush: '没有同花顺', stuck: '要不起', why_none: '不成牌型', why_low: '压不住', turnOf: '等 {name}', lead: '你先出，出什么都行', leadOf: '{name} 先出', passed: '不出', peekAll: '全选', count: '{n} 张', oneLeft: '只剩一张！', hidden: '10 张以上',
+    k_single: '单张', k_pair: '对子', k_triple: '三张', k_full: '三带二', k_straight: '顺子', k_tube: '三连对', k_plate: '钢板', k_bomb: '{n} 张炸弹', k_sflush: '同花顺', k_jokers: '四大天王',
+    trib: '进贡', tribD: '输家把最大的牌交给赢家', backT: '还一张牌', backD: '选一张 10 或以下的牌还给 {name}', backB: '还这张', backWait: '等 {name} 还牌', swapT: '进贡完成', leads: '{name} 先出', anti: '抗贡！', antiD: '两张大王都在输家手里，这次不用进贡',
+    p1: '头游', p2: '二游', p3: '三游', p4: '末游', upT: '{t}升 {n} 级', upTop: '{t}打到了 A', wonT: '{t}打过 A，赢了！', fallT: '{t}三次没打过 A，退回 {r}', next: '下一副', last: '看结果', nextWait: '等其他人…', done: '这桌打完了，等其他桌', watching: '正在看 {n} 号桌', seatSoon: '下一副开始时会替换电脑入座', mine: '回到我的桌',
+    wind: '接风！', windD: '{name} 替搭档接着出', overT: '{a}和{b}赢了', overMany: '全场结束', winners: '{n} 号桌', steps: '升了几级', aw_bomb: '炸弹专家', aw_bomb_d: '炸了 {n} 次', aw_first: '头游常客', aw_first_d: '{n} 次头游',
+    l_deal: '第 {n} 副，打 {r}', l_play: '{name}：{k} {c}', l_pass: '{name}：不出', l_out: '{name} 是{p}', l_pay: '{name} 进贡 {c} 给 {to}', l_back: '{name} 还 {c} 给 {to}', l_anti: '抗贡，两张大王都在输家手里', l_wind: '{name} 接风', l_sit: '{name} 入座', l_sub: '电脑代打', l_end: '{t}升 {n} 级',
+    err_not_turn: '还没轮到你', err_low: '压不住上一手', err_bad: '这些牌不能出', err_lead: '你先出，不能不出', err_too_high: '只能还 10 或以下的牌', err_not_now: '现在不行', err_host_only: '只有房主可以', err_stale: '慢了一步，请再选一次', err_need_more: '人数不够',
+    creditsBody: '掼蛋是民间传统玩法，这里的美术、音乐和文字为原创。录音来自 Freesound（CC0）和 Mixkit，全部可免费商用。',
+  },
+  en: {
+    gameName: 'Wild Heart Club', tagline: 'Guandan for partners. The heart of the level turns into any card you need.',
+    f_players: '1–40 players', f_mins: 'About 20 min', f_voice: 'Voice on',
+    h1: 'You play in pairs', h1b: 'Your partner sits across from you. Empty your hands first to climb.', h2: 'One heart is wild', h2b: 'The heart of the current level can be any card except a joker.', h3: 'Bombs beat everything', h3b: 'Four of a kind is a bomb. It beats any normal play.', h4: 'Finish high, climb more', h4b: 'Partners 1st and 2nd climb 3 levels, 1st and 3rd climb 2, 1st and 4th climb 1.',
+    mode: 'How long?', m_quick: 'One Deal', m_quick_d: 'One hand decides it. No tribute.', m_club: 'Club Night', m_club_d: 'Three deals. The higher pair wins.', m_climb: 'Full Climb', m_climb_d: 'From 2 up to A. Fail at A three times and you drop to 2.', m_easy: 'Easy Climb', m_easy_d: 'From 2 up to A. Fail at A three times and you drop to K.',
+    timer: 'Turn timer', off: 'Off', sec: '{n}s', counts: 'Show cards left', counts_d: 'When off, counts appear from 10 cards down', autopass: 'Auto-pass', autopass_d: 'Passes for you when nothing can be played', on: 'On', offS: 'Off',
+    seatT: 'Who is your partner?', seatD: 'Tap a seat to move there. If a person sits there, they must agree.', mix: 'Shuffle seats', begin: 'Deal', beginWait: 'Waiting for the host to deal', table: 'Table {n}', tables: 'Tables', you: 'You', asked: 'Asked', wants: '{name} wants to swap seats', swapB: 'Swap', T0: 'Red pair', T1: 'Blue pair', mate: 'Partner',
+    lvl: 'Level {r}', wildIs: 'is wild', us: 'Us', them: 'Them', dealN: 'Deal {n}', dealOf: 'Deal {n} of {m}', ladder: 'Levels', tries: 'Try {n} at A',
+    pass: 'Pass', hint: 'Hint', play: 'Play', arrange: 'Sort', group: 'Group', ungroup: 'Undo', noflush: 'No straight flush', stuck: 'Nothing fits', why_none: 'Not a play', why_low: 'Too low', turnOf: "{name}'s turn", lead: 'Your lead. Play anything.', leadOf: '{name} leads', passed: 'Pass', peekAll: 'All', count: '{n} {n:card|cards}', oneLeft: 'One card left!', hidden: 'More than 10',
+    k_single: 'Single', k_pair: 'Pair', k_triple: 'Triple', k_full: 'Full house', k_straight: 'Straight', k_tube: 'Three pairs', k_plate: 'Two triples', k_bomb: 'Bomb of {n}', k_sflush: 'Straight flush', k_jokers: 'Four Jokers',
+    trib: 'Tribute', tribD: 'Losers hand their best card to the winners', backT: 'Give one card back', backD: 'Pick a 10 or lower for {name}', backB: 'Give this', backWait: '{name} is picking a card', swapT: 'Tribute paid', leads: '{name} leads', anti: 'No tribute!', antiD: 'The losers hold both red jokers, so nobody pays',
+    p1: '1st', p2: '2nd', p3: '3rd', p4: '4th', upT: '{t} up {n}', upTop: '{t} reached A', wonT: '{t} cleared A and won!', fallT: '{t} failed at A three times and drops to {r}', next: 'Next deal', last: 'See results', nextWait: 'Waiting for the others…', done: 'This table is done. Waiting for the others.', watching: 'Watching table {n}', seatSoon: 'You take a bot seat at the next deal', mine: 'Back to my table',
+    wind: 'Tailwind!', windD: '{name} leads for their partner', overT: '{a} and {b} win', overMany: 'The night is over', winners: 'Table {n}', steps: 'Levels climbed', aw_bomb: 'Bomb Maker', aw_bomb_d: 'Played {n} {n:bomb|bombs}', aw_first: 'First Out', aw_first_d: 'Finished first {n} {n:time|times}',
+    l_deal: 'Deal {n}, level {r}', l_play: '{name}: {k} {c}', l_pass: '{name} passed', l_out: '{name} finished {p}', l_pay: '{name} paid {c} to {to}', l_back: '{name} gave {c} back to {to}', l_anti: 'No tribute. Both red jokers are with the losers.', l_wind: '{name} leads for their partner', l_sit: '{name} sat down', l_sub: 'A bot takes over', l_end: '{t} climbs {n}',
+    err_not_turn: 'Not your turn yet', err_low: 'That does not beat the last play', err_bad: 'Those cards cannot be played', err_lead: 'You lead, so you must play', err_too_high: 'Give back a 10 or lower', err_not_now: 'Not right now', err_host_only: 'Only the host can do that', err_stale: 'Too late, pick again', err_need_more: 'Not enough players',
+    creditsBody: 'Guandan is a traditional game. The art, music and text here are original. Recordings come from Freesound (CC0) and Mixkit and are free for commercial use.',
+  },
+});

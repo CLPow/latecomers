@@ -2,7 +2,7 @@
 .cf { background: linear-gradient(155deg, #fffaf0, #f0e5cf); color: #17120e; font-style: normal; }
 .cf.cr { color: #b3161e; } .su path, .jk path, .jk circle { fill: currentColor; } .su { display: block; }
 .ix { position: absolute; left: 5%; top: 3.5%; display: grid; justify-items: center; font-style: normal; line-height: .92; width: 32%; }
-.ix b { font: 700 calc(var(--cw, 60px) * .36)/.92 var(--title); letter-spacing: -.07em; font-variant-numeric: lining-nums; } .ix .su { width: 74%; margin-top: 6%; }
+.ix b { font: 800 calc(var(--cw, 60px) * .36)/.92 var(--display); letter-spacing: -.08em; font-variant-numeric: lining-nums; } .ix .su { width: 74%; margin-top: 6%; }
 .ix.br { left: auto; top: auto; right: 5%; bottom: 3.5%; rotate: 180deg; }
 .su.big { position: absolute; width: 44%; left: 34%; top: 38%; }
 .crt { position: absolute; left: 33%; top: 25%; width: 48%; height: 52%; display: grid; place-items: center; border: 1.5px solid #b98a3e; border-radius: 4px; background: radial-gradient(circle, #f6e3b4, #e5c684); font: 600 calc(var(--cw, 60px) * .46)/1 var(--title); } .crt .su { position: absolute; width: 26%; right: 4%; bottom: 4%; }

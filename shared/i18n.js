@@ -34,7 +34,7 @@ export function addStrings(s) {
 export function t(key, vars) {
   let s = dict[lang][key] ?? dict.zh[key] ?? dict.en[key] ?? key;
   if (typeof s === 'function') return s(vars || {});
-  if (vars) s = s.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
+  if (vars) s = s.replace(/\{(\w+):([^|}]*)\|([^}]*)\}/g, (m, k, one, many) => (Number(vars[k]) === 1 ? one : many)).replace(/\{(\w+)\}/g, (m, k) => (k in vars ? vars[k] : m));
   return s;
 }
 

@@ -228,7 +228,7 @@ export function act(s, pid, m, now) {
   if (!p || p.spectator) return 'not-now';
   const g = s.g;
   if (s.stage === 'seat') {
-    if (m.a === 'team' && !coop(s)) { const t = m.t === 1 ? 1 : 0; if (t !== p.team) { p.team = t; p.wr = false; } return null; }
+    if (m.a === 'team' && !coop(s)) { const t = m.tm === 1 ? 1 : 0; if (t !== p.team) { p.team = t; p.wr = false; } return null; }
     if (m.a === 'write') { if (!p.wr && writers(s, p.team).filter((x) => !x.bot).length >= 2) return 'two-writers'; p.wr = !p.wr; if (p.wr) writers(s, p.team).filter((x) => x.bot).forEach((x) => { x.wr = false; }); return null; }
     if (m.a === 'begin') {
       if (pid !== s.hostId) return 'host-only';

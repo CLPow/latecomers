@@ -27,7 +27,7 @@ addStrings({
   en: {
     k_back: 'All games', k_av: 'Avatar and colour', k_name: 'Your name', k_namePh: 'Type a name', k_rand: 'Random name', k_create: 'Create room', k_codePh: 'Room code', k_join: 'Join', k_resumeTxt: 'You have a room in progress', k_resume: 'Go back', k_forget: 'Forget it', k_install: 'Install', k_rules: 'Rules', k_credits: 'Credits',
     k_token: 'Pick a token', k_color: 'Pick a colour', k_players: 'Players', k_addBot: 'Add bot', k_add5: 'Add 5', k_noBots: 'Clear bots', k_start: 'Start', k_waitHost: 'Waiting for the host…', k_invite: 'Invite', k_leave: 'Leave', k_menu: 'Menu', k_board: 'Scores', k_chat: 'Chat', k_log: 'Log', k_empty: 'Open seat', k_remove: 'Remove',
-    k_needMore: '{n} more to start', k_go: '{n} players, ready', k_needName: 'Type a name first', k_joining: 'Joining {code}…', k_joined: "You're in!", k_spectate: 'Watching this one. You play in the next.', k_kicked: 'The host removed you', k_taken: 'Someone else has this seat', k_hiccup: 'Connection dropped. Reconnecting…', k_notFound: 'No room called {code}', k_noConn: "Can't connect. Check your network.", k_noHost: "Can't reach the server. Friends may not get in.", k_codeLen: 'Room codes have 5 characters',
+    k_needMore: '{n} more to start', k_go: '{n} {n:player|players}, ready', k_needName: 'Type a name first', k_joining: 'Joining {code}…', k_joined: "You're in!", k_spectate: 'Watching this one. You play in the next.', k_kicked: 'The host removed you', k_taken: 'Someone else has this seat', k_hiccup: 'Connection dropped. Reconnecting…', k_notFound: 'No room called {code}', k_noConn: "Can't connect. Check your network.", k_noHost: "Can't reach the server. Friends may not get in.", k_codeLen: 'Room codes have 5 characters',
     k_leaveQ: 'Leave the room?', k_leaveHost: 'You are the host, so the room will close.', k_stay: 'Stay', k_go2: 'Leave', k_close: 'Close', k_ok: 'Got it', k_done: 'Done', k_copy: 'Copy link', k_copied: 'Link copied', k_share: 'Share', k_msg: 'Join me in {game}! Room code', k_lang: 'Language', k_hostTools: 'Host tools', k_toLobby: 'Back to the room', k_offline: 'offline', k_you: 'You', k_bot: 'Bot {n}', k_again: 'Play again', k_waitNext: 'Waiting for the host…', k_pts: '{n} pts', k_change: 'Change', k_settings: 'Game setup', k_err: "You can't do that now", k_howT: 'How to play',
   },
 });
@@ -277,7 +277,7 @@ export function createGame(G) {
   }
   function act(a, extra = {}) {
     if (!app.pub) return null;
-    const m = { t: 'act', a, ctx: app.pub.turnId, ...extra };
+    const m = { ctx: app.pub.turnId, ...extra, t: 'act', a };
     if (isHost()) { const err = app.host.act(m); errToast(err); return err; }
     app.client?.send(m);
     return null;

@@ -140,6 +140,10 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `chalk3.mp3` | [Freesound 619018](https://freesound.org/people/mrrap4food/sounds/619018/) | Chalk writing on board.mp3 | mrrap4food | CC0 1.0 | 0.30 | 2,968 |
 | `clinkb.mp3` | [Freesound 608711](https://freesound.org/people/somatik7/sounds/608711/) | Bottles 5 | somatik7 | CC0 1.0 | 0.90 | 7,775 |
 | `creak.mp3` | [Freesound 525019](https://freesound.org/people/gecop/sounds/525019/) | door iron.wav | gecop | CC0 1.0 | 1.20 | 10,074 |
+| `harpgliss.mp3` | [Freesound 436128](https://freesound.org/people/Cunningar0807/sounds/436128/) | Harp Glissando Up.aiff | Cunningar0807 | CC0 1.0 | 1.90 | 15,716 |
+| `crackers.mp3` | [Freesound 651328](https://freesound.org/people/iliyabylich04/sounds/651328/) | Firecracker - Multiple String.wav | iliyabylich04 | CC0 1.0 | 2.40 | 19,687 |
+| `gong.mp3` | [Freesound 735855](https://freesound.org/people/Logicogonist/sounds/735855/) | French gong 2 | Logicogonist | CC0 1.0 | 4.50 | 36,614 |
+| `waxseal.mp3` | [Freesound 759526](https://freesound.org/people/Cerise_Virtuelle/sounds/759526/) | Wax seal | Cerise_Virtuelle | CC0 1.0 | 0.35 | 3,386 |
 
 ## Music and cues
 

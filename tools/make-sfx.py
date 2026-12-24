@@ -20,6 +20,10 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'harpgliss': {"max": 1.9, "fade": 0.8, "start": 0.85},
+    'crackers': {"max": 2.4, "fade": 0.7, "start": 2.0},
+    'gong': {"max": 4.5, "fade": 2.0},
+    'waxseal': {"max": 0.35, "fade": 0.1, "start": 0.18},
     'corkpop': {"max": 0.5, "fade": 0.2, "start": 0.88},
     'corkpop2': {"max": 0.8, "fade": 0.35, "start": 0.45},
     'winepour': {"src": "pour", "max": 1.7, "fade": 0.6, "start": 5.2},

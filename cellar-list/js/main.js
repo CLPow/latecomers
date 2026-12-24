@@ -49,7 +49,7 @@ const game = {
   },
   render, events, results,
   actions: {
-    team: (b) => { K.act('team', { t: Number(b.dataset.t) }); sfx.ui('tap'); }, write: () => { K.act('write'); sfx.ui('tap'); }, begin: () => K.act('begin'),
+    team: (b) => { K.act('team', { tm: Number(b.dataset.t) }); sfx.ui('tap'); }, write: () => { K.act('write'); sfx.ui('tap'); }, begin: () => K.act('begin'),
     card: (b) => tap(Number(b.dataset.i)),
     stop: () => { K.act('mark', { i: -1 }); sfx.mark(); },
     dec: () => { ui.dec = !ui.dec; sfx.ui('tap'); bar(); },

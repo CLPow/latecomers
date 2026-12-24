@@ -77,6 +77,7 @@ WORLD['know-it-all'] = { floor: () => M('#0b1430', 0.7, 0, { sheen: 0.8, sheenRo
 WORLD['big-two'] = { floor: () => M('#3a0a12', 0.75, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#7a2a36') }), key: 0xffd2a0, rim: 0xffb080, env: [0x2a1214, 0x060203] };
 WORLD['red-eye'] = { floor: () => M('#0d1a3c', 0.7, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#3a5296') }), key: 0xffd8a8, rim: 0x9fc0ff, env: [0x14203e, 0x03050c] };
 WORLD['cellar-list'] = { floor: () => M('#1c2414', 0.75, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#54683a') }), key: 0xffcf90, rim: 0xb9d58a, env: [0x1c2212, 0x050603] };
+WORLD['wild-heart'] = { floor: () => M('#3a0f2a', 0.75, 0, { sheen: 0.9, sheenRoughness: 0.4, sheenColor: new T.Color('#8a3566') }), key: 0xffd6b8, rim: 0xff9db5, env: [0x2a1022, 0x060206] };
 const P = WORLD[game];
 function M(c, r = 0.5, m = 0, o = {}) { return new T.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, ...o }); }
 function rep(t, k = 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7 * k, 7 * k); return t; }
@@ -143,6 +144,14 @@ const plane = (x, y, z, ry, k = 1, c = '#a3161c', bank = 0) => {
   g.rotation.set(0.1, ry, bank, 'YXZ'); g.scale.setScalar(k); g.position.set(x, y, z); s.add(g); return g;
 };
 const lamp = (x, z, c = '#ffb040') => { add(new T.CylinderGeometry(0.12, 0.15, 0.08, 24), brass(), x, 0.04, z); add(new T.SphereGeometry(0.09, 20, 14), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 5 }), x, 0.12, z); };
+const heart3 = (x, y, z, k = 1, tilt = 0.5, c = '#c8102e') => {
+  const h = new T.Shape(); h.moveTo(0, -1); h.bezierCurveTo(-0.55, -0.5, -1.05, -0.1, -1.05, 0.38); h.bezierCurveTo(-1.05, 0.95, -0.3, 1.08, 0, 0.5); h.bezierCurveTo(0.3, 1.08, 1.05, 0.95, 1.05, 0.38); h.bezierCurveTo(1.05, -0.1, 0.55, -0.5, 0, -1);
+  const g = new T.Group();
+  add(new T.ExtrudeGeometry(h, { depth: 0.22, bevelEnabled: true, bevelThickness: 0.2, bevelSize: 0.16, bevelSegments: 14, curveSegments: 40 }), M(c, 0.08, 0.05, { clearcoat: 1, clearcoatRoughness: 0.03 }), 0, 0, 0, g);
+  const rim = h.getPoints(60).map((p) => new T.Vector3(p.x * 1.17, p.y * 1.17 + 0.01, 0.11));
+  add(new T.TubeGeometry(new T.CatmullRomCurve3(rim, true), 200, 0.055, 14, true), M('#e0b04e', 0.22, 1), 0, 0, 0, g);
+  g.scale.setScalar(k); g.rotation.x = -tilt; g.position.set(x, y, z); s.add(g); return g;
+};
 const wine = (x, z, c = '#6b0f18', cap = '#a3161c', k = 1, seal = '') => {
   const g = new T.Group(); const pts = [[0, 0], [0.4, 0], [0.44, 0.05], [0.44, 1.7], [0.42, 1.86], [0.3, 2.06], [0.19, 2.22], [0.155, 2.4], [0.155, 2.95]].map((a) => new T.Vector2(...a));
   add(new T.LatheGeometry(pts, 64), M(c, 0.04, 0, { clearcoat: 1, clearcoatRoughness: 0.03 }), 0, 0, 0, g);
@@ -155,6 +164,7 @@ const cork = (x, z, r) => { const o = add(new T.CylinderGeometry(0.15, 0.17, 0.4
 const RED = '#8e1f23', BLUE = '#173f73', GREEN = '#14563f', OCH = '#a87a22';
 
 const HERO = {
+  'wild-heart': () => { lay(slab(pcard('A', 's')), -1.2, 0.1, 0.5, 0.01); lay(slab(pcard('A', 'c')), -0.45, -0.1, 0.17, 0.05); lay(slab(pcard('A', 'd')), 0.4, -0.1, -0.17, 0.09); lay(slab(pcard('2', 'h')), 1.15, 0.1, -0.5, 0.13); heart3(0, 0.98, 0.75, 0.72, 0.42); chip(-1.9, 1.15, 4, RED); chip(1.95, 1.2, 3, '#1f4f7a'); },
   'cellar-list': () => { wine(-1.05, -0.35, '#5a0c14', '#a3161c', 0.92); wine(0.05, -0.75, '#0e1a0a', '#2c3d1c', 0.92, '?'); wine(1.1, -0.35, '#8a6a1c', '#d8a94f', 0.92); candle(-1.95, 0.65, 0.9); cork(-0.35, 1.05, 0.5); cork(0.5, 0.85, -0.9); glass(1.85, 0.75); },
   'red-eye': () => { for (let i = 0; i < 5; i++) { lamp(-1.75 + i * 0.62, 1.35 - i * 0.34); lamp(-0.95 + i * 0.62, 2.0 - i * 0.34); } plane(0.05, 0.98, -0.1, 0.62, 1.12, '#a3161c', 0.16); put(die(), 1.55, 0.4, 0.95, 0.5); },
   'big-two': () => { lay(slab(pcard('2', 'd')), -1.05, 0.05, 0.42, 0.01); lay(slab(pcard('2', 'c')), -0.35, -0.12, 0.14, 0.05); lay(slab(pcard('2', 'h')), 0.4, -0.1, -0.14, 0.09); lay(slab(pcard('2', 's')), 1.1, 0.12, -0.42, 0.13); dkey(0.15, 1.05, 1.05, 0.86).position.y = 0.32; },
@@ -171,6 +181,7 @@ const HERO = {
   'hi-fan-tian': () => { bomb(-0.65, -0.1, 1); candle(1.05, -0.75, 1.5); put(die(), 0.7, 0.4, 0.9, 0.4); put(die(RED, IV), 1.6, 0.4, 0.5, -0.3); },
 };
 const RIMS = {
+  'wild-heart': [() => (x, z) => lay(slab(pcard('2', 'h')), x, z, R() * 3, 0.01), () => (x, z) => heart3(x, 0.2, z, 0.42, 1.5), () => (x, z) => chip(x, z, 5, RED), () => (x, z) => lay(slab(back('#4a1238'), '#eee'), x, z, R() * 3, 0.01), () => (x, z) => glass(x, z), () => (x, z) => lay(slab(pcard('K', 'dchs'[Math.floor(R() * 4)])), x, z, R() * 3, 0.01)],
   'cellar-list': [() => (x, z) => wine(x, z, '#5a0c14', '#a3161c', 0.8), () => (x, z) => cork(x, z, R() * 3), () => (x, z) => candle(x, z, 1), () => (x, z) => wine(x, z, '#8a6a1c', '#d8a94f', 0.8), () => (x, z) => glass(x, z), () => (x, z) => cork(x, z, R() * 3)],
   'red-eye': [() => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#a3161c'), () => (x, z) => put(die(), x, 0.4, z, R() * 3), () => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#13633f'), () => (x, z) => { for (const i of [-1, 0, 1]) lamp(x + i * 0.6, z + i * 0.2); }, () => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#1f3f8a'), () => (x, z) => glass(x, z)],
   'big-two': [() => (x, z) => lay(slab(pcard('2', 'dchs'[Math.floor(R() * 4)])), x, z, R() * 3, 0.01), () => (x, z) => dkey(x, z, R() * 3, 1), () => (x, z) => glass(x, z), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lay(slab(back('#4a0d18'), '#eee'), x, z, R() * 3, 0.01)],

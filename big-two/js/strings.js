@@ -36,7 +36,7 @@ addStrings({
     callT: 'Last place makes the rule', callMe: 'Add one rule for the table', callWait: '{name} is picking a rule', mod_noflush: 'No Flushes', mod_deuces: 'Hot Twos', mod_flip: 'Suits Flipped', mod_double: 'Double Stakes', mod_sprint: 'Ten Cards', mod_noflush_d: 'Flushes do not count this deal', mod_deuces_d: 'Every 2 you hold doubles your penalty', mod_flip_d: 'Diamonds high, spades low', mod_double_d: 'Win or lose twice as much', mod_sprint_d: 'Three fewer cards each', house: 'House rule', noMod: 'Standard deal',
     cut: 'Cut!', dragon: 'Dragon!', keys: 'Keys on the table',
     l_deal: 'Deal {n}', l_play: '{name}: {k} {c}', l_pass: '{name}: pass', l_out: '{name}: out first, +{n}', l_mod: '{name}: “{m}”', l_sub: 'A bot takes the seat', l_sit: '{name} joined the table', l_dragon: '{name}: dragon!',
-    overT: '{name} owns the parlour', overTie: 'A tie at the top', aw_out: 'Clean Hands', aw_out_d: 'Won {n} deals', aw_five: 'High Five', aw_five_d: 'Played {n} five-card hands',
+    overT: '{name} owns the parlour', overTie: 'A tie at the top', aw_out: 'Clean Hands', aw_out_d: 'Won {n} {n:deal|deals}', aw_five: 'High Five', aw_five_d: 'Played {n} five-card {n:hand|hands}',
     creditsBody: 'Big Two is a traditional card game. Recordings come from Freesound (CC0) and Mixkit and are free for commercial use. Card faces, music and art are original.',
   },
 });

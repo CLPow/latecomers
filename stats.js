@@ -1,6 +1,6 @@
 import { RELAY_BASE as RELAY_URL } from './shared/relay.js';
 
-const GAMES = [['', 'All games'], ['fine-tuning', 'Fine Tuning'], ['know-it-all', 'Know-It-All Night'], ['big-two', 'Deuce Parlour'], ['red-eye', 'Red-Eye Rally'], ['cellar-list', 'The Cellar List'], ['landlords', 'Landlords'], ['mean-meme-card-club', 'Mean Meme Card Club'], ['tunnel-traitors', 'Tunnel Traitors'], ['meowltdown', 'Meow-ltdown'], ['deal-rush', 'Deal Rush'], ['hi-fan-tian', '嗨翻天 Hi Fan Tian'], ['mahjong', '麻将 Mahjong'], ['one-left', '最后一张 One Left!']];
+const GAMES = [['', 'All games'], ['fine-tuning', 'Fine Tuning'], ['know-it-all', 'Know-It-All Night'], ['big-two', 'Deuce Parlour'], ['red-eye', 'Red-Eye Rally'], ['cellar-list', 'The Cellar List'], ['wild-heart', 'Wild Heart Club'], ['landlords', 'Landlords'], ['mean-meme-card-club', 'Mean Meme Card Club'], ['tunnel-traitors', 'Tunnel Traitors'], ['meowltdown', 'Meow-ltdown'], ['deal-rush', 'Deal Rush'], ['hi-fan-tian', '嗨翻天 Hi Fan Tian'], ['mahjong', '麻将 Mahjong'], ['one-left', '最后一张 One Left!']];
 const GNAME = { ...Object.fromEntries(GAMES.slice(1)), hub: 'Hub' };
 const chips = (list) => String(list || '').split(',').filter(Boolean).map((g) => `<span class="gchip ${esc(g)}">${esc(GNAME[g] || g)}</span>`).join('');
 let game = '';
