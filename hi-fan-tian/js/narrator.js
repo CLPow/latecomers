@@ -1,25 +1,16 @@
 import { getNarrate, narrate as ttsNarrate } from './fx.js';
-import { duckWhile } from '../../shared/audio.js';
+import { loadVoice, playVoice } from '../../shared/audio.js';
 
-const cache = new Map();
 let queue = [];
 let playing = null;
 let gen = 0;
 let subEl = null;
 let subTimer = 0;
 
-function clip(lang, key) {
-  const k = `${lang}/${key}`;
-  if (!cache.has(k)) {
-    const a = new Audio(`audio/${lang}/${key}.mp3`);
-    a.preload = 'auto';
-    cache.set(k, a);
-  }
-  return cache.get(k);
-}
+const clip = (lang, key) => `audio/${lang}/${key}.mp3`;
 
 export function preload(lang, keys) {
-  for (const k of keys) clip(lang, k);
+  if (getNarrate()) for (const k of keys) loadVoice(clip(lang, k));
 }
 
 function showSub(text) {
@@ -36,24 +27,16 @@ function showSub(text) {
 
 function next(g) {
   if (g !== gen) return;
-  const item = queue.shift();
-  if (!item) { playing = null; duckWhile('narrator', false); return; }
-  const a = item.audio;
-  playing = a;
-  duckWhile('narrator', true);
-  a.currentTime = 0;
-  a.onended = () => next(g);
-  a.onerror = () => next(g);
-  const p = a.play();
-  if (p && p.catch) p.catch(() => next(g));
+  const url = queue.shift();
+  playing = url ? playVoice(url) : null;
+  playing?.done.then(() => next(g));
 }
 
 export function stop() {
   gen++;
   queue = [];
-  if (playing) { try { playing.pause(); } catch { /* ignore */ } }
+  playing?.stop();
   playing = null;
-  duckWhile('narrator', false);
   try { speechSynthesis.cancel(); } catch { /* unsupported */ }
 }
 
@@ -63,7 +46,8 @@ export function say({ seq, text, sub }, lang, { voice = true } = {}) {
   stop();
   const g = gen;
   if (seq && seq.length) {
-    queue = seq.map((k) => ({ audio: clip(lang, k) }));
+    queue = seq.map((k) => clip(lang, k));
+    queue.forEach(loadVoice);
     next(g);
   } else if (text) ttsNarrate(text, lang);
 }

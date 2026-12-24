@@ -10,11 +10,14 @@ function firstSaved(keys, fallback) {
   return fallback;
 }
 let sfxVol = firstSaved(['pp-sfx', 'pp-ui-sfx', 'landlords-sfx', 'mow-sfx', 'tt-sfx', 'hft-sfx'], 0.8);
+let voiceVol = firstSaved(['pp-voice'], 0.9);
 let musicVol = firstSaved(['pp-music', 'landlords-music', 'mow-music', 'tt-music'], phone ? 0.5 : 0.6);
 
 let ac = null;
 let master = null;
+let out = null;
 let sfxBus = null;
+let voiceBus = null;
 let musicBus = null;
 let duckBus = null;
 let lowpass = null;
@@ -42,16 +45,23 @@ function build() {
   const C = window.AudioContext || window.webkitAudioContext;
   if (!C) return false;
   ac = new C({ latencyHint: 'interactive' });
-  master = ac.createDynamicsCompressor();
-  master.threshold.value = -9;
-  master.knee.value = 8;
-  master.ratio.value = 8;
-  master.attack.value = 0.003;
-  master.release.value = 0.18;
-  master.connect(ac.destination);
+  const limiter = ac.createDynamicsCompressor();
+  limiter.threshold.value = phone ? -14 : -9;
+  limiter.knee.value = 8;
+  limiter.ratio.value = phone ? 12 : 8;
+  limiter.attack.value = phone ? 0.001 : 0.003;
+  limiter.release.value = 0.18;
+  master = ac.createGain();
+  master.gain.value = phone ? 1.5 : 1;
+  out = ac.createGain();
+  out.gain.value = phone ? 0.82 : 0.95;
+  master.connect(limiter).connect(out).connect(ac.destination);
   sfxBus = ac.createGain();
   sfxBus.gain.value = gainFor(sfxVol);
   sfxBus.connect(master);
+  voiceBus = ac.createGain();
+  voiceBus.gain.value = gainFor(voiceVol);
+  voiceBus.connect(master);
   duckBus = ac.createGain();
   duckBus.connect(master);
   musicBus = ac.createGain();
@@ -72,7 +82,7 @@ function build() {
 export function audioCtx() {
   if (!ac && !build()) return null;
   used = performance.now();
-  if (ac.state === 'suspended' && !document.hidden) ac.resume().catch(() => {});
+  if (ac.state !== 'running' && ac.state !== 'closed' && !document.hidden) ac.resume().catch(() => {});
   return ac;
 }
 
@@ -106,6 +116,30 @@ function pick(keys) {
   return k;
 }
 
+const BASS = { heart: [40, 0.9], soft1: [20, 0.6], soft2: [20, 0.6], soft3: [20, 0.6], subhit: [8, 1.2], slam: [20, 0.75], deep: [8, 1.2], wood1: [8, 0.9], wood2: [8, 0.7], wood3: [8, 0.8] };
+const curves = new Map();
+function curve(drive) {
+  if (!curves.has(drive)) {
+    const c = new Float32Array(2049);
+    for (let i = 0; i < c.length; i++) c[i] = Math.tanh(drive * (i / 1024 - 1) + 0.3) - Math.tanh(0.3);
+    curves.set(drive, c);
+  }
+  return curves.get(drive);
+}
+function phoneBass(src, out, [drive, gain]) {
+  const lo = ac.createBiquadFilter();
+  lo.type = 'lowpass';
+  lo.frequency.value = 300;
+  const sh = ac.createWaveShaper();
+  sh.curve = curve(drive);
+  const hi = ac.createBiquadFilter();
+  hi.type = 'highpass';
+  hi.frequency.value = 320;
+  const g = ac.createGain();
+  g.gain.value = gain;
+  src.connect(lo).connect(sh).connect(hi).connect(g).connect(out);
+}
+
 function fire(buf, key, asked, { vol = 1, rate = 1, at = 0, vary = 0.05, pan = 0, lp = 0, cut = 0, max = 6 }) {
   const now = ac.currentTime;
   const n = live.get(key) || 0;
@@ -119,6 +153,7 @@ function fire(buf, key, asked, { vol = 1, rate = 1, at = 0, vary = 0.05, pan = 0
   let node = s;
   if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; node = node.connect(f); }
   node = node.connect(g);
+  if (phone && BASS[key]) phoneBass(s, g, BASS[key]);
   if (pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-0.8, Math.min(0.8, pan)); node = node.connect(p); }
   node.connect(sfxBus);
   if (cut) { g.gain.setValueAtTime(g.gain.value, t + cut * 0.7); g.gain.linearRampToValueAtTime(0, t + cut); }
@@ -157,6 +192,83 @@ export function setMusicVolume(v) {
   if (musicBus) musicBus.gain.setTargetAtTime(gainFor(musicVol), ac.currentTime, 0.05);
   if (musicVol > 0) startMusic();
   else stopMusic();
+}
+
+export const getVoiceVolume = () => voiceVol;
+export function setVoiceVolume(v) {
+  voiceVol = clamp(v);
+  put('pp-voice', String(voiceVol));
+  if (voiceBus) voiceBus.gain.setTargetAtTime(gainFor(voiceVol), ac.currentTime, 0.03);
+}
+
+const SPEECH = 0.13;
+function speechGain(buf) {
+  const d = buf.getChannelData(0);
+  const n = Math.max(1, Math.floor(buf.sampleRate * 0.05));
+  const pow = [];
+  let peak = 0;
+  for (let i = 0; i + n <= d.length; i += n) {
+    let e = 0;
+    for (let j = i; j < i + n; j++) { const x = d[j]; e += x * x; const a = x < 0 ? -x : x; if (a > peak) peak = a; }
+    pow.push(e / n);
+  }
+  const loud = pow.filter((e) => e > 1e-5);
+  if (!loud.length || !peak) return 1;
+  const gate = loud.reduce((a, b) => a + b, 0) / loud.length / 10;
+  const kept = loud.filter((e) => e >= gate);
+  const rms = Math.sqrt(kept.reduce((a, b) => a + b, 0) / kept.length);
+  return Math.max(0.25, Math.min(6, SPEECH / rms, 0.95 / peak));
+}
+
+const speech = new Map();
+const talking = new Set();
+export function loadVoice(url) {
+  if (speech.has(url)) return speech.get(url);
+  if (!ac && !build()) return Promise.resolve(null);
+  const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
+    .then((b) => new Promise((ok, no) => { ac.decodeAudioData(b, ok, no); }))
+    .then((buf) => ({ buf, gain: speechGain(buf) }))
+    .catch(() => { speech.delete(url); return null; });
+  speech.set(url, p);
+  if (speech.size > 60) speech.delete(speech.keys().next().value);
+  return p;
+}
+export function playVoice(url, { duckTo = 0.22, maxMs = 0 } = {}) {
+  const id = {};
+  let node = null;
+  let over = false;
+  let timer = 0;
+  let end;
+  const done = new Promise((ok) => { end = ok; });
+  const finish = (ok) => {
+    if (over) return;
+    over = true;
+    clearTimeout(timer);
+    talking.delete(id);
+    duckWhile(id, false);
+    end(ok);
+  };
+  const stop = () => { try { node?.stop(); } catch { /* already stopped */ } finish(false); };
+  if (!audioCtx()) finish(false);
+  else {
+    talking.add(id);
+    timer = setTimeout(stop, 12000);
+    loadVoice(url).then((v) => {
+      if (over) return;
+      if (!v || document.hidden || !audioCtx()) { finish(false); return; }
+      clearTimeout(timer);
+      timer = setTimeout(stop, maxMs || v.buf.duration * 1000 + 1500);
+      node = ac.createBufferSource();
+      node.buffer = v.buf;
+      const g = ac.createGain();
+      g.gain.value = v.gain;
+      node.connect(g).connect(voiceBus);
+      node.onended = () => finish(true);
+      duckWhile(id, true, duckTo);
+      node.start();
+    });
+  }
+  return { done, stop };
 }
 
 function decodeMusic(bytes) {
@@ -265,7 +377,7 @@ export function initAudio({ game = '', keys = [] } = {}) {
 }
 
 setInterval(() => {
-  if (!ac || ac.state !== 'running' || holds.size) return;
+  if (!ac || ac.state !== 'running' || holds.size || talking.size) return;
   if (document.hidden || (!song && performance.now() - used > 8000)) ac.suspend().catch(() => {});
 }, 3000);
 document.addEventListener('visibilitychange', () => {
@@ -287,5 +399,5 @@ const UI = {
 const UI_KEYS = ['click', 'pop1', 'pop2', 'cork', 'fan', 'stamp', 'swish', 'success', 'buzzer', 'reveal'];
 export function ui(k) { UI[k]?.(); }
 
-export const audioStatus = () => ({ state: ac?.state || 'none', unlocked, music: !!song, hot: !!song?.hot, mood, heat, sfxVol, musicVol, loaded: [...bank].filter(([, p]) => p.buf).length, duck: duckBus?.gain.value });
-export const masterNode = () => master;
+export const audioStatus = () => ({ state: ac?.state || 'none', unlocked, music: !!song, hot: !!song?.hot, mood, heat, sfxVol, musicVol, voiceVol, talking: talking.size, loaded: [...bank].filter(([, p]) => p.buf).length, duck: duckBus?.gain.value });
+export const masterNode = () => out;

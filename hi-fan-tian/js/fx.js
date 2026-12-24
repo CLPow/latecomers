@@ -1,4 +1,4 @@
-import { hit, run, initAudio, duckWhile, ui } from '../../shared/audio.js';
+import { hit, run, initAudio, duckWhile, getVoiceVolume, ui } from '../../shared/audio.js';
 export { unlockAudio, audioCtx, holdAudio, getSfxVolume, setSfxVolume } from '../../shared/audio.js';
 
 initAudio({ game: 'hi-fan-tian', keys: ['turn', 'tick', 'stamp', 'pop1', 'pop2', 'drumroll', 'reveal', 'success', 'buzzer', 'bigboom', 'boomtoy', 'ratchet', 'win', 'night', 'howl', 'day', 'rooster', 'scribble', 'slam', 'woosh2', 'deal1', 'deal2', 'deal3', 'magic', 'thud', 'hiss', 'fan', 'flick', 'dice1', 'dice2', 'gavel', 'sting', 'lose', 'place', 'swish', 'laugh1', 'heart', 'toll', 'whoosh', 'subhit', 'clink'] });
@@ -82,7 +82,7 @@ export function narrate(text, lang) {
     if (!v && speechSynthesis.getVoices().length) return;
     if (v) u.voice = v;
     u.rate = lang === 'en' ? 0.98 : 0.95;
-    u.volume = 1;
+    u.volume = getVoiceVolume();
     u.onstart = () => duckWhile('tts', true);
     u.onend = u.onerror = () => duckWhile('tts', false);
     speechSynthesis.speak(u);
