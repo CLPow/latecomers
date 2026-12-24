@@ -1,5 +1,7 @@
 import { bindVoice, unbindVoice, handle as handleVoice, validVoice, cleanVoice, voiceOn } from './voice.js';
 import { RELAY_URL, RELAY_BASE } from './relay.js';
+import { note } from './paper.js';
+import { getLang } from './i18n.js';
 import { bindChat, unbindChat, handleChat, validChat, cleanChat } from './chat.js';
 export { RELAY_URL, RELAY_BASE };
 const RELAY = RELAY_BASE;
@@ -344,7 +346,10 @@ export function createHost(code, h) {
   };
 }
 
+const LOUD = new Set(['act', 'chat', 'emote']);
+
 export function joinHost(code, h) {
+  let toldAt = 0;
   const base = PREFIX + code;
   const cid = randomId();
   const bad = new Map();
@@ -530,7 +535,15 @@ export function joinHost(code, h) {
   }, 3000);
 
   return {
-    send(m) { up({ m }); },
+    send(m) {
+      const ok = client ? client.connected : [...live].some((c) => c.connected);
+      up({ m });
+      if (!ok && LOUD.has(m.t) && !m.retry && Date.now() - toldAt > 2500) {
+        toldAt = Date.now();
+        note(getLang() === 'zh' ? '正在重新连接。如果这一步没有生效，请再试一次。' : 'Reconnecting. If that did not go through, try again in a moment.', 3600);
+      }
+      return ok;
+    },
     voice: sendVoice,
     failover,
     destroy() {

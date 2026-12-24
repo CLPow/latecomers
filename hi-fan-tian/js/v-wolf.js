@@ -111,8 +111,8 @@ export function narration(c) {
     return dead.length ? { seq: ['dawn', 'lastnight', ...dead.map((x) => no(g, x)), 'died'], sub: t('ww_nDawn') + t('ww_nDead', { names: dead.map((x) => `${t('seatN', { n: g.seats.indexOf(x) + 1 })}`).join(t('sep')) }) } : { seq: ['dawn', 'peace'], sub: t('ww_nDawn') + t('ww_nPeace') };
   }
   if (ph === 'enlist') return { seq: ['enlist'], sub: t('ww_nEnlist') };
-  if (['speak', 'pk', 's-speak', 's-pk'].includes(ph)) return { seq: [no(g, spk(g)), 'speak'], sub: t('ww_nSpeak', { name: `${t('seatN', { n: g.seats.indexOf(spk(g)) + 1 })}` }) };
-  if (ph === 'last') return { seq: [no(g, spk(g)), 'lastwords'], sub: `${t('seatN', { n: g.seats.indexOf(spk(g)) + 1 })} ${t('ww_what_last')}` };
+  if (['speak', 'pk', 's-speak', 's-pk'].includes(ph)) return { soft: true, seq: [no(g, spk(g)), 'speak'], sub: t('ww_nSpeak', { name: `${t('seatN', { n: g.seats.indexOf(spk(g)) + 1 })}` }) };
+  if (ph === 'last') return { soft: true, seq: [no(g, spk(g)), 'lastwords'], sub: `${t('seatN', { n: g.seats.indexOf(spk(g)) + 1 })} ${t('ww_what_last')}` };
   if (ph === 'vote' || ph === 's-vote') return { seq: ['vote'], sub: t('ww_nVote') };
   if (ph === 'shoot') return { seq: ['hunter'], sub: t('ww_nShoot') };
   if (ph === 'badge') return { seq: ['badge'], sub: t('ww_badgeQ') };

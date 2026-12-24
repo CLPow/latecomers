@@ -295,7 +295,7 @@ function errToast(e) {
 
 function send(m) {
   if (app.role === 'host') return m.t === 'act' ? app.host.act(m) : app.host.react(m);
-  if (app.client) app.client.send(m);
+  if (app.client?.send(m) === false && m.t === 'act') { app.answered = null; }
   return null;
 }
 

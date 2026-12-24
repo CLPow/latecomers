@@ -73,18 +73,19 @@ function pickVoice(lang) {
 }
 
 export function narrate(text, lang) {
-  if (!narrateOn || !text || !('speechSynthesis' in window)) return;
-  try {
+  if (!narrateOn || !text || !('speechSynthesis' in window)) return Promise.resolve();
+  return new Promise((ok) => { try {
     speechSynthesis.cancel();
+    setTimeout(ok, 12000);
     const u = new SpeechSynthesisUtterance(text);
     u.lang = lang === 'en' ? 'en-GB' : 'zh-CN';
     const v = pickVoice(lang);
-    if (!v && speechSynthesis.getVoices().length) return;
+    if (!v && speechSynthesis.getVoices().length) { ok(); return; }
     if (v) u.voice = v;
     u.rate = lang === 'en' ? 0.98 : 0.95;
     u.volume = getVoiceVolume();
     u.onstart = () => duckWhile('tts', true);
-    u.onend = u.onerror = () => duckWhile('tts', false);
+    u.onend = u.onerror = () => { duckWhile('tts', false); ok(); };
     speechSynthesis.speak(u);
-  } catch { /* unsupported */ }
+  } catch { ok(); } });
 }

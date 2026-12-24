@@ -279,8 +279,7 @@ export function createGame(G) {
     if (!app.pub) return null;
     const m = { ctx: app.pub.turnId, ...extra, t: 'act', a };
     if (isHost()) { const err = app.host.act(m); errToast(err); return err; }
-    app.client?.send(m);
-    return null;
+    return app.client?.send(m) === false ? 'offline' : null;
   }
   const hostAct = (a, extra = {}) => (isHost() ? app.host.act({ a, ...extra }) : null);
 
