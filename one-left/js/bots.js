@@ -51,6 +51,21 @@ function liarClaim(s, pid, id, rng) {
   return null;
 }
 
+function comboFor(s, pid, id, o) {
+  if (o.side === 'flex') return null;
+  const mates = R.comboMates(s, pid, id);
+  if (!mates.length) return null;
+  const f = fOf(s, id);
+  const h = s.hands[pid];
+  const left = h.length - 1 - mates.length;
+  const th = threat(s, pid);
+  const worth = f.num || left <= 1 || (f.d ? th >= 1 || !!s.stack : ['skip', 'fskip', 'discall'].includes(f.s) && th >= 1);
+  if (!worth) return null;
+  const rest = h.filter((x) => x !== id && !mates.includes(x));
+  const weight = (x) => rest.filter((y) => !fOf(s, y).wild && fOf(s, y).c === fOf(s, x).c).length;
+  return [id, ...mates.sort((a, b) => weight(a) - weight(b))];
+}
+
 function bestPlay(s, pid, rng) {
   const out = [];
   for (const id of s.hands[pid]) {
@@ -59,10 +74,18 @@ function bestPlay(s, pid, rng) {
     o = R.autoOpts(s, pid, id, o);
     if (o.claim && parseClaim(o.claim).wild && !o.color) o.color = R.colorsOf(s)[0];
     if (!R.legal(s, pid, id, o)) continue;
-    out.push({ id, o, sc: scoreCard(s, pid, id, o) + rng() * 2 });
+    const ids = comboFor(s, pid, id, o);
+    if (ids) o.ids = ids;
+    out.push({ id, o, sc: scoreCard(s, pid, id, o) + (ids ? (ids.length - 1) * 4 : 0) + rng() * 2 });
   }
   out.sort((a, b) => b.sc - a.sc);
   return out[0] || null;
+}
+
+function playBest(s, pid, b, now, rng) {
+  const go = (o) => R.play(s, pid, { id: b.id, ...o, uno: s.hands[pid].length - (o.ids?.length || 1) === 1 && rng() < 0.85 }, now, rng);
+  const err = go(b.o);
+  return err && b.o.ids ? go({ ...b.o, ids: undefined }) : err;
 }
 
 function botTurn(s, pid, now, rng) {
@@ -72,16 +95,13 @@ function botTurn(s, pid, now, rng) {
   if (s.stack) {
     const st = s.stack;
     const b = bestPlay(s, pid, rng);
-    if (b) { R.play(s, pid, { id: b.id, ...b.o, uno: h.length === 2 && rng() < 0.85 }, now, rng); return true; }
+    if (b && !playBest(s, pid, b, now, rng)) return true;
     if (st.chal && st.n === 1 && rng() < 0.3) { R.challenge(s, pid, now, rng); return true; }
     R.draw(s, pid, now, rng);
     return true;
   }
   const b = bestPlay(s, pid, rng);
-  if (b) {
-    const err = R.play(s, pid, { id: b.id, ...b.o, uno: h.length === 2 && rng() < 0.85 }, now, rng);
-    if (!err) return true;
-  }
+  if (b && !playBest(s, pid, b, now, rng)) return true;
   if (s.drawn != null || s.plays) { R.pass(s, pid, now, rng); return true; }
   R.draw(s, pid, now, rng);
   return true;

@@ -107,7 +107,7 @@ const isHost = () => app.role === 'host';
 const ed = () => ED[app.pub?.ed || 'classic'];
 const rules = () => {
   const r = { ...(app.pub?.settings.rules || {}) };
-  if (ed().dos || ed().liars) r.jumpIn = 'off';
+  if (ed().dos || ed().liars) { r.jumpIn = 'off'; r.multi = false; }
   if (ed().launcher) r.draw = 'one';
   return r;
 };
@@ -326,7 +326,7 @@ function describe(e) {
   const a = nm(e.pid);
   switch (e.k) {
     case 'start': return t('l_start', { n: e.players, ed: edName(e.ed) });
-    case 'play': return e.jump ? t('l_jump', { a, c: cn(e.card) }) : parse(e.card).wild && e.c ? t('l_playWild', { a, c: cn(e.card), col: colName(e.c) }) : t('l_play', { a, c: cn(e.card) });
+    case 'play': if (e.num > 1) return t(parse(e.card).wild && e.c ? 'l_comboWild' : 'l_combo', { a, n: e.num, c: comboName(e.card), col: colName(e.c) }); return e.jump ? t('l_jump', { a, c: cn(e.card) }) : parse(e.card).wild && e.c ? t('l_playWild', { a, c: cn(e.card), col: colName(e.c) }) : t('l_play', { a, c: cn(e.card) });
     case 'draw': return t('l_draw', { a, n: e.num });
     case 'take': return t('l_take', { a, n: e.num });
     case 'stack': return t('l_stack', { a, b: nm(e.to), n: amtOf(e) });
@@ -357,7 +357,7 @@ function describe(e) {
     case 'coin': return t(e.side === 'mercy' ? 'l_coinMercy' : 'l_coinNo', { a });
     case 'spin': return t('l_spin', { a, r: wheelName(e.res) });
     case 'team': return t('l_team', { a, b: nm(e.to) });
-    case 'teamDraw': return t('l_teamDraw', { a, b: nm(e.also) });
+    case 'teamDraw': return t('l_teamDraw', { a, b: nm(e.also), n: e.num || 2 });
     case 'passed': return t('l_passed', { a, b: nm(e.to), n: e.num });
     case 'pile': return t('l_pile', { a, col: colName(e.c) });
     case 'pileTake': return t('l_pileTake', { a, n: e.num });
@@ -476,7 +476,7 @@ function renderLobby() {
   const r = st.rules;
   const chips = [
     [t('chip_stack', { v: choiceName('stack', r.stack) }), r.stack !== 'off'],
-    [t('rk_sevenO'), r.sevenO], [t('chip_jump', { v: choiceName('jumpIn', r.jumpIn) }), r.jumpIn !== 'off'],
+    ...(e.dos || e.liars ? [] : [[t('rk_multi'), r.multi]]), [t('rk_sevenO'), r.sevenO], [t('chip_jump', { v: choiceName('jumpIn', r.jumpIn) }), r.jumpIn !== 'off'],
     [st.timer ? t('chipTimer', { s: st.turnSecs }) : t('chipNoTimer'), st.timer],
     [st.scoring ? t('chipScore', { n: st.target }) : t('chipOneRound'), st.scoring],
     [t('chipDecks', { n: decksFor(st.ed, Math.max(2, n), st.opt) }), false],
@@ -555,6 +555,7 @@ function customRows() {
     ${e.dos ? '' : seg('stack', RULE_CHOICES.stack, r.stack)}
     ${e.dos ? '' : tog('deflect', r.deflect, t('rd_deflect'))}
     ${e.dos || e.liars ? '' : seg('jumpIn', RULE_CHOICES.jumpIn, r.jumpIn)}
+    ${e.dos || e.liars ? '' : tog('multi', r.multi, t('rd_multi'))}
     ${tog('sevenO', r.sevenO, t('rd_sevenO'))}
     ${e.launcher || e.dos ? '' : seg('draw', RULE_CHOICES.draw, r.draw)}
     ${e.launcher || e.dos ? '' : tog('force', r.force, t('rd_force'))}
@@ -757,7 +758,7 @@ function renderCenter() {
   mid.classList.toggle('row', !!pub.row);
   let piles = '';
   if (pub.piles) {
-    piles = pub.piles.map((p, i) => `<button class="pile dpile ${app.sel.length ? 'target' : ''}" data-pile="${i}" style="--pc:${litHex(p.c)}">${cardHtml(p.k)}<small>${esc(t('pileN', { n: i + 1 }))} · ${mark(p.c, 'in')}${esc(colName(p.c))}</small></button>`).join('');
+    piles = pub.piles.map((p, i) => `<button class="pile dpile ${app.sel.length ? 'target' : ''}" data-pile="${i}" style="--pc:${litHex(p.c)}">${cardHtml(p.k)}<small><span class="pn">${esc(t('pileN', { n: i + 1 }))} · </span>${mark(p.c, 'in')}${esc(colName(p.c))}</small></button>`).join('');
   } else if (pub.row) {
     piles = `<div class="row-wrap"><small class="row-h">${esc(t('centerRow'))}</small><div class="row">${pub.row.map((k, i) => `<button class="pile rcard ${app.sel.length ? 'target' : ''}" data-pile="${i}">${cardHtml(k)}</button>`).join('')}</div></div>`;
   } else {
@@ -854,6 +855,22 @@ function jumpLocal(c) {
   return true;
 }
 
+const sameValue = (a, b) => !!a.wild === !!b.wild && (a.num ? !!b.num && a.n === b.n : !b.num && a.s === b.s);
+function comboMates(c) {
+  if (!rules().multi || !myTurn() || app.pub.pile) return [];
+  const f = parse(c.k);
+  if (f.flex && !app.pub.stack && !matchLocal(f, false)) return [];
+  return app.hand.filter((x) => x.id !== c.id && sameValue(f, parse(x.k)));
+}
+function comboSel() {
+  if (ed().dos || !app.sel.length) return [];
+  const list = app.sel.map((id) => app.hand.find((x) => x.id === id)).filter(Boolean);
+  const first = list.findIndex(canPlayLocal);
+  if (first < 0 || !myTurn()) return [];
+  return [list[first], ...list.filter((_, i) => i !== first)];
+}
+const comboName = (k) => { const f = parse(k); return f.num ? String(f.n) : cardName(`w:${k.split(':')[1]}`); };
+
 function renderHand() {
   const pub = app.pub;
   if (!pub) return;
@@ -861,11 +878,13 @@ function renderHand() {
   const list = sortHand(app.hand);
   const ids = list.map((c) => c.id);
   const turn = myTurn();
+  if (!ed().dos) app.sel = comboSel().map((c) => c.id);
+  const lead = !ed().dos && app.sel.length ? new Set(comboMates(app.hand.find((x) => x.id === app.sel[0])).map((x) => x.id)) : null;
   const html = list.map((c, i) => {
     const can = turn && canPlayLocal(c);
     const jump = !turn && jumpLocal(c);
     const sel = app.sel.includes(c.id) || (app.dosPlan || []).some((pl) => pl.ids.includes(c.id));
-    return `<div class="hc ${can ? 'can' : ''} ${jump ? 'jump' : ''} ${turn && !can && !ed().dos ? 'no' : ''} ${sel ? 'sel' : ''} ${app.priv.drawn === c.id ? 'drawn' : ''}" data-id="${c.id}" style="--hz:${i}">${cardHtml(c.k, { id: c.id, owner: true, item: pub.ed === 'kart' })}${jump ? `<span class="jtag">${esc(t('jumpIn'))}</span>` : ''}</div>`;
+    return `<div class="hc ${can ? 'can' : ''} ${jump ? 'jump' : ''} ${turn && !can && !ed().dos ? 'no' : ''} ${sel ? 'sel' : ''} ${lead && !sel && lead.has(c.id) ? 'mate' : ''} ${app.priv.drawn === c.id ? 'drawn' : ''}" data-id="${c.id}" style="--hz:${i}">${cardHtml(c.k, { id: c.id, owner: true, item: pub.ed === 'kart' })}${jump ? `<span class="jtag">${esc(t('jumpIn'))}</span>` : ''}</div>`;
   }).join('') || `<p class="empty-note">${esc(t(P(me())?.fin || P(me())?.dead ? (P(me())?.dead ? 'youOut' : 'youDone') : 'noHand'))}</p>`;
   const changed = setHtml(hand, html);
   hand.classList.toggle('idle', !turn);
@@ -904,6 +923,13 @@ function renderDock() {
       else if (pub.need2 === m) btns.push(`<button class="pp-btn danger" data-action="drawbtn">${esc(t('take2skip'))}</button>`);
       else if (app.priv.drawn == null) btns.push(`<button class="pp-btn" data-action="drawbtn">${esc(t('draw1'))}</button>`);
       else btns.push(`<button class="pp-btn" data-action="pass">${esc(pub.row ? t('placeRow') : t('passTurn'))}</button>`);
+    } else if (app.sel.length) {
+      const sel = comboSel();
+      const all = comboMates(sel[0]).length + 1;
+      const last = parse(sel[sel.length - 1].k);
+      btns.push(`<button class="pp-btn ${sel.length > 1 ? 'primary' : ''}" data-action="combogo">${esc(t('comboPlay', { n: sel.length }))}${sel.length > 1 && !last.wild ? mark(last.c, 'in') : ''}</button>`);
+      if (sel.length < all) btns.push(`<button class="pp-btn ${sel.length > 1 ? '' : 'primary'}" data-action="comboall">${esc(t('comboAll', { n: all }))}</button>`);
+      btns.push(`<button class="sh-icon" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
     } else if (pub.stack) {
       if (pub.stack.chal) btns.push(`<button class="pp-btn danger" data-action="chal">${esc(t('challenge'))}</button>`);
       btns.push(`<button class="pp-btn primary" data-action="drawbtn">${esc(pub.stack.kind === 'h' ? t('takeHits', { n: pub.stack.amt }) : pub.stack.kind === 'u' ? t('takeUntil') : t('takeN', { n: pub.stack.amt }))}</button>`);
@@ -917,16 +943,19 @@ function renderDock() {
   }
   const mineUno = pub.uno && pub.uno.pid === m && !pub.uno.called;
   const mateUno = e.teams && pub.uno && !pub.uno.called && pub.uno.pid !== m && mateOf(m) === pub.uno.pid;
-  const unoReady = turn && !e.dos && hn === 2;
+  const unoReady = turn && !e.dos && (hn === 2 || (hn > 2 && hn - app.sel.length === 1));
   const dosReady = turn && e.dos && hn >= 2 && hn <= 4;
   if (mineUno || mateUno || unoReady || dosReady) btns.push(`<button class="pp-btn one ${app.unoArm || mineUno || mateUno ? 'hot' : ''}" data-action="one">${esc(callWord(e.dos))}</button>`);
+  const tools = [];
   const coin = P(m)?.coin;
   if (coin && turn && !e.dos) {
-    btns.push(`<button class="pp-btn ghost small ${app.coinArm ? 'hot' : ''}" data-action="coinarm" title="${esc(t('coinNoMercyd'))}">${ic('coin')}×2</button>`);
-    btns.push(`<button class="pp-btn ghost small" data-action="coinmercy" title="${esc(t('coinMercyd'))}">${ic('coin')}${ic('rotate')}</button>`);
+    tools.push(`<button class="pp-btn ghost small ${app.coinArm ? 'hot' : ''}" data-action="coinarm" title="${esc(t('coinNoMercyd'))}">${ic('coin')}×2</button>`);
+    tools.push(`<button class="pp-btn ghost small" data-action="coinmercy" title="${esc(t('coinMercyd'))}">${ic('coin')}${ic('rotate')}</button>`);
   }
-  btns.push(`<button class="sh-icon" data-action="sort" title="${esc(t('sort'))}">${ic('swap')}</button><button class="sh-icon" data-action="reactmenu" title="${esc(t('react'))}">${ic('laugh')}</button>`);
-  setHtml($('#dockBtns'), btns.join(''));
+  tools.push(`<button class="sh-icon" data-action="sort" title="${esc(t('sort'))}">${ic('swap')}</button><button class="sh-icon" data-action="reactmenu" title="${esc(t('react'))}">${ic('laugh')}</button>`);
+  const desk = isDesk();
+  setHtml($('#dockTools'), desk ? '' : tools.join(''));
+  setHtml($('#dockBtns'), [...btns, ...(desk ? tools : [])].join(''));
   const self = P(m);
   setHtml($('#dockInfo'), self ? `<span class="me-chip vt ${pub.uno?.pid === m ? 'uno' : ''}" data-pid="${esc(m)}">${av(self, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(self))}</b><small>${esc(t('nCards', { n: hn }))}</small></span>${self.team != null ? `<b class="o-tag team t${self.team % 8}">${String.fromCharCode(65 + self.team)}</b>` : ''}${self.power != null ? `<b class="o-tag pow ${self.power ? 'on' : ''}">${ic('bolt')}</b>` : ''}</span>${app.priv.peek ? `<button class="pp-btn ghost small" data-action="peek">${ic('eye')}${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</button>` : ''}` : '');
 }
@@ -1121,19 +1150,21 @@ function playLand(e, f) {
   const d = discEl();
   $$('.topc.wait').forEach((x) => x.classList.remove('wait'));
   const lit = litHex(f.wild ? e.c || 'w' : f.c);
-  const heavy = (f.d || 0) >= 4;
+  const many = e.num || 1;
+  const heavy = (f.d || 0) * many >= 4 || many >= 4;
   sfx.play();
   move(d, 'thud', { ms: heavy ? 440 : 320 });
   wave(d, { color: lit, size: heavy ? 190 : 100, width: heavy ? 26 : 12, life: heavy ? 32 : 20, squash: 0.7 });
   smoke(d, { n: heavy ? 14 : 5, size: heavy ? 54 : 26, speed: 4 });
   sparks(d, { n: heavy ? 34 : 9, color: heavy ? '#ff8a4a' : lit, speed: heavy ? 20 : 9 });
-  if (heavy) { sfx.slam(); shake(0.5 + Math.min(0.4, f.d * 0.04)); flash('#6d0d08', 0.3, 260); burst(d, { n: 16, kinds: ['shard'], colors: ['#7a100c', '#1a0605', '#3a2a1c'], speed: 13, size: 11, gravity: 0.5 }); }
+  if (heavy) { sfx.slam(); shake(0.5 + Math.min(0.4, (f.d || 1) * many * 0.04)); flash('#6d0d08', 0.3, 260); burst(d, { n: 16, kinds: ['shard'], colors: ['#7a100c', '#1a0605', '#3a2a1c'], speed: 13, size: 11, gravity: 0.5 }); }
   else if (f.d) shake(0.24);
   if (f.wild && !heavy) sfx.wild();
   if (f.wild && e.c) flood(e.c);
   if (e.jump) { sfx.slam(); shake(0.4); sparks(d, { n: 26, color: JADE }); word(wordEl(e.pid), t('stk_jump'), { color: JADE, size: 40 }); }
+  if (many > 1) { word(d, `×${many}`, { color: GOLD, size: 46 + Math.min(5, many) * 6, rise: 90 }); sparks(d, { n: 10 * many, color: GOLD, speed: 12 + many * 2 }); if (!heavy) { sfx.slam(); shake(0.3); } }
   const k = ACT_WORD[f.s];
-  if (!k) return;
+  if (!k || (k === 'stk_rev' && many % 2 === 0)) return;
   if (k === 'stk_rev') {
     sfx.rev();
     $$('.flow').forEach((x) => move(x, 'spin', { ms: 620 }));
@@ -1142,7 +1173,7 @@ function playLand(e, f) {
   } else if (k.startsWith('stk_skip')) {
     sfx.skip();
     word(d, t(k), { color: RED, size: 44 });
-    if (k === 'stk_skip') { const v = seatEl(skipped(e.pid)); zap(d, v, { color: '#ff6a4a', width: 3 }); move(v, 'hit'); smoke(v, { n: 8, size: 26 }); }
+    if (k === 'stk_skip') { let p = e.pid; for (let i = 0; i < many; i++) { p = skipped(p); if (p === e.pid) break; const v = seatEl(p); zap(d, v, { color: '#ff6a4a', width: 3 }); move(v, 'hit', { delay: i * 90 }); smoke(v, { n: 8, size: 26, delay: i * 5 }); } }
     if (k === 'stk_skipall') { shake(0.5); wave(d, { color: RED, size: 460, width: 30, life: 40, squash: 0.6 }); $$('#opps .opp').forEach((o, i) => { move(o, 'hit', { delay: i * 40 }); smoke(o, { n: 3, size: 20, delay: i * 40 }); }); }
   } else word(d, t(k), { color: GOLD, size: 44 });
 }
@@ -1167,7 +1198,10 @@ function playEvents(evs) {
         const f = parse(e.card);
         if (e === lastPlay && !calmFx()) $('.topc')?.classList.add('wait');
         const big = f.wild || f.d;
-        run(() => fly(cardHtml(e.card), from, rectOf(discEl()), { dur: big ? 420 : 320, spin: e.pid === m ? 176 : 188, flip: e.pid === m ? 0 : 360, arc: big ? 150 : 90, scale: big ? 1.12 : 1, trail: litHex(f.wild ? 'w' : f.c), cls: 'big', onLand: () => playLand(e, f) }));
+        const ks = e.ks && !calmFx() ? e.ks.slice(-8, -1) : [];
+        ks.forEach((k, i) => setTimeout(() => fly(cardHtml(k), from, rectOf(discEl()), { dur: 300, spin: 170 + (i % 3) * 12, flip: e.pid === m ? 0 : 360, arc: 80 + i * 10, trail: litHex(parse(k).wild ? 'w' : parse(k).c), cls: 'big', onLand: () => { const d2 = discEl(); sfx.play(); move(d2, 'thud', { ms: 200 }); sparks(d2, { n: 6 + i * 3, color: litHex(parse(k).wild ? 'w' : parse(k).c), speed: 8 + i }); } }), at + i * 120));
+        delay += ks.length * 120;
+        setTimeout(() => fly(cardHtml(e.card), from, rectOf(discEl()), { dur: big ? 420 : 320, spin: e.pid === m ? 176 : 188, flip: e.pid === m ? 0 : 360, arc: big ? 150 : 90, scale: big ? 1.12 : 1, trail: litHex(f.wild ? 'w' : f.c), cls: 'big', onLand: () => playLand(e, f) }), at + ks.length * 120);
         delay += 160;
         break;
       }
@@ -1280,7 +1314,7 @@ function playEvents(evs) {
       case 'coin': run(() => { const el = seatEl(e.pid); fly(ic('coin', 'coinfx'), el, discEl(), { flip: 720, arc: 160, onLand: () => { sparks(discEl(), { n: 22 }); move(discEl(), 'thud'); sfx.coin(); } }); }); break;
       case 'spin': run(() => spinWheel(e)); delay += 1350; break;
       case 'team': run(() => { zap(seatEl(e.pid), seatEl(e.to), { color: GOLD }); move(seatEl(e.to), 'pop'); sparks(seatEl(e.to), { n: 12 }); sfx.wild(); }); break;
-      case 'teamDraw': run(() => { [e.pid, e.also].forEach((id) => { drawFly(id, 2); hitSeat(id, '+2'); }); sfx.take(); }); break;
+      case 'teamDraw': run(() => { [e.pid, e.also].forEach((id) => { drawFly(id, e.num || 2); hitSeat(id, `+${e.num || 2}`); }); sfx.take(); }); break;
       case 'passed': run(() => { for (let i = 0; i < Math.min(4, e.num); i++) fly(backHtml('mini'), seatEl(e.pid), seatEl(e.to), { delay: i * 70, spin: 90 }); sfx.draw(); }); break;
       case 'link': run(() => { const a = seatEl(e.a); const b = seatEl(e.b); zap(a, b, { color: STEEL, width: 10 }); [a, b].forEach((x) => { move(x, 'hit'); wave(x, { color: STEEL, size: 100 }); sparks(x, { n: 10, color: STEEL }); }); word(b, t('tc_link'), { color: STEEL }); sfx.skip(); }); break;
       case 'item': run(() => itemFx(e)); break;
@@ -1367,30 +1401,62 @@ function targetPick(title, cb, { filter = (p) => p.id !== me(), self = false, op
   pickList(title, list.map((p) => ({ v: p.id, html: `${av(p, 'sm')}<span class="tg-t"><b>${esc(rawName(p))}</b><small>${esc(t('nCards', { n: p.n }))}</small></span>` })), cb, opt);
 }
 
-function playCard(id, el) {
+function comboTap(c) {
+  const i = app.sel.indexOf(c.id);
+  if (i >= 0) app.sel.splice(i, 1);
+  else if (app.sel.length && comboMates(app.hand.find((x) => x.id === app.sel[0])).some((x) => x.id === c.id)) app.sel.push(c.id);
+  else if (canPlayLocal(c) && comboMates(c).length) app.sel = [c.id];
+  else return false;
+  ui('tap');
+  renderHand();
+  renderDock();
+  return true;
+}
+
+function comboAll() {
+  const lead = comboSel()[0];
+  if (!lead) return;
+  const rest = comboMates(lead);
+  const bulk = app.hand.filter((x) => x.id !== lead.id && !rest.includes(x)).map((x) => parse(x.k));
+  const weight = (x) => bulk.filter((f) => !f.wild && f.c === parse(x.k).c).length;
+  const add = rest.filter((x) => !app.sel.includes(x.id)).sort((a, b) => weight(a) - weight(b));
+  app.sel = [...app.sel, ...add.map((x) => x.id)];
+  renderHand();
+  comboGo();
+}
+
+function comboGo() {
+  const sel = comboSel();
+  if (!sel.length) return;
+  playCard(sel[0].id, $(`#hand .hc[data-id="${sel[sel.length - 1].id}"] .ocard`), sel.map((c) => c.id));
+}
+
+function playCard(id, el, combo = null) {
   const c = app.hand.find((x) => x.id === id);
   if (!c) return;
+  const count = combo ? combo.length : 1;
   const pub = app.pub;
   const e = ed();
   const r = rules();
   const jump = !myTurn() && jumpLocal(c);
   if (!myTurn() && !jump) { openCardPeek(el); return; }
+  if (!combo && myTurn() && comboTap(c)) return;
   if (myTurn() && !canPlayLocal(c)) { sfx.bad(); move(el, 'hit', { ms: 300 }); toast(app.priv.drawn != null && c.id !== app.priv.drawn ? t('err_only_drawn') : t('cantPlay')); return; }
   const real = parse(c.k);
-  const o = { id };
+  const o = count > 1 ? { id, ids: combo } : { id };
   const go = () => {
-    if (app.hand.length === 2 && (app.unoArm || jump)) o.uno = true;
+    if (app.hand.length - count === 1 && (app.unoArm || jump)) o.uno = true;
     if (app.coinArm && (parse(o.claim || c.k).d)) o.coin = 'nomercy';
     if (el?.isConnected) app.playFrom = { r: rectOf(el), at: performance.now() };
     const err = act('play', o);
-    if (!err) { app.unoArm = false; if (o.coin) app.coinArm = false; }
+    if (!err) { app.unoArm = false; app.sel = []; if (o.coin) app.coinArm = false; }
   };
   const after = (f) => {
     const steps = [];
     const flexSide = o.side === 'flex';
     if ((f.wild || flexSide) && !f.nocolor && !(e.allWild && !f.wild)) steps.push((next) => (e.allWild ? next() : colorPick(t('pickColor2'), (v) => { o.color = v; next(); })));
     if (e.allWild && f.wild) steps.unshift((next) => { o.color = pub.color || 'r'; next(); });
-    const needT = !jump && app.hand.length > 1 && (f.target || (r.sevenO && f.num && f.n === 7) || (flexSide && ['fwtd2', 'fwd4'].includes(f.s)));
+    const needT = !jump && app.hand.length > count && (f.target || (r.sevenO && f.num && f.n === 7) || (flexSide && ['fwtd2', 'fwd4'].includes(f.s)));
     if (f.s === 'way') steps.push((next) => targetPick(t('pickWay'), (v) => { o.target = v; next(); }));
     else if (f.s === 'wlink') steps.push((next) => targetPick(t('pickLink1'), (a) => targetPick(t('pickLink2'), (b) => { o.targets = [a, b]; next(); }, { self: true, filter: (p) => p.id !== a }), { self: true }));
     else if (needT) steps.push((next) => targetPick(f.num ? t('pickSwap') : t('pickTarget', { c: cn(o.claim || c.k) }), (v) => { o.target = v; next(); }));
@@ -1398,7 +1464,7 @@ function playCard(id, el) {
     run(0);
   };
   if (e.liars && real.x === 'l') { liarPick(c, (claim) => { o.claim = claim; after(parse(claim)); }); return; }
-  if (real.flex && P(me())?.power && !pub.stack) {
+  if (count === 1 && real.flex && P(me())?.power && !pub.stack) {
     const reg = matchLocal(real, false);
     const flex = matchLocal(real, true);
     if (reg && flex) {
@@ -1879,6 +1945,8 @@ document.addEventListener('click', (e) => {
       case 'sort': app.sortBy = app.sortBy === 'color' ? 'value' : 'color'; store('l', 'ol-sort', app.sortBy); renderHand(); renderDock(); ui('rustle'); $$('#hand .hc').forEach((h, i) => move(h.firstElementChild, 'pop', { ms: 300, delay: i * 18 })); return;
       case 'dosgo': if (app.sel.length) { toast(t('dosPickPile')); $$('.pile.target').forEach((x) => move(x, 'pop')); } return;
       case 'dossend': dosSend(); return;
+      case 'combogo': comboGo(); return;
+      case 'comboall': comboAll(); return;
       case 'dosclear': app.sel = []; app.dosPlan = []; renderHand(); renderDock(); renderCenter(); return;
       default: return;
     }

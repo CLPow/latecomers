@@ -475,6 +475,26 @@ export function jumpOk(s, pid, id) {
   return true;
 }
 
+const sameValue = (a, b) => !!a.wild === !!b.wild && (a.num ? !!b.num && a.n === b.n : !b.num && a.s === b.s);
+
+export function comboMates(s, pid, id) {
+  const ed = edOf(s);
+  if (!s.R.multi || ed.dos || ed.liars || s.pile || s.turn !== pid || !s.hands[pid]) return [];
+  const f = fOf(s, id);
+  return s.hands[pid].filter((x) => x !== id && sameValue(f, fOf(s, x)));
+}
+
+function comboList(s, pid, id, o) {
+  if (!Array.isArray(o.ids) || o.ids.length < 2) return [id];
+  const ids = [...new Set(o.ids.map(Number))];
+  if (ids.length !== o.ids.length || ids[0] !== id || o.side === 'flex') return null;
+  const mates = new Set(comboMates(s, pid, id));
+  if (!ids.slice(1).every((x) => mates.has(x))) return null;
+  const f = fOf(s, id);
+  if (ids.length === s.hands[pid].length && ((s.R.noFinishAction && !f.num) || f.s === 'trade')) return null;
+  return ids;
+}
+
 export function anyLegal(s, pid) {
   return s.hands[pid].some((id) => legal(s, pid, id, legalOpts(s, pid, id)));
 }
@@ -533,6 +553,8 @@ export function play(s, pid, o, now = Date.now(), rng = Math.random) {
   const jump = s.turn !== pid;
   if (jump) { if (!jumpOk(s, pid, id)) return 'not-your-turn'; }
   else if (!legal(s, pid, id, o)) return s.drawn != null && id !== s.drawn ? 'only-drawn' : 'illegal';
+  const ids = comboList(s, pid, id, o);
+  if (!ids) return 'bad-combo';
   const real = fOf(s, id);
   const liarCard = edOf(s).liars && real.x === 'l';
   if (liarCard && !validClaim(s, o.claim)) return 'need-claim';
@@ -543,22 +565,26 @@ export function play(s, pid, o, now = Date.now(), rng = Math.random) {
   if (edOf(s).allWild && o.color && !cs.includes(o.color)) o.color = null;
   const needTarget = f.target || (s.R.sevenO && f.num && f.n === 7 && !jump) || (o.side === 'flex' && ['fwtd2', 'fwd4'].includes(f.s));
   if (f.s === 'way') { if (!validTarget(s, pid, o.target)) return 'need-target'; }
-  else if (needTarget && f.s !== 'wlink' && s.hands[pid].length > 1 && !validTarget(s, pid, o.target)) return 'need-target';
+  else if (needTarget && f.s !== 'wlink' && s.hands[pid].length > ids.length && !validTarget(s, pid, o.target)) return 'need-target';
   if (f.s === 'wlink') {
     const t = Array.isArray(o.targets) ? [...new Set(o.targets)] : [];
     if (t.length !== 2 || !t.every((x) => typeof x === 'string' && s.order.includes(x) && !s.dead.includes(x))) return 'need-targets';
     o.targets = t;
   }
   if (o.coin && (s.ed !== 'merciless' || !s.opt.exp || s.coins[pid]?.used || o.coin !== 'nomercy' || !f.d)) o.coin = null;
-  apply(s, pid, id, f, o, now, rng, jump);
+  apply(s, pid, ids, f, o, now, rng, jump);
   return null;
 }
 
-function apply(s, pid, id, f, o, now, rng, jump) {
+function apply(s, pid, ids, f0, o, now, rng, jump) {
   const h = s.hands[pid];
-  takeFromHand(s, pid, id);
-  s.disc.push(id);
-  if (o.claim) s.claimOf[id] = o.claim; else if (s.claimOf[id]) delete s.claimOf[id];
+  const id = ids[ids.length - 1];
+  const f = ids.length > 1 ? fOf(s, id) : f0;
+  for (const x of ids) {
+    takeFromHand(s, pid, x);
+    s.disc.push(x);
+    if (o.claim) s.claimOf[x] = o.claim; else if (s.claimOf[x]) delete s.claimOf[x];
+  }
   const prevColor = s.color;
   const wasTurn = s.turn;
   s.turn = pid;
@@ -581,7 +607,7 @@ function apply(s, pid, id, f, o, now, rng, jump) {
     s.power[pid] = false;
     if (liveIds(s).every((x) => !s.power[x])) for (const x of s.order) s.power[x] = true;
   }
-  ev(s, 'play', { pid, k: shownKey(s, id), jump: jump || undefined, side: o.side || undefined, c: s.color, wasTurn: jump ? wasTurn : undefined });
+  ev(s, 'play', { pid, k: shownKey(s, id), ...(ids.length > 1 ? { n: ids.length, ks: ids.map((x) => shownKey(s, x)) } : {}), jump: jump || undefined, side: o.side || undefined, c: s.color, wasTurn: jump ? wasTurn : undefined });
   if (h.length === 1) s.uno = { pid, at: now, called: !!o.uno };
   else if (s.uno && s.uno.pid === pid) s.uno = null;
   const liarCard = !!o.claim;
@@ -589,20 +615,21 @@ function apply(s, pid, id, f, o, now, rng, jump) {
   if (liarCard) s.liar = { by: pid, id, claim: o.claim, at: now, out: !h.length, prevColor };
   if (!h.length && !liarCard && !continuing(s)) {
     s.closing = true;
-    finalPenalty(s, pid, f, o, rng);
+    finalPenalty(s, pid, f, o, rng, ids.length);
     s.closing = false;
     finish(s, pid, now);
     return;
   }
   if (!h.length && !liarCard && out(s, pid, now)) return;
-  effect(s, pid, id, f, o, now, rng, prevColor);
+  const special = f.num ? ids.find((x) => fOf(s, x).x) ?? id : id;
+  effect(s, pid, special, special === id ? f : fOf(s, special), o, now, rng, prevColor, ids);
 }
 
-function finalPenalty(s, pid, f, o, rng) {
+function finalPenalty(s, pid, f, o, rng, count = 1) {
   const victim = nextOf(s, pid);
   if (victim === pid) return;
-  const amt = (s.stack && s.stack.kind === 'd' ? s.stack.amt : 0) + (f.d && !f.hit ? f.d * (o.coin ? 2 : 1) : 0);
-  if (f.hit || (s.stack && s.stack.kind === 'h')) { const n = (s.stack?.amt || 0) + (f.d || 0); for (let i = 0; i < n; i++) if (press(s, victim, rng).length) break; }
+  const amt = (s.stack && s.stack.kind === 'd' ? s.stack.amt : 0) + (f.d && !f.hit ? f.d * count * (o.coin ? 2 : 1) : 0);
+  if (f.hit || (s.stack && s.stack.kind === 'h')) { const n = (s.stack?.amt || 0) + (f.d || 0) * count; for (let i = 0; i < n; i++) if (press(s, victim, rng).length) break; }
   else if (amt) { give(s, victim, amt, rng); ev(s, 'take', { pid: victim, n: amt }); }
   if (f.until) drawUntil(s, victim, s.color, rng);
   s.stack = null;
@@ -649,8 +676,8 @@ function checkOut(s, pid, now) {
   return false;
 }
 
-function pushDraw(s, pid, f, o, now, rng, victim) {
-  const v = f.d * (o.coin ? 2 : 1);
+function pushDraw(s, pid, f, o, now, rng, victim, count = 1) {
+  const v = f.d * count * (o.coin ? 2 : 1);
   const kind = f.hit ? 'h' : f.until ? 'u' : 'd';
   if (s.stack && s.stack.kind === kind && kind !== 'u') {
     s.stack.amt += v;
@@ -669,12 +696,15 @@ function pushDraw(s, pid, f, o, now, rng, victim) {
   goTo(s, victim, now, rng);
 }
 
-function effect(s, pid, id, f, o, now, rng, prevColor) {
+function effect(s, pid, id, f, o, now, rng, prevColor, ids = [id]) {
   const ed = edOf(s);
   const R = s.R;
   const two = () => liveIds(s).filter((x) => x !== pid).length <= 1;
   const next = (k = 1) => nextOf(s, pid, k);
   const go = (x) => goTo(s, x, now, rng);
+  const many = ids.length;
+  const hop = (k) => (many > 1 && s.hands[pid].length && k >= liveIds(s).filter((x) => x !== pid).length ? pid : next(k + 1));
+  const turnRound = () => { if (many % 2) s.dir *= -1; };
   s.lastPrev = prevColor;
   if (s.stack && s.stack.kind === 'd' && (f.s === 'skip' || f.s === 'rev') && R.deflect && !f.d) {
     if (f.s === 'rev') s.dir *= -1;
@@ -719,14 +749,14 @@ function effect(s, pid, id, f, o, now, rng, prevColor) {
   }
   const flexSide = o.side === 'flex';
   switch (f.s) {
-    case 'skip': go(next(2)); return;
-    case 'rev': s.dir *= -1; go(two() ? next(2) : next()); return;
+    case 'skip': go(hop(many)); return;
+    case 'rev': turnRound(); go(two() ? next(2) : next()); return;
     case 'skipall': go(s.hands[pid].length ? pid : next()); return;
-    case 'wskip': go(next(2)); return;
-    case 'wskip2': go(next(3)); return;
-    case 'wrev': s.dir *= -1; go(two() ? next(2) : next()); return;
-    case 'flip': doFlip(s); go(next()); return;
-    case 'discall': if (discardColor(s, pid, f.c) && checkOut(s, pid, now)) return; go(next()); return;
+    case 'wskip': go(hop(many)); return;
+    case 'wskip2': go(hop(many * 2)); return;
+    case 'wrev': turnRound(); go(two() ? next(2) : next()); return;
+    case 'flip': if (many % 2) doFlip(s); go(next()); return;
+    case 'discall': if (ids.map((x) => discardColor(s, pid, fOf(s, x).c)).some(Boolean) && checkOut(s, pid, now)) return; go(next()); return;
     case 'wdiscall': if (discardColor(s, pid, s.color) && checkOut(s, pid, now)) return; go(next()); return;
     case 'trade':
     case 'wswap':
@@ -734,26 +764,26 @@ function effect(s, pid, id, f, o, now, rng, prevColor) {
       if (validTarget(s, pid, o.target) && s.hands[pid].length) swapHands(s, pid, o.target);
       go(next());
       return;
-    case 'wtd2': if (validTarget(s, pid, o.target)) { give(s, o.target, 2, rng); ev(s, 'take', { pid: o.target, n: 2 }); } go(next()); return;
+    case 'wtd2': if (validTarget(s, pid, o.target)) { give(s, o.target, 2 * many, rng); ev(s, 'take', { pid: o.target, n: 2 * many }); } go(next()); return;
     case 'd1': case 'd2': case 'd4': case 'd5': case 'wd2': case 'wd4': case 'wd2a': case 'wd4a': case 'wd6': case 'wd10': case 'hit1': case 'hit2':
-      pushDraw(s, pid, f, o, now, rng, next());
+      pushDraw(s, pid, f, o, now, rng, next(), many);
       return;
     case 'wrd4': case 'wrd8':
-      s.dir *= -1;
-      pushDraw(s, pid, f, o, now, rng, next());
+      turnRound();
+      pushDraw(s, pid, f, o, now, rng, next(), many);
       return;
-    case 'wdc': pushDraw(s, pid, f, o, now, rng, next()); return;
+    case 'wdc': pushDraw(s, pid, f, o, now, rng, next(), many); return;
     case 'fd2':
       if (flexSide) { for (const x of liveIds(s)) if (x !== pid) give(s, x, 1, rng); ev(s, 'allDraw', { pid, n: 1 }); go(next()); return; }
-      pushDraw(s, pid, f, o, now, rng, next());
+      pushDraw(s, pid, f, o, now, rng, next(), many);
       return;
-    case 'frev': s.dir *= -1; go(flexSide ? next(2) : two() ? next(2) : next()); return;
-    case 'fskip': go(flexSide ? (s.hands[pid].length ? pid : next()) : next(2)); return;
+    case 'frev': turnRound(); go(flexSide ? next(2) : two() ? next(2) : next()); return;
+    case 'fskip': go(flexSide ? (s.hands[pid].length ? pid : next()) : hop(many)); return;
     case 'fwalld': if (flexSide) { for (const x of liveIds(s)) if (x !== pid) give(s, x, 2, rng); ev(s, 'allDraw', { pid, n: 2 }); } go(next()); return;
     case 'fwtd2': if (flexSide && validTarget(s, pid, o.target)) { give(s, o.target, 2, rng); ev(s, 'take', { pid: o.target, n: 2 }); } go(next()); return;
     case 'fwd4':
       if (flexSide) { if (validTarget(s, pid, o.target)) { give(s, o.target, 4, rng); ev(s, 'take', { pid: o.target, n: 4 }); } go(next()); return; }
-      pushDraw(s, pid, f, o, now, rng, next());
+      pushDraw(s, pid, f, o, now, rng, next(), many);
       return;
     case 'wallflip': for (const x of s.order) s.power[x] = !s.power[x]; ev(s, 'allflip', { pid }); go(next()); return;
     case 'wroul': { const v = next(); openChoose(s, v, 'color', 'roul', { by: pid, next: null }, now); return; }
@@ -770,8 +800,8 @@ function effect(s, pid, id, f, o, now, rng, prevColor) {
     case 'wallhit': for (const x of liveIds(s)) if (x !== pid) press(s, x, rng); go(next()); return;
     case 'whitfire': { const v = next(); stage(s, 'press', { pid: v, left: 99, mode: 'fire', next: nextOf(s, v) }, turnMs(s), now); s.turn = v; return; }
     case 'watk':
-      if (s.opt.gen === 'g2') { for (let i = 0; i < 2; i++) { const got = press(s, o.target, rng); if (got.length) break; } go(next()); return; }
-      pushDraw(s, pid, f, o, now, rng, o.target);
+      if (s.opt.gen === 'g2') { for (let i = 0; i < 2 * many; i++) { const got = press(s, o.target, rng); if (got.length) break; } go(next()); return; }
+      pushDraw(s, pid, f, o, now, rng, o.target, many);
       return;
     case 'point': stage(s, 'point', { by: pid, picks: {}, next: next() }, GROUP_MS.point, now); return;
     case 'dare': case 'wdare': { const v = next(); openChoose(s, v, 'dare', 'dare', { by: pid, dare: id % DARES, next: nextOf(s, v) }, now); return; }
@@ -795,7 +825,7 @@ function effect(s, pid, id, f, o, now, rng, prevColor) {
       go(next());
       return;
     }
-    case 'wtd4': { const v = next(); give(s, v, 2, rng); give(s, mate(s, v), 2, rng); ev(s, 'teamDraw', { pid: v, also: mate(s, v) }); if (s.phase === 'play') go(nextOf(s, v)); return; }
+    case 'wtd4': { const v = next(); give(s, v, 2 * many, rng); give(s, mate(s, v), 2 * many, rng); ev(s, 'teamDraw', { pid: v, also: mate(s, v), n: 2 * many }); if (s.phase === 'play') go(nextOf(s, v)); return; }
     case 'wpile': {
       const ids = [];
       for (let i = 0; i < 20; i++) { const c = drawOne(s, rng); if (c == null) break; ids.push(c); if (!fOf(s, c).wild) break; }
@@ -808,7 +838,7 @@ function effect(s, pid, id, f, o, now, rng, prevColor) {
       return;
     }
     case 'wlink': s.link = o.targets.slice(0, 2); ev(s, 'link', { pid, a: s.link[0], b: s.link[1] }); go(next()); return;
-    case 'down1': case 'down2': { const n = f.s === 'down1' ? 1 : 2; for (const x of liveIds(s)) if (x !== pid) give(s, x, n, rng); ev(s, 'allDraw', { pid, n }); if (s.phase === 'play') go(next()); return; }
+    case 'down1': case 'down2': { const n = (f.s === 'down1' ? 1 : 2) * many; for (const x of liveIds(s)) if (x !== pid) give(s, x, n, rng); ev(s, 'allDraw', { pid, n }); if (s.phase === 'play') go(next()); return; }
     case 'item': kartItem(s, pid, now, rng); return;
     case 'wrule':
       if (Object.keys(s.hrules).length) { openChoose(s, pid, 'rule', 'change', { next: next() }, now); return; }

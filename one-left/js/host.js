@@ -111,7 +111,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     const now = Date.now();
     if (['draw', 'pass', 'chal'].includes(m.a) && m.ctx != null && Number(m.ctx) !== s.turnId) return 'stale';
     switch (m.a) {
-      case 'play': return R.play(s, pid, { id: Number(m.id), color: str(m.color, 2), target: str(m.target), targets: Array.isArray(m.targets) ? m.targets.slice(0, 2).map(String) : undefined, side: m.side === 'flex' ? 'flex' : undefined, claim: str(m.claim, 16), uno: !!m.uno, coin: m.coin === 'nomercy' ? 'nomercy' : undefined }, now);
+      case 'play': return R.play(s, pid, { id: Number(m.id), ids: Array.isArray(m.ids) ? ids(m.ids, 200) : undefined, color: str(m.color, 2), target: str(m.target), targets: Array.isArray(m.targets) ? m.targets.slice(0, 2).map(String) : undefined, side: m.side === 'flex' ? 'flex' : undefined, claim: str(m.claim, 16), uno: !!m.uno, coin: m.coin === 'nomercy' ? 'nomercy' : undefined }, now);
       case 'dos': return R.dosPlay(s, pid, Array.isArray(m.plays) ? m.plays.slice(0, 12).map((p) => ({ p: Number(p.p), ids: ids(p.ids, 2), as: Array.isArray(p.as) ? p.as.slice(0, 2).map((x) => ({ c: str(x?.c, 2), n: Number(x?.n) || undefined })) : [], rn: Number(p.rn) || undefined })) : [], { uno: !!m.uno }, now);
       case 'draw': return R.draw(s, pid, now);
       case 'pass': return R.pass(s, pid, now);

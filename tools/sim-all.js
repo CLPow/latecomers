@@ -1,4 +1,5 @@
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
+import { availableParallelism } from 'node:os';
 
 const runs = [
   ['landlords', ['20', 'mixed']],
@@ -10,10 +11,21 @@ const runs = [
   ['mahjong', ['400']],
   ['one-left', ['2', '2,4,10,20']],
 ];
+const only = process.argv.slice(2);
+const queue = runs.filter(([g]) => !only.length || only.includes(g));
 let bad = 0;
-for (const [g, args] of runs) {
-  console.log(`\n=== ${g}`);
-  const r = spawnSync(process.execPath, ['tests/sim.js', ...args], { cwd: g, stdio: 'inherit' });
-  if (r.status !== 0) bad++;
-}
+const run = ([g, args]) => new Promise((done) => {
+  const t = Date.now();
+  let out = '';
+  const c = spawn(process.execPath, ['tests/sim.js', ...args], { cwd: g });
+  c.stdout.on('data', (d) => { out += d; });
+  c.stderr.on('data', (d) => { out += d; });
+  c.on('close', (code) => {
+    if (code !== 0) bad++;
+    console.log(`\n=== ${g} ${code === 0 ? 'ok' : 'FAILED'} ${((Date.now() - t) / 1000).toFixed(1)}s\n${out.trimEnd()}`);
+    done();
+  });
+});
+const worker = async () => { while (queue.length) await run(queue.shift()); };
+await Promise.all(Array.from({ length: Math.max(1, Math.min(6, availableParallelism() - 2)) }, worker));
 process.exit(bad ? 1 : 0);
