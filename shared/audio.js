@@ -233,7 +233,7 @@ export function loadVoice(url) {
   if (speech.size > 60) speech.delete(speech.keys().next().value);
   return p;
 }
-export function playVoice(url, { duckTo = 0.22, maxMs = 0 } = {}) {
+export function playVoice(url, { duckTo = 0.22, maxMs = 0, vol = 1 } = {}) {
   const id = {};
   let node = null;
   let over = false;
@@ -261,7 +261,7 @@ export function playVoice(url, { duckTo = 0.22, maxMs = 0 } = {}) {
       node = ac.createBufferSource();
       node.buffer = v.buf;
       const g = ac.createGain();
-      g.gain.value = v.gain;
+      g.gain.value = vol * v.gain;
       node.connect(g).connect(voiceBus);
       node.onended = () => finish(true);
       duckWhile(id, true, duckTo);
@@ -330,7 +330,7 @@ function mix() {
   const lobby = mood === 'lobby';
   const h = mood === 'tension' ? Math.max(heat, 0.75) : mood === 'play' ? heat : 0;
   if (h > 0.05) addHot();
-  bedGain.gain.setTargetAtTime(lobby ? 0.75 : 1, t, 0.5);
+  bedGain.gain.setTargetAtTime(mood === 'off' ? 0 : lobby ? 0.75 : 1, t, 0.5);
   hotGain.gain.setTargetAtTime(h > 0.05 ? 0.35 + h * 0.65 : 0, t, h > 0.05 ? 0.7 : 1.1);
   lowpass.frequency.setTargetAtTime(lobby ? 2600 : 16000, t, 0.6);
 }
@@ -401,3 +401,6 @@ export function ui(k) { UI[k]?.(); }
 
 export const audioStatus = () => ({ state: ac?.state || 'none', unlocked, music: !!song, hot: !!song?.hot, mood, heat, sfxVol, musicVol, voiceVol, talking: talking.size, loaded: [...bank].filter(([, p]) => p.buf).length, duck: duckBus?.gain.value });
 export const masterNode = () => out;
+export const mixNode = () => (audioCtx(), master);
+export const musicNode = () => (audioCtx(), musicBus);
+export const sfxNode = () => (audioCtx(), sfxBus);

@@ -1,0 +1,10 @@
+import { pathToFileURL } from 'node:url';
+import { resolve } from 'node:path';
+const s = (await import(pathToFileURL(resolve(process.argv[2])).href)).default;
+const who = Object.fromEntries([...s.cast, s.narrator].map((c) => [c.id, c.voice]));
+const out = [];
+const add = (id, by, text, tension, far) => out.push({ id, by, text, voice: who[by], tension, ...(far ? { far } : {}) });
+for (const x of s.scenes) x.beats.forEach((b, i) => b.forEach((l) => add(l.id, l.by, l.text, x.tension[i], l.far)));
+for (const [r, qs] of Object.entries(s.witness)) qs.forEach((q, i) => add(`W-${r}-${i + 1}`, r, q.a, 2));
+s.solution.replay.forEach((r, i) => add(`R-${i + 1}`, s.narrator.id, r.text, 3));
+process.stdout.write(JSON.stringify(out));

@@ -1,0 +1,545 @@
+{
+ "sources": {
+  "alley": "fs:881374",
+  "arc": "fs:881280",
+  "ash-step": "fs:767057",
+  "book-pages": "fs:164806",
+  "bottle-crate": "fs:19829",
+  "breaker": "fs:451933",
+  "cellar": "fs:454170",
+  "clock": "fs:208624",
+  "crackle": "fs:875011",
+  "crowd": "fs:478139",
+  "curtain-rings": "fs:185044",
+  "dice-cup": "fs:466141",
+  "dime-jar": "fs:533780",
+  "fan-creak": "fs:462788",
+  "fuse-click": "fs:593976",
+  "gin-pour": "fs:382911",
+  "glass-set": "mk:3148",
+  "hatch-bolt": "fs:537740",
+  "hatch-slide": "fs:672069",
+  "hum": "fs:454067",
+  "ice": "fs:837691",
+  "iron-drop": "fs:263620",
+  "letter-open": "fs:830195",
+  "match-strike": "fs:237391",
+  "office-door": "fs:639661",
+  "paper-clip": "fs:372593",
+  "pen-drop": "fs:550868",
+  "phone-hook": "fs:559475",
+  "piano-lid": "fs:788312",
+  "pin-tick": "fs:259553",
+  "roll-flap": "fs:119847",
+  "sheet-rustle": "fs:181774",
+  "shop-bell": "fs:479988",
+  "snow-steps": "fs:543385",
+  "stairs": "fs:398783",
+  "stove": "fs:563766",
+  "stove-door": "fs:513337",
+  "suitcase-latch": "fs:467205",
+  "train": "fs:413387"
+ },
+ "lines": {
+  "P-05": "dark",
+  "P-06": "dark"
+ },
+ "places": {
+  "bar": {
+   "bed": "bed-bar",
+   "spots": [
+    "s-train",
+    "s-stairs",
+    "s-ember",
+    "s-pipe"
+   ]
+  },
+  "bar@0": {
+   "bed": "bed-crowd",
+   "spots": []
+  },
+  "dark": {
+   "bed": "bed-dark"
+  },
+  "stage": {
+   "bed": "bed-bar",
+   "spots": [
+    "s-train",
+    "s-string",
+    "s-ember"
+   ]
+  },
+  "office": {
+   "bed": "bed-office",
+   "spots": [
+    "s-train",
+    "s-stairs"
+   ]
+  },
+  "cellar": {
+   "bed": "bed-cellar",
+   "spots": [
+    "s-pipe",
+    "s-stairs"
+   ]
+  },
+  "hatch": {
+   "bed": "bed-alley",
+   "spots": [
+    "s-gust",
+    "s-train"
+   ]
+  },
+  "dressing": {
+   "bed": "bed-bar",
+   "spots": [
+    "s-pipe"
+   ]
+  },
+  "shop": {
+   "bed": "bed-shop",
+   "spots": [
+    "s-train",
+    "s-gust"
+   ]
+  }
+ },
+ "beds": {
+  "bed-crowd": {
+   "mix": [
+    {
+     "src": "crowd",
+     "af": "lowpass=f=1900,highpass=f=160",
+     "at": 3
+    },
+    {
+     "src": "stove",
+     "af": "lowpass=f=5000",
+     "db": -9
+    }
+   ],
+   "dur": 32,
+   "lufs": -30
+  },
+  "bed-dark": {
+   "mix": [
+    {
+     "src": "crowd",
+     "af": "lowpass=f=620",
+     "at": 8,
+     "db": -3
+    },
+    {
+     "src": "alley",
+     "af": "lowpass=f=500",
+     "at": 20,
+     "db": -4
+    }
+   ],
+   "dur": 20,
+   "lufs": -39
+  },
+  "bed-bar": {
+   "mix": [
+    {
+     "src": "stove",
+     "af": "lowpass=f=6000",
+     "at": 4
+    },
+    {
+     "src": "alley",
+     "af": "lowpass=f=420",
+     "at": 30,
+     "db": -6
+    }
+   ],
+   "dur": 38,
+   "lufs": -36
+  },
+  "bed-office": {
+   "mix": [
+    {
+     "src": "clock",
+     "af": "highpass=f=250,lowpass=f=4200",
+     "at": 5
+    },
+    {
+     "src": "alley",
+     "af": "lowpass=f=400",
+     "at": 60,
+     "db": -6
+    }
+   ],
+   "dur": 30,
+   "lufs": -37
+  },
+  "bed-cellar": {
+   "mix": [
+    {
+     "src": "cellar",
+     "at": 1
+    },
+    {
+     "src": "hum",
+     "af": "highpass=f=90,lowpass=f=900",
+     "db": -8
+    }
+   ],
+   "dur": 27,
+   "lufs": -37
+  },
+  "bed-alley": {
+   "src": "alley",
+   "at": 70,
+   "dur": 40,
+   "lufs": -32
+  },
+  "bed-shop": {
+   "mix": [
+    {
+     "src": "alley",
+     "af": "lowpass=f=700",
+     "at": 110
+    },
+    {
+     "src": "clock",
+     "af": "highpass=f=500,lowpass=f=2600",
+     "at": 25,
+     "db": -12
+    }
+   ],
+   "dur": 34,
+   "lufs": -37
+  }
+ },
+ "spots": {
+  "s-train": {
+   "src": "train",
+   "at": 8,
+   "dur": 14,
+   "af": "lowpass=f=520,aecho=0.7:0.5:60|140:0.3|0.2,afade=t=in:d=4,afade=t=out:st=9:d=5",
+   "lufs": -27
+  },
+  "s-stairs": {
+   "src": "stairs",
+   "dur": 3.2,
+   "af": "lowpass=f=900,aecho=0.8:0.5:35:0.3",
+   "lufs": -28
+  },
+  "s-ember": {
+   "src": "stove-door",
+   "dur": 2.4,
+   "pick": "loud",
+   "af": "lowpass=f=2400,aecho=0.8:0.5:50:0.3",
+   "lufs": -29
+  },
+  "s-pipe": {
+   "src": "iron-drop",
+   "dur": 1.6,
+   "af": "highpass=f=500,lowpass=f=2600,aecho=0.8:0.6:90|210:0.4|0.25",
+   "lufs": -31
+  },
+  "s-string": {
+   "src": "piano-lid",
+   "dur": 2.4,
+   "pick": "loud",
+   "af": "lowpass=f=700,aecho=0.8:0.7:70|160:0.4|0.3",
+   "lufs": -30
+  },
+  "s-gust": {
+   "src": "alley",
+   "at": 140,
+   "dur": 8,
+   "af": "afade=t=in:d=3,afade=t=out:st=5:d=3",
+   "lufs": -28
+  }
+ },
+ "cues": {
+  "hatch-slide": {
+   "src": "hatch-slide",
+   "dur": 2.2,
+   "af": "highpass=f=120",
+   "lufs": -21
+  },
+  "gin-pour": {
+   "src": "gin-pour",
+   "dur": 2.6,
+   "lufs": -23,
+   "with": {
+    "ice": 1.7
+   }
+  },
+  "ice": {
+   "src": "ice",
+   "dur": 1.0,
+   "lufs": -25
+  },
+  "tune-trip": {
+   "src": "tune-trip",
+   "whole": 1,
+   "music": 1,
+   "hp": 0,
+   "lufs": -21,
+   "lead": 900,
+   "long": 1,
+   "stops": [
+    "tune-dark"
+   ]
+  },
+  "tune-dark": {
+   "src": "tune-dark",
+   "whole": 1,
+   "music": 1,
+   "hp": 0,
+   "lufs": -21,
+   "lead": 1300,
+   "long": 1,
+   "stops": [
+    "tune-trip"
+   ]
+  },
+  "tune-catch": {
+   "src": "tune-catch",
+   "whole": 1,
+   "music": 1,
+   "hp": 0,
+   "lufs": -23,
+   "stops": [
+    "tune-dark"
+   ]
+  },
+  "fuse-pop": {
+   "mix": [
+    {
+     "src": "breaker",
+     "dur": 0.5,
+     "af": "asetrate=44100*0.8,aresample=44100",
+     "db": 2
+    },
+    {
+     "src": "crackle",
+     "pick": "loud",
+     "dur": 0.7,
+     "off": 0.03,
+     "db": -1
+    },
+    {
+     "src": "arc",
+     "dur": 0.4,
+     "off": 0,
+     "db": -4
+    }
+   ],
+   "lufs": -17,
+   "after": 1,
+   "stops": [
+    "tune-trip"
+   ],
+   "cut": 0.05
+  },
+  "lamps-on": {
+   "mix": [
+    {
+     "src": "breaker",
+     "dur": 0.6
+    },
+    {
+     "src": "hum",
+     "at": 3,
+     "dur": 2.2,
+     "in": 0.05,
+     "out": 1.4,
+     "off": 0.1,
+     "db": -10
+    }
+   ],
+   "lufs": -20,
+   "lead": 900,
+   "stops": [
+    "tune-dark"
+   ],
+   "with": {
+    "tune-catch": 0.05
+   }
+  },
+  "office-door": {
+   "src": "office-door",
+   "dur": 3,
+   "lufs": -22,
+   "lead": 700
+  },
+  "glass-set": {
+   "mix": [
+    {
+     "src": "glass-set",
+     "dur": 0.5
+    },
+    {
+     "src": "ice",
+     "dur": 0.9,
+     "off": 0.12,
+     "db": -7
+    }
+   ],
+   "lufs": -20,
+   "after": 1
+  },
+  "curtain-rings": {
+   "src": "curtain-rings",
+   "dur": 2.4,
+   "pick": "loud",
+   "lufs": -20,
+   "lead": 900
+  },
+  "hatch-bolt": {
+   "src": "hatch-bolt",
+   "dur": 1.8,
+   "pick": "loud",
+   "lufs": -19,
+   "lead": 700
+  },
+  "ash-step": {
+   "src": "ash-step",
+   "dur": 2.8,
+   "af": "lowpass=f=5200",
+   "lufs": -22,
+   "lead": 1200
+  },
+  "piano-lid": {
+   "src": "piano-lid",
+   "dur": 2.4,
+   "af": "aecho=0.8:0.4:60|130:0.25|0.15",
+   "lufs": -20,
+   "lead": 600
+  },
+  "shop-bell": {
+   "src": "shop-bell",
+   "dur": 3,
+   "out": 1.2,
+   "lufs": -22,
+   "lead": 900
+  },
+  "iron-drop": {
+   "src": "iron-drop",
+   "dur": 1.8,
+   "out": 0.8,
+   "lufs": -18
+  },
+  "dime-jar": {
+   "src": "dime-jar",
+   "dur": 2.2,
+   "lufs": -21
+  },
+  "fuse-click": {
+   "src": "fuse-click",
+   "dur": 1.6,
+   "lufs": -20
+  },
+  "match-strike": {
+   "src": "match-strike",
+   "dur": 1.9,
+   "lufs": -21
+  },
+  "snow-steps": {
+   "src": "snow-steps",
+   "dur": 3,
+   "lufs": -22
+  },
+  "letter-open": {
+   "src": "letter-open",
+   "dur": 2.6,
+   "pick": "loud",
+   "lufs": -22
+  },
+  "suitcase-latch": {
+   "src": "suitcase-latch",
+   "dur": 2.4,
+   "lufs": -20
+  },
+  "fan-creak": {
+   "src": "fan-creak",
+   "dur": 3.4,
+   "at": 20,
+   "out": 1,
+   "in": 0.3,
+   "lufs": -22
+  },
+  "bottle-crate": {
+   "src": "bottle-crate",
+   "dur": 2.4,
+   "pick": "loud",
+   "lufs": -21
+  },
+  "pin-tick": {
+   "src": "pin-tick",
+   "dur": 1.5,
+   "af": "highpass=f=900",
+   "lufs": -23
+  },
+  "roll-flap": {
+   "src": "roll-flap",
+   "dur": 3,
+   "at": 3,
+   "lufs": -22,
+   "out": 0.6
+  },
+  "phone-hook": {
+   "src": "phone-hook",
+   "dur": 2.4,
+   "pick": "loud",
+   "lufs": -20
+  },
+  "book-pages": {
+   "src": "book-pages",
+   "dur": 2.6,
+   "lufs": -22
+  },
+  "sheet-rustle": {
+   "src": "sheet-rustle",
+   "dur": 2.2,
+   "lufs": -23
+  },
+  "paper-clip": {
+   "src": "paper-clip",
+   "dur": 1.1,
+   "lufs": -22
+  },
+  "dice-cup": {
+   "src": "dice-cup",
+   "dur": 2.8,
+   "lufs": -20
+  },
+  "pen-drop": {
+   "src": "pen-drop",
+   "dur": 1.6,
+   "lufs": -22
+  },
+  "stove-door": {
+   "src": "stove-door",
+   "dur": 2.6,
+   "lufs": -20
+  }
+ },
+ "music": {
+  "act1": {
+   "src": "music-act1",
+   "gap": 32,
+   "lufs": -27
+  },
+  "act2": {
+   "src": "music-act2",
+   "gap": 28,
+   "lufs": -26
+  },
+  "vote": {
+   "src": "music-vote",
+   "gap": 2,
+   "lufs": -25
+  },
+  "reveal": {
+   "src": "music-reveal",
+   "gap": 1,
+   "lufs": -27
+  }
+ }
+}

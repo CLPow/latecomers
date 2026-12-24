@@ -78,7 +78,7 @@ const SHELL = () => `
   <header class="sh-top"><div class="sh-brand"><span class="brand-word" data-t="gameName"></span></div><button class="sh-code" data-action="togglecode" id="topCode"></button>
     <div class="sh-tools"><button class="sh-icon" data-ppv hidden>${ic('mic')}</button><button class="sh-icon txt" data-action="lang" data-langbtn></button>${tool('rules', 'question', 'k_rules')}${tool('leave', 'door', 'k_leave')}</div></header>
   <div class="sh-lobby">
-    <div class="sh-col"><div class="pp-card sh-panel"><div class="sh-head"><h2 data-t="k_players"></h2><span id="lobbyCount" class="sh-count"></span></div><div id="lobbyPlayers" class="sh-seats"></div>
+    <div class="sh-col"><div id="lobbyPick" class="kt-pick" hidden></div><div class="pp-card sh-panel"><div class="sh-head"><h2 data-t="k_players"></h2><span id="lobbyCount" class="sh-count"></span></div><div id="lobbyPlayers" class="sh-seats"></div>
       <div class="host-only lob-btns">${btn('small ghost', 'addbot', 'robot', 'k_addBot')}${btn('small ghost', 'add5', 'plus', 'k_add5')}${btn('small ghost', 'nobots', 'x', 'k_noBots')}</div></div></div>
     <div class="sh-col"><div class="pp-card sh-panel" id="setup"></div></div>
   </div>
@@ -339,6 +339,7 @@ export function createGame(G) {
     setHtml($('#lobbyPlayers'), list.map((x) => `<div class="sh-seat vt ${x.id === me() ? 'me' : ''}" data-pid="${esc(x.id)}">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? ic('crown') : ''}${x.bot ? ic('robot') : ''}</span>${isHost() && x.id !== me() ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('k_remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
       + Array.from({ length: Math.max(0, want - n) }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('k_empty'))}</span><span class="tg"></span></div>`).join(''));
     setHtml($('#setup'), G.setup(p.settings, isHost()));
+    if (G.pick) { $('#lobbyPick').hidden = false; setHtml($('#lobbyPick'), G.pick(p.settings, isHost())); }
     const why = R.cantStart(p.settings, n);
     $('#startBtn').disabled = !!why;
     $('#startWhy').textContent = why ? t(why.key || 'k_needMore', { n: why.n }) : t('k_go', { n });

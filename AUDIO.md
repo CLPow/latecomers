@@ -150,3 +150,98 @@ Every recorded sound is free for commercial use with no credit required. Built w
 Original compositions, written in `tools/make-music.py` and rendered with FluidSynth and the GeneralUser GS soundfont (its licence allows commercial use of rendered music).
 Each game has `audio/bed.mp3` (always playing) and `audio/hot.mp3` (tension layer, same length); `audio/music.json` holds the tempo, loop length and the 0.25 s wrap at each end.
 Cues in `shared/sfx`: `call.mp3`, `day.mp3`, `jackpot.mp3`, `judge.mp3`, `lose.mp3`, `night.mp3`, `reveal.mp3`, `set.mp3`, `sting.mp3`, `success.mp3`, `turn.mp3`, `win.mp3`.
+
+## The Velvet Case
+
+Each script has its own recordings, cut and levelled by `tools/make-case-sounds.py` from `tools/cases/<id>.sound.json`. No recording is used by two scripts (`tools/check-case-sound.mjs`).
+Voices: synthetic originals made with CosyVoice from invented Kokoro reference voices; no real person is copied. Tunes: original, `tools/make-case-music.py`.
+
+### us-lastpour
+
+| Recording | Source | Title | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `alley` | [Freesound 881374](https://freesound.org/people/newlocknew/sounds/881374/) | WINDDsgn_Winter.Subtle Muffled Wind.Narrow Alleyway.Distant Gusts.Subtle Whistle 1_EM | newlocknew | CC0 1.0 |
+| `arc` | [Freesound 881280](https://freesound.org/people/Qvantor/sounds/881280/) | Jacobs Ladder Climbing Arc | Qvantor | CC0 1.0 |
+| `ash-step` | [Freesound 767057](https://freesound.org/people/ThabzMalik/sounds/767057/) | Gentle step on gravel | ThabzMalik | CC0 1.0 |
+| `book-pages` | [Freesound 164806](https://freesound.org/people/exterminat/sounds/164806/) | Page turns and book close/open | exterminat | CC0 1.0 |
+| `bottle-crate` | [Freesound 19829](https://freesound.org/people/stijn/sounds/19829/) | BottlesCrate.wav | stijn | CC0 1.0 |
+| `breaker` | [Freesound 451933](https://freesound.org/people/kyles/sounds/451933/) | switch big breaker metal click on, off.flac | kyles | CC0 1.0 |
+| `cellar` | [Freesound 454170](https://freesound.org/people/kyles/sounds/454170/) | room tone quiet low ceiling cellar unfinished basement drips and light water pipe hiss +some concrete shoe grit.flac | kyles | CC0 1.0 |
+| `clock` | [Freesound 208624](https://freesound.org/people/LanDub/sounds/208624/) | Old Clock Ticking | LanDub | CC0 1.0 |
+| `crackle` | [Freesound 875011](https://freesound.org/people/cb9382/sounds/875011/) | Electrical Static - crackles and pops | cb9382 | CC0 1.0 |
+| `crowd` | [Freesound 478139](https://freesound.org/people/canucklovingbrit/sounds/478139/) | crowd - bar 1 | canucklovingbrit | CC0 1.0 |
+| `curtain-rings` | [Freesound 185044](https://freesound.org/people/justeluis/sounds/185044/) | Curtain.wav | justeluis | CC0 1.0 |
+| `dice-cup` | [Freesound 466141](https://freesound.org/people/Breviceps/sounds/466141/) | Dice Cup | Breviceps | CC0 1.0 |
+| `dime-jar` | [Freesound 533780](https://freesound.org/people/keatonmarek/sounds/533780/) | Shaking Coins in a Jar 1.wav | keatonmarek | CC0 1.0 |
+| `fan-creak` | [Freesound 462788](https://freesound.org/people/janbezouska/sounds/462788/) | Squeaky Fan.wav | janbezouska | CC0 1.0 |
+| `fuse-click` | [Freesound 593976](https://freesound.org/people/mincedbeats/sounds/593976/) | Kitchen Fuse Switch.wav | mincedbeats | CC0 1.0 |
+| `gin-pour` | [Freesound 382911](https://freesound.org/people/reasanka/sounds/382911/) | Pouring Drink Sound Effect by Rea.mp3 | reasanka | CC0 1.0 |
+| `glass-set` | [Mixkit 3148](https://mixkit.co/free-sound-effects/discover/set/) | Set down jelly jar | Mixkit | Mixkit Sound Effects Free License |
+| `hatch-bolt` | [Freesound 537740](https://freesound.org/people/steeltowngaming/sounds/537740/) | Locking Metal Deadbolt on Wood Door | steeltowngaming | CC0 1.0 |
+| `hatch-slide` | [Freesound 672069](https://freesound.org/people/ilmari_freesound/sounds/672069/) | ancient-hatch.wav | ilmari_freesound | CC0 1.0 |
+| `hum` | [Freesound 454067](https://freesound.org/people/kyles/sounds/454067/) | light bulb hum buzz3.flac | kyles | CC0 1.0 |
+| `ice` | [Freesound 837691](https://freesound.org/people/Valerie-Vivegnis/sounds/837691/) | Ice cube falling in glass 2 | Valerie-Vivegnis | CC0 1.0 |
+| `iron-drop` | [Freesound 263620](https://freesound.org/people/zaneclampett/sounds/263620/) | metal thud | zaneclampett | CC0 1.0 |
+| `letter-open` | [Freesound 830195](https://freesound.org/people/Filmscore/sounds/830195/) | Opening Envelope Letter Mail | Filmscore | CC0 1.0 |
+| `match-strike` | [Freesound 237391](https://freesound.org/people/squareal/sounds/237391/) | Match Strike 02.wav | squareal | CC0 1.0 |
+| `office-door` | [Freesound 639661](https://freesound.org/people/MarcelWagner/sounds/639661/) | Open and close wooden door 2 | MarcelWagner | CC0 1.0 |
+| `paper-clip` | [Freesound 372593](https://freesound.org/people/Plutoniumisotop/sounds/372593/) | paper clips.wav | Plutoniumisotop | CC0 1.0 |
+| `pen-drop` | [Freesound 550868](https://freesound.org/people/DrDufus/sounds/550868/) | pen drop on desk.wav | DrDufus | CC0 1.0 |
+| `phone-hook` | [Freesound 559475](https://freesound.org/people/Nox_Sound/sounds/559475/) | Foley_Phone_Old_PickUp_HangUp_Mono.wav | Nox_Sound | CC0 1.0 |
+| `piano-lid` | [Freesound 788312](https://freesound.org/people/RealSquink/sounds/788312/) | Piano Lid Open/Close | RealSquink | CC0 1.0 |
+| `pin-tick` | [Freesound 259553](https://freesound.org/people/nicktermer/sounds/259553/) | small metal object fall  | nicktermer | CC0 1.0 |
+| `roll-flap` | [Freesound 119847](https://freesound.org/people/kbnevel/sounds/119847/) | Paper_Shake.aif | kbnevel | CC0 1.0 |
+| `sheet-rustle` | [Freesound 181774](https://freesound.org/people/keweldog/sounds/181774/) | rustling paper.wav | keweldog | CC0 1.0 |
+| `shop-bell` | [Freesound 479988](https://freesound.org/people/craigsmith/sounds/479988/) | R04-62-Shop Bell.wav | craigsmith | CC0 1.0 |
+| `snow-steps` | [Freesound 543385](https://freesound.org/people/alexo400/sounds/543385/) | FOOT_STEPS_SNOW_HEAVY.wav | alexo400 | CC0 1.0 |
+| `stairs` | [Freesound 398783](https://freesound.org/people/Anthousai/sounds/398783/) | footsteps - wood stairs 03.wav | Anthousai | CC0 1.0 |
+| `stove` | [Freesound 563766](https://freesound.org/people/florianreichelt/sounds/563766/) | fire crackles | florianreichelt | CC0 1.0 |
+| `stove-door` | [Freesound 513337](https://freesound.org/people/babuhr/sounds/513337/) | Stove door1.wav | babuhr | CC0 1.0 |
+| `suitcase-latch` | [Freesound 467205](https://freesound.org/people/ThunderQuads/sounds/467205/) | Suitcase Latch.wav | ThunderQuads | CC0 1.0 |
+| `train` | [Freesound 413387](https://freesound.org/people/flood-mix/sounds/413387/) | Astoria NYC - Elevated train passes above, water droplets | flood-mix | CC0 1.0 |
+
+### tw-goldhill
+
+| Recording | Source | Title | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `abacus-tea` | [Freesound 187257](https://freesound.org/people/Jonnyhoff91/sounds/187257/) | beads.wav | Jonnyhoff91 | CC0 1.0 |
+| `banknote-count` | [Freesound 133426](https://freesound.org/people/gerardhadders/sounds/133426/) | CountingMoney.mp3 | gerardhadders | CC0 1.0 |
+| `bill-flick` | [Freesound 767489](https://freesound.org/people/danluxradium/sounds/767489/) | Paper Grab | danluxradium | CC0 1.0 |
+| `bowl-down` | [Mixkit 1799](https://mixkit.co/free-sound-effects/discover/placed/) | Bowl placed on table | Mixkit | Mixkit Sound Effects Free License |
+| `bus-door` | [Mixkit 3033](https://mixkit.co/free-sound-effects/discover/old/) | Old bus arrival | Mixkit | Mixkit Sound Effects Free License |
+| `cave-drip` | [Freesound 177958](https://freesound.org/people/Sclolex/sounds/177958/) | Water Dripping in Cave.wav | Sclolex | CC0 1.0 |
+| `chest-drag` | [Freesound 377016](https://freesound.org/people/Mrthenoronha/sounds/377016/) | Dragging Furniture.wav | Mrthenoronha | CC0 1.0 |
+| `clogs-steps` | [Freesound 154479](https://freesound.org/people/lucaslara/sounds/154479/) | Sandals on Wood_1-2.aif | lucaslara | CC0 1.0 |
+| `coin-dead` | [Freesound 705242](https://freesound.org/people/annakstedt/sounds/705242/) | Pre 1970s technology: Street pay phone.m4a | annakstedt | CC0 1.0 |
+| `cup-turn` | [Freesound 391497](https://freesound.org/people/megashroom/sounds/391497/) | Teacup on Saucer 170504_1507.wav | megashroom | CC0 1.0 |
+| `dial-ring` | [Freesound 617511](https://freesound.org/people/Beetlemuse/sounds/617511/) | Vintage Telephone | Beetlemuse | CC0 1.0 |
+| `dial-turn` | [Freesound 774259](https://freesound.org/people/loganzsound/sounds/774259/) | rotary_phone_rotate | loganzsound | CC0 1.0 |
+| `door-bolt` | [Freesound 213996](https://freesound.org/people/FenrirFangs/sounds/213996/) | door bolt 5.wav | FenrirFangs | CC0 1.0 |
+| `door-slide` | [Mixkit 1522](https://mixkit.co/free-sound-effects/discover/wooden/) | Sliding wooden light door | Mixkit | Mixkit Sound Effects Free License |
+| `envelope-knife` | [Freesound 669720](https://freesound.org/people/vestibule-door/sounds/669720/) | envelope opened.wav | vestibule-door | CC0 1.0 |
+| `floor-scrape` | [Freesound 669466](https://freesound.org/people/EricsSoundschmiede/sounds/669466/) | SFX_wood_stone_floor_scraping_pile_01.wav | EricsSoundschmiede | CC0 1.0 |
+| `frogs` | [Freesound 687212](https://freesound.org/people/Traviow/sounds/687212/) | Frogs at Night - Lots of Them.wav | Traviow | CC0 1.0 |
+| `handset-lift` | [Freesound 406233](https://freesound.org/people/_stubb/sounds/406233/) | Heavy Phone Up and Down_near_mono.wav | _stubb | CC0 1.0 |
+| `heavy` | [Mixkit 1262](https://mixkit.co/free-sound-effects/discover/heavy/) | Heavy rain ambience | Mixkit | Mixkit Sound Effects Free License |
+| `incense-ash` | [Freesound 131348](https://freesound.org/people/nahmandub/sounds/131348/) | Bell at Daitokuji temple,kyoto.wav | nahmandub | CC0 1.0 |
+| `inclock` | [Freesound 393695](https://freesound.org/people/vdr3/sounds/393695/) | Old Clock - Loop | vdr3 | CC0 1.0 |
+| `insects` | [Freesound 678349](https://freesound.org/people/msx2plus/sounds/678349/) | insects and rain at night (seamless) | msx2plus | CC0 1.0 |
+| `iron-hinge` | [Freesound 399460](https://freesound.org/people/celadon_noise/sounds/399460/) | cemeterygate8.aif | celadon_noise | CC0 1.0 |
+| `ivy-pull` | [Mixkit 2430](https://mixkit.co/free-sound-effects/discover/leaves/) | Dry leaves rustling | Mixkit | Mixkit Sound Effects Free License |
+| `lamp-fall` | [Freesound 637099](https://freesound.org/people/jamesdrake89/sounds/637099/) | Lantern Drop On Wood | jamesdrake89 | CC0 1.0 |
+| `letter-damp` | [Freesound 360646](https://freesound.org/people/Mafon2/sounds/360646/) | Paper drawn with rustle | Mafon2 | CC0 1.0 |
+| `map-unroll` | [Freesound 580586](https://freesound.org/people/Lewooz/sounds/580586/) | Unrolling a paper map.mp3 | Lewooz | CC0 1.0 |
+| `mudslide` | [Freesound 381645](https://freesound.org/people/AlanCat/sounds/381645/) | RockFall1b.wav | AlanCat | CC0 1.0 |
+| `rain-close` | [Freesound 637780](https://freesound.org/people/kyles/sounds/637780/) | rain medium on metal roof porch drips left heavy.flac | kyles | CC0 1.0 |
+| `roof-hammer` | [Freesound 364849](https://freesound.org/people/RutgerMuller/sounds/364849/) | Japan_Kashiwa_Temple_Hammering_Roof.wav | RutgerMuller | CC0 1.0 |
+| `roofing` | [Freesound 521841](https://freesound.org/people/MrFossy/sounds/521841/) | Outdoors_Night_RainOnRoofing.wav | MrFossy | CC0 1.0 |
+| `shoe-set` | [Freesound 588319](https://freesound.org/people/ssugg/sounds/588319/) | FX_Throwing shoes on floor.WAV | ssugg | CC0 1.0 |
+| `shovel-mud` | [Freesound 593113](https://freesound.org/people/Stefan21100190/sounds/593113/) | digging into mud.wav | Stefan21100190 | CC0 1.0 |
+| `static` | [Freesound 498829](https://freesound.org/people/dkcu/sounds/498829/) | phone static 02.wav | dkcu | CC0 1.0 |
+| `switchboard` | [Freesound 623880](https://freesound.org/people/JalynCatbtg/sounds/623880/) | Switchboard Operator.wav | JalynCatbtg | CC0 1.0 |
+| `tape-play` | [Freesound 635688](https://freesound.org/people/kyles/sounds/635688/) | reel to reel tape machine start stop play ffwd rewind button switch latch mechanism +motor hum.flac | kyles | CC0 1.0 |
+| `tea-pour` | [Freesound 142330](https://freesound.org/people/fryzu82/sounds/142330/) | tea pour.wav | fryzu82 | CC0 1.0 |
+| `thunder` | [Mixkit 2395](https://mixkit.co/free-sound-effects/rain/) | Thunder rumble during a storm | Mixkit | Mixkit Sound Effects Free License |
+| `tin` | [Freesound 454142](https://freesound.org/people/kyles/sounds/454142/) | rain medium on metal roof ext like porch.flac | kyles | CC0 1.0 |
+| `tunnel` | [Freesound 839653](https://freesound.org/people/guidofm/sounds/839653/) | AMBPubl_Cinematis_FieldRecording_TunnelAmbience_Distant | guidofm | CC0 1.0 |
+| `umbrella-shake` | [Freesound 383112](https://freesound.org/people/lunchmoney/sounds/383112/) | Umbrella Flapping - Senn K6 SD 788T.WAV | lunchmoney | CC0 1.0 |

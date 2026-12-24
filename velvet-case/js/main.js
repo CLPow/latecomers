@@ -1,0 +1,458 @@
+import './strings.js';
+import { createGame, $, $$, esc, setHtml } from '../../shared/kit.js';
+import { t, getLang, onLang } from '../../shared/i18n.js';
+import { ic } from '../../shared/icons.js';
+import { slam, move, flash, shake, sparks, burst, fly, word } from '../../shared/juice.js';
+import { soundRows } from '../../shared/fxmenu.js';
+import * as R from './rules.js';
+import { LIBRARY } from './library.js';
+import { need, x, img, onData } from './data.js';
+import * as A from './stage-audio.js';
+import { sfx, buzz } from './fx.js';
+
+const local = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } } };
+const FRESH = () => ({ page: 0, vote: {}, q: 0, lineKey: '', stepKey: '', seen: 0, tab: 'people', lf: 'all', find: '', f: {}, claim: {}, book: 0, found: null, handled: new Set(), first: 0 });
+const ui = FRESH();
+let K;
+let size = local.get('vc-size', 1);
+const LIVE = ['scene', 'end', 'replay'];
+const app = () => K.app;
+const cid = () => app().pub?.settings.case || R.byId().id;
+const lib = () => R.byId(cid());
+const pack = () => need(cid(), 'pack');
+const tbl = () => { const p = app().pub; return p.tables?.find((q) => q.id === app().priv.tb) || p.tables?.[0]; };
+const castOf = (r) => { const p = pack(); return p.cast.find((c) => c.id === r) || (p.narrator.id === r ? p.narrator : p.victim); };
+const cname = (r) => x(castOf(r)?.name);
+const place = (id) => x(pack().places.find((q) => q.id === id)?.name);
+const pidRole = (id) => Object.keys(tbl()?.seats || {}).find((r) => tbl().seats[r] === id);
+const whoIs = (id) => { const r = pidRole(id); return r ? cname(r) : K.nm(id); };
+const face = (r, cls = '') => `<span class="fc ${cls}">${img(cid(), `who-${r}`)}</span>`;
+const myRole = () => app().priv.role;
+const nkey = () => `vc-n-${app().pub.code}-${app().pub.round}-${cid()}`;
+const notes = () => local.get(nkey(), { pin: [], sus: {}, text: '' });
+const saveNotes = (f) => { const n = notes(); f(n); local.set(nkey(), n); };
+const seg = (k, vals, cur, label, host) => `<div class="opt-r ${host ? '' : 'ro'}">${vals.map((v) => `<button data-set="${k}" data-v='${JSON.stringify(v)}' class="${v === cur ? 'on' : ''}" aria-pressed="${v === cur}">${esc(label(v))}</button>`).join('')}</div>`;
+const group = (h, body, d = '') => `<div class="opt"><div class="opt-h">${esc(h)}${d ? `<small>${esc(d)}</small>` : ''}</div>${body}</div>`;
+const btn = (a, label, { cls = '', icon = '', data = '', off = false } = {}) => `<button class="pp-btn ${cls}" data-action="${a}" ${data} ${off ? 'disabled' : ''}>${icon ? ic(icon) : ''}<span>${esc(label)}</span></button>`;
+const played = () => local.get('vc-played', []);
+
+function coverHtml(c, big = false) {
+  const tags = [t('pl_' + c.place), ...c.types.map((k) => t('ty_' + k)), ...c.moods.slice(0, 2).map((k) => t('mo_' + k))];
+  return `<span class="cv" style="--ac:${c.accent}">${img(c.id, 'cover')}${played().includes(c.id) ? `<em>${esc(t('played'))}</em>` : ''}</span><span class="ci"><b>${esc(x(c.title))}</b><span class="hk">${esc(x(c.hook))}</span><small>${esc(x(c.setting))}</small><small>${esc([t('people', { a: c.min, b: c.max }), t('mins', { n: c.minutes }), t('d' + c.difficulty), t('sc' + c.scare)].join(' · '))}</small>${big ? `<small>${esc(t('notes'))}: ${esc(x(c.notes))}</small>` : ''}<span class="tgs">${tags.map((g) => `<i>${esc(g)}</i>`).join('')}</span></span>`;
+}
+const FILTER = { place: (c) => [c.place], type: (c) => [...c.types, ...c.moods], size: (c) => Array.from({ length: c.max - c.min + 1 }, (_, i) => c.min + i) };
+function library() {
+  const host = K.isHost();
+  const pick = (k, label, name) => { const vals = [...new Set(LIBRARY.flatMap(FILTER[k]))].sort((a, b) => (a > b ? 1 : -1)); return `<div class="flt"><b>${esc(label)}</b><div>${[null, ...vals].map((v) => `<button data-action="filter" data-k="${k}" data-x='${JSON.stringify(v)}' class="${(ui.f[k] ?? null) === v ? 'on' : ''}">${esc(v === null ? t('all') : name(v))}</button>`).join('')}</div></div>`; };
+  const list = LIBRARY.filter((c) => Object.entries(ui.f).every(([k, v]) => v == null || FILTER[k](c).includes(v)));
+  return `${K.sheetHead(t('library'))}${pick('place', t('f_where'), (v) => t('pl_' + v))}${pick('type', t('f_type'), (v) => t((['deduction', 'emotion', 'comedy', 'scary'].includes(v) ? 'ty_' : 'mo_') + v))}${pick('size', t('f_size'), (v) => t('sizeN', { n: v }))}
+    <div class="shelf">${list.map((c) => `<div class="bk ${c.id === cid() ? 'on' : ''}">${coverHtml(c, true)}${host ? btn('choose', t(c.id === cid() ? 'chosen' : 'pick'), { cls: c.id === cid() ? 'ghost' : 'primary', data: `data-id="${c.id}"` }) : ''}</div>`).join('') || `<p class="muted">${esc(t('none'))}</p>`}</div>`;
+}
+
+const game = {
+  id: 'velvet-case', prefix: 'vc', rules: R,
+  facts: () => [['people', t('f_players')], ['clock', t('f_mins')], ['sound', t('f_voice')]],
+  how: () => [['book', 1], ['target', 2], ['chat', 3], ['eye', 4]].map(([i, n]) => [`<span class="hs">${ic(i)}</span>`, t('h' + n), t(`h${n}b`)]),
+  pick: (s, host) => `<button class="bk1" data-action="library">${img(s.case, 'cover')}<span><small>${esc(t('pickT'))}</small><b>${esc(x(R.byId(s.case).title))}</b><small>${esc(x(R.byId(s.case).setting))}</small></span><em>${esc(t(host ? 'change' : 'look'))}</em></button>`,
+  setup: (s, host) => `<div class="pickd">${coverHtml(R.byId(s.case), true)}</div>${btn('library', t(host ? 'change' : 'library'), { cls: 'wide', icon: 'book' })}${game.settings(s, host)}<p class="muted sm">${esc(t('split'))}</p>`,
+  settings: (s, host) => group(t('sound'), seg('sound', R.SOUND, s.sound, (v) => t(v), host), t('sound_d')) + group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => t(v), host), t('timer_d')),
+  rulesHtml: () => `<ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><p>${esc(t('split'))}</p>`,
+  waitingFor: (pub) => (['cast', 'read', 'search', 'talk', 'vote'].includes(pub.stage) ? waiting(pub) : []),
+  waitKey: (pub) => pub.stage + pub.step,
+  hideTimer: (pub) => [...LIVE, 'count'].includes(pub.stage),
+  tick: () => sfx.tick(),
+  reset: () => { clearTimeout(ui.t1); clearTimeout(ui.t2); Object.assign(ui, FRESH()); A.closeCase(); $('#game').innerHTML = ''; document.body.removeAttribute('data-place'); },
+  logOf: () => (pack() ? (app().priv.log || []).map((e) => ({ ...e, k: 'v_' + e.k })) : []),
+  describe: (e) => (pack() ? entry({ ...e, k: e.k.replace(/^v_/, '') })?.text : ''),
+  render, events, results,
+  preview: () => '',
+  actions: {
+    library: () => K.modal(library(), { tag: 'library', wide: true, cls: 'vc-lib' }),
+    filter: (b) => { ui.f[b.dataset.k] = JSON.parse(b.dataset.x); sfx.ui('tap'); refresh('library'); },
+    choose: (b) => { K.hostAct('settings', { patch: { case: b.dataset.id } }); sfx.take(); K.closeModal(); },
+    role: (b) => { K.act('role', { r: b.dataset.r }); sfx.take(); },
+    ready: () => { K.act('ready'); sfx.ui('tap'); },
+    page: (b) => { ui.page = Math.max(0, ui.page + Number(b.dataset.d)); sfx.page(); body(true); },
+    size: () => { size = (size + 1) % 3; local.set('vc-size', size); sfx.ui('tap'); document.body.dataset.sub = size; fitAll(); },
+    pause: () => { K.act('pause'); sfx.ui('tap'); }, skip: () => { K.act('skip'); sfx.ui('tap'); },
+    again: () => { const l = curLine(); if (l) { A.speak(l.id, { solo: true }); if (l.on) A.cue(l.on, { solo: true }); } },
+    search: (b) => { if (!(app().priv.picks > 0)) { move(b, 'shake'); K.toast(t('err_no_picks')); return; } ui.from = b; K.act('search', { at: b.dataset.p }); sfx.place(); },
+    clue: (b) => openClue(b.dataset.c),
+    show: (b) => { K.act('show', { c: b.dataset.c }); K.closeModal(); },
+    book: () => { K.modal(`${K.sheetHead(t('book'))}<div class="bookall">${pages().map((p) => `<section>${p}</section>`).join('')}</div>`, { tag: 'book', wide: true, cls: 'vc-sheet' }); },
+    clues: () => K.modal(cluesHtml(), { tag: 'clues', wide: true, cls: 'vc-sheet' }),
+    file: () => K.modal(fileHtml(), { tag: 'file', wide: true, cls: 'vc-sheet' }),
+    tab: (b) => { ui.tab = b.dataset.x; refresh('file'); sfx.page(); },
+    sus: (b) => { saveNotes((n) => { n.sus[b.dataset.r] = ((n.sus[b.dataset.r] || 0) + 1) % 4; }); refresh('file'); sfx.write(); },
+    log: () => { K.modal(logHtml(), { tag: 'vlog', wide: true, cls: 'vc-sheet' }); ui.seen = app().priv.log?.length || 0; badge(); toEnd(); },
+    lf: (b) => { ui.lf = b.dataset.x; refresh('vlog'); toEnd(); }, newest: () => toEnd(true),
+    pin: (b) => { const k = Number(b.dataset.i); saveNotes((n) => { n.pin = n.pin.includes(k) ? n.pin.filter((v) => v !== k) : [...n.pin, k]; }); refresh('vlog'); sfx.write(); },
+    hear: (b) => { A.speak(b.dataset.id, { solo: true }); if (b.dataset.on) A.cue(b.dataset.on, { solo: true }); },
+    claim: () => { const c = app().priv; const last = [...(c.log || [])].reverse().find((e) => e.k === 'line' && lineById(e.id)?.time); ui.claim = { who: myRole(), pl: null, at: ui.claim.at || (last && lineById(last.id).time) || '21:00' }; K.modal(claimHtml(), { tag: 'claim', cls: 'vc-sheet' }); },
+    cset: (b) => { ui.claim[b.dataset.k] = b.dataset.x; sfx.ui('tap'); refresh('claim'); },
+    ctime: (b) => { const [h, m] = ui.claim.at.split(':').map(Number); const v = (h * 60 + m + Number(b.dataset.d) + 1440) % 1440; ui.claim.at = `${String(Math.floor(v / 60)).padStart(2, '0')}:${String(v % 60).padStart(2, '0')}`; sfx.ui('tap'); refresh('claim'); },
+    csay: () => { if (!ui.claim.pl) { move($('.cl-pl'), 'shake'); return; } K.act('claim', { who: ui.claim.who, pl: ui.claim.pl, at: ui.claim.at }); sfx.write(); K.closeModal(); },
+    note: () => { ui.to = ''; K.modal(noteHtml(), { tag: 'note', cls: 'vc-sheet' }); if (!('ontouchstart' in window)) $('#vnote')?.focus(); },
+    to: (b) => { ui.draft = $('#vnote').value; ui.to = b.dataset.x; refresh('note'); $('#vnote').value = ui.draft; },
+    nsend: () => { const v = $('#vnote').value.trim(); if (!v) { move($('#vnote'), 'shake'); return; } K.act('note', { text: v, ...(ui.to ? { to: ui.to } : {}) }); sfx.write(); K.closeModal(); },
+    asks: () => K.modal(askHtml(), { tag: 'ask', cls: 'vc-sheet' }),
+    asked: (b) => { K.act('question', { r: b.dataset.r, i: Number(b.dataset.i) }); sfx.ui('tap'); K.closeModal(); },
+    sound: () => K.modal(soundHtml(), { tag: 'vsound', cls: 'vc-sheet' }),
+    spk: () => { ui.spk = !A.speakerOn(); local.set('vc-spk', { code: app().pub.code, on: ui.spk }); A.speaker(ui.spk); ui.stepKey = ''; stageAudio(); refresh('vsound'); },
+    opt: (b) => { ui.vote[b.dataset.q] = b.dataset.x; sfx.ui('tap'); const n = pack().questions.length; if (ui.q < n) ui.q++; body(true); },
+    qgo: (b) => { ui.q = Number(b.dataset.i); sfx.ui('tap'); body(true); },
+    lock: () => { K.act('vote', ui.vote); sfx.vote(); buzz(30); },
+    revote: () => { ui.q = 0; ui.edit = true; body(true); },
+    honest: () => { K.act('honest'); sfx.ui('stamp'); },
+    late: () => lateSheet(), taker: (b) => { K.act('take', { tb: Number(b.dataset.tb), r: b.dataset.r }); K.closeModal(); sfx.take(); },
+    newcase: () => { K.hostAct('lobby'); },
+  },
+};
+K = createGame(game);
+document.body.dataset.sub = size;
+document.addEventListener('input', (e) => {
+  if (e.target.id === 'vamb') { A.setAmbience(e.target.value / 100); e.target.style.setProperty('--v', `${e.target.value}%`); e.target.parentNode.querySelector('b').textContent = e.target.value; }
+  if (e.target.id === 'vfind') { ui.find = e.target.value; setHtml($('.lg-list'), logList()); }
+  if (e.target.id === 'vtext') saveNotes((n) => { n.text = e.target.value.slice(0, 4000); });
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'vnote') game.actions.nsend(); });
+onData(() => { if (app().pub && app().pub.phase !== 'lobby') { render(app().pub, app().priv, {}); ['vlog', 'file', 'clues', 'clue', 'book', 'ask', 'late'].forEach(refresh); if (app().pub.phase === 'over') results(app().pub); } });
+onLang(() => setTimeout(() => { ['library', 'file', 'vlog', 'clues', 'claim', 'note', 'ask', 'vsound', 'clue'].forEach(refresh); ui.stepKey = ''; }, 0));
+
+function refresh(tag) {
+  if (K.modalTag() !== tag) return;
+  const html = { library, file: fileHtml, vlog: logHtml, clues: cluesHtml, claim: claimHtml, note: noteHtml, ask: askHtml, vsound: soundHtml, clue: () => clueSheet(ui.open), late: lateHtml }[tag]?.();
+  const el = $('.kit-sheet .pp-sheet');
+  if (html == null || !el || (tag === 'file' && document.activeElement?.id === 'vtext')) return;
+  const y = el.scrollTop; const list = $('.lg-list', el)?.scrollTop;
+  setHtml(el, html);
+  el.scrollTop = y;
+  if (list != null) $('.lg-list', el).scrollTop = list;
+}
+function waiting(pub) {
+  const out = [];
+  for (const q of pub.tables || []) for (const id of pub.stage === 'cast' ? q.room || [] : Object.values(q.seats)) {
+    const p = id && K.P(id);
+    if (!p || p.bot || !p.on) continue;
+    if (pub.stage === 'vote' ? !q.voted?.includes(id) : !pub.ready?.[id]) out.push(id);
+  }
+  return out;
+}
+
+function sceneNow() {
+  const p = app().pub;
+  if (p.stage === 'end') { const e = need(cid(), 'end'); const want = lib().ends[tbl().end]?.id; return e?.scenes.find((q) => q.id === want); }
+  return p.act > 3 ? null : need(cid(), `act-${p.act}`)?.scenes.find((q) => q.id === p.ref);
+}
+const curLine = () => { const p = app().pub; if (p.stage === 'replay') return need(cid(), 'end') && { ...need(cid(), 'end').replay[p.line], id: `R-${p.line + 1}` }; return sceneNow()?.lines[p.line]; };
+function lineById(id) {
+  const p = app().pub;
+  for (const a of [0, 1, 2, 3]) if (a <= p.act || p.phase === 'over') { const l = need(cid(), `act-${a}`)?.scenes.flatMap((s) => s.lines).find((q) => q.id === id); if (l) return l; }
+  if (p.act >= 4 || p.phase === 'over') return need(cid(), 'end')?.scenes.flatMap((s) => s.lines).find((q) => q.id === id);
+  return null;
+}
+
+function entry(e) {
+  const c = (id) => x(need(cid(), 'card-' + id)?.name) || '…';
+  const nm = e.by && whoIs(e.by);
+  if (e.k === 'line') { const l = lineById(e.id); return l ? { g: 'story', who: l.by, name: cname(l.by), text: x(l.text), id: l.id, on: l.on, time: l.time } : null; }
+  if (e.k === 'found') return { g: 'clue', icon: 'eye', text: t('e_found', { p: place(e.at), c: c(e.c) }), c: e.c, own: 1 };
+  if (e.k === 'shown') return { g: 'clue', icon: 'hand', text: t('e_shown', { name: nm, c: c(e.c) }), c: e.c };
+  if (e.k === 'surfaced') return { g: 'clue', icon: 'spark', text: t('e_surfaced', { c: e.c.map(c).join(getLang() === 'zh' ? '、' : ', ') }), c: e.c.length === 1 ? e.c[0] : null };
+  if (e.k === 'claim') return { g: 'said', who: pidRole(e.by), text: t('e_claim', { name: nm, at: e.at, who: e.who === pidRole(e.by) ? t('selfOf') : cname(e.who), p: place(e.pl) }) };
+  if (e.k === 'note') return { g: 'said', who: pidRole(e.by), text: t('e_note', { name: nm, x: e.x }) };
+  if (e.k === 'whisper') return { g: 'said', who: pidRole(e.by), own: 1, text: e.by === K.me() ? t('e_whisperTo', { name: whoIs(e.to), x: e.x }) : t('e_whisperBy', { name: nm, x: e.x }) };
+  if (e.k === 'told') return { g: 'said', who: e.r, text: t('e_told', { who: cname(e.r), x: second(x(need(cid(), `tell-${e.r}-${e.act}`)?.text)) }) };
+  if (e.k === 'asked') { const q = pack().ask[e.r]?.[e.q - 1]; return { g: 'said', who: e.r, id: `W-${e.r}-${e.q}`, text: `${x(q?.q)} — ${t('e_ans', { who: cname(e.r), x: x(need(cid(), `answer-${e.r}-${e.q}`)?.text) })}` }; }
+  if (e.k === 'counted') return { g: 'story', icon: 'flag', text: t('e_counted') };
+  return null;
+}
+const second = (s) => s;
+
+function pages() {
+  const r = myRole();
+  const d = r && need(cid(), 'role-' + r);
+  if (!d) return [`<p>${esc(t(r ? 'loading' : 'watching'))}</p>`];
+  const c = castOf(r);
+  const act = Math.max(1, Math.min(2, app().pub.act));
+  const all = app().pub.stage !== 'read';
+  const out = [];
+  for (let a = 1; a <= act; a++) {
+    if (!all && a !== act) continue;
+    const A1 = d.acts[a - 1];
+    if (a === 1) out.push(`<div class="pgw">${face(r, 'big')}<div><small>${esc(t('who'))}</small><h3>${esc(x(c.name))}</h3><p>${esc(x(c.role))}</p></div></div><p class="q">${esc(x(c.line))}</p><p class="mk ${d.culprit ? 'bad' : ''}">${ic(d.culprit ? 'skull' : 'shield')}${esc(t(d.culprit ? 'culprit' : 'innocent'))}</p><h4>${esc(t('goals'))}</h4><ul>${d.goals.map((g) => `<li>${esc(x(g))}</li>`).join('')}</ul>`);
+    A1.pages.forEach((p, i) => out.push(`${i ? '' : `<h4>${esc(t(a === 1 ? 'tonight' : 'since'))}</h4>`}<p class="tx">${esc(x(p))}</p>`));
+    out.push(`<h4>${ic('lock')}${esc(t('hide'))}</h4><p class="tx">${esc(x(A1.hide))}</p><h4>${ic('eye')}${esc(t('tell'))}</h4><p class="tx">${esc(x(A1.tell))}</p>`);
+  }
+  return out;
+}
+
+function render(pub, priv, { fresh, prev } = {}) {
+  if (!pack()) { setHtml($('#game'), `<div class="vc-load"><i></i><p>${esc(t('loading'))}</p></div>`); need(cid(), 'pack'); A.openCase(cid(), getLang()); return; }
+  if (!ui.opened) {
+    ui.opened = true;
+    const s = local.get('vc-spk', null);
+    A.speaker(s && s.code === pub.code ? s.on : pub.settings.sound !== 'together' || K.isHost());
+  }
+  A.openCase(cid(), getLang());
+  document.body.style.setProperty('--ac', lib().accent);
+  if (pub.phase === 'over') { stageAudio(); return; }
+  if (!$('.vc')) $('#game').innerHTML = '<div class="vc"><div class="vc-art"></div><div class="vc-body"></div><div class="vc-dock"></div></div>';
+  const key = `${pub.step}`;
+  if (ui.first !== key) { Object.assign(ui, { first: key, page: 0, q: 0, edit: false }); if (pub.stage === 'vote') ui.vote = { ...(priv.vote || {}) }; if (!fresh && prev) enter(pub); }
+  title(pub, priv);
+  backdrop(pub);
+  body();
+  dock(pub, priv);
+  stageAudio();
+  playLine(pub, prev);
+  if (priv.free?.length && !ui.offered && pub.act < 3) { ui.offered = true; lateSheet(); }
+  if (K.modalTag() && ['vlog', 'file', 'clues', 'ask'].includes(K.modalTag())) refresh(K.modalTag());
+}
+const lateHtml = () => `${K.sheetHead(t('late'))}<p class="muted">${esc(t('lateD'))}</p><div class="cs">${(app().priv.free || []).map(([tb, r]) => `<button data-action="taker" data-tb="${tb}" data-r="${r}">${face(r)}<b>${esc(cname(r))}</b><small>${esc(x(castOf(r).role))}${app().pub.tables.length > 1 ? ` · ${esc(t('tableN', { n: tb }))}` : ''}</small></button>`).join('')}</div><div class="sh-actions">${`<button class="pp-btn ghost" data-close>${esc(t('watch'))}</button>`}</div>`;
+function lateSheet() { K.modal(lateHtml(), { tag: 'late', cls: 'vc-sheet' }); }
+
+function title(pub, priv) {
+  const act = pub.act === 0 ? t('act0') : pub.act > 2 ? t('act' + pub.act) : t('act', { n: pub.act });
+  const sc = pub.stage === 'scene' || pub.stage === 'end' ? x(sceneNow()?.title) : '';
+  $('#phaseTitle').textContent = sc || t('k_' + pub.stage);
+  $('#phaseSub').textContent = pub.stage === 'cast' ? t('s_cast') : pub.stage === 'search' && priv.role ? (priv.picks ? t('s_search', { n: priv.picks }) : t('s_searchD')) : ['read', 'talk', 'vote'].includes(pub.stage) && priv.role ? t('s_' + pub.stage) : `${x(lib().title)} · ${act}`;
+}
+function here(pub) {
+  if (['scene', 'end'].includes(pub.stage)) return sceneNow()?.place;
+  if (pub.stage === 'replay') return curLine()?.where;
+  const a = need(cid(), `act-${Math.min(pub.act, 3)}`);
+  return pub.stage === 'cast' ? pack().places[0].id : a?.scenes[a.scenes.length - 1]?.place || pack().places[0].id;
+}
+const artPlace = (p) => (pack().places.some((q) => q.id === p) ? p : pack().places[0].id);
+function backdrop(pub) {
+  const p = here(pub);
+  if (!p) return;
+  const k = artPlace(p);
+  if (ui.art === k && $('.vc-art img')) return;
+  ui.art = k;
+  document.body.dataset.place = k;
+  const el = $('.vc-art');
+  el.insertAdjacentHTML('beforeend', img(cid(), `p-${k}`, 'in'));
+  while (el.children.length > 2) el.firstChild.remove();
+  setTimeout(() => { while (el.children.length > 1) el.firstChild.remove(); }, 1300);
+}
+function enter(pub) {
+  if (K.modalTag() && !['menu', 'vsound', 'vlog', 'file'].includes(K.modalTag())) K.closeModal();
+  if (pub.stage === 'read' || pub.stage === 'search' || pub.stage === 'talk' || pub.stage === 'vote') { move($('.vc-body'), 'pop'); sfx.page(); if (myRole()) buzz(20); }
+}
+
+function stageAudio() {
+  const p = app().pub;
+  const k = `${p.phase}${p.step}:${LIVE.includes(p.stage) ? p.line : ''}:${getLang()}:${!!sceneNow()}`;
+  if (ui.stepKey === k) return;
+  ui.stepKey = k;
+  if (p.phase === 'over') { A.setPlace(here(p) || '', { music: '', tension: 1 }); A.quietPhase(''); return; }
+  const sc = sceneNow();
+  const ten = LIVE.includes(p.stage) ? (sc?.tension[p.line] ?? 4) : { cast: 1, read: 2, search: 2, talk: 3, vote: 5, count: 5 }[p.stage];
+  const music = p.stage === 'vote' ? 'vote' : p.stage === 'replay' ? 'reveal' : ['read', 'search', 'talk'].includes(p.stage) ? `act${Math.min(2, p.act)}` : '';
+  A.setPlace(here(p), { music, tension: ten, act: p.act, line: LIVE.includes(p.stage) ? curLine()?.id : '' });
+  A.quietPhase(p.stage === 'talk' ? (p.settings.sound === 'together' ? '' : 'talk') : ['read', 'search'].includes(p.stage) ? p.stage : '');
+  document.body.dataset.ten = ten;
+}
+function playLine(pub) {
+  const k = `${pub.step}:${pub.line}`;
+  if (!LIVE.includes(pub.stage)) { if (ui.lineKey) { ui.lineKey = ''; A.hush(); } return; }
+  const l = curLine();
+  if (!l || ui.lineKey === k) return;
+  ui.lineKey = k;
+  const c = l.on || l.cue;
+  if (c && A.cueAfter(c)) A.speak(l.id, { delay: 120 }).then(() => { if (ui.lineKey === k) A.cue(c); });
+  else { if (c) A.cue(c); A.speak(l.id, { delay: c ? A.cueLead(c) : 120 }); }
+  if (['fuse-pop', 'glass-set', 'bowl-down', 'mudslide'].includes(l.on)) { shake(l.on === 'mudslide' ? 0.8 : 0.4); }
+  const sc = sceneNow();
+  const nx = pub.stage === 'replay' ? need(cid(), 'end').replay.slice(pub.line + 1, pub.line + 3).map((r, i) => ({ id: `R-${pub.line + 2 + i}`, on: r.cue })) : sc.lines.slice(pub.line + 1, pub.line + 4);
+  A.preload(nx.map((q) => q.id), nx.map((q) => q.on).filter(Boolean));
+}
+
+const HTML = {
+  cast(pub) {
+    const q = tbl(); const m = K.me();
+    return `<div class="cs six">${lib().cast.map(({ id, flex }) => { const c = castOf(id); const p = q.seats[id]; const mine = p === m; return `<button data-action="role" data-r="${id}" class="${mine ? 'me' : p ? 'got' : ''}" ${p && !mine ? 'disabled' : ''}>${face(id)}<b>${esc(x(c.name))}</b><small>${esc(x(c.role))}</small><span class="ln">${esc(x(c.line))}</span>${p ? `<em>${esc(mine ? t('you') : K.nm(p))}</em>` : flex ? `<em class="fx">${esc(t('flexR'))}</em>` : ''}</button>`; }).join('')}</div>`;
+  },
+  scene(pub) {
+    const sc = sceneNow(); const l = curLine();
+    if (!l) return `<p class="vc-wait">${esc(t('loading'))}</p>`;
+    return `<div class="sc ${l.far ? 'far' : ''}"><div class="sc-who" data-by="${l.by}">${face(l.by, 'big')}<b>${esc(cname(l.by))}</b><small>${esc(x(castOf(l.by).role))}</small></div>${l.time ? `<div class="sc-time">${esc(l.time)}</div>` : ''}<p class="sub">${esc(x(l.text))}</p><div class="dots">${sc.lines.map((_, i) => `<i class="${i < pub.line ? 'd' : i === pub.line ? 'n' : ''}"></i>`).join('')}</div></div>`;
+  },
+  replay(pub) {
+    const e = need(cid(), 'end'); const r = e?.replay[pub.line];
+    if (!r) return `<p class="vc-wait">${esc(t('loading'))}</p>`;
+    const lie = r.lie && lineById(r.lie);
+    const ids = [].concat(r.proof || []);
+    return `<div class="rp"><div class="rp-t">${e.replay.map((q, i) => `<i class="${i < pub.line ? 'd' : i === pub.line ? 'n' : ''}"><b>${esc(q.at)}</b></i>`).join('')}</div><div class="rp-m"><strong>${esc(r.at)}</strong><span class="rp-w">${r.who.map((w) => face(w)).join('')}</span></div><p class="sub">${esc(x(r.text))}</p>${lie ? `<div class="rp-l"><span>${esc(cname(lie.by))}: “${esc(x(lie.text))}”</span><b></b></div>` : ''}${ids.length ? `<div class="rp-p">${ids.slice(0, 3).map((c) => `<button data-action="clue" data-c="${c}">${ic('eye')}${esc(x(need(cid(), 'card-' + c)?.name) || '…')}</button>`).join('')}</div>` : ''}</div>`;
+  },
+  read(pub, priv) {
+    if (!priv.role) return watchHtml(pub);
+    const p = pages(); ui.page = Math.min(ui.page, p.length - 1);
+    return `<article class="bkp fit" data-page="${ui.page}"><div class="in">${p[ui.page]}</div></article>`;
+  },
+  search(pub, priv) {
+    const q = tbl();
+    const cards = (priv.cards || []).filter((c) => !q.shown.includes(c));
+    return `<div class="pls n${pack().places.length}">${pack().places.map((p) => { const n = q.open?.[p.id] || 0; const shut = p.opens > pub.act; return `<button data-action="search" data-p="${p.id}" class="${n ? '' : 'no'}" ${n ? '' : 'disabled'}>${img(cid(), `p-${p.id}`)}<b>${esc(x(p.name))}</b><small>${esc(shut ? t('opens') : n ? t('leftN', { n }) : t('emptyP'))}</small></button>`; }).join('')}</div><div class="hand h${cards.length}">${cards.length ? cards.map((c) => chip(c)).join('') : `<p>${esc(t(priv.role ? 'noneMine' : 'watching'))}</p>`}</div>`;
+  },
+  talk(pub, priv) {
+    const list = (priv.log || []).map((e) => [e, entry(e)]).filter(([e, v]) => v && e.k !== 'line').slice(-9);
+    const cards = (priv.cards || []).filter((c) => !tbl().shown.includes(c));
+    const open = Object.keys(lib().asks).filter((r) => !tbl().seats[r]);
+    return `<div class="tk"><button class="feed" data-action="log" aria-label="${esc(t('logT'))}">${list.length ? list.map(([e, v]) => `<span class="fe ${v.own ? 'own' : ''}" data-e="${e.i}">${v.who ? face(v.who, 'xs') : `<i>${ic(v.icon || 'chat')}</i>`}<span>${esc(v.text)}</span></span>`).join('') : `<span class="fe0">${esc(t('feed0'))}</span>`}</button>
+      ${cards.length ? `<div class="hand h${cards.length}">${cards.map((c) => chip(c)).join('')}</div>` : ''}${priv.role ? `<div class="tk-a">${btn('claim', t('claim'), { icon: 'clock' })}${btn('note', t('note'), { icon: 'pencil' })}${open.length ? btn('asks', t('ask', { name: cname(open[0]) }), { icon: 'question' }) : ''}</div>` : ''}</div>`;
+  },
+  vote(pub, priv) {
+    const qs = pack().questions; const n = qs.length; const q = tbl();
+    if (!priv.role) return watchHtml(pub);
+    if (priv.vote && !ui.edit) return `<div class="vt-done"><h3>${esc(t('yourV'))}</h3>${qs.map((k) => `<div><small>${esc(x(k.text))}</small><b>${esc(optName(k, priv.vote[k.id]))}</b></div>`).join('')}<p>${esc(t('votedN', { a: q.voted?.length || 0, b: Object.values(q.seats).filter(Boolean).length }))}</p></div>`;
+    if (ui.q >= n) return `<div class="vt-done"><h3>${esc(t('yourV'))}</h3>${qs.map((k, i) => `<button data-action="qgo" data-i="${i}"><small>${esc(x(k.text))}</small><b>${esc(optName(k, ui.vote[k.id]))}</b></button>`).join('')}</div>`;
+    const k = qs[ui.q];
+    const o = k.options === 'cast' ? pack().cast.filter((c) => !c.flex || q.seats[c.id] || true).map((c) => [c.id, c.name]) : k.options;
+    return `<div class="vq ${k.options === 'cast' ? 'c' : ''}"><small>${esc(t('qN', { a: ui.q + 1, b: n }))}</small><h3>${esc(x(k.text))}</h3><div>${o.map(([id, name]) => `<button data-action="opt" data-q="${k.id}" data-x="${id}" class="${ui.vote[k.id] === id ? 'on' : ''}">${k.options === 'cast' ? face(id) : ''}<b>${esc(x(name))}</b></button>`).join('')}</div></div>`;
+  },
+  count(pub) {
+    const q = tbl(); const ta = q.tally || {}; const max = Math.max(1, ...Object.values(ta));
+    return `<div class="cn">${lib().cast.map(({ id }) => `<div class="${ta[id] === max && ta[id] ? 'top' : ''}">${face(id)}<b>${esc(cname(id))}</b><span class="st">${Array.from({ length: Math.min(8, ta[id] || 0) }, (_, i) => `<i style="--i:${i}"></i>`).join('')}</span><small>${esc(ta[id] ? t('votesFor', { n: ta[id] }) : '–')}</small></div>`).join('')}</div>`;
+  },
+};
+HTML.end = HTML.scene;
+const optName = (k, id) => (id ? (k.options === 'cast' ? cname(id) : x(k.options.find(([o]) => o === id)?.[1])) : '–');
+const watchHtml = (pub) => `<div class="vc-wait"><p>${esc(t('watching'))}</p>${app().priv.free?.length ? btn('late', t('take'), { cls: 'primary' }) : ''}</div>`;
+const chip = (c) => { const d = need(cid(), 'card-' + c); return `<button class="ch" data-action="clue" data-c="${c}">${img(cid(), `c-${c}`)}<b>${esc(x(d?.name) || '…')}</b></button>`; };
+
+function body(anim) {
+  const { pub, priv } = app();
+  const el = $('.vc-body');
+  if (!el) return;
+  if (el.dataset.s !== pub.stage) { el.dataset.s = pub.stage; el._h = null; }
+  const was = el.innerHTML;
+  setHtml(el, HTML[pub.stage]?.(pub, priv) || '');
+  if (el.innerHTML !== was) {
+    fitAll();
+    if (anim) move(el.firstElementChild, 'pop');
+    if (LIVE.includes(pub.stage)) { const s = $('.sub', el); s?.animate?.([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'ease-out' }); }
+  }
+  if (anim) dock(pub, priv);
+}
+function fitAll() {
+  $$('.vc .fit').forEach((el) => { const n = $('.in', el); let f = document.body.dataset.sub === '2' ? 20 : 18; n.style.fontSize = f + 'px'; while (f > 13 && n.scrollHeight > el.clientHeight - 24) { f -= 0.5; n.style.fontSize = f + 'px'; } });
+  $$('.vc .sub').forEach((s) => { let f = [20, 24, 29][size] * (innerWidth > 1100 ? 1.25 : 1); s.style.fontSize = f + 'px'; const box = s.parentElement; while (f > 15 && (box.scrollHeight > box.clientHeight + 1)) { f -= 1; s.style.fontSize = f + 'px'; } });
+  const fd = $('.vc .feed'); if (fd) while (fd.children.length > 1 && fd.firstElementChild.offsetTop < 6) fd.firstElementChild.remove();
+}
+addEventListener('resize', () => setTimeout(fitAll, 60));
+function badge() { const b = $('.vc-dock [data-action="log"] em'); const n = Math.max(0, (app().priv.log?.filter((e) => e.k !== 'line').length || 0) - (ui.seenN || 0)); if (b) { b.textContent = n > 9 ? '9+' : n; b.hidden = !n; } }
+function dock(pub, priv) {
+  const me = K.me(); const on = pub.ready?.[me]; const w = waiting(pub);
+  let main = '';
+  const live = LIVE.includes(pub.stage);
+  if (live) main = `<div class="ctl">${btn('pause', t(pub.paused ? 'resume' : 'pause'), { icon: pub.paused ? 'play' : 'hourglass' })}${btn('again', t('again'), { icon: 'rotate' })}${btn('skip', pub.skips ? t('skipN', { n: pub.skips }) : t('skip'), { icon: 'skip' })}</div>`;
+  else if (pub.stage === 'read' && priv.role) { const n = pages().length; const last = ui.page >= n - 1; main = `<div class="ctl">${btn('page', t('prev'), { icon: 'up', cls: 'sq l', data: 'data-d="-1"', off: ui.page === 0 })}${last || on ? btn('ready', on ? (w.length ? t('waitN', { n: w.length }) : t('unready')) : t('readyR'), { cls: on ? 'ghost' : 'primary' }) : btn('page', `${t('next')} ${ui.page + 1}/${n}`, { cls: 'primary', data: 'data-d="1"' })}</div>`; }
+  else if (pub.stage === 'vote' && priv.role) main = priv.vote && !ui.edit ? `<div class="ctl">${btn('revote', t('change2'), { cls: 'ghost' })}</div>` : ui.q >= pack().questions.length ? `<div class="ctl">${btn('lock', t('lock'), { cls: 'primary', icon: 'lock' })}</div>` : `<div class="ctl">${btn('qgo', t('back'), { cls: 'ghost', data: `data-i="${Math.max(0, ui.q - 1)}"`, off: ui.q === 0 })}</div>`;
+  else if (['cast', 'search', 'talk'].includes(pub.stage) && (priv.role || pub.stage === 'cast') && K.P(me) && !K.P(me).spectator) { const lab = { cast: 'any', search: 'readyS', talk: 'readyT' }[pub.stage]; main = `<div class="ctl">${btn('ready', on ? (w.length ? t('waitN', { n: w.length }) : t('unready')) : t(lab), { cls: on ? 'ghost' : pub.stage === 'search' && priv.picks ? '' : 'primary' })}</div>`; } else if (priv.free?.length) main = `<div class="ctl">${btn('late', t('take'), { cls: 'primary' })}</div>`;
+  const tab = (a, i, label, extra = '') => `<button data-action="${a}">${ic(i)}<span>${esc(label)}</span>${extra}</button>`;
+  const tabs = pub.stage === 'cast' ? '' : `<nav>${priv.role ? tab('book', 'book', t('book')) : ''}${tab('clues', 'eye', t('clues'), tbl().shown.length ? `<u>${tbl().shown.length}</u>` : '')}${tab('file', 'people', t('file'))}${tab('log', 'chat', t('logT'), '<em hidden></em>')}${live ? tab('size', 'pencil', t('aa')) : ''}${tab('sound', 'sound', t('snd'))}</nav>`;
+  setHtml($('.vc-dock'), main + tabs);
+  if (K.modalTag() === 'vlog') ui.seenN = app().priv.log?.filter((e) => e.k !== 'line').length || 0;
+  badge();
+}
+
+function clueSheet(c) {
+  const d = need(cid(), 'card-' + c); const q = tbl(); const mine = app().priv.cards?.includes(c); const shown = q.shown.includes(c);
+  const by = shown && (app().priv.log || []).find((e) => e.k === 'shown' && e.c === c)?.by;
+  return `<div class="clue"><div class="cl-a">${img(cid(), `c-${c}`)}</div><h2>${esc(x(d?.name) || '…')}</h2><small>${esc(d ? t('atP', { p: place(d.at) }) : '')}</small><p>${esc(x(d?.text))}</p><em>${esc(shown ? (by ? t('shownBy', { name: whoIs(by) }) : t('on_table')) : t('hidden'))}</em><div class="sh-actions">${mine && !shown ? `<button class="pp-btn primary" data-action="show" data-c="${c}">${ic('hand')}<span>${esc(t('showAll'))}</span></button><button class="pp-btn ghost" data-close>${esc(t('keep'))}</button>` : `<button class="pp-btn primary" data-close>${esc(t('k_ok'))}</button>`}</div></div>`;
+}
+function openClue(c) {
+  ui.open = c;
+  const back = K.modalTag();
+  K.modal(clueSheet(c), { tag: 'clue', cls: 'vc-sheet vc-clue', onClose: back === 'clues' ? () => setTimeout(() => { if (!K.modalTag()) game.actions.clues(); }, 0) : null });
+  if (tbl().shown.includes(c)) { const d = need(cid(), 'card-' + c); if (d) A.cue(d.cue, { solo: true, vol: 0.7 }); }
+}
+const cluesHtml = () => { const q = tbl(); const mine = (app().priv.cards || []).filter((c) => !q.shown.includes(c)); return `${K.sheetHead(t('clues'))}${mine.length ? `<h4>${ic('lock')}${esc(t('mine'))}</h4><div class="cg">${mine.map(chip).join('')}</div>` : ''}<h4>${esc(t('on_table'))}</h4>${q.shown.length ? `<div class="cg">${[...q.shown].map(chip).join('')}</div>` : `<p class="muted">${esc(t('noClue'))}</p>`}`; };
+function logList() {
+  const n = notes(); const f = ui.find.trim().toLowerCase(); let act = -1;
+  const steps = R.steps(lib());
+  const rows = (app().priv.log || []).map((e) => {
+    const v = entry(e); if (!v) return '';
+    if (ui.lf === 'pin' ? !n.pin.includes(e.i) : ui.lf !== 'all' && v.g !== ui.lf) return '';
+    if (f && !`${v.name || ''} ${v.text}`.toLowerCase().includes(f)) return '';
+    const a = steps[e.st]?.act ?? 0; let h = '';
+    if (a !== act) { act = a; h = `<h4>${esc(a === 0 ? t('act0') : a > 2 ? t('act' + a) : t('act', { n: a }))}</h4>`; }
+    return `${h}<div class="lg ${v.own ? 'own' : ''}">${v.who ? face(v.who, 'xs') : `<i>${ic(v.icon || 'chat')}</i>`}<p>${v.name ? `<b>${esc(v.name)}${v.time ? ` · ${esc(v.time)}` : ''}</b>` : ''}${esc(v.text)}</p>${v.id ? `<button data-action="hear" data-id="${v.id}" ${v.on ? `data-on="${v.on}"` : ''} aria-label="${esc(t('again'))}">${ic('play')}</button>` : v.c ? `<button data-action="clue" data-c="${v.c}" aria-label="${esc(t('clues'))}">${ic('eye')}</button>` : ''}<button data-action="pin" data-i="${e.i}" class="${n.pin.includes(e.i) ? 'on' : ''}" aria-label="${esc(t(n.pin.includes(e.i) ? 'unpin' : 'pin'))}">${ic('star')}</button></div>`;
+  }).join('');
+  return rows || `<p class="muted">${esc(t('log0'))}</p>`;
+}
+function logHtml() {
+  ui.seenN = app().priv.log?.filter((e) => e.k !== 'line').length || 0;
+  const rec = [1, 2, 3].filter((a) => a <= app().pub.act).flatMap((a) => need(cid(), `act-${a}`)?.recap || []);
+  return `${K.sheetHead(t('logT'))}<div class="lg-f">${['all', 'story', 'clue', 'said', 'pin'].map((k) => `<button data-action="lf" data-x="${k}" class="${ui.lf === k ? 'on' : ''}">${esc(t('lf_' + k))}</button>`).join('')}</div><input id="vfind" class="pp-input" placeholder="${esc(t('find'))}" value="${esc(ui.find)}">${rec.length && ui.lf === 'all' && !ui.find ? `<details class="rc" ${app().pub.act === 2 ? 'open' : ''}><summary>${esc(t('recap'))}</summary><ul>${rec.map((r) => `<li>${esc(x(r))}</li>`).join('')}</ul></details>` : ''}<div class="lg-list">${logList()}</div><button class="pp-btn small ghost lg-n" data-action="newest">${ic('up')}<span>${esc(t('newest'))}</span></button>`;
+}
+document.addEventListener('scroll', (e) => { if (e.target.classList?.contains('lg-list')) { const l = e.target; const b = $('.lg-n'); if (b) b.hidden = l.scrollTop + l.clientHeight > l.scrollHeight - 40; } }, true);
+const toEnd = (smooth) => { const l = $('.lg-list'); l?.scrollTo({ top: l.scrollHeight, behavior: smooth ? 'smooth' : 'auto' }); };
+function claims() {
+  const out = [];
+  for (const e of app().priv.log || []) {
+    if (e.k === 'claim') out.push({ at: e.at, who: e.who, pl: e.pl, by: pidRole(e.by) });
+    if (e.k === 'line') { const l = lineById(e.id); if (l?.claim) out.push({ at: l.claim[2], who: l.claim[0], pl: l.claim[1], by: l.by }); else if (l?.time) out.push({ at: l.time, ev: x(l.text), by: l.by }); }
+  }
+  const late = (a) => (a < '06:00' ? '~' : '') + a;
+  return out.sort((a, b) => (late(a.at) < late(b.at) ? -1 : 1));
+}
+function fileHtml() {
+  const n = notes(); const cs = claims();
+  const tabs = `<div class="lg-f">${['people', 'time', 'notes'].map((k) => `<button data-action="tab" data-x="${k}" class="${ui.tab === k ? 'on' : ''}">${esc(t('ft_' + k))}</button>`).join('')}</div>`;
+  let b = '';
+  if (ui.tab === 'people') b = pack().cast.map((c) => { const p = tbl().seats[c.id]; const s = n.sus[c.id] || 0; const said = cs.filter((q) => q.who === c.id && !q.ev); return `<div class="pr">${face(c.id)}<div><b>${esc(x(c.name))}</b><small>${esc(x(c.role))} · ${esc(p ? (K.P(p)?.bot ? t('bots') : t('taken', { name: K.nm(p) })) : t('free'))}</small>${said.map((q) => `<span>${esc(q.at)} ${esc(place(q.pl))}${q.by !== c.id ? ` <i>(${esc(cname(q.by))})</i>` : ''}</span>`).join('') || `<span class="muted">${esc(t('said0'))}</span>`}</div><button data-action="sus" data-r="${c.id}" class="su s${s}">${'●'.repeat(s) || '○'}<small>${esc(t('sus' + s))}</small></button></div>`; }).join('');
+  if (ui.tab === 'time') b = cs.length ? `<div class="tl">${cs.map((q) => `<div><b>${esc(q.at)}</b>${q.ev ? `<p>${esc(q.ev)}</p>` : `${face(q.who, 'xs')}<p>${esc(cname(q.who))} · ${esc(place(q.pl))}${q.by && q.by !== q.who ? ` <i>(${esc(cname(q.by))})</i>` : ''}</p>`}</div>`).join('')}</div>` : `<p class="muted">${esc(t('time0'))}</p>`;
+  if (ui.tab === 'notes') b = `<textarea id="vtext" class="pp-input" placeholder="${esc(t('notesPh'))}">${esc(n.text)}</textarea>`;
+  return `${K.sheetHead(t('file'))}${tabs}<div class="fl">${b}</div>`;
+}
+const opts = (k, list, cur) => `<div class="cl-o ${k === 'pl' ? 'cl-pl' : ''}">${list.map(([id, name]) => `<button data-action="cset" data-k="${k}" data-x="${id}" class="${cur === id ? 'on' : ''}">${k === 'who' ? face(id, 'xs') : ''}${esc(name)}</button>`).join('')}</div>`;
+const claimHtml = () => { const c = ui.claim; return `${K.sheetHead(t('claimT'))}<p class="muted sm">${esc(t('claimD'))}</p><h4>${esc(t('cWho'))}</h4>${opts('who', pack().cast.map((q) => [q.id, x(q.name)]), c.who)}<h4>${esc(t('cWhere'))}</h4>${opts('pl', pack().places.map((q) => [q.id, x(q.name)]), c.pl)}<h4>${esc(t('cWhen'))}</h4><div class="cl-t">${[-30, -5].map((d) => `<button data-action="ctime" data-d="${d}">−${-d}</button>`).join('')}<b>${esc(c.at)}</b>${[5, 30].map((d) => `<button data-action="ctime" data-d="${d}">+${d}</button>`).join('')}</div><div class="sh-actions">${btn('csay', t('say'), { cls: 'primary' })}</div>`; };
+const noteHtml = () => { const others = Object.entries(tbl().seats).filter(([, id]) => id && id !== K.me() && !K.P(id)?.bot); return `${K.sheetHead(t('note'))}<div class="cl-o"><button data-action="to" data-x="" class="${ui.to ? '' : 'on'}">${esc(t('toAll'))}</button>${others.map(([r, id]) => `<button data-action="to" data-x="${esc(id)}" class="${ui.to === id ? 'on' : ''}">${face(r, 'xs')}${esc(cname(r))}</button>`).join('')}</div><p class="muted sm">${esc(ui.to ? t('pmD') : t('claimD'))}</p><input id="vnote" class="pp-input" maxlength="140" autocomplete="off" placeholder="${esc(t('notePh'))}"><div class="sh-actions">${btn('nsend', t('send'), { cls: 'primary' })}</div>`; };
+const askHtml = () => { const q = tbl(); return `${K.sheetHead(t('askT'))}<p class="muted sm">${esc(t('askD'))}</p>${Object.entries(lib().asks).filter(([r]) => !q.seats[r]).map(([r, acts]) => `<div class="ak">${face(r)}<b>${esc(cname(r))}</b></div>${acts.map((a, i) => (a <= app().pub.act ? `<button class="aq ${q.asked.includes(`${r}-${i + 1}`) ? 'done' : ''}" data-action="asked" data-r="${r}" data-i="${i}" ${q.asked.includes(`${r}-${i + 1}`) ? 'disabled' : ''}>${esc(x(pack().ask[r][i].q))}</button>` : '')).join('')}`).join('')}`; };
+const soundHtml = () => `${K.sheetHead(t('snd'))}<div class="opt"><div class="opt-h">${esc(t('spk'))}<small>${esc(t('spk_d'))}</small></div><div class="opt-r"><button data-action="spk" class="${A.speakerOn() ? 'on' : ''}">${esc(t(A.speakerOn() ? 'on' : 'offS'))}</button></div></div><div class="pp-fxset"><label class="pp-vol"><span>${ic('house')}${esc(t('amb'))}</span><input id="vamb" type="range" min="0" max="100" step="5" value="${Math.round(A.ambience() * 100)}" style="--v:${Math.round(A.ambience() * 100)}%"><b>${Math.round(A.ambience() * 100)}</b></label>${soundRows()}</div>`;
+
+function events(evs, pub, { fresh } = {}) {
+  if (!pack() || pub.phase !== 'play') return;
+  const log = app().priv.log || [];
+  const from = ui.logAt ?? log.length;
+  ui.logAt = log.length;
+  if (fresh) { ui.seenN = log.filter((e) => e.k !== 'line').length; badge(); return; }
+  for (const e of log.slice(from)) {
+    if (e.k !== 'line') A.stir();
+    if (e.k === 'found' && e.by === K.me()) { buzz([12, 40, 12]); sfx.take(); openClue(e.c); const s = $('.vc-clue .cl-a'); move(s, 'pop'); }
+    if (e.k === 'shown') { sfx.show(); const d = need(cid(), 'card-' + e.c); const go = (v) => v && setTimeout(() => A.cue(v.cue), 380); if (d) go(d); else setTimeout(() => go(need(cid(), 'card-' + e.c)), 700); if (e.by !== K.me() && !K.modalTag()) openClueQuiet(e.c); }
+    if (e.k === 'asked') A.speak(`W-${e.r}-${e.q}`);
+    if (e.k === 'claim' || e.k === 'note' || e.k === 'told' || e.k === 'whisper') { sfx.write(); if (e.k === 'whisper' && e.to === K.me()) { buzz(40); K.toast(entry(e).text); } }
+    if (e.k === 'surfaced') sfx.show();
+    const row = $(`.fe[data-e="${e.i}"]`); if (row) move(row, 'pop');
+  }
+  if (evs.some((e) => e.k === 'step') && pub.stage === 'count') countShow(pub);
+}
+function openClueQuiet(c) { const d = $('.vc-dock [data-action="clues"]'); if (d) { fly(`<div class="ch fl">${img(cid(), `c-${c}`)}</div>`, { x: innerWidth / 2, y: innerHeight * 0.4 }, d, { dur: 700, arc: 40 }); setTimeout(() => move(d, 'pop'), 700); } }
+function countShow(pub) {
+  const q = tbl();
+  Object.values(q.tally || {}).flatMap((n) => Array(Math.min(8, n)).fill(0)).forEach((_, i) => { ui.t1 = setTimeout(() => sfx.drop(i), 500 + i * 420); });
+  ui.t2 = setTimeout(() => { const el = $('.cn .top'); if (el) { shake(0.5); sparks(el, { n: 20 }); sfx.vote(); } }, 4200);
+}
+
+function results(pub, { fresh } = {}) {
+  const e = need(cid(), 'end'); const el = $('#results');
+  if (!e || !pack()) { setHtml(el, `<p class="vc-wait">${esc(t('loading'))}</p>`); return; }
+  const p = new Set(played()); p.add(cid()); local.set('vc-played', [...p]);
+  const q = tbl(); const won = q.end === 'caught'; const bad = e.answers.who; const me = K.me();
+  const rows = Object.entries(q.seats).filter(([, id]) => id).map(([r, id]) => ({ r, id, p: K.P(id) })).filter((v) => v.p).sort((a, b) => b.p.score - a.p.score);
+  const role = pidRole(me);
+  setHtml(el, `<div class="res-side vr-h"><div class="vr-c">${face(bad, 'big')}<div><small>${esc(t('wasIt'))}</small><h2>${esc(cname(bad))}</h2><b class="${won ? 'ok' : 'no'}">${esc(t(won ? 'overW' : 'overL'))}</b></div></div><div class="vr-a">${pack().questions.slice(1).map((k) => `<p><small>${esc(x(k.text))}</small>${esc(optName(k, e.answers[k.id]))}</p>`).join('')}</div></div>
+    <div class="scroll"><div class="res-list">${rows.map(({ r, id, p: pl }) => `<div class="res-row ${id === me ? 'me' : ''}">${face(r, 'xs')}<span class="who"><b>${esc(cname(r))}</b><small>${esc(pl.bot ? t('bots') : K.nm(id))}</small></span>${r !== bad ? `<span class="rt">${pack().questions.map((k) => `<i class="${q.votes?.[id]?.[k.id] === e.answers[k.id] ? 'y' : ''}"></i>`).join('')}</span>` : `<span class="rt">${ic('skull')}</span>`}<span class="sc">${pl.score}</span></div>`).join('')}</div>
+    <h4>${esc(t('liesT'))}</h4>${e.lies.map((l) => { const s = lineById(l.line); return `<div class="ly">${face(l.by, 'xs')}<p><s>${esc(x(s?.text))}</s>${esc(x(l.truth))}</p><button data-action="hear" data-id="${l.line}" aria-label="${esc(t('hearLie'))}">${ic('play')}</button></div>`; }).join('')}</div>
+    <div class="sh-actions">${K.isHost() ? btn('newcase', t('another'), { cls: 'big primary', icon: 'book' }) : `<p class="muted">${esc(t('k_waitNext'))}</p>`}</div>`);
+  if (fresh || ui.over) return;
+  ui.over = true;
+  if (won) { sfx.ui('success'); burst({ x: innerWidth / 2, y: innerHeight * 0.3 }, { n: 30 }); }
+}
+window.__vc = { A, ui, refresh };
+K.boot();

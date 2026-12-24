@@ -53,6 +53,9 @@ SONGS = {
     'cellar-list': dict(bpm=80, key=41, scale=DORIAN, swing=.3, lead=CLARI, comp=VIBES, style='drip', bass=UPRIGHT, line='two', kit=BRUSH, groove='brush', pad=WARM,
                     A=[1, 1, 6, 6, 4, 4, 5, 5], B=[6, 6, 2, 2, 4, 5, 1, 1],
                     mA='5---4-3-|1-------|6---5-3-|4-------|4-5-6-5-|3---1---|2---4---|........', mB='8---7-6-|5-------|4---5-6-|2-------|6-5-4---|5---7---|3---1---|........'),
+    'velvet-case': dict(bpm=72, key=44, scale=MINOR, swing=.3, lead=MUTE, comp=VIBES, style='drip', bass=UPRIGHT, line='two', kit=BRUSH, groove='brush', pad=STRINGS,
+                    A=[1, 1, 6, 6, 4, 4, 5, 5], B=[4, 4, 1, 1, 6, 2, 5, 5],
+                    mA='5-----3-|4---3-1-|3-------|......3-|4---6-8-|6-------|5---4-2-|........', mB='8-----6-|4-------|5---3---|1-------|3-4-6---|4---2---|5-------|........'),
     'deal-rush': dict(bpm=104, key=45, scale=MINOR, swing=0, lead=PIZZ, comp=PIANO, style='stab', bass=FINGER, line='riff', kit=ROOM, groove='heist', pad=STRINGS,
                       A=[1, 1, 1, 1, 6, 6, 5, 5], B=[4, 4, 1, 1, 6, 4, 5, 5],
                       mA='1.1.3.1.|....5.4.|1.1.3.5.|........|6.6.8.6.|....5.3.|5.5.2-..|5---....', mB='8---6---|4-..6-..|5---3---|1-......|6-8-6---|4---6---|5-------|........'),
@@ -341,4 +344,5 @@ def main():
         print(line, flush=True)
 
 
-main()
+if __name__ == '__main__':
+    main()

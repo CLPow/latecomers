@@ -32,6 +32,7 @@ const THEMES = {
   'big-two': { a: '#f0b48c', b: '#6d1a27' },
   'red-eye': { a: '#9fc0ff', b: '#1c2f63' },
   'cellar-list': { a: '#b9d58a', b: '#33451f' },
+  'velvet-case': { a: '#e8b06a', b: '#5a1c28' },
   'wild-heart': { a: '#ff9db5', b: '#5a1840' },
   'one-left': { a: '#d8ab5e', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },

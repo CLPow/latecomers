@@ -1,0 +1,10 @@
+{
+  "us-lastpour": {
+    "en": {"gus": "am_onyx", "ada": "af_river", "vivian": "af_bella", "tommy": "am_liam", "nora": "af_sarah", "pike": "am_echo", "leo": "am_puck"},
+    "zh": {"gus": "zm_029", "ada": "zf_019", "vivian": "zf_038", "tommy": "zm_052", "nora": "zf_051", "pike": "zm_064", "leo": "zm_080"}
+  },
+  "tw-goldhill": {
+    "en": {"ashui": "af_kore", "meiyun": "af_heart", "chen": "am_adam", "atu": "am_michael", "chihming": "am_eric", "lihua": "af_nova", "apin": "am_fenrir"},
+    "zh": {"ashui": "zf_006", "meiyun": "zf_044", "chen": "zm_035", "atu": "zm_057", "chihming": "zm_095", "lihua": "zf_001", "apin": "zm_009"}
+  }
+}
