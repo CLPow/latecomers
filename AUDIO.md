@@ -120,6 +120,11 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `lampon.mp3` | [Freesound 504171](https://freesound.org/people/Joao_Janz/sounds/504171/) | Table Lamp Flip Switch On 1_6 | Joao_Janz | CC0 1.0 | 0.35 | 3,386 |
 | `clock.mp3` | [Mixkit 1063](https://mixkit.co/free-sound-effects/clock/) | Fast wall clock ticking | Mixkit | Mixkit Sound Effects Free License | 0.90 | 7,775 |
 | `roll.mp3` | [Mixkit 577](https://mixkit.co/free-sound-effects/discover/drum-roll/) | Tension and suspense drum roll | Mixkit | Mixkit Sound Effects Free License | 3.40 | 27,837 |
+| `keyjing1.mp3` | [Freesound 795021](https://freesound.org/people/TheCurtainedAccompanist/sounds/795021/) | keys jingling | TheCurtainedAccompanist | CC0 1.0 | 0.75 | 6,521 |
+| `keyjing2.mp3` | [Freesound 795021](https://freesound.org/people/TheCurtainedAccompanist/sounds/795021/) | keys jingling | TheCurtainedAccompanist | CC0 1.0 | 0.75 | 6,521 |
+| `knock.mp3` | [Freesound 621234](https://freesound.org/people/AUDACITIER/sounds/621234/) | Someone knock on door (4 knocks).mp3 | AUDACITIER | CC0 1.0 | 0.55 | 5,058 |
+| `latch.mp3` | [Freesound 418846](https://freesound.org/people/KieranKeegan/sounds/418846/) | Key Twist in lock | KieranKeegan | CC0 1.0 | 0.50 | 4,640 |
+| `slamdoor.mp3` | [Mixkit 194](https://mixkit.co/free-sound-effects/discover/door/) | Slamming a door | Mixkit | Mixkit Sound Effects Free License | 1.30 | 10,909 |
 
 ## Music and cues
 

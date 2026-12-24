@@ -313,7 +313,7 @@ export function createGame(G) {
     $('#game').hidden = pub.phase !== 'play';
     $('#results').hidden = pub.phase !== 'over';
     G.render(pub, app.priv, { fresh, prev });
-    const lines = pub.log.map((e) => G.describe?.(e)).filter(Boolean).slice(-9);
+    const lines = (G.logOf?.(pub) || pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9);
     setHtml($('#logSlot'), lines.map((x) => `<p>${esc(x)}</p>`).join(''));
     if (evs.length || fresh) G.events?.(evs, pub, { fresh, prev });
     if (pub.phase === 'over' && app.resultsFor !== pub.round) { app.resultsFor = pub.round; if (modalTag() !== 'menu') closeModal(); G.results(pub, { fresh }); }
@@ -431,13 +431,14 @@ export function createGame(G) {
     const el = $('#timer');
     hurryUi ||= initHurry({ mount: el.parentNode, before: el, onHurry: () => { hostAct('hurry'); ui('tap'); } });
     const wait = p?.phase === 'play' && !p.left && isHost() ? G.waitingFor?.(p) : null;
-    hurryUi.update(wait?.length ? `${p.turnId}` : null, wait?.length ? wait.slice(0, 2).map(nm).join(', ') + (wait.length > 2 ? '…' : '') : '');
-    if (!p || p.phase !== 'play' || !p.left || !p.dur || G.hideTimer?.(p)) { el.hidden = true; return; }
-    const rem = Math.max(0, p.left - (performance.now() - app.recvAt));
+    hurryUi.update(wait?.length ? `${p.turnId}:${G.waitKey?.(p) || ''}` : null, wait?.length ? wait.slice(0, 2).map(nm).join(', ') + (wait.length > 2 ? '…' : '') : '');
+    const clk = (p?.phase === 'play' && G.clock?.(p)) || p;
+    if (!p || p.phase !== 'play' || !clk.left || !clk.dur || G.hideTimer?.(p)) { el.hidden = true; return; }
+    const rem = Math.max(0, clk.left - (performance.now() - app.recvAt));
     el.hidden = false;
     const sec = Math.ceil(rem / 1000);
     el.querySelector('b').textContent = sec;
-    el.querySelector('i').style.transform = `scaleX(${Math.min(1, rem / p.dur).toFixed(3)})`;
+    el.querySelector('i').style.transform = `scaleX(${Math.min(1, rem / clk.dur).toFixed(3)})`;
     el.classList.toggle('warn', rem < 6000);
     if (rem < 6000 && sec !== lastSec && sec > 0) G.tick?.(sec);
     lastSec = sec;
@@ -452,7 +453,7 @@ export function createGame(G) {
     if (app.pub.phase === 'lobby') renderLobby();
     else {
       G.render(app.pub, app.priv, { redraw: true });
-      setHtml($('#logSlot'), app.pub.log.map((e) => G.describe?.(e)).filter(Boolean).slice(-9).map((x) => `<p>${esc(x)}</p>`).join(''));
+      setHtml($('#logSlot'), (G.logOf?.(app.pub) || app.pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9).map((x) => `<p>${esc(x)}</p>`).join(''));
       if (app.pub.phase === 'over') G.results(app.pub, { fresh: true });
     }
   };

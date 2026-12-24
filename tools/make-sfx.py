@@ -20,6 +20,11 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'keyjing1': {"src": "keys", "max": 0.75, "fade": 0.25, "start": 1.0},
+    'keyjing2': {"src": "keys", "max": 0.75, "fade": 0.25, "start": 2.5},
+    'knock': {"max": 0.62, "fade": 0.12, "start": 0.52},
+    'latch': {"max": 0.5, "fade": 0.12, "start": 0.35},
+    'slamdoor': {"max": 1.3, "fade": 0.6, "start": 0.3},
     'deskbell': {"max": 1.9, "fade": 0.9},
     'pageturn': {"max": 0.8, "fade": 0.2},
     'breaker1': {"max": 0.7, "fade": 0.3},

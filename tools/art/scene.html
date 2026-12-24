@@ -74,6 +74,7 @@ const WORLD = {
 WORLD['one-left'] = WORLD.hub;
 WORLD['fine-tuning'] = { ...WORLD.hub, rim: 0x8dffb0 };
 WORLD['know-it-all'] = { floor: () => M('#0b1430', 0.7, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#3a4c86') }), key: 0xffd9a0, rim: 0xffc060, env: [0x141c36, 0x03040a] };
+WORLD['big-two'] = { floor: () => M('#3a0a12', 0.75, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#7a2a36') }), key: 0xffd2a0, rim: 0xffb080, env: [0x2a1214, 0x060203] };
 const P = WORLD[game];
 function M(c, r = 0.5, m = 0, o = {}) { return new T.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, ...o }); }
 function rep(t, k = 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7 * k, 7 * k); return t; }
@@ -124,9 +125,13 @@ const bulb = (x, z, on, k = 1) => { const g = new T.Group(); add(new T.CylinderG
   const f = new T.CatmullRomCurve3([[-0.14, 0.7, 0], [-0.24, 1.45, 0], [-0.1, 1.7, 0], [0, 1.42, 0], [0.1, 1.7, 0], [0.24, 1.45, 0], [0.14, 0.7, 0]].map((a) => new T.Vector3(...a))); add(new T.TubeGeometry(f, 60, on ? 0.026 : 0.012, 8), on ? M('#fff3cf', 1, 0, { emissive: '#ffd27a', emissiveIntensity: 9 }) : M('#4a4f60', 0.4, 0.6), 0, 0, 0, g);
   g.scale.setScalar(k); g.position.set(x, 0, z); s.add(g); if (on) { area(x, 1.7 * k, z + 1.6, 1.2, 1.2, 5, 0xffb45a, x, 0, z - 1); } return g; };
 const deskbell = (x, z, k = 1) => { const g = new T.Group(); add(new T.CylinderGeometry(0.86, 0.92, 0.16, 60), M('#0a0a0c', 0.3, 0.2, { clearcoat: 1 }), 0, 0.08, 0, g); add(new T.SphereGeometry(0.76, 60, 30, 0, PI * 2, 0, PI / 2), brass(), 0, 0.24, 0, g); add(new T.TorusGeometry(0.76, 0.045, 12, 60), brass(), 0, 0.24, 0, g).rotation.x = PI / 2; add(new T.CylinderGeometry(0.06, 0.06, 0.24, 20), brass(), 0, 1.08, 0, g); add(new T.SphereGeometry(0.13, 24, 20), brass(), 0, 1.22, 0, g); g.scale.setScalar(k); g.position.set(x, 0, z); s.add(g); return g; };
+const SUP = { d: 'M50 6L84 50L50 94L16 50Z', c: 'M50 8A20 20 0 0 1 66 40A20 20 0 1 1 57 68Q58 82 68 92H32Q42 82 43 68A20 20 0 1 1 34 40A20 20 0 0 1 50 8Z', h: 'M50 90C20 64 8 50 8 32A21 21 0 0 1 50 26A21 21 0 0 1 92 32C92 50 80 64 50 90Z', s: 'M50 6C62 26 92 40 92 60A20 20 0 0 1 58 70Q59 84 68 94H32Q41 84 42 70A20 20 0 0 1 8 60C8 40 38 26 50 6Z' };
+const pcard = (n, u) => tx(500, 740, (x, w, h) => { const ink = 'dh'.includes(u) ? '#a5141c' : '#14100d'; x.fillStyle = '#f7efde'; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const p = new Path2D(SUP[u]); for (const r of [0, 1]) { x.save(); if (r) { x.translate(w, h); x.rotate(PI); } x.font = `600 128px ${F}`; x.fillText(n, 82, 96); x.translate(46, 168); x.scale(0.74, 0.74); x.fill(p); x.restore(); } x.save(); x.translate(w / 2 - 125, h / 2 - 125); x.scale(2.5, 2.5); x.fill(p); x.restore(); });
+const dkey = (x, z, r, k = 1) => { const g = new T.Group(); add(new T.TorusGeometry(0.42, 0.085, 20, 60), brass(), 0, 1.32, 0, g); add(new T.SphereGeometry(0.15, 24, 18), brass(), 0, 0.84, 0, g); add(new T.CylinderGeometry(0.075, 0.075, 1.9, 24), brass(), 0, -0.1, 0, g); for (const y of [0.62, 0.48]) { const o = add(new T.TorusGeometry(0.1, 0.035, 12, 30), brass(), 0, y, 0, g); o.rotation.x = PI / 2; } add(new RB(0.36, 0.15, 0.09, 3, 0.02), brass(), 0.22, -0.98, 0, g); add(new RB(0.27, 0.13, 0.09, 3, 0.02), brass(), 0.18, -0.74, 0, g); g.rotation.set(-PI / 2, 0, r); g.scale.setScalar(k); g.position.set(x, 0.12 * k, z); s.add(g); return g; };
 const RED = '#8e1f23', BLUE = '#173f73', GREEN = '#14563f', OCH = '#a87a22';
 
 const HERO = {
+  'big-two': () => { lay(slab(pcard('2', 'd')), -1.05, 0.05, 0.42, 0.01); lay(slab(pcard('2', 'c')), -0.35, -0.12, 0.14, 0.05); lay(slab(pcard('2', 'h')), 0.4, -0.1, -0.14, 0.09); lay(slab(pcard('2', 's')), 1.1, 0.12, -0.42, 0.13); dkey(0.15, 1.05, 1.05, 0.86).position.y = 0.32; },
   'know-it-all': () => { bulb(-1.5, -0.5, 0, 0.95); bulb(-0.25, 0, 1, 1.18); bulb(1.05, -0.55, 0, 0.95); deskbell(1.35, 0.95, 0.66); },
   'fine-tuning': () => { radio(0, -0.1, 1.12, -0.16); },
   hub: () => { stand(tile('中', '#a3161c'), -0.1, 1, -0.2, 0.12); lay(slab(face(RED, '1')), 1.25, 0.9, -0.35, 0.01); lay(slab(catFace(), '#111'), -1.35, 1.1, 0.4, 0.02); chip(1.6, -0.7, 5, GREEN); put(die(), 0.15, 0.4, 1.25, 0.4); },
@@ -140,6 +145,7 @@ const HERO = {
   'hi-fan-tian': () => { bomb(-0.65, -0.1, 1); candle(1.05, -0.75, 1.5); put(die(), 0.7, 0.4, 0.9, 0.4); put(die(RED, IV), 1.6, 0.4, 0.5, -0.3); },
 };
 const RIMS = {
+  'big-two': [() => (x, z) => lay(slab(pcard('2', 'dchs'[Math.floor(R() * 4)])), x, z, R() * 3, 0.01), () => (x, z) => dkey(x, z, R() * 3, 1), () => (x, z) => glass(x, z), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lay(slab(back('#4a0d18'), '#eee'), x, z, R() * 3, 0.01)],
   'know-it-all': [() => (x, z) => bulb(x, z, 1, 0.95), () => (x, z) => bulb(x, z, 0, 0.95), () => (x, z) => deskbell(x, z, 0.95), () => (x, z) => chip(x, z, 5, '#26345c'), () => (x, z) => lay(slab(back('#14204a'), '#eee'), x, z, R() * 3, 0.01)],
   'fine-tuning': [() => (x, z) => radio(x, z, 0.95, R() - 0.5), () => (x, z) => glass(x, z), () => (x, z) => mic(x, z, R() * 3), () => (x, z) => chip(x, z, 4, GREEN), () => (x, z) => candle(x, z, 1)],
   hub: [() => (x, z) => stand(tile('中', '#a3161c'), x, 1, z, 0.3), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lantern(x, z), () => (x, z) => lay(slab(face(RED, '1')), x, z, 0.4, 0.01), () => (x, z) => tower(x, z, 1.1, 3, '#0b2c22'), () => (x, z) => put(die(), x, 0.4, z, 0.4), () => (x, z) => lay(slab(catFace(), '#111'), x, z, -0.5, 0.01), () => (x, z) => bar(x, 0, z, 0.5)],

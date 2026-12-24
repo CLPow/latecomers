@@ -44,6 +44,7 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
   if (resume) {
     for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
     if (s.deadline) s.deadline = Date.now() + Math.max(8000, s.dur || 0);
+    R.resumed?.(s, Date.now());
   }
   const addBot = () => {
     const used = s.players.filter((p) => p.bot).map((p) => Number(/\d+$/.exec(p.name)?.[0]));

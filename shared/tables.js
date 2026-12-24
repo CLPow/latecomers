@@ -1,13 +1,12 @@
 import { P, seated } from './kit-state.js';
 
-export function split(ids, { size = 4, min = 3 } = {}) {
+export function split(ids, size = 4) {
   const n = ids.length;
   if (n <= size) return [ids.slice()];
-  let k = Math.ceil(n / size);
-  while (k > 1 && Math.floor(n / k) < min) k--;
+  const k = Math.ceil(n / size);
   const out = Array.from({ length: k }, () => []);
   ids.forEach((id, i) => out[i % k].push(id));
-  return out.flatMap((t) => (t.length > size ? [t.slice(0, size)] : [t]));
+  return out;
 }
 export const tableOf = (s, pid) => s.tables?.find((t) => t.seats.includes(pid)) || null;
 export const waitingRoom = (s) => seated(s).filter((p) => !p.bot && p.on && !tableOf(s, p.id));
