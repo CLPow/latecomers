@@ -69,9 +69,11 @@ export function removePlayer(B, id, now = Date.now()) {
   }
 }
 
-export function setConnected(B, id, on) {
+export function setConnected(B, id, on, now = Date.now()) {
   const p = P(B, id);
-  if (p) p.on = on;
+  if (!p) return;
+  p.on = on;
+  if (!on) p.offAt = now;
 }
 
 export function shown(B, id) {
@@ -146,7 +148,7 @@ export function startPenalty(B, now = Date.now(), rng = Math.random) {
   const live = B.result.losers.filter((id) => { const p = P(B, id); return p && (p.on || p.bot); });
   if (!live.length) return 'not-now';
   const targets = [...live].sort(() => rng() - 0.5).slice(0, 3);
-  const ids = seated(B).filter((p) => p.on || p.bot).map((p) => p.id);
+  const ids = B.players.filter((p) => (!p.spectator || p.id === B.hostId) && (p.on || p.bot)).map((p) => p.id);
   const keep = B.result;
   const err = startGame(B, now, rng, { game: 'truth', penalty: true, ids, set: { targets, rounds: targets.length } });
   if (err) return err;

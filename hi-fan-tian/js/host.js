@@ -30,7 +30,7 @@ export function clearSavedHost() {
 
 const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '🙂');
 
-export function startHost({ code, me, resume, onUpdate, onReady, onError, onToast, onFx, onInk }) {
+export function startHost({ code, me, resume, onUpdate, onReady, onError, onReplaced, onToast, onFx, onInk }) {
   const B = resume ? resume.B : X.newBox(me.key);
   const pidOf = new Map();
   const cidOf = new Map();
@@ -38,7 +38,8 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   const lastPriv = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
-  let seq = 0;
+  const tokOf = new Map(resume?.toks || []);
+  let seq = resume ? (resume.seq || 0) + 1000 : 0;
   let queued = false;
   let saveAt = 0;
   let destroyed = false;
@@ -53,6 +54,11 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   };
 
   const pub = () => ({ code, now: Date.now(), displays: displays.size, ...X.publicView(B) });
+  const wire = () => {
+    const p = pub();
+    if (p.gset?.undercover.custom) p.gset = { ...p.gset, undercover: { ...p.gset.undercover, custom: null } };
+    return p;
+  };
 
   let saveLater = 0;
   function save(force) {
@@ -63,7 +69,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
       return;
     }
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, B, kicked: [...kicked], at: now, me }, (k, v) => (k === 'ink' ? [] : v))); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, B, kicked: [...kicked], toks: [...tokOf], at: now, me, seq }, (k, v) => (k === 'ink' && !force ? [] : v))); } catch { /* quota */ }
   }
 
   function flush() {
@@ -75,8 +81,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
       queued = false;
       if (destroyed) return;
       seq++;
-      const p = pub();
-      net.broadcast({ t: 'state', seq, pub: p });
+      net.broadcast({ t: 'state', seq, pub: wire() });
       for (const [pid, cid] of cidOf) {
         const v = X.privateView(B, pid);
         const h = JSON.stringify(v);
@@ -85,13 +90,13 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
           net.send(cid, { t: 'priv', ...v });
         }
       }
-      onUpdate(p, X.privateView(B, me.key));
+      onUpdate(pub(), X.privateView(B, me.key));
       save();
     }, 60);
   }
 
   function sendFull(cid, pid) {
-    net.send(cid, { t: 'state', seq, pub: pub() });
+    net.send(cid, { t: 'state', seq, pub: wire() });
     if (pid) {
       const v = X.privateView(B, pid);
       lastPriv.set(pid, JSON.stringify(v));
@@ -227,6 +232,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   const net = createHost(code, {
     onReady() { onReady(code); flush(); },
     onError(e) { onError(e); },
+    onReplaced() { destroy(true); onReplaced(); },
     onClose(cid) {
       if (displays.delete(cid)) { flush(); return; }
       const pid = pidOf.get(cid);
@@ -248,8 +254,12 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
           return;
         }
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
+        if (!key || key === me.key || key in Object.prototype || B.players.some((p) => p.bot && p.id === key)) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'taken' }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
@@ -303,6 +313,15 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   const onHide = () => save(true);
   addEventListener('pagehide', onHide);
 
+  function destroy(keepSave = false) {
+    destroyed = true;
+    clearTimeout(saveLater);
+    removeEventListener('pagehide', onHide);
+    if (stopTick) stopTick();
+    net.destroy();
+    if (!keepSave) clearSavedHost();
+  }
+
   return {
     box: B,
     act: (m) => hostAct(m),
@@ -313,13 +332,6 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
     where: (w) => { X.setWhere(B, me.key, w); flush(); },
     mic: (on) => { X.setRoomMic(B, me.key, on); flush(); },
     debug: () => net.debug(),
-    destroy() {
-      destroyed = true;
-      clearTimeout(saveLater);
-      removeEventListener('pagehide', onHide);
-      if (stopTick) stopTick();
-      net.destroy();
-      clearSavedHost();
-    },
+    destroy,
   };
 }

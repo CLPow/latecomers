@@ -2,6 +2,7 @@ import { t, addStrings, pickLang } from './i18n.js';
 import { esc, patch, slots, onPick, onAct, votesHtml, revealVotes, pop, avatar, ring, seatNo } from './ui.js';
 import { ic, GART } from './art.js';
 import * as fx from './moves.js';
+import { isPhone } from '../../shared/ff.js';
 import { UC_PACKS } from './content-undercover.js';
 import { roleCounts } from './g-undercover.js';
 
@@ -158,6 +159,13 @@ function nowLine(c) {
   return `<div class="now-line ${mine ? '' : 'idle'}">${map[g.phase] || ''}</div>`;
 }
 
+function talkBtns(c) {
+  const g = c.g;
+  const me = c.me;
+  const mine = (g.readyVote || []).includes(me);
+  return `${g.alive.includes(me) ? `<button class="btn small ${mine ? 'good' : 'gold'} ctl" data-a="readyvote">${mine ? ic('check') + t('uc_readyVoteOn') : t('uc_readyVote')}</button>` : ''}${c.host ? `<div class="row ctl"><button class="btn small ghost" data-a="extend">+1 ${t('uc_min')}</button><button class="btn small ghost" data-a="next">${t('uc_voteNow')}</button></div>` : ''}`;
+}
+
 function centerHtml(c) {
   const g = c.g;
   const me = c.me;
@@ -168,7 +176,7 @@ function centerHtml(c) {
     case 'discuss': case 'pkfree': {
       const rv = g.readyVote || [];
       const mine = rv.includes(me);
-      return `<div class="ctr-sub">${g.phase === 'pkfree' ? t('uc_tPkFree') : t('uc_tDiscuss')}</div><div class="big-timer ${left <= 15 ? 'warn' : ''}" id="ucClock">${mmss}</div><div class="ctr-sub">${t('uc_readyN', { n: rv.length, m: g.alive.length })}</div>${g.alive.includes(me) ? `<button class="btn small ${mine ? 'good' : 'gold'} ctl" data-a="readyvote">${mine ? ic('check') + t('uc_readyVoteOn') : t('uc_readyVote')}</button>` : ''}${c.host ? `<div class="row ctl"><button class="btn small ghost" data-a="extend">+1 ${t('uc_min')}</button><button class="btn small ghost" data-a="next">${t('uc_voteNow')}</button></div>` : ''}`;
+      return `<div class="ctr-sub">${g.phase === 'pkfree' ? t('uc_tPkFree') : t('uc_tDiscuss')}</div><div class="big-timer ${left <= 15 ? 'warn' : ''}" id="ucClock">${mmss}</div><div class="ctr-sub">${t('uc_readyN', { n: rv.length, m: g.alive.length })}</div>${isPhone() ? '' : talkBtns(c)}`;
     }
     case 'speak': case 'pk': {
       const cur = sp(g);
@@ -233,6 +241,7 @@ export function render(c) {
   if (changed && g.phase === 'reveal' && revealStage === 'votes' && !s.table._rv) { s.table._rv = true; revealVotes(s.table); }
   if (g.phase !== 'reveal') s.table._rv = false;
   let ctl = '';
+  if ((g.phase === 'discuss' || g.phase === 'pkfree') && isPhone()) ctl = `<div class="actions talk ctl">${talkBtns(c)}</div>`;
   if (g.phase === 'deal' && c.priv.playing) ctl = `<div class="actions ctl"><button class="btn big ${c.priv.ready ? 'ghost' : 'hot'}" data-a="ready" ${c.priv.ready ? 'disabled' : ''}>${c.priv.ready ? t('uc_readyDone') : t('uc_ready')}</button></div>`;
   else if ((g.phase === 'speak' || g.phase === 'pk') && sp(g) === me) ctl = typed ? `<div class="inputrow ctl"><input id="clueIn" maxlength="40" placeholder="${esc(t('uc_cluePh'))}" autocomplete="off"><button class="btn hot" data-a="clue">${t('uc_send')}</button></div><div class="actions ctl"><button class="btn ghost" data-a="done">${t('uc_doneVoice')}</button></div>` : `<div class="actions ctl"><button class="btn big hot" data-a="done">${t('uc_done')}</button></div>`;
   else if ((g.phase === 'speak' || g.phase === 'pk') && c.host) ctl = `<div class="actions ctl"><button class="btn small ghost" data-a="skip">${t('hostSkip')}</button></div>`;
@@ -241,7 +250,7 @@ export function render(c) {
   else if (g.phase === 'point' && c.host) ctl = `<div class="actions ctl"><button class="btn ghost" data-a="pnone">${t('uc_nobody')}</button><button class="btn hot" data-a="pok" ${pointSel.length ? '' : 'disabled'}>${t('uc_confirmOut')}</button></div>`;
   else if ((g.phase === 'reveal' || g.phase === 'pkintro') && c.host) ctl = `<div class="actions ctl"><button class="btn small ghost" data-a="next">${t('next')}</button></div>`;
   else if (g.phase === 'guess' && g.guessers.includes(me) && !g.guessed[me]) ctl = `<div class="inputrow ctl"><input id="guessIn" maxlength="30" placeholder="${esc(t('uc_guessPh'))}" autocomplete="off"><button class="btn hot" data-a="guess">${t('uc_send')}</button></div>`;
-  const ck = `${g.phase}:${g.round}:${g.turn ? g.turn.i : ''}:${c.priv.ready}:${c.priv.vote}:${pointSel.join()}:${g.guessed && g.guessed[me] ? 1 : 0}:${c.host}`;
+  const ck = `${g.phase}:${g.round}:${g.turn ? g.turn.i + sp(g) : ''}:${c.priv.playing}:${c.priv.ready}:${c.priv.vote}:${(g.readyVote || []).includes(me)}:${g.alive.includes(me)}:${isPhone()}:${pointSel.join()}:${g.guessed && g.guessed[me] ? 1 : 0}:${c.host}`;
   if (s.ctl._k !== ck) { s.ctl._k = ck; patch(s.ctl, ctl); if (ctl.includes('clueIn')) setTimeout(() => document.getElementById('clueIn')?.focus({ preventScroll: true }), 60); }
   patch(s.log, g.set.style === 'turns' ? clueLog(c) : '');
   if (c.stage._fresh) pop(s.table);

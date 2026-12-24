@@ -73,6 +73,8 @@ const S = {
   youIn: ['坐下吧。', 'You’re in. Sit down.'],
   fullSpectate: ['满座了，你先看着。', 'Full house. You’re watching this one.'],
   kicked: ['房主请你离开。', 'The host asked you to leave.'],
+  seatTaken: ['这个座位已经有人在用了。', 'That seat is already taken.'],
+  hostMoved: ['这个房间已经改由另一个标签页主持。', 'This room is now hosted in another tab.'],
   reconnecting: ['断线了，正在重连…', 'Lost you for a second. Reconnecting…'],
   noRoom: ['找不到房间 {code}，检查一下房间码。', 'Room {code} was not found. Check the code.'],
   noConnect: ['连接失败，请检查网络。', 'Could not connect. Check your connection.'],

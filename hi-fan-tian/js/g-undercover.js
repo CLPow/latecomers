@@ -1,5 +1,5 @@
 import { PAIRS, UC_PACKS } from './content-undercover.js';
-import { shuffle, pick, clampInt, norm, cleanText, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, MAX_PLAYERS } from './core.js';
+import { shuffle, pick, clampInt, norm, cleanText, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, inRoom, MAX_PLAYERS } from './core.js';
 
 export const id = 'undercover';
 export const min = 3;
@@ -230,7 +230,7 @@ export function act(B, g, pid, m, now, rng) {
     case 'ready':
       if (g.phase !== 'deal') return 'not-now';
       if (!g.ready.includes(pid)) g.ready.push(pid);
-      if (g.ids.every((x) => g.ready.includes(x) || !B.players.find((p) => p.id === x)?.on)) startRound(g, now, rng);
+      if (g.ids.every((x) => g.ready.includes(x) || !inRoom(B, x, now))) startRound(g, now, rng);
       return null;
     case 'clue': {
       if (g.phase !== 'speak' && g.phase !== 'pk') return 'not-now';
@@ -252,7 +252,7 @@ export function act(B, g, pid, m, now, rng) {
       {
         const err = cast(g.vote, pid, m.target);
         if (err) return err;
-        if (votedAll(B, g)) resolveVote(B, g, now);
+        if (votedAll(B, g, now)) resolveVote(B, g, now);
       }
       return null;
     case 'point': {
@@ -276,7 +276,7 @@ export function act(B, g, pid, m, now, rng) {
       if (!isAlive(g, pid)) return 'out';
       if (g.readyVote.includes(pid)) g.readyVote = g.readyVote.filter((x) => x !== pid);
       else g.readyVote.push(pid);
-      const live = g.alive.filter((x) => B.players.find((p) => p.id === x && (p.on || p.bot)));
+      const live = g.alive.filter((x) => inRoom(B, x, now));
       if (g.readyVote.filter((x) => live.includes(x)).length * 2 > live.length) toVote(B, g, now);
       return null;
     }
@@ -295,7 +295,7 @@ export function act(B, g, pid, m, now, rng) {
   }
 }
 
-const votedAll = (B, g) => g.vote.voters.every((x) => g.vote.votes[x] || !B.players.find((p) => p.id === x && (p.on || p.bot)));
+const votedAll = (B, g, now) => g.vote.voters.every((x) => g.vote.votes[x] || !inRoom(B, x, now));
 
 function advance(B, g, now) {
   if (nextSpeaker(g.turns, now)) toVote(B, g, now);
@@ -311,19 +311,18 @@ export function hurry(B, g, now, ms) {
 }
 
 export function tick(B, g, now, rng) {
-  if (g.phase === 'vote' && !g.deadline && g.vote && votedAll(B, g)) { resolveVote(B, g, now); return true; }
+  if (g.phase === 'vote' && g.vote && votedAll(B, g, now)) { resolveVote(B, g, now); return true; }
   if (g.phase === 'speak' || g.phase === 'pk') {
     if (!g.turns || speaker(g.turns) == null) { toVote(B, g, now); return true; }
     if (g.turns.deadline && now >= g.turns.deadline) { advance(B, g, now); return true; }
     const sp = speaker(g.turns);
-    if (sp && !B.players.find((p) => p.id === sp)?.on && !B.players.find((p) => p.id === sp)?.bot && now >= g.turns.deadline - (g.turns.secs - 4) * 1000) { advance(B, g, now); return true; }
+    if (sp && !inRoom(B, sp, now) && now >= g.turns.deadline - (g.turns.secs - 4) * 1000) { advance(B, g, now); return true; }
     return false;
   }
   if (!g.deadline || now < g.deadline) return false;
   if (g.phase === 'deal') { startRound(g, now, rng); return true; }
   if (g.phase === 'discuss' || g.phase === 'pkfree') { toVote(B, g, now); return true; }
   if (g.phase === 'vote' && (g.set.voteSecs || g.vote.hurried)) { resolveVote(B, g, now); return true; }
-  if (g.phase === 'vote' && votedAll(B, g)) { resolveVote(B, g, now); return true; }
   if (g.phase === 'pkintro') {
     g.pk.ids = g.pk.ids.filter((x) => isAlive(g, x));
     if (!g.pk.ids.length) { finishVote(B, g, { out: [], pk: [], counts: {}, votes: {} }, now); return true; }
@@ -419,7 +418,7 @@ export function pub(B, g) {
   const showRole = (o) => (over || g.set.reveal ? o.role : null);
   return {
     phase: g.phase,
-    set: g.set,
+    set: { ...g.set, custom: null },
     deadline: g.turns ? g.turns.deadline : g.deadline,
     round: g.round,
     alive: g.alive,

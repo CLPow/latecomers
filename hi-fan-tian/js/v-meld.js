@@ -64,7 +64,7 @@ export function render(c) {
   patch(s.top, `<div class="prompt">${esc(c.L(g.prompt))}</div>`);
   if (g.phase === 'answer') {
     const mine = c.priv.answer;
-    const key = `${g.round}:${!!mine}`;
+    const key = `${g.round}:${!!mine}:${c.priv.playing}`;
     if (s.mid._k !== key) {
       s.mid._k = key;
       patch(s.mid, c.priv.playing ? (mine ? `<div class="big-msg my-ans">${ic('check')} ${esc(mine)}</div>` : `<div class="inputrow ctl"><input id="meldIn" maxlength="24" placeholder="${esc(t('md_ph'))}" autocomplete="off"><button class="btn hot" data-a="send">${t('md_send')}</button></div>`) : '');
@@ -118,7 +118,7 @@ addStrings({
     md_nowTie: '两派一样多，这题没人得分',
     md_nowNone: '各想各的，没人得分',
     mdp_std: '标准',
-    mdpd_std: '8 题，每题 30 秒',
+    mdpd_std: '8 题，不限时',
     mdp_quick: '快速',
     mdpd_quick: '5 题，每题 20 秒',
     mdp_long: '马拉松',
@@ -154,7 +154,7 @@ addStrings({
     md_nowTie: 'Two camps, dead even. Nobody scores',
     md_nowNone: 'Not one shared thought. Nobody scores',
     mdp_std: 'Standard',
-    mdpd_std: '8 prompts, 30 s each',
+    mdpd_std: '8 prompts, no timer',
     mdp_quick: 'Quick',
     mdpd_quick: '5 prompts, 20 s each',
     mdp_long: 'Marathon',

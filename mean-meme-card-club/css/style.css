@@ -236,7 +236,7 @@ html { background: #0a0909; }
 .tok { width: 40px; height: 40px; border: 1px solid var(--bone); border-radius: var(--r-s); background: #14110f; font-size: 22px; }
 
 .in-table { overflow: hidden; }
-#table:not([hidden]) { height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; }
+#table:not([hidden]) { height: var(--vh, 100vh); min-height: 0; display: flex; flex-direction: column; }
 #table .sh-title b { font-size: 20px; }
 #table .sh-title small { font-size: 13px; opacity: 1; }
 .club { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 8px; padding: 2px max(10px, var(--safe-r)) 6px max(10px, var(--safe-l)); }
@@ -547,3 +547,44 @@ body.mm .fb-tab { background: #242120; color: var(--bone); }
 .jx-word { font-family: var(--display); font-weight: 800; color: var(--jc); text-shadow: 0 1px 0 rgba(255, 246, 230, .5), 0 4px 10px rgba(0, 0, 0, .45); }
 .ff-desk .res-top { align-content: start; align-self: start; }
 .results .p3 .blk { font-size: 24px; gap: 1px; }
+.ff-phone .stage .st-top, .ff-phone:not(.ff-land) .stage .st-top { display: flex; flex-direction: column; max-height: none; margin: 0; padding: 0; overflow: visible; }
+.ff-phone .stage .mm-black { flex: 0 1 auto; min-height: 0; overflow: hidden; } .ff-land .stage .mm-black { flex: 1 1 0; }
+.ff-phone .stage .mm-black .brand { flex: none; }
+.ff-phone:not(.ff-land) .stage { display: flex; flex-direction: column; gap: 10px; }
+.ff-phone:not(.ff-land) .stage .st-top { flex: 0 1 auto; min-height: 84px; max-height: 44%; }
+.ff-phone:not(.ff-land) .stage .st-subs { flex: 1 1 0; }
+.ff-phone:not(.ff-land) .st-subs:has(.spread) { overflow: auto hidden; margin: 0 -10px; padding: 8px 10px 6px; }
+.ff-phone:not(.ff-land) .spread { display: flex; gap: 12px; height: 100%; min-height: 0; align-items: stretch; }
+.ff-phone:not(.ff-land) .mm-sub { flex: 0 0 142px; display: flex; flex-direction: column; margin: 0 !important; }
+.ff-phone:not(.ff-land) .mm-sub.multi { flex-basis: 324px; }
+.ff-phone:not(.ff-land) .mm-sub.multi .face { grid-template-columns: 1fr 1fr; }
+.ff-phone:not(.ff-land) .mm-sub .face { flex: 1; min-height: 0; max-height: 230px; } .ff-phone:not(.ff-land) .mm-sub :is(.mm-white, .fbk) { height: 100%; min-height: 0; max-height: 230px; }
+.ff-phone:not(.ff-land) .own { margin-top: 6px; }
+.ff-phone:not(.ff-land) body.mm { --card-w: clamp(112px, var(--vh, 100vh) * .19, 128px); }
+@media (max-height: 700px) {
+  .ff-phone:not(.ff-land) #table[data-ph="submit"]:has(#hand:not([hidden])) :is(.st-subs, .reacts) { display: none; }
+  .ff-phone:not(.ff-land) #table[data-ph="submit"]:has(#hand:not([hidden])) .stage { padding: 4px; }
+  .ff-phone:not(.ff-land) #table[data-ph="submit"]:has(#hand:not([hidden])) .st-top { flex: 1; max-height: none; }
+  .ff-phone:not(.ff-land) .club { gap: 5px; } .ff-phone:not(.ff-land) .dock { gap: 3px; padding-bottom: calc(4px + var(--safe-b)); }
+  .ff-phone:not(.ff-land) .hand { padding-block: 14px 6px; }
+}
+@media (max-height: 620px) {
+  .ff-phone:not(.ff-land) .sb .nm { display: none; } .ff-phone:not(.ff-land) .sb { flex-basis: 46px; padding: 0; } .ff-phone:not(.ff-land) .sb-list { gap: 8px; padding-block: 8px 2px; }
+  .ff-phone:not(.ff-land) .crowd { padding: 0; } .ff-phone:not(.ff-land) .sb .av { width: 38px; height: 38px; }
+  .ff-phone:not(.ff-land) .stage { padding: 8px; gap: 8px; } .ff-phone:not(.ff-land) .stage .mm-black { padding: 10px 13px 7px; }
+}
+.ff-land #table .sh-title { max-width: calc(100vw - 516px - var(--safe-l, 0px) - var(--safe-r, 0px)); min-width: 0; }
+.ff-land .reacts { left: auto; right: calc(202px + var(--safe-r, 0px)); transform: none; }
+@media (max-width: 800px) { .ff-land .reacts { gap: 0; } .ff-land .reacts button { width: 36px; } .ff-land #table .sh-title { max-width: calc(100vw - 470px); } }
+@media (max-width: 800px) { .ff-land #table[data-ph="submit"]:has(#hand:not([hidden])) .reacts { display: none; } .ff-land #table[data-ph="submit"]:has(#hand:not([hidden])) .sh-title { max-width: 60vw; } }
+.ff-phone:not(.ff-land) .stage:is(.ph-judge, .ph-result) .mm-black { min-height: 76px; font-size: 18px; }
+@media (max-height: 620px) {
+  .ff-phone:not(.ff-land) .hand .mm-white { padding: 9px 9px 7px; } .ff-phone:not(.ff-land) .hand .mm-white .tx { margin-bottom: 0; } .ff-phone:not(.ff-land) .hand .mm-white .mk-w { left: auto; right: 7px; bottom: 6px; width: 14px; }
+  .ff-phone:not(.ff-land) .stage:is(.ph-judge, .ph-result) .mm-black .brand { display: none; }
+  .ff-phone:not(.ff-land) .stage .mm-sub .mm-white { padding: 9px 10px 7px; } .ff-phone:not(.ff-land) .stage .mm-sub .mm-white .tx { margin-bottom: 0; }
+  .ff-phone:not(.ff-land) .mm-sub .crown { width: 44px; height: 44px; bottom: 30px; } .ff-phone:not(.ff-land) .own { margin-top: 3px; font-size: 13px; }
+}
+.ff-land .stage:is(.ph-judge, .ph-result) .mm-black .brand { display: none; }
+.ff-phone:not(.ff-land) .stage.ph-result .st-top { max-height: 36%; }
+.ff-phone .res-act { flex-wrap: nowrap; } .ff-phone .res-act .pp-btn { flex: 1 1 0; min-width: 0; padding-inline: 8px; }
+.ff-phone .results .pp-podium { gap: 8px; } .ff-phone .results .pd .blk, .ff-phone .results .pd .nm { width: min(108px, 28vw); }

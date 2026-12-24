@@ -301,7 +301,7 @@ function beginJoin(code) {
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
-      if (!m) return;
+      if (!m || !app.client) return;
       if (m.t === 'welcome' && (m.taken || m.kicked)) {
         toast(t(m.taken ? 'seatTaken' : 'kicked'), 'bad');
         leaveRoom(true);

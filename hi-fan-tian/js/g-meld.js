@@ -1,5 +1,5 @@
 import { PROMPTS } from './content-meld.js';
-import { shuffle, pick, clampInt, secsOrOff, dueAt, norm, cleanText, MAX_PLAYERS } from './core.js';
+import { shuffle, pick, clampInt, secsOrOff, dueAt, norm, cleanText, inRoom, MAX_PLAYERS } from './core.js';
 
 export const id = 'meld';
 export const min = 3;
@@ -97,7 +97,7 @@ export function act(B, g, pid, m, now) {
       const t = cleanText(m.text, 24);
       if (!norm(t)) return 'empty';
       g.answers[pid] = t;
-      if (g.ids.every((x) => g.answers[x] || !B.players.find((p) => p.id === x)?.on)) group(g, now);
+      if (g.ids.every((x) => g.answers[x] || !inRoom(B, x, now))) group(g, now);
       return null;
     }
     case 'merge': {
@@ -137,7 +137,7 @@ export function hurry(B, g, now, ms) {
 }
 
 export function tick(B, g, now) {
-  if (g.phase === 'answer' && !g.deadline && Object.keys(g.answers).length && g.ids.every((x) => g.answers[x] || !B.players.find((p) => p.id === x)?.on)) { group(g, now); return true; }
+  if (g.phase === 'answer' && Object.keys(g.answers).length && g.ids.every((x) => g.answers[x] || !inRoom(B, x, now))) { group(g, now); return true; }
   if (!g.deadline || now < g.deadline) return false;
   if (g.phase === 'answer') group(g, now);
   else if (g.phase === 'groups') score(g, now);

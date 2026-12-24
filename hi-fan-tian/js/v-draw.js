@@ -57,7 +57,8 @@ export function onPhase(c) {
   if (g.phase === 'choose' && g.drawer === c.me) c.buzz(60);
 }
 
-export function enter() {
+export function enter(c) {
+  if (c.g.phase === 'draw' && st.q === c.g.inkSeq) return;
   st.segs = [];
   st.q = -1;
 }
@@ -67,6 +68,7 @@ export function onInk(m) {
     if (st.amDrawer && st.q === m.q) return;
     st.q = m.q;
     st.segs = m.more ? st.segs.concat(m.ink || []) : (m.ink || []);
+    st.stroke = Math.max(st.stroke, ...st.segs.map((s) => s.i));
     if (m.last || !m.more) redraw();
     return;
   }

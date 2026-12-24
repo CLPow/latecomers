@@ -154,6 +154,9 @@ addStrings({
     cantConnect: '连接失败，请检查网络。',
     hiccup: '网络抖了一下，正在重连…',
     kicked: '房主把你移出了房间。',
+    gameLog: '本局记录',
+    seatTaken: '这个座位已经有人在用了。',
+    hostMoved: '这个房间已经改由另一个标签页主持。',
     copied: '邀请链接已复制！',
     mode: '玩法场景',
     m_online: '线上',
@@ -328,6 +331,9 @@ addStrings({
     cantConnect: 'Could not connect. Check your connection.',
     hiccup: 'Connection hiccup, reconnecting…',
     kicked: 'The host removed you from the room.',
+    gameLog: 'Game log',
+    seatTaken: 'That seat is already taken.',
+    hostMoved: 'This room is now hosted in another tab.',
     copied: 'Invite link copied!',
     mode: 'Where are you playing?',
     m_online: 'Online',
@@ -468,6 +474,109 @@ export function ring(ctx, ids, { seatOpts, center = '', numbered = true, max = 1
     const [bx, by] = n > 6 ? box(i) : [x, y];
     return `<div class="ring-slot ${by === 11 ? 'up' : by === 89 ? 'dn' : ''}" style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;--bx:${bx.toFixed(2)}%;--by:${by}%">${seatHtml(id, i)}</div>`;
   }).join('')}</div>`;
+}
+
+const px = (el, k, v) => el.style.setProperty(k, Math.floor(v) + 'px');
+
+function fitRing(ring) {
+  const H = ring.clientHeight;
+  const ctr = ring.querySelector('.ring-center');
+  const tiers = ring.querySelectorAll('.ring-slot').length > 3 ? 3 : 2;
+  const th = Math.max(50, Math.min(104, (H - 8) / tiers, (H - 92) / 2));
+  px(ring, '--th', th);
+  px(ring, '--ta', Math.max(20, Math.min(44, th - (th < 74 ? 26 : 44))));
+  ring.classList.toggle('slim', th < 74);
+  px(ring, '--ch', ctr.clientHeight);
+  ctr.style.setProperty('--cz', 1);
+  const need = ctr.scrollHeight;
+  const z = Math.min(1, ctr.clientHeight / need);
+  ctr.style.setProperty('--cz', Math.max(.6, z).toFixed(2));
+  return H >= 196 && z >= .72;
+}
+
+function fitSeats(box, H) {
+  const n = box.children.length;
+  const W = box.clientWidth;
+  const gap = 5;
+  let best = null;
+  for (let c = 2; c <= Math.max(2, n); c++) {
+    const w = Math.min(104, (W - (c - 1) * gap) / c);
+    if (w < 40) break;
+    const rows = Math.ceil(n / c);
+    const h = Math.min(100, (H - (rows - 1) * gap) / rows);
+    const score = h < 38 ? -rows : Math.min(w, h * .86);
+    if (!best || score > best.score + .5) best = { c, w, h, score };
+  }
+  const h = Math.max(38, best.h);
+  box.style.gridTemplateColumns = `repeat(${best.c}, minmax(0, ${Math.floor(best.w)}px))`;
+  px(box, '--th', h);
+  px(box, '--ta', Math.max(18, Math.min(44, best.w - 10, h - (h < 74 ? 22 : 42))));
+  box.classList.toggle('slim', h < 74);
+  return best.h >= 38;
+}
+
+const logOf = (stage) => stage.querySelector('.slot-log') || [...stage.children].find((s) => s.querySelector('.board'));
+
+function fitAt(stage, abs, lvl) {
+  stage.dataset.fit = lvl;
+  const log = logOf(stage);
+  if (log) log.hidden = true;
+  stage.style.setProperty('--fz', lvl > 3 ? Math.max(.7, 1 - (lvl - 3) * .06) : 1);
+  let ok = true;
+  const ring = abs?.querySelector('.ring');
+  const seats = abs?.querySelector('.seats');
+  const wrap = abs?.querySelector('.drawwrap');
+  if (wrap) {
+    const land = document.documentElement.classList.contains('ff-land');
+    px(stage, '--dw', 0);
+    const free = abs.clientHeight - (land ? 0 : abs.firstElementChild.scrollHeight);
+    const side = Math.min(land ? abs.clientWidth * .6 : abs.clientWidth - 14, free - 4);
+    px(stage, '--dw', Math.max(120, side));
+    const feed = abs.querySelector('.feed');
+    const spare = abs.clientHeight - abs.firstElementChild.scrollHeight;
+    if (feed) feed.style.maxHeight = Math.max(30, Math.min(200, 30 + spare)) + 'px';
+    ok = side >= 170;
+  }
+  if (ring) ok = fitRing(ring);
+  if (seats) {
+    const used = [...abs.children].concat(seats.parentElement === abs ? [] : [...seats.parentElement.children]).filter((e) => !e.contains(seats)).reduce((a, e) => a + e.offsetHeight + 8, 0);
+    ok = fitSeats(seats, abs.clientHeight - used - 8);
+  }
+  if (ok) for (const s of stage.children) if (s !== abs && s.scrollWidth > s.clientWidth + 2) ok = false;
+  return ok && stage.scrollHeight <= stage.clientHeight + 1 && (!abs || abs.scrollHeight <= abs.clientHeight + 1);
+}
+
+export function fitStage(stage) {
+  if (!stage.offsetParent) return;
+  const on = document.documentElement.classList.contains('ff-phone') && stage._key !== 'done';
+  stage.classList.toggle('fit', on);
+  if (!on) return;
+  stage.style.setProperty('--head', stage.getBoundingClientRect().top + 14 + 'px');
+  const abs = [...stage.children].find((s) => s.querySelector('.ring, .seats, .drawlayout, .groups')) || null;
+  for (const s of stage.children) s.classList.toggle('abs', s === abs);
+  stage.classList.toggle('solo', !abs);
+  for (let lvl = 0; lvl < 9; lvl++) if (fitAt(stage, abs, lvl)) break;
+  const log = logOf(stage);
+  if (!log?.firstElementChild) return;
+  const inner = abs?.querySelector('.seats, .ring');
+  const land = document.documentElement.classList.contains('ff-land');
+  const box = stage.getBoundingClientRect();
+  const low = Math.max(box.top, ...[...stage.children].filter((s) => s !== abs && s.offsetHeight).map((s) => s.getBoundingClientRect().bottom));
+  let spare = 0;
+  if (!abs || land) spare = box.bottom - low - 16;
+  else if (inner?.classList.contains('ring')) spare = abs.clientHeight - Math.min(420, abs.clientWidth * 1.02);
+  else if (inner) spare = abs.getBoundingClientRect().bottom - inner.getBoundingClientRect().bottom - 8;
+  if (spare < 90) return;
+  log.hidden = false;
+  log.style.maxHeight = Math.floor(spare - 10) + 'px';
+  if (!land && inner?.classList.contains('ring')) fitRing(inner);
+}
+
+export function watchStage(stage) {
+  const run = () => fitStage(stage);
+  new MutationObserver(run).observe(stage, { childList: true, subtree: true });
+  new ResizeObserver(run).observe(stage);
+  document.fonts?.ready.then(run);
 }
 
 export function seatNo(g, id) {

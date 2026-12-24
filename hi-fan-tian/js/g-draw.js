@@ -1,5 +1,5 @@
 import { WORDS } from './content-draw.js';
-import { shuffle, pick, clampInt, norm, cleanText, whereOf, MAX_PLAYERS } from './core.js';
+import { shuffle, pick, clampInt, norm, cleanText, whereOf, inRoom, MAX_PLAYERS } from './core.js';
 
 export const id = 'draw';
 export const min = 2;
@@ -215,8 +215,7 @@ export function ink(B, g, pid, d) {
 }
 
 export function tick(B, g, now, rng) {
-  const dp = B.players.find((p) => p.id === g.drawer);
-  if ((g.phase === 'choose' || g.phase === 'draw') && (!dp || (!dp.on && !dp.bot)) && now - (g.phaseAt || 0) > 5000) {
+  if ((g.phase === 'choose' || g.phase === 'draw') && !inRoom(B, g.drawer, now)) {
     g.turns.push({ drawer: g.drawer, word: g.word, got: [], dpts: 0, left: true });
     g.phase = 'reveal';
     g.deadline = now + 1500;

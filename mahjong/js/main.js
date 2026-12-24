@@ -226,7 +226,7 @@ function beginJoin(code, display = false) {
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
-      if (!m) return;
+      if (!m || !app.client) return;
       if (m.t === 'welcome') {
         if (!app.welcomed) { toast(display ? t('tvOn') : t('joined')); if (!display) { hit('join', { room: code }); syncPrefs(); } }
         app.welcomed = true;

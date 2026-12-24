@@ -239,7 +239,7 @@ function beginJoin(code) {
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
-      if (!m) return;
+      if (!m || !app.client) return;
       if (m.t === 'welcome') {
         if (!app.welcomed) { toast(t('joined')); hit('join', { room: code }); }
         app.welcomed = true;

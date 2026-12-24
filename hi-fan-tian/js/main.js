@@ -8,7 +8,7 @@ import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { initPwa, keepAwake } from './pwa.js';
 import { t, setLang, uiLang, onLang, word, pickLang } from './i18n.js';
-import { $, $$, esc, patch, avatar, pop, setNight } from './ui.js';
+import { $, $$, esc, patch, avatar, pop, setNight, watchStage } from './ui.js';
 import * as mv from './moves.js';
 import { sfx, buzz, unlockAudio, getNarrate, setNarrate } from './fx.js';
 import { GAME_ORDER, GAMES } from './box.js';
@@ -47,8 +47,11 @@ function loadMe() {
   const saved = store('l', 'hft-me') || {};
   let key = store('s', 'hft-key');
   if (!key) { key = rid(); store('s', 'hft-key', key); }
+  let tok = store('s', 'hft-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'hft-tok', tok); }
   return {
     key,
+    tok,
     name: saved.name || '',
     emoji: saved.emoji || EMOJI[Math.floor(Math.random() * EMOJI.length)],
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -209,6 +212,7 @@ function beginHost(resume) {
     onInk: (seg) => viewInk({ t: 'ink', d: seg }),
     onReady: () => {},
     onError: () => { toast(t('cantReach'), 'bad'); },
+    onReplaced: () => { app.host = null; toast(t('hostMoved'), 'bad'); leaveRoom(true); },
     onToast: (m, k) => toast(errText(m), k),
   });
   if (!resume) app.host.where(app.me.where);
@@ -225,12 +229,13 @@ function beginJoin(code, display = false) {
   document.body.classList.toggle('display', display);
   setUrl(code, display);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send(display ? { t: 'join', display: true } : { t: 'join', key: app.me.key, name: app.me.name, emoji: app.me.emoji, color: app.me.color, where: app.me.where });
+  const join = () => app.client && app.client.send(display ? { t: 'join', display: true } : { t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color, where: app.me.where });
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
-      if (!m) return;
+      if (!m || !app.client) return;
       if (m.t === 'welcome') {
+        app.seq = -1;
         if (!app.welcomed) { toast(display ? t('displayOn') : t('joined'), 'good'); hit(display ? 'display' : 'join', { room: code }); }
         app.welcomed = true;
         if (m.spectator) toast(t('spectate'));
@@ -247,6 +252,7 @@ function beginJoin(code, display = false) {
       else if (m.t === 'fx') onFx(m);
       else if (m.t === 'rejoin') join();
       else if (m.t === 'kicked') { toast(t('kicked'), 'bad'); leaveRoom(true); }
+      else if (m.t === 'taken') { toast(t('seatTaken'), 'bad'); leaveRoom(true); }
       else if (m.t === 'err') toast(errText(m.err), 'bad');
     },
     onClose: () => { if (app.welcomed) toast(t('hiccup')); },
@@ -434,6 +440,8 @@ function render() {
   if (!pub) return;
   document.body.classList.toggle('mode-offline', pub.mode === 'offline');
   if (pub.phase === 'lobby') {
+    app.lastGameKey = '';
+    app.lastPhaseKey = '';
     setTimer(0);
     show('lobby');
     renderLobby();
@@ -498,6 +506,8 @@ function renderRail() {
   const list = [...pub.players].filter((p) => !p.spectator).sort((a, b) => (b.score || 0) - (a.score || 0));
   patch(r.querySelector('.rl-rows'), list.map((p, i) => `<div class="rl-row ${p.id === app.me.key ? 'me' : ''} ${!p.on && !p.bot ? 'off' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${avatar(p)}<b>${esc(p.name)}</b><span class="pts">${p.score || 0}</span></div>`).join(''));
 }
+
+watchStage($('#stage'));
 
 let hurryUi = null;
 function hurryCheck() {
@@ -778,6 +788,7 @@ function openMenu() {
       <div class="setrow"><span>中文 / English</span><button class="btn small ghost" data-m="lang">${uiLang() === 'zh' ? 'English' : '中文'}</button></div>
     </div>
     <div class="actions">
+      ${$('#stage :is(.cluelog, .loglist)') ? `<button class="btn ghost" data-m="log">${t('gameLog')}</button>` : ''}
       ${pub && pub.game ? `<button class="btn ghost" data-rules="${pub.game}">${t('howTo')}</button>` : ''}
       ${isHost() && pub && pub.phase === 'play' ? `<button class="btn bad" data-m="abort">${t('abort')}</button>` : ''}
       <button class="btn ghost" data-m="leave">${t('leaveRoom')}</button>
@@ -831,6 +842,7 @@ document.addEventListener('click', (e) => {
     else if (m === 'narr') { setNarrate(!getNarrate()); openMenu(); }
     else if (m === 'lang') { setLang(uiLang() === 'zh' ? 'en' : 'zh'); openMenu(); }
     else if (m === 'abort') { hostAct({ a: 'abort' }); closeModal(); }
+    else if (m === 'log') modal(`<h2>${t('gameLog')}</h2><div class="fulllog">${$('#stage :is(.cluelog, .loglist)')?.parentElement.outerHTML || ''}</div><div class="actions"><button class="btn hot" data-m="close">${t('close')}</button></div>`);
     else if (m === 'leave') confirmLeave();
     else if (m === 'copylink') { const url = `${location.origin}${location.pathname}?room=${app.code}`; navigator.clipboard?.writeText(url).then(() => toast(t('copied'), 'good')).catch(() => toast(url)); }
     else if (m === 'share') { const url = `${location.origin}${location.pathname}?room=${app.code}`; navigator.share?.({ title: '嗨翻天 Hi Fan Tian', text: t('inviteMsg'), url }).catch(() => {}); }

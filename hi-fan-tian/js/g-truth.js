@@ -2,7 +2,7 @@ import { CARDS } from './content-truthdare.js';
 
 const LEVELS = { mild: ['mild'], spicy: ['mild', 'spicy'] };
 import { MINIS, startMini, miniAct, miniTick, miniLeave, miniBot, miniPub, pickMini } from './g-mini.js';
-import { shuffle, pick, clampInt, secsOrOff, dueAt, cleanText, whereOf, applyFx, MAX_PLAYERS } from './core.js';
+import { shuffle, pick, clampInt, secsOrOff, dueAt, cleanText, whereOf, applyFx, inRoom, MAX_PLAYERS } from './core.js';
 
 export const id = 'truth';
 export const min = 2;
@@ -246,7 +246,7 @@ export function act(B, g, pid, m, now, rng) {
     case 'judge':
       if (g.phase !== 'judge' || pid === g.target || !g.ids.includes(pid)) return 'not-now';
       g.judge[pid] = m.v ? 1 : 0;
-      if (voters(g).every((x) => g.judge[x] !== undefined || !B.players.find((p) => p.id === x)?.on)) verdict(B, g, now, rng);
+      if (voters(g).every((x) => g.judge[x] !== undefined || !inRoom(B, x, now))) verdict(B, g, now, rng);
       return null;
     case 'next':
       if (pid !== B.hostId) return 'not-now';
@@ -266,8 +266,7 @@ export function hurry(B, g, now, ms) {
 }
 
 export function tick(B, g, now, rng) {
-  const tp = B.players.find((p) => p.id === g.target);
-  if ((g.phase === 'choose' || g.phase === 'ask' || g.phase === 'perform') && (!tp || (!tp.on && !tp.bot)) && now - (g.phaseAt || 0) > 4000) { next(B, g, now); return true; }
+  if ((g.phase === 'choose' || g.phase === 'ask' || g.phase === 'perform') && !inRoom(B, g.target, now)) { next(B, g, now); return true; }
   if (g.phase === 'mini' && g.mini) {
     const ch = miniTick(g.mini, now, rng);
     if (g.mini.phase === 'done') {
@@ -282,7 +281,7 @@ export function tick(B, g, now, rng) {
     }
     return ch;
   }
-  if (g.phase === 'judge' && !g.deadline && voters(g).length && voters(g).every((x) => g.judge[x] !== undefined || !B.players.find((p) => p.id === x)?.on)) { verdict(B, g, now, rng); return true; }
+  if (g.phase === 'judge' && voters(g).length && voters(g).every((x) => g.judge[x] !== undefined || !inRoom(B, x, now))) { verdict(B, g, now, rng); return true; }
   if (!g.deadline || now < g.deadline) return false;
   switch (g.phase) {
     case 'spin': spin(B, g, now, rng); return true;

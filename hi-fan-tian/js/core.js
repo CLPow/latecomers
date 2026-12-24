@@ -71,6 +71,11 @@ export function tally(v, slots = 1) {
   return { out: above, pk: atCut, slots: slots - above.length, counts };
 }
 
+export const GRACE_MS = 10000;
+export function inRoom(B, id, now) {
+  const p = B.players.find((x) => x.id === id);
+  return !!p && (p.on || p.bot || now - (p.offAt || 0) < GRACE_MS);
+}
 export const whereOf = (B, id) => (B.mode === 'online' ? 'away' : B.mode === 'offline' ? 'here' : B.players.find((p) => p.id === id)?.where || 'away');
 export function applyFx(B, id, f) {
   B.fx[id] = { ...(B.fx[id] || {}), ...f, until: B.played + 1 };

@@ -25,8 +25,8 @@ function play(n, preset, opts = {}) {
     now += 1000;
     if (s.black) picks.add(s.black.pick);
     if (!botStep(s, rnd, now)) tick(s, rnd, now);
-    if (steps % 97 === 0) setConnected(s, 'p' + (1 + (steps % (n - 1))), false, rnd, now);
-    if (steps % 101 === 0) setConnected(s, 'p' + (1 + ((steps - 4) % (n - 1))), true, rnd, now);
+    if (steps % 97 === 0) setConnected(s, 'p' + (1 + (steps % (n - 1))), false, now);
+    if (steps % 101 === 0) setConnected(s, 'p' + (1 + ((steps - 4) % (n - 1))), true, now);
     if (steps === 500 && n > 4) removePlayer(s, 'p' + (n - 1), rnd, now);
     if (steps % 53 === 0) swapHand(s, 'p2', rnd);
     for (const [pid, h] of Object.entries(s.hands)) if (new Set(h).size !== h.length) throw new Error('duplicate card in hand of ' + pid);
@@ -40,4 +40,19 @@ function play(n, preset, opts = {}) {
 const presets = dataset ? ['starter', 'base', 'official', 'all'] : ['starter'];
 for (const preset of presets) for (const n of [3, 8, 25, 50]) play(n, preset, { goal: n > 20 ? 4 : 6, blanks: 5, rando: n === 3 });
 play(50, 'starter', { goal: 30, hand: 12 });
+{
+  const s = newGame('p0');
+  for (let i = 0; i < 4; i++) addPlayer(s, { id: 'p' + i, name: 'P' + i });
+  startGame(s, buildLibrary(null, ['s']), rnd, 1000);
+  const { judge, round } = s;
+  setConnected(s, judge, false, 2000);
+  tick(s, rnd, 5000);
+  if (s.judge !== judge || s.round !== round) throw new Error('a judge reload lost the round');
+  addPlayer(s, { id: judge });
+  tick(s, rnd, 20000);
+  if (s.round !== round) throw new Error('the judge came back but the round was skipped');
+  setConnected(s, judge, false, 21000);
+  tick(s, rnd, 31000);
+  if (s.round !== round + 1 || !s.note) throw new Error('an absent judge should skip the round with a note');
+}
 console.log('ok');

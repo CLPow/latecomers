@@ -30,7 +30,7 @@ export function clearSavedHost() {
   try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
 }
 
-export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, onFx, onReady, onError, onToast }) {
+export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, onFx, onReady, onError, onReplaced, onToast }) {
   const s = resume ? resume.s : R.newGame(me.key);
   let lib = { white: [], black: [] };
   let libSig = resume ? resume.libSig : '';
@@ -40,14 +40,16 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
   const lastHand = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
-  let seq = 0;
+  const tokOf = new Map(resume?.toks || []);
+  let libReady = !(resume && s.deck);
+  let seq = resume ? (resume.seq || 0) + 1000 : 0;
   let queued = false;
   let saveAt = 0;
   let destroyed = false;
 
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, avatar: me.avatar, color: me.color });
-  if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) p.on = false;
+  if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
   for (let i = 0; i < bots; i++) R.addPlayer(s, { id: 'bot' + i + Math.random().toString(36).slice(2, 6), name: 'Bot ' + (i + 1), avatar: BOT_AV[i % BOT_AV.length], color: '#4a4541', bot: true });
 
   const text = (c) => (c.c < 0 ? c.t : lib.white[c.c]);
@@ -104,7 +106,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     const now = Date.now();
     if (now - saveAt < 1500) return;
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, libSig, kicked: [...kicked], at: now, me })); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, libSig, kicked: [...kicked], toks: [...tokOf], at: now, me, seq })); } catch { /* quota */ }
   }
 
   function flush() {
@@ -116,20 +118,21 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       seq++;
       const p = pub();
       net.broadcast({ t: 'state', seq, pub: p });
-      for (const [pid, cid] of cidOf) {
+      if (libReady) for (const [pid, cid] of cidOf) {
         const h = JSON.stringify(s.hands[pid] || []);
         if (lastHand.get(pid) !== h) {
           lastHand.set(pid, h);
           net.send(cid, { t: 'hand', rid: s.roundId, cards: handOf(pid) });
         }
       }
-      onUpdate(p, handOf(me.key));
+      onUpdate(p, libReady ? handOf(me.key) : []);
       save();
     });
   }
 
   function sendFull(cid, pid) {
     net.send(cid, { t: 'state', seq, pub: pub() });
+    if (!libReady) return;
     lastHand.set(pid, JSON.stringify(s.hands[pid] || []));
     net.send(cid, { t: 'hand', rid: s.roundId, cards: handOf(pid) });
   }
@@ -147,13 +150,14 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
   }
 
   function act(pid, m) {
+    if (!libReady) return 'not-now';
     if (ROUND_ACTS.has(m.a) && m.ctx !== s.roundId + ':' + s.phase) return 'stale';
     let err = null;
     switch (m.a) {
       case 'submit': {
         const texts = {};
         if (m.texts && typeof m.texts === 'object') for (const [k, v] of Object.entries(m.texts)) texts[Number(k)] = String(v);
-        err = R.submit(s, pid, (m.ids || []).map(Number), texts);
+        err = R.submit(s, pid, (Array.isArray(m.ids) ? m.ids : []).map(Number), texts);
         break;
       }
       case 'reveal': err = R.reveal(s, pid); break;
@@ -254,6 +258,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       flush();
     },
     onError(e) { onError(e); },
+    onReplaced() { destroy(true); onReplaced(); },
     onClose(cid) {
       const pid = pidOf.get(cid);
       pidOf.delete(cid);
@@ -267,8 +272,12 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       if (!m || typeof m !== 'object') return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
+        if (!key || key === me.key || key in Object.prototype || s.players.some((p) => p.bot && p.id === key)) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'taken' }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
@@ -309,7 +318,11 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     }).catch(() => {});
   }
 
+  const flushSave = () => { if (!destroyed) { saveAt = 0; save(); } };
+  addEventListener('pagehide', flushSave);
+
   const stopTick = ticker(() => {
+    if (!libReady) return;
     let changed = R.botStep(s);
     if (R.tick(s)) changed = true;
     if (changed) flush();
@@ -317,7 +330,9 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
 
   if (resume && s.deck) {
     needDataset(s.settings.packs).catch(() => null).then((ds) => {
+      if (destroyed) return;
       lib = buildLibrary(ds, s.settings.packs);
+      libReady = true;
       if (`${lib.white.length}/${lib.black.length}/${s.settings.packs.join(',')}` !== libSig) {
         R.backToLobby(s);
         onToast('The card packs changed since this room was saved, so the game went back to the lobby.', 'bad');
@@ -326,17 +341,20 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     });
   }
 
+  function destroy(keepSave = false) {
+    destroyed = true;
+    removeEventListener('pagehide', flushSave);
+    stopTick();
+    net.destroy();
+    if (!keepSave) clearSavedHost();
+  }
+
   return {
     state: s,
     act: (m) => hostAct(m),
     react: (m) => fx(me.key, m),
     loadDataset: () => needDataset(['x']),
     debug: () => net.debug(),
-    destroy() {
-      destroyed = true;
-      stopTick();
-      net.destroy();
-      clearSavedHost();
-    },
+    destroy,
   };
 }

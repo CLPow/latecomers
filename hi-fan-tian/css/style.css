@@ -869,3 +869,146 @@ body[data-game="bomb"] .toy-stage::before { background: radial-gradient(ellipse 
 .ff-land .drawlayout:not(:has(.tools, .cv-over)) .dl-players { height: 58px; }
 .ff-land .drawlayout:not(:has(.tools, .cv-over)) #dlTop { height: 44px; overflow: hidden; }
 .ff-land .drawlayout:not(:has(.tools, .cv-over)) :is(#guessBox, #guessIn) { margin-top: 0; }
+
+.ff-phone #table:not([hidden]) { height: var(--vh, 100vh); min-height: 0; overflow: hidden; }
+.ff-phone .stage { min-height: 0; overflow: hidden auto; }
+.fulllog :is(.cluelog, .loglist) { max-height: none; }
+#stage.fit { position: relative; display: flex; flex-direction: column; gap: 8px; overflow: hidden; padding: 6px max(10px, var(--safe-r)) calc(8px + var(--safe-b)) max(10px, var(--safe-l)) !important; }
+#stage.fit > .slot { flex: none; position: static; }
+#stage.fit > .slot[hidden] { display: none; }
+#stage.fit > .slot:not(.abs) > :not(.actions, .inputrow, .choose2, .cardrow, .keypad, .judge-box) { zoom: var(--fz, 1); }
+#stage.fit > .slot.abs { flex: 1 1 0; min-height: 0; overflow: hidden; container-type: normal; padding: 0; margin: 0; display: grid; align-content: stretch; }
+#stage.fit > .slot.abs:has(.seats) { align-content: start; }
+#stage.fit > .slot.abs:has(.groups) { display: flex; flex-direction: column; }
+#stage.fit .groups { flex: 0 1 auto; min-height: 0; overflow-y: auto; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; padding: 2px; }
+#stage.fit .grp { padding: 8px 10px; gap: 5px; } #stage.fit .grp .gh { font-size: 18px; } #stage.fit .grp .gm [data-a] { min-height: 36px; }
+#stage.fit > .slot-info { max-height: calc(var(--vh, 100vh) * .24); overflow: auto; }
+#stage.fit .talk > .row { display: contents; } #stage.fit .talk .btn { flex: 1 1 90px; min-height: 42px; padding-inline: 6px; }
+#stage.fit.solo { justify-content: safe center; }
+#stage.fit > .slot-log, #stage.fit > .slot-seats:has(.board) { flex: 0 1 auto; min-height: 0; overflow: auto; }
+#stage.fit > .slot-log :is(.cluelog, .loglist) { max-height: none; }
+#stage.fit .ring { width: 100%; max-width: none; height: 100%; min-height: 0; margin: 0; aspect-ratio: auto; }
+#stage.fit .ring-table { inset: calc(var(--th) * .5) 8%; border-radius: 80px; }
+#stage.fit .ring-slot { left: clamp(var(--hw), var(--bx), calc(100% - var(--hw))) !important; top: var(--by) !important; width: calc(var(--hw) * 2); --hw: 31px; }
+.ff-land #stage.fit .ring-slot { --hw: 34px; }
+#stage.fit .ring-slot.up { top: 0 !important; transform: translate(-50%, 0); }
+#stage.fit .ring-slot.dn { top: auto !important; bottom: 0; transform: translate(-50%, 0); }
+#stage.fit .ring-center:not(.flat) { inset: calc(var(--th) + 4px) calc(var(--hw, 31px) * 2 + 6px); gap: 4px; overflow: hidden; justify-content: safe center; }
+#stage.fit .ring:not(:has(.ring-slot.dn)) .ring-center { bottom: 6px; }
+#stage.fit .ring-center:not(.flat) > * { zoom: var(--cz, 1); flex: none; }
+#stage.fit .ring-center > .btn, #stage.fit .ring-center > .row.ctl { position: static; min-width: 0; }
+#stage.fit .bomb-core { width: min(74%, var(--ch) * .74); margin-top: 6px; }
+#stage.fit .bomb-core > b { font-size: clamp(20px, var(--ch) * .2, 46px); }
+#stage.fit .bomb-core .fuse { height: 18px; bottom: 100%; }
+#stage.fit :is(.ring-slot, .seats) > .seat, #stage.fit .ring-slot .seat { height: var(--th); padding: 4px 2px 3px; gap: 1px; justify-content: center; border-radius: var(--r-m); }
+#stage.fit :is(.ring-slot, .seats) .seat .av { width: var(--ta); height: var(--ta); border-radius: var(--r-s); }
+#stage.fit :is(.ring-slot, .seats) .seat .nm { flex: none; font-size: 13px; line-height: 16px; }
+#stage.fit :is(.ring-slot, .seats) .seat .sub { flex: none; font-size: 12px; line-height: 15px; -webkit-line-clamp: 1; max-height: 15px; }
+#stage.fit .slim .seat :is(.nm) { font-size: 12px; line-height: 14px; }
+#stage.fit .slim .seat :is(.sub, .badge-tag) { display: none; }
+#stage.fit .slim .seat .sub:has(.typ, .hearts) { display: block; position: absolute; right: 2px; bottom: 16px; padding: 0 3px; border-radius: 3px; background: rgba(8, 3, 3, .82); }
+#stage.fit .seat .sno { top: -1px; left: -1px; min-width: 18px; height: 18px; padding: 0 3px; font-size: 12px; }
+#stage.fit .seat .tagr { top: -1px; right: -1px; } #stage.fit .seat .tg { min-width: 18px; height: 18px; font-size: 11px; }
+#stage.fit .seat.voted::after { top: -1px; right: -1px; width: 18px; height: 18px; }
+#stage.fit .seat .vcount { top: -1px; right: -1px; min-width: 22px; height: 22px; font-size: 14px; }
+#stage.fit .seat .vchips { position: absolute; left: 1px; right: 1px; bottom: 0; flex-wrap: nowrap; overflow: hidden; } #stage.fit .seat .vchips i { width: 15px; height: 15px; flex: none; }
+#stage.fit .seats { width: 100%; gap: 5px; align-content: start; justify-content: center; }
+#stage.fit .seats .badge-tag { display: none; }
+#stage.fit .ring-flat { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow: visible; padding: 0; }
+#stage.fit .ring-center.flat { flex: none; flex-flow: row wrap; justify-content: center; gap: 4px 14px; padding: 8px 12px; border-width: 0; border-image: none; border-radius: var(--r-m); background: rgba(14, 6, 6, .8); box-shadow: none; }
+#stage.fit .ring-center.flat > * { margin: 0; padding: 0; }
+#stage.fit .ring-center.flat .av.spk { width: 36px; height: 36px; }
+#stage.fit .ring-center.flat .ctr-title { font-size: 18px; } #stage.fit .ring-center.flat .big-timer { font-size: 30px; }
+#stage.fit .ring-center.flat .bomb-core { width: auto; aspect-ratio: auto; padding: 4px 16px; border-radius: var(--r-m); } #stage.fit .ring-center.flat .bomb-core :is(.fuse) { display: none; } #stage.fit .ring-center.flat .bomb-core::before { display: none; }
+#stage.fit .ring-center.flat .bomb-core > b { font-size: 26px; } #stage.fit .ring-center.flat .trail { display: none; }
+#stage.fit .keypad { grid-template-columns: repeat(6, 1fr); gap: 5px; max-width: none; } #stage.fit .keypad button { min-height: 42px; font-size: 20px; } #stage.fit .keypad .disp { min-height: 38px; font-size: 24px; }
+#stage.fit .cardrow { max-width: none; } #stage.fit .cardrow .btn { min-height: 40px; font-size: 14px; padding-block: 4px; }
+#stage.fit .wheel-wrap { width: min(82vw, 340px, var(--vh, 100vh) * .42); margin: 10px auto 4px; }
+.ff-land #stage.fit .wheel-wrap { width: calc(var(--vh, 100vh) - 130px); }
+
+#stage.fit:not([data-fit="0"]) { gap: 6px; }
+.turn-strip:not([hidden]) + #stage.fit:not([data-fit="0"]) > .slot-now:has(> .idle) { display: none; }
+#stage.fit:not([data-fit="0"]) .btn.big { min-height: 46px; padding: 6px 16px; font-size: 17px; }
+#stage.fit:not([data-fit="0"]) .btn:not(.big) { min-height: 42px; padding-block: 5px; }
+#stage.fit:not([data-fit="0"]) .now-line { padding: 6px 12px; font-size: 15px; }
+#stage.fit:not([data-fit="0"]) .big-msg { font-size: 21px; padding-block: 4px; }
+#stage.fit:not([data-fit="0"]) .spot-card { padding: 6px 12px; gap: 10px; } #stage.fit:not([data-fit="0"]) .spot-card .av { width: 40px; height: 40px; } #stage.fit:not([data-fit="0"]) .spot-card .who { font-size: 18px; } #stage.fit:not([data-fit="0"]) .spot-card .what { margin: 0; font-size: 14px; }
+#stage.fit:not([data-fit="0"]) .nightbox { padding: 8px 14px; } #stage.fit:not([data-fit="0"]) .nightbox .nt { font-size: 20px; } #stage.fit:not([data-fit="0"]) .nightbox .ns { font-size: 14px; margin-top: 2px; } #stage.fit:not([data-fit="0"]) .nightbox .moon { font-size: 26px; }
+#stage.fit:not([data-fit="0"]) .nightbox:has(> .nfig) { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 0 12px; text-align: left; }
+#stage.fit:not([data-fit="0"]) .nightbox > .nfig { grid-row: 1 / span 4; width: 52px; height: 52px; margin: 0; } #stage.fit:not([data-fit="0"]) .nightbox:has(> .nfig) > :not(.nfig, .claws) { grid-column: 2; }
+#stage.fit:not([data-fit="0"]) .choose2 .btn { min-height: 84px; font-size: 22px; gap: 4px; } #stage.fit:not([data-fit="0"]) .choose2 .btn span { font-size: 28px; }
+#stage.fit:not([data-fit="0"]) .tdcard { padding: 12px 16px 14px; } #stage.fit:not([data-fit="0"]) .tdcard .tt { margin-top: 4px; font-size: 19px; line-height: 1.25; }
+#stage.fit:not([data-fit="0"]) .prompt { padding: 10px 14px 12px; font-size: 22px; }
+#stage.fit:not([data-fit="0"]) .miniintro { padding: 10px 16px; } #stage.fit:not([data-fit="0"]) .miniintro .mi { font-size: 40px; } #stage.fit:not([data-fit="0"]) .miniintro .mn { margin: 2px 0; font-size: 24px; }
+#stage.fit:not([data-fit="0"]) .minipad { width: min(320px, 100%); aspect-ratio: 1.7; gap: 4px; } #stage.fit:not([data-fit="0"]) .minipad b { font-size: 36px; } #stage.fit:not([data-fit="0"]) .minipad small { font-size: 14px; }
+#stage.fit:not([data-fit="0"]) .rpsrow .btn { min-height: 84px; }
+#stage.fit:not([data-fit="0"]) .judge-box { gap: 6px; padding: 8px 12px; } #stage.fit:not([data-fit="0"]) .judge-box .jb-t { font-size: 18px; line-height: 1.25; } #stage.fit:not([data-fit="0"]) .judge-info { gap: 3px; padding: 8px 12px; font-size: 14px; }
+#stage.fit:not([data-fit="0"]) .rolecard .ri { width: 96px; } #stage.fit:not([data-fit="0"]) .rolecard { padding: 10px 14px; } #stage.fit:not([data-fit="0"]) .rolecard.back { min-height: 170px; } #stage.fit:not([data-fit="0"]) .rolecard .rn { margin-top: 4px; font-size: 24px; } #stage.fit:not([data-fit="0"]) .rolecard .rd { font-size: 14px; line-height: 1.35; }
+#stage.fit:not([data-fit="0"]) .wordcard { min-height: 100px; padding-block: 8px; } #stage.fit:not([data-fit="0"]) .wordcard.hide { padding-top: 66px; } #stage.fit:not([data-fit="0"]) .wordchip { padding: 6px 14px; } #stage.fit:not([data-fit="0"]) .wordchip .wv { font-size: 20px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .hint { padding: 2px 10px; font-size: 13px; line-height: 1.25; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .ring-center.flat { padding: 4px 10px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .ring-center .av.spk { width: 36px; height: 36px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .big-msg { font-size: 18px; padding: 2px 12px; }
+.turn-strip:not([hidden]) + #stage.fit:not([data-fit="0"], [data-fit="1"]) > .slot-now { display: none; }
+#stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) :is(.trail, .bomb-core + .ctr-sub, .nightbox .moon) { display: none; }
+#stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) .ring-center.flat .ctr-sub { font-size: 13px; }
+
+#stage.fit .drawlayout { display: flex; flex-direction: column; gap: 6px; height: auto; align-self: start; }
+#stage.fit :is(.dl-board, .dl-players, .dl-chat) { min-width: 0; }
+#stage.fit .dl-board { display: grid; gap: 6px; }
+#stage.fit .plist { gap: 6px; padding: 6px 2px 3px; } #stage.fit .pl { width: 128px; padding: 3px 8px 3px 4px; } #stage.fit .pl .av { width: 28px; height: 28px; } #stage.fit .pl.pickable { min-height: 42px; }
+#stage.fit .drawwrap, #stage.fit .drawwrap:has(.cv-over) { width: var(--dw); height: var(--dw); aspect-ratio: auto; margin: 5px auto; box-shadow: 0 0 0 5px #3a2115; }
+#stage.fit .drawwrap:has(.cv-over) { width: calc(100% - 10px); }
+#stage.fit .hintword { padding: 2px 14px 3px; font-size: 20px; }
+#stage.fit .feed { max-height: 30px; min-height: 26px; }
+#stage.fit .dl-chat { display: grid; gap: 5px; padding: 6px 10px; } #stage.fit .dl-chat > :empty { display: none; }
+#stage.fit .guessbar { position: static; margin: 0; } #stage.fit .guessbar :is(input, .btn) { min-height: 42px; }
+#stage.fit .tools { gap: 5px; padding: 6px; } #stage.fit .tools .tsep { display: none; }
+#stage.fit .tools :is(.sz, .tl) { width: 38px; height: 38px; } #stage.fit .tools .sw { width: 32px; height: 32px; }
+#stage.fit #toolbar { display: grid; gap: 5px; }
+#stage.fit .drawlayout:has(.tools) .dl-chat { display: none; }
+#stage.fit .drawlayout:has(.tools) { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+#stage.fit .drawlayout:has(.tools) :is(.dl-board, #toolbar) { display: contents; }
+#stage.fit .drawlayout:has(.tools) > .dl-players, #stage.fit .drawlayout:has(.tools) .drawwrap, #stage.fit .drawlayout .tools { grid-column: 1 / -1; }
+#stage.fit .drawlayout:has(.tools):not(:has(.pl.pickable)) > .dl-players { display: none; }
+#stage.fit .drawlayout:has(.tools) .hintword small { display: none; }
+#stage.fit .drawlayout:has(.tools) .actions .btn { flex: none; min-height: 40px; }
+#stage.fit .cv-over { gap: 6px; padding: 8px; overflow: hidden; justify-content: safe center; } #stage.fit .cv-over .opts3 .btn { min-height: 64px; padding-inline: 2px; font-size: 16px; } #stage.fit .cv-word { font-size: 32px; } #stage.fit .cv-over .av { width: 44px; height: 44px; }
+
+.ff-land #stage.fit:not(.solo) { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); grid-template-rows: none; grid-auto-rows: max-content; align-content: start; gap: 0 14px; }
+.ff-land #stage.fit:not(.solo) > .slot:not(.abs, :empty) { margin-bottom: 6px; }
+.ff-land #stage.fit:not(.solo) > .slot.abs { grid-column: 1 !important; grid-row: 1 / span 9 !important; height: calc(var(--vh, 100vh) - var(--head, 60px)); }
+.ff-land #stage.fit:not(.solo) > .slot:not(.abs) { grid-column: 2 !important; grid-row: auto !important; }
+.ff-land #stage.fit:not(.solo):has(.drawlayout) { grid-template-columns: minmax(0, 1fr); }
+.ff-land #stage.fit:has(.drawlayout) > .slot-now { display: none; }
+.ff-land #stage.fit .drawlayout { display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: start; gap: 5px 12px; }
+.ff-land #stage.fit .dl-board { display: contents; }
+.ff-land #stage.fit .drawwrap { grid-column: 1; grid-row: 1 / span 6; } .ff-land #stage.fit .drawwrap:has(.cv-over) { width: 52vw; }
+.ff-land #stage.fit :is(#dlTop, #toolbar, .dl-chat, .dl-players) { grid-column: 2; grid-row: auto; margin: 0; height: auto; align-self: start; }
+.ff-phone .turn-strip.mine { flex: none; gap: 12px; } .ff-phone .turn-strip.mine b { flex: none; } .ff-phone .turn-strip.mine span { min-width: 0; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-height: 1.2; font-size: 14px; }
+.ff-phone:not(.ff-land) .turn-strip.mine { padding: 5px 12px; } .ff-phone:not(.ff-land) .turn-strip.mine b { font-size: 19px; }
+.ff-land #stage.fit .drawlayout:has(.tools) { grid-template-columns: auto minmax(0, 1fr) auto; }
+.ff-land #stage.fit .drawlayout:has(.tools) .drawwrap { grid-column: 1; grid-row: 1 / span 6; }
+.ff-land #stage.fit .drawlayout:has(.tools) .actions { grid-column: 3; } .ff-land #stage.fit .drawlayout:has(.tools) > .dl-players, .ff-land #stage.fit .drawlayout .tools { grid-column: 2 / -1; }
+.ff-land .phase-box, .ff-land .phase-title { min-width: 0; }
+.ff-land #table:has(#turnStrip:not([hidden])) .phase-box { max-width: 31vw; } .ff-land #table:has(#turnStrip:not([hidden])) .phase-sub { display: none; }
+.ff-phone .stage:has(.result-hero) .host-only { position: sticky; bottom: 0; z-index: 6; gap: 6px; padding: 8px 0; background: linear-gradient(180deg, transparent, rgba(8, 3, 3, .94) 30%); }
+.ff-phone .stage:has(.result-hero) .host-only .btn { flex: 1 1 28%; min-height: 48px; padding: 6px 8px; font-size: 15px; }
+.ff-land #stage.fit.solo:has(.rolecard) { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); align-content: center; gap: 0 16px; }
+.ff-land #stage.fit.solo:has(.rolecard) > .slot { grid-column: 2; } .ff-land #stage.fit.solo:has(.rolecard) > .slot-top { grid-column: 1; grid-row: 1 / span 4; }
+#stage.fit:not([data-fit="0"]) .jb-l { display: none; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .judge-box .jb-t { font-size: 16px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) > .slot-info { max-height: 62px; } #stage.fit:not([data-fit="0"], [data-fit="1"]) .judge-info { padding: 4px 10px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .choose2 .btn { min-height: 48px; flex-direction: row; gap: 8px; font-size: 19px; } #stage.fit:not([data-fit="0"], [data-fit="1"]) .choose2 .btn span { font-size: 20px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .rpsrow .btn { min-height: 60px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .minipad { aspect-ratio: 2.4; } #stage.fit:not([data-fit="0"], [data-fit="1"]) .miniintro .mi { display: none; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) > .slot-info:has(.loglist) { display: none; }
+#stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) > .slot-info { max-height: 42px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) .tdcard .tt { font-size: 16px; }
+#stage.fit:not([data-fit="0"], [data-fit="1"]) .actions .btn { flex-basis: 104px; padding-inline: 8px; font-size: 15px; } #stage.fit:not([data-fit="0"], [data-fit="1"]) .actions { gap: 6px; }
+#stage.fit:is([data-fit="6"], [data-fit="7"], [data-fit="8"]) > .slot-top:not(:has(button)) { max-height: calc(var(--vh, 100vh) * .42); overflow: auto; } .ff-land #stage.fit:is([data-fit="6"], [data-fit="7"], [data-fit="8"]) > .slot-top:not(:has(button)) { max-height: calc(var(--vh, 100vh) * .56); }
+.ff-land .turn-strip.mine { padding: 3px 14px; }
+.ff-land #stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) { padding-block: 3px 5px !important; } .ff-land #stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) .ring-center.flat { padding: 1px 8px; }
+.ff-land #stage.fit:not([data-fit="0"], [data-fit="1"], [data-fit="2"]) .ring-center.flat .av.spk { display: none; }
+.ff-land #stage.fit .ring-center.flat :is(.out-card) { display: flex; align-items: center; gap: 10px; min-height: 0; padding: 2px 12px; } .ff-land #stage.fit .ring-center.flat .oc-role { font-size: 18px; margin: 0; }
+body:has(.modal:not([hidden])) .narr-sub { z-index: 79; }

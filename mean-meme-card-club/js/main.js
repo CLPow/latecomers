@@ -16,7 +16,7 @@ import { initHurry } from '../../shared/hurry.js';
 import { initHScroll } from '../../shared/hscroll.js';
 import { bindPeek } from '../../shared/peek.js';
 import { initLobby } from '../../shared/lobby.js';
-import '../../shared/ff.js';
+import { isPhone } from '../../shared/ff.js';
 import { mountChat } from '../../shared/chat.js';
 import { qrSvg } from '../../shared/qr.js';
 import { t, tx, getLang, toggleLang, onLang } from './i18n.js';
@@ -58,8 +58,11 @@ function loadMe() {
   const saved = store('l', 'mmcc-me') || {};
   let key = store('s', 'mmcc-key');
   if (!key) { key = rid(); store('s', 'mmcc-key', key); }
+  let tok = store('s', 'mmcc-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'mmcc-tok', tok); }
   return {
     key,
+    tok,
     name: saved.name || '',
     avatar: saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -279,6 +282,7 @@ function beginHost(resume) {
     onFx,
     onReady: () => {},
     onError: () => toast(t('netTrouble'), 'bad'),
+    onReplaced: () => { app.host = null; toast(t('hostMoved'), 'bad'); leaveRoom(true); },
     onToast: (m, k, v) => toast(tx(m, v), k),
   });
   hit('host', { room: code });
@@ -293,12 +297,13 @@ function beginJoin(code) {
   store('s', 'mmcc-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
-      if (!m) return;
+      if (!m || !app.client) return;
       if (m.t === 'welcome') {
+        app.seq = -1;
         if (!app.welcomed) { toast(t('youIn'), 'good'); hit('join', { room: code }); }
         app.welcomed = true;
         if (m.spectator) toast(t('fullSpectate'));
@@ -315,6 +320,9 @@ function beginJoin(code) {
         join();
       } else if (m.t === 'kicked') {
         toast(t('kicked'), 'bad');
+        leaveRoom(true);
+      } else if (m.t === 'taken') {
+        toast(t('seatTaken'), 'bad');
         leaveRoom(true);
       } else if (m.t === 'err') {
         if (m.err === 'reveal-first') toast(t('flipFirst'));
@@ -869,6 +877,9 @@ function renderTable(prev, won = false) {
   renderNow();
   renderStage(prev, won);
   renderHand();
+  fitBlack();
+  const area = $('#subsArea');
+  if (!area._fit && area.querySelector('.spread')) { area._fit = true; fitText(area); }
 }
 
 function blackCard(text, answers, pick = 1) {
@@ -892,6 +903,14 @@ function fitText(root) {
   cards.forEach((x) => { x.style.overflowWrap = x.scrollWidth > x.clientWidth + 1 ? 'anywhere' : ''; });
 }
 
+
+function fitBlack() {
+  const card = $('#blackCard');
+  const tx = card?.querySelector('.tx');
+  if (!tx || !isPhone() || !card.offsetParent) return;
+  tx.style.fontSize = '';
+  for (let k = 0; k < 12 && card.scrollHeight > card.clientHeight + 1; k++) tx.style.fontSize = `${Math.max(12, parseFloat(getComputedStyle(tx).fontSize) * .94)}px`;
+}
 
 function renderStage(prev, won) {
   const p = app.pub;
@@ -936,7 +955,7 @@ function renderStage(prev, won) {
     const cls = [judge && p.reveal >= n ? 'can' : '', p.phase === 'judge' && p.focus === i ? 'focus' : '', p.phase === 'judge' && p.focus < 0 && i === shown ? 'read' : '', win ? 'win' : '', p.winner && !win ? 'lose' : ''].join(' ');
     return `<div class="mm-sub ${cls} ${s.cards.length > 1 ? 'multi' : ''}" data-sub="${i}"><div class="face">${subFace(s)}</div><span class="num">${i + 1}</span>${win ? `<span class="crown">${SEAL}</span>` : ''}${owner ? `<div class="own">${avatar(owner, 's')}<span>${esc(owner.name)}</span></div>` : s.pid ? `<div class="own"><span>${esc(t('leftPlayer'))}</span></div>` : ''}</div>`;
   }).join('');
-  if (setHtml(area, `<div class="spread ${n <= 4 ? 'few' : ''}">${items}</div>`)) fitText(area);
+  if (setHtml(area, `<div class="spread ${n <= 4 ? 'few' : ''}">${items}</div>`)) area._fit = false;
   let b = '';
   if (judge) b = p.reveal < n ? `<button class="pp-btn big primary" data-action="revealNext">${ic('eye')}${esc(t('flipOne'))}</button><button class="pp-btn ghost" data-action="revealAll">${esc(t('flipAll'))}</button>` : `<button class="pp-btn big primary" data-action="crown" ${p.focus >= 0 ? '' : 'disabled'}>${ic('check')}${esc(t('crown'))}</button>`;
   else if (p.phase === 'result' && isHost()) b = `<button class="pp-btn big" data-action="next">${ic('play')}${esc(t('nextRound'))}</button>`;

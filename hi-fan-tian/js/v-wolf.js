@@ -26,6 +26,7 @@ let showRole = false;
 let witchMode = null;
 let decoy = null;
 let sel = null;
+let boomArm = 0;
 let pointSel = [];
 let cur = null;
 
@@ -265,7 +266,7 @@ function judgeRender(c) {
   onAct(c.stage, (a) => { if (a === 'next') c.send({ a: 'next', host: true }); else judgeAct(c, a); });
   onPick(c.stage, (id) => judgePick(c, id));
   setNight(g.phase.startsWith('n-'));
-  c.timer(g.deadline, 0);
+  c.timer(g.phys && (g.turn || g.phase === 'point' || g.phase === 's-point') ? 0 : g.deadline, 0);
   const ph = g.phase;
   const line = scriptLine(c);
   patch(s.script, `<div class="judge-box"><div class="jb-l">${t('ww_judgeRead')}</div><div class="jb-t">${esc(line || '…')}</div><button class="btn big hot" data-a="next">${t('ww_judgeNext')}</button></div>`);
@@ -555,7 +556,7 @@ function act(c, a) {
   if (a === 'pass') { c.send({ a: 'witch', use: 'none' }); return; }
   if (a === 'noshoot') { c.send({ a: 'shoot', target: null }); return; }
   if (a === 'tear') { c.send({ a: 'badge', target: null }); return; }
-  if (a === 'explode') { if (c.g._boomArm && Date.now() < c.g._boomArm) { c.send({ a: 'explode' }); } else { c.g._boomArm = Date.now() + 2500; c.toast(t('ww_explodeConfirm'), 'bad'); } }
+  if (a === 'explode') { if (Date.now() < boomArm) { boomArm = 0; c.send({ a: 'explode' }); } else { boomArm = Date.now() + 2500; c.toast(t('ww_explodeConfirm'), 'bad'); } }
 }
 
 function pick(c, id) {
@@ -641,7 +642,7 @@ addStrings({
     ww_nExplode: '{n}号狼人自爆！直接进入黑夜。',
     ww_tBoom: '狼人自爆',
     wwp_six: '新手 6 人局',
-    wwpd_six: '2 狼 + 预言家女巫猎人，规则最简单',
+    wwpd_six: '2 狼 + 预言家，7 人起加女巫，8 人起加猎人',
     wwp_nine: '预女猎 9 人局',
     wwpd_nine: '3 狼，经典入门板子',
     wwp_twelve: '预女猎白 12 人',
@@ -756,7 +757,7 @@ addStrings({
     ww_rules: `<h3>阵营</h3><p><b>狼人</b>每晚袭击一个人；<b>好人</b>（村民和神职）白天发言推理，投票放逐狼人。</p>
 <h3>神职</h3><ul><li>预言家：每晚查验一个人是好是坏。</li><li>女巫：一瓶解药、一瓶毒药，各用一次，同一晚只能用一瓶，不能自救。</li><li>猎人：死亡时可以开枪带走一人（被毒不能开枪）。</li><li>守卫（14 人以上）：每晚守护一人，不能连续守同一人；同一晚又守又救的人会死。</li><li>白痴：被投票出局时翻牌免死，之后不能投票。</li></ul>
 <h3>流程</h3><p>App 当法官，会念出“天黑请闭眼”等台词。夜晚有身份的人在手机上行动，其他人也会看到一个假装操作的画面，不会暴露身份。白天公布死讯，第一晚死的人有遗言，然后按顺序发言、投票。平票的人 PK 再说一次，再平票就无人出局。</p>
-<h3>胜负</h3><ul><li><b>屠边</b>（默认）：狼人杀光所有村民或所有神职就赢。</li><li><b>屠城</b>：狼人要杀光所有好人。</li><li>狼人全部出局，好人赢。</li></ul>
+<h3>胜负</h3><ul><li><b>屠边</b>（默认）：狼人杀光所有村民或所有神职就赢。</li><li><b>屠城</b>：狼人要杀光所有好人。</li><li>两种模式下，狼人数量不少于好人时，狼人直接获胜。</li><li>狼人全部出局，好人赢。</li></ul>
 <h3>大局</h3><p>24 人以上每晚狼人可以袭击 2 人，36 人以上 3 人，发言时间也会自动缩短。</p>
 <h3>线下</h3><p>大家围坐，旁白只从房主手机或大屏播放。夜晚请真的闭眼，轮到你时睁眼看手机。</p>`,
   },
@@ -805,7 +806,7 @@ addStrings({
     ww_nExplode: 'Werewolf number {n} self-destructs! Night falls at once.',
     ww_tBoom: 'A wolf shows itself',
     wwp_six: 'Beginner 6',
-    wwpd_six: '2 wolves + Seer, Witch, Hunter. Simplest rules',
+    wwpd_six: '2 wolves + Seer. Witch from 7 players, Hunter from 8',
     wwp_nine: 'Classic 9',
     wwpd_nine: '3 wolves. The classic starter board',
     wwp_twelve: 'Standard 12',
@@ -920,7 +921,7 @@ addStrings({
     ww_rules: `<h3>Sides</h3><p>The <b>werewolves</b> attack someone each night. The <b>village</b> (villagers and special roles) argues by day and votes to banish the wolves.</p>
 <h3>Special roles</h3><ul><li>Seer: checks one player each night.</li><li>Witch: one heal and one poison, once each, one per night, no self-heal.</li><li>Hunter: shoots one player when killed (not if poisoned).</li><li>Guard: protects one player per night, never the same twice in a row. A player both guarded and healed dies.</li><li>Fool: survives being voted out once, then loses their vote.</li></ul>
 <h3>Flow</h3><p>The app moderates and reads out the lines. At night, players with roles act on their phones while everyone else sees a decoy screen, so nobody gives anything away. In the morning deaths are announced, first-night victims give last words, then everyone speaks in turn and votes. Tied players speak again; a second tie means nobody is banished.</p>
-<h3>Winning</h3><ul><li><b>One side</b> (default): wolves win by killing every villager or every special role.</li><li><b>Everyone</b>: wolves must kill the whole village.</li><li>All wolves banished: the village wins.</li></ul>
+<h3>Winning</h3><ul><li><b>One side</b> (default): wolves win by killing every villager or every special role.</li><li><b>Everyone</b>: wolves must kill the whole village.</li><li>Either way, wolves win at once when they are at least as many as the village.</li><li>All wolves banished: the village wins.</li></ul>
 <h3>Big games</h3><p>With 24+ alive, wolves attack 2 a night (3 from 36), and speaking time shrinks automatically.</p>
 <h3>In person</h3><p>Sit together. Narration plays only from the host’s phone or the big screen. Really close your eyes at night and open them when it’s your turn.</p>`,
   },

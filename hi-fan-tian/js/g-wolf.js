@@ -1,4 +1,4 @@
-import { shuffle, pick, clampInt, secsOrOff, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, MAX_PLAYERS } from './core.js';
+import { shuffle, pick, clampInt, secsOrOff, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, inRoom, MAX_PLAYERS } from './core.js';
 
 export const id = 'wolf';
 export const min = 6;
@@ -91,7 +91,6 @@ const isAlive = (g, x) => g.alive.includes(x);
 const roleOf = (g, x) => g.roles[x];
 const aliveRole = (g, r) => g.alive.filter((x) => g.roles[x] === r);
 const isBot = (B, x) => B.players.find((p) => p.id === x)?.bot;
-const isOn = (B, x) => { const p = B.players.find((q) => q.id === x); return !!(p && (p.on || p.bot)); };
 const kills = (g) => (g.alive.length >= 36 ? 3 : g.alive.length >= 24 ? 2 : 1);
 const FREE = 86400;
 const sec = (g, v) => (g.phys ? FREE : v);
@@ -369,7 +368,7 @@ export function act(B, g, pid, m, now, rng) {
   if (a === 'ready') {
     if (g.phase !== 'deal') return 'not-now';
     if (!g.ready.includes(pid)) g.ready.push(pid);
-    if (g.ids.every((x) => g.ready.includes(x) || !isOn(B, x))) startNight(g, now);
+    if (g.ids.every((x) => g.ready.includes(x) || !inRoom(B, x, now))) startNight(g, now);
     return null;
   }
   if (a === 'explode') {
@@ -461,7 +460,7 @@ export function act(B, g, pid, m, now, rng) {
     g.night.picks[pid] = t;
     if (wave) { if (m.lock) return done(); return null; }
     const wolves = aliveRole(g, 'wolf');
-    if (wolves.every((x) => x in g.night.picks || !isOn(B, x))) {
+    if (wolves.every((x) => x in g.night.picks || !inRoom(B, x, now))) {
       const ts = wolves.map((x) => g.night.picks[x]).filter(Boolean);
       if (m.lock || new Set(ts).size <= kills(g)) { computeVictims(g); nextStep(g, now); }
     }
@@ -494,7 +493,7 @@ export function act(B, g, pid, m, now, rng) {
 
 function markDone(B, g, pid, now, rng) {
   if (!g.night.done.includes(pid)) g.night.done.push(pid);
-  const live = g.alive.filter((x) => x === B.hostId || isOn(B, x));
+  const live = g.alive.filter((x) => x === B.hostId || inRoom(B, x, now));
   if (live.every((x) => g.night.done.includes(x))) g.deadline = Math.min(g.deadline, Math.max(now, g.night.t0 + 8000) + 2000 + Math.floor((rng ? rng() : Math.random()) * 2500));
 }
 
@@ -507,14 +506,14 @@ export function hurry(B, g, now, ms) {
 }
 
 export function tick(B, g, now, rng) {
-  if (voteKey(g) && g.vote.voters.length && g.vote.voters.every((x) => g.vote.votes[x] || !isOn(B, x))) { (g.phase === 'vote' ? resolveVote : resolveSheriff)(g, now); return true; }
+  if ((g.phase === 'vote' || g.phase === 's-vote') && g.vote && (!g.vote.cands.length || g.vote.voters.every((x) => g.vote.votes[x] || !inRoom(B, x, now)))) { (g.phase === 'vote' ? resolveVote : resolveSheriff)(g, now); return true; }
   if (g.turns && g.turns.deadline && now >= g.turns.deadline) {
     if (nextSpeaker(g.turns, now)) endSpeak(g, now);
     return true;
   }
   if (g.turns) {
     const sp = speaker(g.turns);
-    if (!g.phys && sp && !isOn(B, sp) && now >= g.turns.deadline - (g.turns.secs - 4) * 1000) { if (nextSpeaker(g.turns, now)) endSpeak(g, now); return true; }
+    if (!g.phys && sp && !inRoom(B, sp, now) && now >= g.turns.deadline - (g.turns.secs - 4) * 1000) { if (nextSpeaker(g.turns, now)) endSpeak(g, now); return true; }
     return false;
   }
   if (!g.deadline || now < g.deadline) return false;

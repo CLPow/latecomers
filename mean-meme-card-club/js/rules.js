@@ -1,5 +1,6 @@
 export const MAX_PLAYERS = 50;
 export const RANDO_ID = 'rando';
+export const GRACE_MS = 10000;
 export const DEFAULTS = {
   packs: ['s'],
   goal: 8,
@@ -42,12 +43,13 @@ export function newGame(hostId) {
 }
 
 export const player = (s, id) => s.players.find((p) => p.id === id);
-const active = (p) => p.on && !p.spectator;
+const active = (p) => (p.on || p.offAt) && !p.spectator;
 
 export function addPlayer(s, info) {
   const existing = player(s, info.id);
   if (existing) {
     existing.on = true;
+    existing.offAt = 0;
     Object.assign(existing, { name: info.name || existing.name, avatar: info.avatar || existing.avatar, color: info.color || existing.color });
     return existing;
   }
@@ -67,11 +69,11 @@ export function addPlayer(s, info) {
   return p;
 }
 
-export function setConnected(s, id, on, rnd = Math.random, now = Date.now()) {
+export function setConnected(s, id, on, now = Date.now()) {
   const p = player(s, id);
   if (!p) return;
   p.on = on;
-  if (!on) afterLeave(s, id, rnd, now);
+  p.offAt = on ? 0 : now || 1;
 }
 
 export function removePlayer(s, id, rnd = Math.random, now = Date.now()) {
@@ -80,15 +82,21 @@ export function removePlayer(s, id, rnd = Math.random, now = Date.now()) {
   if (s.deck && s.hands[id]) s.deck.wd.push(...s.hands[id]);
   delete s.hands[id];
   s.subs = s.subs.filter((x) => x.pid !== id || s.phase !== 'submit');
+  if (s.players.indexOf(p) <= (s.judgePos ?? -1)) s.judgePos--;
   s.players = s.players.filter((x) => x.id !== id);
   afterLeave(s, id, rnd, now);
+}
+
+function skipRound(s, note, rnd, now) {
+  voidRound(s);
+  startRound(s, rnd, now);
+  if (s.phase === 'submit') s.note = note;
 }
 
 function afterLeave(s, id, rnd, now) {
   if (s.phase === 'submit' || s.phase === 'judge') {
     if (s.judge === id) {
-      voidRound(s, 'The judge left, so this round was skipped.');
-      startRound(s, rnd, now);
+      skipRound(s, 'The judge left, so this round was skipped.', rnd, now);
       return;
     }
     if (s.phase === 'submit') maybeAllIn(s, rnd, now);
@@ -226,18 +234,19 @@ function maybeAllIn(s, rnd, now) {
 
 function toJudge(s, rnd, now) {
   if (!s.subs.length) {
-    voidRound(s, 'Nobody played a card, so this round was skipped.');
-    startRound(s, rnd, now);
+    skipRound(s, 'Nobody played a card, so this round was skipped.', rnd, now);
     return;
   }
   shuffle(s.subs, rnd);
   s.phase = 'judge';
+  s.note = '';
+  s.focus = -1;
   s.reveal = 0;
   s.deadline = s.settings.judgeSecs ? now + (s.settings.judgeSecs + 2 * s.subs.length) * 1000 : 0;
   s.hurry = false;
 }
 
-function voidRound(s, note) {
+function voidRound(s) {
   if (!s.deck) return;
   for (const sub of s.subs) {
     const back = sub.cards.map((x) => x.c);
@@ -247,7 +256,6 @@ function voidRound(s, note) {
   if (s.black) s.deck.bd.push(s.black.i);
   s.subs = [];
   s.black = null;
-  s.note = note;
 }
 
 export function reveal(s, pid, all = false) {
@@ -322,7 +330,14 @@ export function hurry(s, now = Date.now()) {
 }
 
 export function tick(s, rnd = Math.random, now = Date.now()) {
-  if (!s.deadline || now < s.deadline) return false;
+  let changed = false;
+  for (const p of [...s.players]) {
+    if (p.on || !p.offAt || now - p.offAt < GRACE_MS) continue;
+    p.offAt = 0;
+    afterLeave(s, p.id, rnd, now);
+    changed = true;
+  }
+  if (!s.deadline || now < s.deadline) return changed;
   if (s.phase === 'submit') {
     for (const p of submitters(s)) {
       if (s.subs.some((x) => x.pid === p.id)) continue;
@@ -343,7 +358,7 @@ export function tick(s, rnd = Math.random, now = Date.now()) {
     startRound(s, rnd, now);
     return true;
   }
-  return false;
+  return changed;
 }
 
 export function botStep(s, rnd = Math.random, now = Date.now()) {
