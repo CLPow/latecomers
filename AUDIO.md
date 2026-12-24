@@ -125,6 +125,12 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `knock.mp3` | [Freesound 621234](https://freesound.org/people/AUDACITIER/sounds/621234/) | Someone knock on door (4 knocks).mp3 | AUDACITIER | CC0 1.0 | 0.55 | 5,058 |
 | `latch.mp3` | [Freesound 418846](https://freesound.org/people/KieranKeegan/sounds/418846/) | Key Twist in lock | KieranKeegan | CC0 1.0 | 0.50 | 4,640 |
 | `slamdoor.mp3` | [Mixkit 194](https://mixkit.co/free-sound-effects/discover/door/) | Slamming a door | Mixkit | Mixkit Sound Effects Free License | 1.30 | 10,909 |
+| `airchime.mp3` | [Mixkit 1570](https://mixkit.co/free-sound-effects/airport/) | Melodic airport announcement ding | Mixkit | Mixkit Sound Effects Free License | 2.60 | 21,358 |
+| `cabintone.mp3` | [Mixkit 1585](https://mixkit.co/free-sound-effects/airport/) | Airplane seatbelt tone | Mixkit | Mixkit Sound Effects Free License | 1.00 | 8,611 |
+| `beltclick.mp3` | [Freesound 50900](https://freesound.org/people/RutgerMuller/sounds/50900/) | car seatbelt clicking.wav | RutgerMuller | CC0 1.0 | 0.25 | 2,550 |
+| `flyover.mp3` | [Mixkit 1579](https://mixkit.co/free-sound-effects/airport/) | Low airplane flying over | Mixkit | Mixkit Sound Effects Free License | 2.50 | 20,523 |
+| `takeoff.mp3` | [Mixkit 1577](https://mixkit.co/free-sound-effects/airport/) | Jet airplane engine taking off | Mixkit | Mixkit Sound Effects Free License | 2.00 | 16,552 |
+| `planeland.mp3` | [Mixkit 1586](https://mixkit.co/free-sound-effects/discover/landing/) | Vintage airplane landing | Mixkit | Mixkit Sound Effects Free License | 2.40 | 19,687 |
 
 ## Music and cues
 

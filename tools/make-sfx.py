@@ -20,6 +20,12 @@ OUT = ROOT / 'shared' / 'sfx'
 SR = 44100
 LOUD, PEAK = -15.0, -1.5
 CUTS = {
+    'airchime': {"src": "chime", "max": 2.6, "fade": 0.8},
+    'cabintone': {"src": "tone", "max": 1.0, "fade": 0.4},
+    'beltclick': {"src": "belt", "max": 0.25, "fade": 0.08, "start": 0.2},
+    'flyover': {"src": "over", "max": 2.5, "fade": 0.7, "start": 4.6},
+    'takeoff': {"max": 2.0, "fade": 0.9, "start": 0.9},
+    'planeland': {"src": "landing", "max": 2.4, "fade": 1.2, "start": 16},
     'keyjing1': {"src": "keys", "max": 0.75, "fade": 0.25, "start": 1.0},
     'keyjing2': {"src": "keys", "max": 0.75, "fade": 0.25, "start": 2.5},
     'knock': {"max": 0.62, "fade": 0.12, "start": 0.52},

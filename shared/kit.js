@@ -315,7 +315,7 @@ export function createGame(G) {
     G.render(pub, app.priv, { fresh, prev });
     const lines = (G.logOf?.(pub) || pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9);
     setHtml($('#logSlot'), lines.map((x) => `<p>${esc(x)}</p>`).join(''));
-    if (evs.length || fresh) G.events?.(evs, pub, { fresh, prev });
+    if (evs.length || fresh || G.logOf) G.events?.(evs, pub, { fresh, prev });
     if (pub.phase === 'over' && app.resultsFor !== pub.round) { app.resultsFor = pub.round; if (modalTag() !== 'menu') closeModal(); G.results(pub, { fresh }); }
   }
 

@@ -9,6 +9,7 @@ export const TOY = FOIL;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export function pt(p) {
+  if (typeof p === 'string') p = document.querySelector(p);
   if (!p) return { x: innerWidth / 2, y: innerHeight * 0.42 };
   if (p.getBoundingClientRect) {
     const r = p.getBoundingClientRect();

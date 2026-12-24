@@ -75,6 +75,7 @@ WORLD['one-left'] = WORLD.hub;
 WORLD['fine-tuning'] = { ...WORLD.hub, rim: 0x8dffb0 };
 WORLD['know-it-all'] = { floor: () => M('#0b1430', 0.7, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#3a4c86') }), key: 0xffd9a0, rim: 0xffc060, env: [0x141c36, 0x03040a] };
 WORLD['big-two'] = { floor: () => M('#3a0a12', 0.75, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#7a2a36') }), key: 0xffd2a0, rim: 0xffb080, env: [0x2a1214, 0x060203] };
+WORLD['red-eye'] = { floor: () => M('#0d1a3c', 0.7, 0, { sheen: 0.8, sheenRoughness: 0.4, sheenColor: new T.Color('#3a5296') }), key: 0xffd8a8, rim: 0x9fc0ff, env: [0x14203e, 0x03050c] };
 const P = WORLD[game];
 function M(c, r = 0.5, m = 0, o = {}) { return new T.MeshPhysicalMaterial({ color: c, roughness: r, metalness: m, ...o }); }
 function rep(t, k = 1) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(7 * k, 7 * k); return t; }
@@ -128,9 +129,23 @@ const deskbell = (x, z, k = 1) => { const g = new T.Group(); add(new T.CylinderG
 const SUP = { d: 'M50 6L84 50L50 94L16 50Z', c: 'M50 8A20 20 0 0 1 66 40A20 20 0 1 1 57 68Q58 82 68 92H32Q42 82 43 68A20 20 0 1 1 34 40A20 20 0 0 1 50 8Z', h: 'M50 90C20 64 8 50 8 32A21 21 0 0 1 50 26A21 21 0 0 1 92 32C92 50 80 64 50 90Z', s: 'M50 6C62 26 92 40 92 60A20 20 0 0 1 58 70Q59 84 68 94H32Q41 84 42 70A20 20 0 0 1 8 60C8 40 38 26 50 6Z' };
 const pcard = (n, u) => tx(500, 740, (x, w, h) => { const ink = 'dh'.includes(u) ? '#a5141c' : '#14100d'; x.fillStyle = '#f7efde'; x.fillRect(0, 0, w, h); x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle'; const p = new Path2D(SUP[u]); for (const r of [0, 1]) { x.save(); if (r) { x.translate(w, h); x.rotate(PI); } x.font = `600 128px ${F}`; x.fillText(n, 82, 96); x.translate(46, 168); x.scale(0.74, 0.74); x.fill(p); x.restore(); } x.save(); x.translate(w / 2 - 125, h / 2 - 125); x.scale(2.5, 2.5); x.fill(p); x.restore(); });
 const dkey = (x, z, r, k = 1) => { const g = new T.Group(); add(new T.TorusGeometry(0.42, 0.085, 20, 60), brass(), 0, 1.32, 0, g); add(new T.SphereGeometry(0.15, 24, 18), brass(), 0, 0.84, 0, g); add(new T.CylinderGeometry(0.075, 0.075, 1.9, 24), brass(), 0, -0.1, 0, g); for (const y of [0.62, 0.48]) { const o = add(new T.TorusGeometry(0.1, 0.035, 12, 30), brass(), 0, y, 0, g); o.rotation.x = PI / 2; } add(new RB(0.36, 0.15, 0.09, 3, 0.02), brass(), 0.22, -0.98, 0, g); add(new RB(0.27, 0.13, 0.09, 3, 0.02), brass(), 0.18, -0.74, 0, g); g.rotation.set(-PI / 2, 0, r); g.scale.setScalar(k); g.position.set(x, 0.12 * k, z); s.add(g); return g; };
+const plane = (x, y, z, ry, k = 1, c = '#a3161c', bank = 0) => {
+  const g = new T.Group(), body = () => M(c, 0.2, 0.1, { clearcoat: 1, clearcoatRoughness: 0.05 });
+  const b = add(new T.CapsuleGeometry(0.3, 1.7, 16, 40), body(), 0, 0, 0, g); b.rotation.x = PI / 2; b.scale.set(1, 1, 0.95);
+  const wing = (span, d, zz, yy) => { const w = new T.Shape(); w.moveTo(0, -d * 0.6); w.lineTo(span, -d * 0.12); w.quadraticCurveTo(span + 0.12, d * 0.1, span, d * 0.34); w.lineTo(0, d * 0.5); for (const m of [1, -1]) { const o = add(new T.ExtrudeGeometry(w, { depth: 0.05, bevelEnabled: true, bevelSize: 0.025, bevelThickness: 0.025, bevelSegments: 4, curveSegments: 16 }), body(), 0, yy, zz, g); o.rotation.x = PI / 2; o.scale.x = m; o.material.side = T.DoubleSide; } };
+  wing(1.75, 0.78, -0.15, 0.02); wing(0.68, 0.42, 0.98, 0.1);
+  const f = new T.Shape(); f.moveTo(0, 0); f.lineTo(0.5, 0); f.lineTo(0.52, 0.62); f.quadraticCurveTo(0.42, 0.7, 0.3, 0.6); f.lineTo(0, 0);
+  const fin = add(new T.ExtrudeGeometry(f, { depth: 0.05, bevelEnabled: true, bevelSize: 0.02, bevelThickness: 0.02 }), body(), 0.025, 0.2, 0.68, g); fin.rotation.y = -PI / 2;
+  add(new T.TorusGeometry(0.303, 0.022, 14, 60), brass(), 0, 0, -0.62, g); add(new T.TorusGeometry(0.303, 0.022, 14, 60), brass(), 0, 0, 0.62, g);
+  for (const m of [1, -1]) { for (let i = 0; i < 6; i++) { const w = add(new T.SphereGeometry(0.052, 20, 14), new T.MeshStandardMaterial({ color: '#ffe2a0', emissive: '#ffc060', emissiveIntensity: 2.4 }), m * 0.285, 0.09, -0.4 + i * 0.17, g); w.scale.x = 0.4; } const e = add(new T.CapsuleGeometry(0.115, 0.4, 12, 28), brass(), m * 0.82, -0.06, -0.42, g); e.rotation.x = PI / 2; for (let i = 0; i < 3; i++) { const p = add(new RB(0.045, 0.62, 0.02, 3, 0.01), brass(), m * 0.82, -0.06, -0.78, g); p.rotation.z = (i * PI) / 3 + 0.3; } add(new T.SphereGeometry(0.06, 20, 14), brass(), m * 0.82, -0.06, -0.79, g); }
+  const scr = add(new T.SphereGeometry(0.27, 36, 24), M('#05070d', 0.05, 0.2, { clearcoat: 1 }), 0, 0.1, -0.78, g); scr.scale.set(0.86, 0.72, 0.9);
+  g.rotation.set(0.1, ry, bank, 'YXZ'); g.scale.setScalar(k); g.position.set(x, y, z); s.add(g); return g;
+};
+const lamp = (x, z, c = '#ffb040') => { add(new T.CylinderGeometry(0.12, 0.15, 0.08, 24), brass(), x, 0.04, z); add(new T.SphereGeometry(0.09, 20, 14), new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 5 }), x, 0.12, z); };
 const RED = '#8e1f23', BLUE = '#173f73', GREEN = '#14563f', OCH = '#a87a22';
 
 const HERO = {
+  'red-eye': () => { for (let i = 0; i < 5; i++) { lamp(-1.75 + i * 0.62, 1.35 - i * 0.34); lamp(-0.95 + i * 0.62, 2.0 - i * 0.34); } plane(0.05, 0.98, -0.1, 0.62, 1.12, '#a3161c', 0.16); put(die(), 1.55, 0.4, 0.95, 0.5); },
   'big-two': () => { lay(slab(pcard('2', 'd')), -1.05, 0.05, 0.42, 0.01); lay(slab(pcard('2', 'c')), -0.35, -0.12, 0.14, 0.05); lay(slab(pcard('2', 'h')), 0.4, -0.1, -0.14, 0.09); lay(slab(pcard('2', 's')), 1.1, 0.12, -0.42, 0.13); dkey(0.15, 1.05, 1.05, 0.86).position.y = 0.32; },
   'know-it-all': () => { bulb(-1.5, -0.5, 0, 0.95); bulb(-0.25, 0, 1, 1.18); bulb(1.05, -0.55, 0, 0.95); deskbell(1.35, 0.95, 0.66); },
   'fine-tuning': () => { radio(0, -0.1, 1.12, -0.16); },
@@ -145,6 +160,7 @@ const HERO = {
   'hi-fan-tian': () => { bomb(-0.65, -0.1, 1); candle(1.05, -0.75, 1.5); put(die(), 0.7, 0.4, 0.9, 0.4); put(die(RED, IV), 1.6, 0.4, 0.5, -0.3); },
 };
 const RIMS = {
+  'red-eye': [() => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#a3161c'), () => (x, z) => put(die(), x, 0.4, z, R() * 3), () => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#13633f'), () => (x, z) => { for (const i of [-1, 0, 1]) lamp(x + i * 0.6, z + i * 0.2); }, () => (x, z) => plane(x, 0.32, z, R() * 6, 0.8, '#1f3f8a'), () => (x, z) => glass(x, z)],
   'big-two': [() => (x, z) => lay(slab(pcard('2', 'dchs'[Math.floor(R() * 4)])), x, z, R() * 3, 0.01), () => (x, z) => dkey(x, z, R() * 3, 1), () => (x, z) => glass(x, z), () => (x, z) => chip(x, z, 6, RED), () => (x, z) => lay(slab(back('#4a0d18'), '#eee'), x, z, R() * 3, 0.01)],
   'know-it-all': [() => (x, z) => bulb(x, z, 1, 0.95), () => (x, z) => bulb(x, z, 0, 0.95), () => (x, z) => deskbell(x, z, 0.95), () => (x, z) => chip(x, z, 5, '#26345c'), () => (x, z) => lay(slab(back('#14204a'), '#eee'), x, z, R() * 3, 0.01)],
   'fine-tuning': [() => (x, z) => radio(x, z, 0.95, R() - 0.5), () => (x, z) => glass(x, z), () => (x, z) => mic(x, z, R() * 3), () => (x, z) => chip(x, z, 4, GREEN), () => (x, z) => candle(x, z, 1)],
