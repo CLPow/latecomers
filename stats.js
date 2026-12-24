@@ -81,10 +81,11 @@ const getKey = () => { try { return localStorage.getItem('pp-admin') || ''; } ca
 const setKey = (k) => { try { if (k) localStorage.setItem('pp-admin', k); else localStorage.removeItem('pp-admin'); } catch { /* storage unavailable */ } };
 
 let loading = false;
+let again = false;
 async function load() {
   const key = getKey();
   if (!key) { showLogin(); return; }
-  if (loading) return;
+  if (loading) { again = true; return; }
   loading = true;
   const fail = (msg) => { if ($('#dash').hidden) { $('#login').hidden = false; $('#loginErr').textContent = msg; } else $('#updated').textContent = msg; };
   $('#updated').textContent = 'Loading…';
@@ -105,6 +106,7 @@ async function load() {
     loading = false;
     $('#refresh').disabled = false;
     $('#openBtn').disabled = false;
+    if (again) { again = false; load(); }
   }
 }
 
@@ -151,7 +153,7 @@ function renderView() {
   const v = VIEWS[view];
   const sort = sorts[view];
   $('#viewSub').textContent = v.sub;
-  $('#head').innerHTML = v.cols.map(([k, l]) => `<th data-k="${k}" class="${sort.key === k ? 'sorted' + (sort.asc ? ' asc' : '') : ''}">${l}</th>`).join('');
+  $('#head').innerHTML = v.cols.map(([k, l]) => `<th data-k="${k}" tabindex="0" aria-sort="${sort.key === k ? (sort.asc ? 'ascending' : 'descending') : 'none'}" class="${sort.key === k ? 'sorted' + (sort.asc ? ' asc' : '') : ''}">${l}</th>`).join('');
   const q = $('#q').value.trim().toLowerCase();
   const all = v.list();
   let rows = all.filter((r) => !q || v.search(r).some((x) => String(x || '').toLowerCase().includes(q)));
@@ -170,7 +172,7 @@ function renderView() {
 function csv() {
   const v = VIEWS[view];
   const keys = v.cols.map((c) => c[0]);
-  const q = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
+  const q = (x) => `"${String(x ?? '').replace(/^(?=[=+\-@\t\r])/, "'").replace(/"/g, '""')}"`;
   const fmt = (k, x) => (['first_seen', 'last_seen', 'ts'].includes(k) && x ? new Date(x).toISOString() : x);
   const lines = [v.cols.map((c) => q(c[1])).join(','), ...v.list().map((r) => keys.map((k) => q(fmt(k, r[k]))).join(','))];
   const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
@@ -212,8 +214,9 @@ $('#logout').addEventListener('click', () => { setKey(''); data = null; showLogi
 $('#q').addEventListener('input', () => data && renderView());
 $('#games').addEventListener('click', (e) => {
   const b = e.target.closest('[data-game]');
-  if (!b || loading) return;
+  if (!b) return;
   game = b.dataset.game;
+  document.querySelectorAll('#games .tab').forEach((x) => x.classList.toggle('on', x === b));
   load();
 });
 $('#tabs').addEventListener('click', (e) => {
@@ -229,6 +232,13 @@ $('#head').addEventListener('click', (e) => {
   const s = sorts[view];
   sorts[view] = s.key === k ? { key: k, asc: !s.asc } : { key: k, asc: ['ip', 'name', 'names', 'country', 'city', 'room', 'kind'].includes(k) };
   renderView();
+});
+$('#head').addEventListener('keydown', (e) => {
+  const k = e.target.dataset.k;
+  if (!k || (e.key !== 'Enter' && e.key !== ' ')) return;
+  e.preventDefault();
+  e.target.click();
+  $(`#head [data-k="${k}"]`)?.focus();
 });
 const tip = $('#tip');
 const showTip = (e) => {

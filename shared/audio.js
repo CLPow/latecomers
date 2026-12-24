@@ -99,7 +99,7 @@ export function unlockAudio() {
 function load(key) {
   if (bank.has(key)) return bank.get(key);
   const p = fetch(new URL(`${key}.mp3${V}`, SFX)).then((r) => { if (!r.ok) throw new Error(key); return r.arrayBuffer(); })
-    .then((b) => new Promise((ok, no) => { ac.decodeAudioData(b, ok, no); }))
+    .then((b) => new Promise((ok, no) => { ac.decodeAudioData(b, ok, no)?.catch?.(() => {}); }))
     .then((buf) => { p.buf = buf; return buf; })
     .catch(() => { bank.delete(key); return null; });
   bank.set(key, p);
@@ -226,7 +226,7 @@ export function loadVoice(url) {
   if (speech.has(url)) return speech.get(url);
   if (!ac && !build()) return Promise.resolve(null);
   const p = fetch(url).then((r) => { if (!r.ok) throw new Error(url); return r.arrayBuffer(); })
-    .then((b) => new Promise((ok, no) => { ac.decodeAudioData(b, ok, no); }))
+    .then((b) => new Promise((ok, no) => { ac.decodeAudioData(b, ok, no)?.catch?.(() => {}); }))
     .then((buf) => ({ buf, gain: speechGain(buf) }))
     .catch(() => { speech.delete(url); return null; });
   speech.set(url, p);
@@ -275,8 +275,8 @@ function decodeMusic(bytes) {
   const O = window.OfflineAudioContext || window.webkitOfflineAudioContext;
   try {
     const o = new O(2, 1, phone ? 24000 : 44100);
-    return new Promise((ok, no) => { o.decodeAudioData(bytes, ok, no); });
-  } catch { return new Promise((ok, no) => { ac.decodeAudioData(bytes, ok, no); }); }
+    return new Promise((ok, no) => { o.decodeAudioData(bytes, ok, no)?.catch?.(() => {}); });
+  } catch { return new Promise((ok, no) => { ac.decodeAudioData(bytes, ok, no)?.catch?.(() => {}); }); }
 }
 const grab = (name) => fetch(new URL(name + V, songDir)).then((r) => { if (!r.ok) throw new Error(name); return r; });
 

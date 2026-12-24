@@ -294,6 +294,7 @@ export class Board {
     let drag = null;
     let pinch = null;
     el.addEventListener('pointerdown', (e) => {
+      if (e.isPrimary) { this.pointers.clear(); pinch = null; }
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (this.pointers.size === 1) drag = { x: e.clientX, y: e.clientY, vx: this.view.x, vy: this.view.y, moved: 0, target: e.target, type: e.pointerType };
       if (this.pointers.size === 2) {
@@ -382,7 +383,17 @@ export class Board {
     this.fit(true, null, this.wide);
   }
 
-  fit(animate = true, pts = null, whole = !!pts) {
+  focus(cells) {
+    if (cells?.length) {
+      if (this.focused || CELL * this.view.s >= 32) return;
+      const wide = this.wide;
+      this.fit(true, cells, false, 40 / CELL);
+      this.wide = wide;
+      this.focused = true;
+    } else if (this.focused) this.fit(true, null, this.wide);
+  }
+
+  fit(animate = true, pts = null, whole = !!pts, cap = 1.5) {
     if (!this.bounds) return;
     const all = pts || [...this.tiles.keys()].map((k) => k.split(',').map(Number)).concat(this.goalPts || []);
     if (!all.length) return;
@@ -394,12 +405,12 @@ export class Board {
     if (!r.width || !r.height) return;
     const w = (x1 - x0 + 1) * CELL, h = (y1 - y0 + 1) * CELL;
     const dz = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1;
-    const top = Math.min(44, r.height * 0.17);
+    const top = this.el.parentNode.querySelector('.sh-now')?.offsetHeight ? Math.min(44, r.height * 0.17) : 6;
     const room = r.height - top - 8;
-    const fitS = Math.min(1.5 * dz, Math.min(r.width / w, room / h));
-    if (pts && r.height < 260) whole = false;
+    const fitS = Math.min(cap * dz, Math.min(r.width / w, room / h));
     this.wide = whole;
-    const s = Math.max((whole ? 16 : r.width > 600 ? 28 : MIN_TILE) / CELL, fitS);
+    this.focused = false;
+    const s = Math.max((whole ? 12 : r.width > 600 ? 28 : MIN_TILE) / CELL, fitS);
     this.view.s = s;
     this.view.x = (r.width - w * s) / 2 - this.px(x0) * s;
     this.view.y = top + (room - h * s) / 2 - this.py(y0) * s;

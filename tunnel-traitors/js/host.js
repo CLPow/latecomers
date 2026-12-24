@@ -33,14 +33,15 @@ let botNo = 0;
 const BOT_NAMES = ['Rusty', 'Pebble', 'Gravel', 'Flint', 'Cobble', 'Shale', 'Nugget', 'Dusty', 'Clank', 'Boulder', 'Ember', 'Quartz', 'Tinker', 'Grit', 'Slate', 'Mica'];
 const BOT_COLORS = ['#6b5a48', '#5d646b', '#5a4a3a', '#4a5560', '#6a5440'];
 
-export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady, onError }) {
+export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady, onError, onReplaced }) {
   const s = resume ? resume.s : R.newGame(me.key);
   const pidOf = new Map();
   const cidOf = new Map();
   const lastPriv = new Map();
   const lastFx = new Map();
   const kicked = new Set(resume?.kicked || []);
-  let seq = 0;
+  const tokOf = new Map(resume?.toks || []);
+  let seq = resume ? (resume.seq || 0) + 1000 : 0;
   let queued = false;
   let saveAt = 0;
   let destroyed = false;
@@ -58,7 +59,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
     const now = Date.now();
     if (now - saveAt < 1500) return;
     saveAt = now;
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], at: now, me })); } catch { /* quota */ }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code, s, kicked: [...kicked], toks: [...tokOf], at: now, me, seq })); } catch { /* quota */ }
   }
 
   function flush() {
@@ -159,7 +160,9 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
         addBot();
         break;
       case 'next':
-        if (s.phase === 'end') R.startRound(s);
+        if (s.phase !== 'end') return 'not-now';
+        if (s.players.filter((p) => !p.spectator).length < 3) return 'too-few';
+        R.startRound(s);
         break;
       case 'skip':
         if (s.phase === 'play') R.autoMove(s, s.turn);
@@ -185,6 +188,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
       flush();
     },
     onError(e) { onError(e); },
+    onReplaced() { onReplaced?.(); },
     onClose(cid) {
       const pid = pidOf.get(cid);
       pidOf.delete(cid);
@@ -198,8 +202,12 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
       if (!m || typeof m !== 'object') return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
-        if (!key || key === me.key) return;
+        if (!key || key === me.key || key in Object.prototype) return;
         if (kicked.has(key)) { net.send(cid, { t: 'kicked' }); return; }
+        const tok = String(m.tok || '').slice(0, 40);
+        const known = tokOf.get(key);
+        if (known && known !== tok) { net.send(cid, { t: 'taken' }); return; }
+        if (!known && tok) tokOf.set(key, tok);
         const old = cidOf.get(key);
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
@@ -214,7 +222,8 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
       if (!pid) { net.send(cid, { t: 'rejoin' }); return; }
       if (m.t === 'act') {
         const err = act(pid, m);
-        if (err && err !== 'stale') net.send(cid, { t: 'err', err });
+        if (err === 'stale') sendFull(cid, pid);
+        else if (err) net.send(cid, { t: 'err', err });
         return;
       }
       if (m.t === 'react' || m.t === 'chat') { fx(pid, m); return; }
@@ -227,6 +236,9 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
     },
   });
 
+  const flushSave = () => { if (!destroyed) { saveAt = 0; save(); } };
+  addEventListener('pagehide', flushSave);
+
   const stopTick = ticker(() => {
     let changed = R.botStep(s);
     if (R.tick(s)) changed = true;
@@ -238,11 +250,13 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onFx, onReady,
     act: (m) => hostAct(m),
     react: (m) => fx(me.key, m),
     debug: () => net.debug(),
-    destroy() {
+    destroy(keepSave = false) {
+      if (!keepSave) net.broadcast({ t: 'closed' });
       destroyed = true;
+      removeEventListener('pagehide', flushSave);
       stopTick();
       net.destroy();
-      clearSavedHost();
+      if (!keepSave) clearSavedHost();
     },
   };
 }

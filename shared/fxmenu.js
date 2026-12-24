@@ -1,20 +1,21 @@
 import { t } from './i18n.js';
 import { sheet } from './paper.js';
-import { getSfxVolume, setSfxVolume, getMusicVolume, setMusicVolume, ui, unlockAudio } from './audio.js';
+import { getSfxVolume, setSfxVolume, getMusicVolume, setMusicVolume, getVoiceVolume, setVoiceVolume, ui, unlockAudio } from './audio.js';
 import { initQuality, qualityPicker, qualityCards, qualityAsked, setQualityMode, qualityMode } from './perf.js';
 import { initStage } from './stage.js';
 import { ic, iconize } from './icons.js';
 
 const pct = (v) => Math.round(v * 100);
-const slider = (k, v) => `<label class="pp-vol"><span>${ic(k === 'music' ? 'music' : 'sound')}${t(k === 'music' ? 'q_music' : 'q_sfx')}</span><input type="range" min="0" max="100" step="5" value="${pct(v)}" data-ppvol="${k}" style="--v:${pct(v)}%"><b>${pct(v)}</b></label>`;
-export const soundRows = () => slider('music', getMusicVolume()) + slider('sfx', getSfxVolume());
+const VOL_IC = { music: 'music', sfx: 'sound', voice: 'mic' };
+const slider = (k, v) => `<label class="pp-vol"><span>${ic(VOL_IC[k])}${t('q_' + k)}</span><input type="range" min="0" max="100" step="5" value="${pct(v)}" data-ppvol="${k}" style="--v:${pct(v)}%"><b>${pct(v)}</b></label>`;
+export const soundRows = () => slider('music', getMusicVolume()) + slider('sfx', getSfxVolume()) + slider('voice', getVoiceVolume());
 export const fxSettings = () => `<div class="pp-fxset">${soundRows()}${qualityPicker()}</div>`;
 
 document.addEventListener('input', (e) => {
   const r = e.target.closest?.('[data-ppvol]');
   if (!r) return;
   const v = r.value / 100;
-  if (r.dataset.ppvol === 'music') setMusicVolume(v); else setSfxVolume(v);
+  if (r.dataset.ppvol === 'music') setMusicVolume(v); else if (r.dataset.ppvol === 'voice') setVoiceVolume(v); else setSfxVolume(v);
   r.style.setProperty('--v', `${r.value}%`);
   r.parentNode.querySelector('b').textContent = r.value;
 });

@@ -8,6 +8,11 @@ const KINDS = ['visit', 'host', 'join', 'game'];
 const GAMES = ['landlords', 'mean-meme-card-club', 'tunnel-traitors', 'meowltdown', 'deal-rush', 'hi-fan-tian', 'mahjong', 'one-left'];
 const MAX_SOCKETS = 64;
 const VOICE_PER_SEC = 60;
+const MSGS_PER_SEC = 120;
+const BYTES_PER_SEC = 1024 * 1024;
+const MAX_BODY = 8000;
+const OWNER_MS = 3 * 3600 * 1000;
+const HOUR = 3600 * 1000;
 const BOT_UA = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|curl|wget|python|node-fetch|undici|axios|go-http|java\/|lighthouse|pagespeed|phantom|puppeteer|playwright|selenium/i;
 
 const allowed = (origin) => ALLOWED_ORIGINS.some((re) => re.test(origin || ''));
@@ -29,6 +34,14 @@ function sameKey(a, b) {
   let d = 0;
   for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return d === 0;
+}
+
+async function readBody(request) {
+  if (Number(request.headers.get('Content-Length')) > MAX_BODY) return {};
+  try {
+    const body = JSON.parse((await request.text()).slice(0, MAX_BODY));
+    return body && typeof body === 'object' ? body : {};
+  } catch { return {}; }
 }
 
 const cleanName = (n) => String(n || '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24);
@@ -55,8 +68,7 @@ export default {
       if (url.pathname === '/feedback') {
         if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
         if (!allowed(origin)) return new Response('Forbidden origin', { status: 403 });
-        let body = {};
-        try { body = JSON.parse((await request.text()).slice(0, 8000)); } catch { /* empty body */ }
+        const body = await readBody(request);
         const ua = request.headers.get('User-Agent') || '';
         if (!ua || BOT_UA.test(ua) || body.wd) return cors(origin, new Response(null, { status: 204 }));
         const text = String(body.text || '').replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim().slice(0, 1000);
@@ -78,8 +90,7 @@ export default {
       if (url.pathname === '/hit') {
         if (request.method !== 'POST') return new Response('Method not allowed', { status: 405 });
         if (!allowed(origin)) return new Response('Forbidden origin', { status: 403 });
-        let body = {};
-        try { body = JSON.parse(await request.text()); } catch { /* empty body */ }
+        const body = await readBody(request);
         const kind = KINDS.includes(body.kind) ? body.kind : 'visit';
         const ua = request.headers.get('User-Agent') || '';
         if (!ua || BOT_UA.test(ua) || body.wd) return cors(origin, new Response(null, { status: 204 }));
@@ -134,14 +145,31 @@ export class Stats extends DurableObject {
     this.sql.exec('CREATE INDEX IF NOT EXISTS events_ts ON events (ts)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS feedback (ts INTEGER NOT NULL, game TEXT NOT NULL, ip TEXT NOT NULL, name TEXT, contact TEXT, rating INTEGER, text TEXT NOT NULL, country TEXT, city TEXT, ua TEXT)');
     this.fbRecent = new Map();
+    ctx.blockConcurrencyWhile(async () => {
+      if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + 24 * HOUR);
+    });
+  }
+
+  async alarm() {
+    this.prune();
+    await this.ctx.storage.setAlarm(Date.now() + 24 * HOUR);
+  }
+
+  prune() {
+    const cut = Date.now() - KEEP_DAYS * 86400000;
+    this.sql.exec('DELETE FROM events WHERE ts < ?', cut);
+    this.sql.exec('DELETE FROM visitors WHERE last_seen < ?', cut);
+    this.sql.exec('DELETE FROM names WHERE last_seen < ?', cut);
+    this.sql.exec('DELETE FROM feedback WHERE ts < ?', cut);
   }
 
   limited(ip, now) {
     const list = (this.recent.get(ip) || []).filter((t) => now - t < 60000);
+    if (list.length >= HITS_PER_MINUTE) return true;
     list.push(now);
     this.recent.set(ip, list);
     if (this.recent.size > 5000) this.recent.clear();
-    return list.length > HITS_PER_MINUTE;
+    return false;
   }
 
   async gameFor(code) {
@@ -170,13 +198,6 @@ export class Stats extends DurableObject {
       this.sql.exec(`UPDATE names SET ${col} = ${col} + 1 WHERE game = ? AND name = ? AND ip = ?`, game, name, ip);
     }
     this.sql.exec('INSERT INTO events (ts, game, ip, kind, name, room, players) VALUES (?, ?, ?, ?, ?, ?, ?)', now, game, ip, kind, name || null, room || null, players || null);
-    if (Math.random() < 0.02) {
-      const cut = now - KEEP_DAYS * 86400000;
-      this.sql.exec('DELETE FROM events WHERE ts < ?', cut);
-      this.sql.exec('DELETE FROM visitors WHERE last_seen < ?', cut);
-      this.sql.exec('DELETE FROM names WHERE last_seen < ?', cut);
-      this.sql.exec('DELETE FROM feedback WHERE ts < ?', cut);
-    }
   }
 
   async feedback({ game, ip, name, contact, rating, text, country, city, ua }) {
@@ -238,6 +259,39 @@ export class Stats extends DurableObject {
 }
 
 export class Room extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.rates = new WeakMap();
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('hb', 'hb'));
+  }
+
+  async owns(key) {
+    const owner = await this.ctx.storage.get('owner');
+    if (owner && owner.key !== key && Date.now() - owner.at < OWNER_MS) return false;
+    if (key) {
+      await this.ctx.storage.put('owner', { key, at: Date.now() });
+      await this.ctx.storage.setAlarm(Date.now() + HOUR);
+    }
+    return true;
+  }
+
+  async alarm() {
+    const owner = await this.ctx.storage.get('owner');
+    if (!owner) return;
+    if (this.hosts().length) await this.ctx.storage.put('owner', { ...owner, at: Date.now() });
+    else if (Date.now() - owner.at > OWNER_MS) { await this.ctx.storage.deleteAll(); return; }
+    await this.ctx.storage.setAlarm(Date.now() + HOUR);
+  }
+
+  flooding(ws, size) {
+    const sec = Math.floor(Date.now() / 1000);
+    let r = this.rates.get(ws);
+    if (!r || r.sec !== sec) this.rates.set(ws, r = { sec, n: 0, bytes: 0 });
+    r.n++;
+    r.bytes += size;
+    return r.n > MSGS_PER_SEC || r.bytes > BYTES_PER_SEC;
+  }
+
   hosts() {
     return this.ctx.getWebSockets('host');
   }
@@ -246,6 +300,8 @@ export class Room extends DurableObject {
     const url = new URL(request.url);
     const role = url.searchParams.get('role');
     const cid = (url.searchParams.get('cid') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    if (role !== 'host' && role !== 'client') return new Response('Unknown role', { status: 400 });
+    if (role === 'host' && !await this.owns((url.searchParams.get('hk') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40))) return new Response('This room has another host', { status: 409 });
     if (role === 'client' && (!cid || this.hosts().length === 0)) return new Response('Room not found', { status: 404 });
     if (role === 'client' && this.ctx.getWebSockets('c:' + cid).length === 0 && this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response('Room is full', { status: 429 });
     const [client, server] = Object.values(new WebSocketPair());
@@ -269,7 +325,8 @@ export class Room extends DurableObject {
     if (tag === 'host') {
       let msg;
       try { msg = JSON.parse(data); } catch { return; }
-      if (msg.to) {
+      if (!msg || typeof msg !== 'object') return;
+      if (typeof msg.to === 'string' && typeof msg.d === 'string') {
         for (const s of this.ctx.getWebSockets('c:' + msg.to)) this.trySend(s, msg.d);
       } else if (typeof msg.b === 'string') {
         for (const s of this.ctx.getWebSockets()) if (this.ctx.getTags(s)[0] !== 'host') this.trySend(s, msg.b);
@@ -278,12 +335,16 @@ export class Room extends DurableObject {
     }
     let env;
     try { env = JSON.parse(data); } catch { return; }
+    if (!env || typeof env !== 'object' || Array.isArray(env)) return;
+    if (this.flooding(ws, data.length)) return;
     if (env.vo && typeof env.vo === 'object') {
       const att = ws.deserializeAttachment() || {};
       const now = Date.now();
       const sec = Math.floor(now / 1000);
       if (att.vs !== sec) { att.vs = sec; att.vn = 0; }
       if (++att.vn > VOICE_PER_SEC) return;
+      if (att.from && att.from !== env.vo.from) return;
+      if (typeof env.vo.from === 'string') att.from = env.vo.from.slice(0, 64);
       if (env.vo.k === 'join' || env.vo.k === 'here') att.call = true;
       if (env.vo.k === 'leave') att.call = false;
       ws.serializeAttachment(att);

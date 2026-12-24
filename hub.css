@@ -17,6 +17,7 @@ html[lang=en] .brand-zh { display: none; }
 .join-row .pp-input { flex: 1; min-width: 0; }
 .join-row .pp-code { height: 58px; font-size: 28px; }
 .join-row .pp-btn { min-height: 58px; padding: 0 30px; font-size: 18px; }
+.ff-land .join-row .pp-code { font-size: 22px; padding-inline: 8px; } .ff-land .join-row .pp-btn { padding: 0 20px; }
 .h-stats { display: flex; flex-wrap: wrap; gap: 6px 22px; font: 500 15px var(--display); color: var(--ink-soft); }
 .h-stats span { display: inline-flex; align-items: center; gap: 7px; }
 .h-stats .ic-s { color: var(--brass); }

@@ -18,13 +18,16 @@ self.addEventListener('activate', (event) => {
 async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   const nav = request.mode === 'navigate';
+  const here = new URL(request.url);
+  const root = new URL('./', self.location).pathname;
+  const key = !nav ? request : here.pathname === root || here.pathname === root + 'index.html' ? './index.html' : here.origin + here.pathname;
   const net = fetch(request).then((res) => {
-    if (res.ok) cache.put(nav ? './index.html' : request, res.clone());
+    if (res.ok) cache.put(key, res.clone());
     return res;
   });
-  const fallback = async () => (await cache.match(request, { ignoreSearch: nav })) || (await cache.match('./index.html')) || Response.error();
+  const fallback = async () => (await cache.match(key)) || (nav && key !== './index.html' ? Response.redirect(root) : Response.error());
   if (nav) {
-    const hit = await cache.match('./index.html');
+    const hit = await cache.match(key);
     if (hit) {
       const slow = new Promise((resolve) => setTimeout(() => resolve(hit), 3000));
       return Promise.race([net.catch(fallback), slow]);

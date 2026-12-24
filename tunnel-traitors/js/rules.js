@@ -285,6 +285,7 @@ export function reach(s, block = null) {
 
 export function canPlace(s, k, r, x, y, rs = null) {
   const bd = s.bounds;
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return false;
   if (x < bd.x0 || x > bd.x1 || y < bd.y0 || y > bd.y1) return false;
   if (cellInfo(s, x, y) || s.flood[key(x, y)]) return false;
   const { mask } = placed(k, r);
@@ -410,6 +411,7 @@ function advance(s, fromIdx) {
       const p = P(s, id);
       const secs = turnSecs(s, p);
       s.deadline = secs ? Date.now() + secs * 1000 : 0;
+      s.graceFor = p && !p.bot && !p.on ? graceKey(s, id) : null;
       s.botAt = Date.now() + (p && p.bot ? botDelay(s) : 0);
       return;
     }
@@ -730,7 +732,10 @@ export function endRound(s, why, finder = null, goldIdx = null) {
 
 export function backToLobby(s) {
   s.phase = 'lobby';
+  s.players = s.players.filter((p) => p.bot || p.on || p.id === s.hostId);
   s.turn = null;
+  s.await = null;
+  s.deadline = 0;
   s.result = null;
   s.board = {};
   s.goals = [];
@@ -741,6 +746,7 @@ export function backToLobby(s) {
 }
 
 const OFF_GRACE = 8000;
+const graceKey = (s, id) => `${s.roundId}:${s.turnNo}:${id}:${s.await ? 1 : 0}`;
 
 export const claimSecs = (s) => (s.settings.turnSecs ? CLAIM_SECS : 0);
 
@@ -763,7 +769,7 @@ function offlineGrace(s, now) {
   const id = s.await ? s.await.pid : s.turn;
   const p = P(s, id);
   if (!p || p.bot) return false;
-  const k = `${s.roundId}:${s.turnNo}:${id}:${s.await ? 1 : 0}`;
+  const k = graceKey(s, id);
   if (!p.on && s.graceFor !== k && (!s.deadline || s.deadline - now > OFF_GRACE)) {
     s.graceFor = k;
     s.deadline = now + OFF_GRACE;
@@ -779,7 +785,11 @@ function offlineGrace(s, now) {
 }
 
 export function tick(s, now = Date.now()) {
-  if (s.phase === 'end' && s.deadline && now >= s.deadline) { startRound(s); return true; }
+  if (s.phase === 'end' && s.deadline && now >= s.deadline) {
+    if (seated(s).length < 3) { s.deadline = 0; return true; }
+    startRound(s);
+    return true;
+  }
   if (s.phase === 'play' && offlineGrace(s, now)) return true;
   if (s.phase === 'play' && s.await) {
     const p = P(s, s.await.pid);

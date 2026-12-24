@@ -116,7 +116,7 @@ const CSS = `
 .ff-phone .pl-room[data-tab="room"] .pl-setup, .ff-phone .pl-room[data-tab="room"] .pl-chatbox,
 .ff-phone .pl-room[data-tab="chat"] .pl-setup, .ff-phone .pl-room[data-tab="chat"] .pl-stage, .ff-phone .pl-room[data-tab="chat"] .pl-players,
 .ff-phone .pl-room[data-tab="setup"] .pl-stage, .ff-phone .pl-room[data-tab="setup"] .pl-players, .ff-phone .pl-room[data-tab="setup"] .pl-chatbox { display: none !important; }
-.ff-phone .pl-room[data-tab="chat"] .pl-chatbox { height: calc(100dvh - 54px - 53px - 150px - var(--safe-t, 0px) - var(--safe-b, 0px)); min-height: 220px; }
+.ff-phone .pl-room[data-tab="chat"] .pl-chatbox { height: calc(var(--vh, 100vh) - 54px - 53px - 150px - var(--safe-t, 0px) - var(--safe-b, 0px)); min-height: 220px; }
 .ff-phone body:has(.pl-room[data-tab="chat"]) .fb-tab { display: none; }
 .ff-phone .pl-hero { gap: 12px; }
 .ff-phone .pl-logo { width: 58px; height: 58px; }
@@ -138,7 +138,7 @@ const CSS = `
 .ff-phone.ff-land .pl-room[data-tab="room"] .pl-stage { grid-column: 1; }
 .ff-phone.ff-land .pl-room[data-tab="room"] .pl-players { grid-column: 2; grid-row: 1; }
 .ff-phone.ff-land .pl-room[data-tab="setup"] .pl-setup, .ff-phone.ff-land .pl-room[data-tab="chat"] .pl-chatbox { grid-column: 1 / -1; }
-.ff-phone.ff-land .pl-room[data-tab="chat"] .pl-chatbox { height: calc(100dvh - 44px - 92px); }
+.ff-phone.ff-land .pl-room[data-tab="chat"] .pl-chatbox { height: calc(var(--vh, 100vh) - 44px - 92px); }
 .ff-phone.ff-land .pl-hero { display: none; }
 .ff-phone.ff-land .pl-invite { padding: 10px 12px 10px 16px; }
 .ff-phone.ff-land .pl-room .pl-code { font-size: 38px; }

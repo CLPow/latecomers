@@ -11,6 +11,8 @@ const BROKERS = [
 ];
 const PREFER_WAIT_MS = 1500;
 const SILENT_MS = 15000;
+const WAKE_MS = 5000;
+const BEAT_MS = 10000;
 let PREFIX = '';
 let GAME = '';
 let CID = '';
@@ -28,6 +30,21 @@ const CONNECT_MS = 12000;
 
 export const randomCode = () => Array.from({ length: 5 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('');
 const randomId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
+let hostSecret = '';
+function hostKey() {
+  try { hostSecret = localStorage.getItem('pp-hk') || hostSecret; } catch { /* storage unavailable */ }
+  if (!hostSecret) {
+    hostSecret = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
+    try { localStorage.setItem('pp-hk', hostSecret); } catch { /* storage unavailable */ }
+  }
+  return hostSecret;
+}
+function onWake(fn) {
+  const see = () => { if (!document.hidden) fn(); };
+  document.addEventListener('visibilitychange', see);
+  addEventListener('online', fn);
+  return () => { document.removeEventListener('visibilitychange', see); removeEventListener('online', fn); };
+}
 
 function parse(buf) {
   try { return JSON.parse(typeof buf === 'string' ? buf : new TextDecoder().decode(buf)); } catch { return null; }
@@ -35,11 +52,38 @@ function parse(buf) {
 
 class RelayLink {
   constructor(url, { role, cid, code }) {
-    this.url = `${url.replace(/^http/, 'ws')}/room/${GAME}/${code}?role=${role}${cid ? '&cid=' + cid : ''}`;
+    this.url = `${url.replace(/^http/, 'ws')}/room/${GAME}/${code}?role=${role}${cid ? '&cid=' + cid : ''}${role === 'host' ? '&hk=' + hostKey() : ''}`;
     this.role = role;
     this.handlers = {};
     this.connected = false;
     this.closed = false;
+    this.tries = 0;
+    this.timer = 0;
+    this.beatAt = 0;
+    if (role === 'host') this.beat = setInterval(() => this.pulse(), BEAT_MS);
+    this.open();
+  }
+
+  pulse() {
+    if (!this.connected) return;
+    if (this.beatAt && Date.now() - this.beatAt > BEAT_MS * 2.5) {
+      this.beatAt = 0;
+      const old = this.ws;
+      old.onmessage = null;
+      old.onclose = null;
+      this.connected = false;
+      this.emit('offline');
+      try { old.close(); } catch { /* already closed */ }
+      this.open();
+      return;
+    }
+    try { this.ws.send('hb'); } catch { /* socket closing */ }
+  }
+
+  wake() {
+    if (this.closed || this.connected || !this.timer) return;
+    clearTimeout(this.timer);
+    this.timer = 0;
     this.tries = 0;
     this.open();
   }
@@ -54,13 +98,18 @@ class RelayLink {
   }
 
   open() {
+    this.timer = 0;
     if (this.closed) return;
     let ws;
     try { ws = new WebSocket(this.url); } catch { this.later(); return; }
     this.ws = ws;
-    ws.onopen = () => { this.connected = true; this.tries = 0; this.emit('connect'); };
-    ws.onmessage = (e) => this.emit('message', 'relay/up', e.data);
-    ws.onclose = () => {
+    ws.onopen = () => { this.connected = true; this.tries = 0; this.beatAt = 0; this.emit('connect'); };
+    ws.onmessage = (e) => {
+      if (this.beatAt || e.data === 'hb') this.beatAt = Date.now();
+      if (e.data !== 'hb') this.emit('message', 'relay/up', e.data);
+    };
+    ws.onclose = (e) => {
+      if (e.code === 4000 && this.role === 'host' && !this.closed) { this.end(true); this.emit('replaced'); return; }
       if (!this.connected) loadMqtt(true);
       const was = this.connected;
       this.connected = false;
@@ -73,7 +122,7 @@ class RelayLink {
   later() {
     if (this.closed) return;
     this.tries++;
-    setTimeout(() => this.open(), Math.min(10000, 800 * this.tries));
+    this.timer = setTimeout(() => this.open(), Math.min(10000, 800 * this.tries));
   }
 
   subscribe(topics, opts, cb) {
@@ -93,6 +142,8 @@ class RelayLink {
   end(force) {
     if (this.closed) return;
     this.closed = true;
+    clearTimeout(this.timer);
+    clearInterval(this.beat);
     if (this.connected && this.role === 'client' && force === false) {
       try { this.ws.send(JSON.stringify({ quiet: 1 })); } catch { /* socket closing */ }
     }
@@ -165,6 +216,7 @@ export function createHost(code, h) {
   const route = new Map();
   const heard = new Map();
   let ready = false;
+  let gone = false;
   const chatOwner = new Map();
   const chatAt = new Map();
 
@@ -230,6 +282,7 @@ export function createHost(code, h) {
       }
       h.onData(cid, env.m, c instanceof RelayLink);
     });
+    if (c instanceof RelayLink) c.on('replaced', () => { destroy(); h.onReplaced?.(); });
     return c;
   });
 
@@ -247,8 +300,12 @@ export function createHost(code, h) {
     const used = new Set(route.values());
     for (const c of clients) if (c.connected && used.has(c)) c.publish(base + '/down', payload, { qos: 0 });
   });
+  let sweptAt = Date.now();
+  const unwake = onWake(() => clients.forEach((c) => c.wake?.()));
   const sweep = setInterval(() => {
     const now = Date.now();
+    if (now - sweptAt > 12000) for (const cid of seen.keys()) seen.set(cid, now);
+    sweptAt = now;
     for (const [cid, at] of seen) {
       const via = route.get(cid);
       if (via && (!via.connected || now - via.upAt < DEAD_MS)) continue;
@@ -258,6 +315,17 @@ export function createHost(code, h) {
       }
     }
   }, 3000);
+
+  function destroy() {
+    if (gone) return;
+    gone = true;
+    unbindVoice();
+    unbindChat();
+    unwake();
+    clearTimeout(failTimer);
+    clearInterval(sweep);
+    clients.forEach((c) => c.end(true));
+  }
 
   return {
     send,
@@ -272,13 +340,7 @@ export function createHost(code, h) {
       const used = new Set(route.values());
       for (const c of clients) if (c.connected && used.has(c)) c.publish(base + '/down', payload, { qos: 0 });
     },
-    destroy() {
-      unbindVoice();
-      unbindChat();
-      clearTimeout(failTimer);
-      clearInterval(sweep);
-      clients.forEach((c) => c.end(true));
-    },
+    destroy,
   };
 }
 
@@ -299,6 +361,25 @@ export function joinHost(code, h) {
   let failed = false;
   let everWelcomed = false;
   let lastHeard = 0;
+  let refused = false;
+  let epoch = 0;
+  const seqs = new Map();
+  const steady = (msg) => {
+    if (typeof msg.seq !== 'number') return msg;
+    const q = seqs.get(msg.t) || { epoch, top: -1, shift: 0 };
+    seqs.set(msg.t, q);
+    if (q.epoch !== epoch) {
+      q.epoch = epoch;
+      if (msg.seq + q.shift < q.top) q.shift = q.top + 1 - msg.seq;
+    }
+    const seq = msg.seq + q.shift;
+    q.top = Math.max(q.top, seq);
+    return q.shift ? { ...msg, seq } : msg;
+  };
+  const deliver = (msg) => {
+    if (msg.t === 'welcome') epoch++;
+    h.onData(steady(msg));
+  };
 
   const publish = (c, obj) => { if (c.connected) c.publish(base + '/up', JSON.stringify({ cid, ...obj }), { qos: 0 }); };
   const up = (obj) => {
@@ -317,6 +398,7 @@ export function joinHost(code, h) {
   const fail = (type) => {
     if (destroyed || client) return;
     if (everWelcomed) {
+      bad.clear();
       setTimeout(() => { if (!destroyed && !client) start(); }, 3000);
       return;
     }
@@ -377,6 +459,7 @@ export function joinHost(code, h) {
         if (!msg) return;
         if (!client) {
           if (msg.t !== 'welcome') {
+            if ((msg.t === 'taken' || msg.t === 'kicked') && !refused) { refused = true; h.onData(msg); return; }
             if (msg.t === 'state' && (!pending.has(c) || (msg.seq ?? 0) >= (pending.get(c).seq ?? 0))) pending.set(c, msg);
             return;
           }
@@ -385,10 +468,10 @@ export function joinHost(code, h) {
             if (client || g !== gen) return;
             const best = candidates.find((o) => welcomes.has(o));
             choose(best);
-            h.onData(welcomes.get(best));
+            deliver(welcomes.get(best));
             const st = pending.get(best);
             pending.clear();
-            if (st) h.onData(st);
+            if (st) deliver(st);
           };
           if (c === candidates[0]) settle();
           else if (!preferTimer) preferTimer = setTimeout(settle, PREFER_WAIT_MS);
@@ -399,7 +482,7 @@ export function joinHost(code, h) {
         if (msg.t === 'pong') return;
         if (msg.t === 'vo') { if (validVoice(msg)) handleVoice(msg); return; }
         if (msg.t === 'ch') { if (validChat(msg)) handleChat(msg); return; }
-        h.onData(msg);
+        deliver(msg);
       });
       c.on('offline', () => { if (g === gen && c === client) h.onClose(); });
       return c;
@@ -424,8 +507,26 @@ export function joinHost(code, h) {
     h.onClose();
     start();
   };
+  let wakeTimer = 0;
+  const unwake = onWake(() => wake());
+  const wake = () => {
+    if (destroyed || !client) return;
+    client.wake?.();
+    clearTimeout(wakeTimer);
+    const at = lastHeard = Date.now();
+    up({ ping: 1 });
+    wakeTimer = setTimeout(() => {
+      if (destroyed || !client || lastHeard !== at) return;
+      h.onClose();
+      start();
+    }, WAKE_MS);
+  };
+  let tickAt = Date.now();
   const watchdog = setInterval(() => {
-    if (!destroyed && client && Date.now() - lastHeard > SILENT_MS) failover();
+    const late = Date.now() - tickAt > 12000;
+    tickAt = Date.now();
+    if (late) wake();
+    else if (!destroyed && client && Date.now() - lastHeard > SILENT_MS) failover();
   }, 3000);
 
   return {
@@ -437,6 +538,8 @@ export function joinHost(code, h) {
       unbindVoice();
       unbindChat();
       clearTimers();
+      clearTimeout(wakeTimer);
+      unwake();
       clearInterval(pinger);
       clearInterval(watchdog);
       up({ bye: true });

@@ -177,7 +177,7 @@ html.ff-phone.ff-land .tt-steps { grid-template-columns: 1fr 1fr; }
 .tt-rolewrap { text-align: center; }
 .tt-rolewrap > h3 { margin: 0; }
 .tt-rolewrap .sh-fine { color: #d8c3a0; }
-.tt-rolecard { position: relative; width: min(258px, 66vw); aspect-ratio: 11 / 15; margin: 12px auto 14px; perspective: 1100px; }
+.tt-rolecard { position: relative; width: min(258px, 66vw, calc(var(--vh, 100vh) * .38)); aspect-ratio: 11 / 15; margin: 12px auto 14px; perspective: 1100px; }
 .tt-rolecard .flip { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .7s cubic-bezier(.5, .05, .2, 1); }
 .tt-rolecard.on .flip { transform: rotateY(180deg); }
 .tt-rolecard .face { position: absolute; inset: 0; overflow: hidden; border: 1px solid var(--brass-lo); border-radius: 10px; backface-visibility: hidden; -webkit-backface-visibility: hidden; box-shadow: 0 24px 50px rgba(0, 0, 0, .8); }
@@ -215,7 +215,7 @@ html.ff-phone.ff-land .tt-steps { grid-template-columns: 1fr 1fr; }
 .tt-claim .req { font-size: 14px; color: var(--ink-soft); }
 
 /* table */
-.tt-game { height: 100vh; height: 100dvh; min-height: 0; overflow: hidden; background: linear-gradient(rgba(5, 3, 2, .5), rgba(5, 3, 2, .74)); }
+.tt-game { height: 100vh; height: var(--vh, 100vh); min-height: 0; overflow: hidden; background: linear-gradient(rgba(5, 3, 2, .5), rgba(5, 3, 2, .74)); }
 .tt-game .sh-top { flex: none; padding-left: max(18px, var(--safe-l)); padding-right: max(18px, var(--safe-r)); }
 .tt-game .sh-title b { font-size: 22px; }
 .tt-game .sh-title small { font-size: 14px; }
@@ -351,6 +351,7 @@ body.sh-my-turn .sh-turn-glow { animation: none; opacity: 1; }
 .tt-sel b { font: 600 18px var(--title); color: #fff2dc; }
 .tt-sel .warn { color: #ffa898; }
 .tt-sel .hint2 { color: var(--ember-hi); }
+.tt-nowin { display: none; }
 .tt-dock-btns { display: flex; gap: 8px; flex-shrink: 0; }
 .tt-dock-btns .pp-btn { min-height: 44px; font-size: 16px; padding: 5px 16px; }
 .tt-handwrap { position: relative; min-width: 0; }
@@ -503,17 +504,23 @@ body.tt-over :is(.tt-wrap, .tt-dock, .sh-turn-strip) { visibility: hidden; }
   .tt-players { position: fixed; z-index: 45; top: 0; bottom: 0; left: 0; width: min(316px, 86vw); padding: calc(14px + var(--safe-t)) 12px 14px; background: #0c0806; border-right: 1px solid var(--brass-lo); box-shadow: 14px 0 50px #000; -webkit-mask: none; mask: none; transform: translateX(-110%); visibility: hidden; transition: transform var(--t-mid) var(--ease-out), visibility 0s var(--t-mid); }
   .tt-players.open { transform: none; visibility: visible; transition: transform var(--t-mid) var(--ease-out), visibility 0s; }
   .tt-board { border-width: 6px; }
-  .tt-mine .sh-now { top: 12px; font-size: 14px; padding: 6px 13px; max-width: calc(100% - 24px); width: max-content; }
+  .tt-mine .sh-now { display: none; }
+  .tt-nowin { display: inline; }
+  .tt-nowin.mine { color: var(--ember-hi); }
   .tt-feed { left: 6px; bottom: 6px; max-width: calc(100% - 66px); }
   .tt-feed .fl:nth-last-child(n+3) { display: none; }
   .tt-zoom { right: 6px; bottom: 6px; }
   .tt-zoom [data-action="zin"], .tt-zoom [data-action="zout"] { display: none; }
-  .tt-dock { padding: 10px 10px calc(8px + var(--safe-b)); }
+  .tt-dock { padding: 8px 10px calc(6px + var(--safe-b)); }
   .tt-dock-top { flex-wrap: wrap; min-height: 0; gap: 6px; }
   .tt-role { padding: 5px 12px; font-size: 14px; }
-  .tt-sel { order: 3; flex-basis: 100%; }
-  .tt-sel b { font-size: 16px; }
-  .tt-sel:empty { display: none; }
+  .tt-sel { order: 3; flex: 0 0 100%; display: block; height: 57px; overflow: hidden; line-height: 19px; }
+  .tt-sel b { font-size: 16px; line-height: 19px; margin-right: 8px; }
+  .tt-sel span + span { margin-left: 6px; }
+  .tt-dock-top { min-height: 44px; }
+  .tt-dock-top:has(#cancelBtn:not([hidden])) .tt-role { width: 44px; justify-content: center; padding: 0; gap: 0; font-size: 0; }
+  .tt-dock-top:has(#cancelBtn:not([hidden])) .tt-role small { display: none; }
+  .tt-dock-top:has(#cancelBtn:not([hidden])) .tt-role > :first-child { width: 22px; height: 22px; font-size: 22px; }
   .tt-dock-btns { margin-left: auto; gap: 6px; }
   .tt-dock-btns .pp-btn { padding: 5px 12px; font-size: 15px; }
   .tt-hand { min-height: 138px; padding-top: 20px; }
@@ -524,12 +531,33 @@ body.tt-over :is(.tt-wrap, .tt-dock, .sh-turn-strip) { visibility: hidden; }
   .tcard .cn { font-size: 13px; padding-bottom: 9px; }
   .tt-react { position: static; display: flex; justify-content: center; gap: 5px; }
   .tt-results { top: calc(52px + var(--safe-t)); }
+  .tt-results .sh-actions { position: sticky; bottom: calc(-22px - var(--safe-b)); z-index: 3; flex-wrap: nowrap; margin: 0; padding: 10px 0; background: linear-gradient(transparent, #0a0705 14px); }
+  .tt-results .sh-actions .pp-btn { flex: 1; min-height: 48px; padding: 8px 10px; font-size: 16px; }
   .tt-rrow .nm small { display: flex; width: fit-content; margin: 1px 0 0; font-size: 13px; }
   .tt-results .pp-podium { gap: 8px; }
   .tt-results .pd .blk { width: 100px; }
   .tt-results .pd .nm { max-width: 104px; font-size: 15px; }
 }
 @media (max-width: 440px) { .tt-game .sh-icon { width: 40px; height: 40px; } }
+@media (orientation: portrait) and (max-width: 820px) and (max-height: 700px) {
+  .tt-game .sh-turn-strip { min-height: 32px; margin-bottom: 4px; padding-block: 2px; }
+  .tt-game .sh-turn-strip.mine { font-size: 15px; padding-block: 2px; }
+  .sh-turn-strip .tw .pp-avatar { width: 26px; height: 26px; }
+  .tt-sel { height: 38px; font-size: 13px; }
+  .tt-hand { min-height: 122px; padding: 14px 6px 6px; }
+  .tcard { width: 78px; height: 100px; }
+  .tcard .art { width: 54px; height: 54px; margin-top: 8px; }
+  .tcard.path .art { width: 60px; height: 60px; margin-top: 7px; }
+  .tcard .ai { width: 48px; height: 48px; font-size: 40px; }
+  .tcard .cn { font-size: 12px; padding-bottom: 7px; }
+  .tcard.sel { transform: translateY(-9px); }
+  .tt-react button { width: 40px; height: 40px; }
+}
+@media (orientation: portrait) and (max-width: 820px) and (max-height: 610px) {
+  .tt-react { display: none; }
+  .pp-sheet.tt-claimsheet { padding: 14px 18px; }
+  .tt-claim .head .tile-s { width: 72px; height: 72px; }
+}
 @media (orientation: landscape) and (max-height: 560px) {
   .pp-sheet-back { padding: 8px; }
   .pp-sheet { width: min(740px, 100%); max-height: calc(var(--vh, 100vh) - 16px); padding: 14px 18px; }
@@ -548,11 +576,10 @@ body.tt-over :is(.tt-wrap, .tt-dock, .sh-turn-strip) { visibility: hidden; }
   .tt-claim .head .tile-s { width: 60px; height: 60px; }
   .tt-claim .head h3 { font-size: 22px; margin: 0; }
   .tt-claim .head .req { display: none; }
-  .tt-game:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) min(330px, 39vw); grid-template-rows: auto minmax(0, 1fr); }
+  .tt-game:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) min(330px, 43vw); grid-template-rows: auto minmax(0, 1fr); }
   .tt-game .sh-top { grid-column: 1 / -1; padding-top: calc(4px + var(--safe-t)); padding-bottom: 2px; }
   .tt-game .sh-turn-strip { display: none; }
   .tt-wrap { grid-column: 1; grid-row: 2; padding: 4px 0 calc(8px + var(--safe-b)) 10px; }
-  .tt-mine .sh-now { top: 9px; font-size: 13px; padding: 4px 11px; }
   .tt-dock { grid-column: 2; grid-row: 2; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 2px; padding: 0 10px calc(6px + var(--safe-b)) 8px; }
   .tt-hand { min-height: 116px; padding-top: 14px; padding-bottom: 8px; }
   .tcard { width: 74px; height: 94px; }
@@ -563,8 +590,9 @@ body.tt-over :is(.tt-wrap, .tt-dock, .sh-turn-strip) { visibility: hidden; }
   .mk { width: 19px; height: 19px; font-size: 12px; right: -6px; }
   .tt-react button { width: 38px; height: 38px; font-size: 18px; }
   .tt-react { gap: 4px; }
-  .tt-sel { max-height: 40px; overflow: hidden; font-size: 13px; }
-  .tt-dock-top:has(#cancelBtn:not([hidden])) .tt-role { display: none; }
+  .tt-sel { height: 38px; font-size: 13px; }
+  .tt-dock-btns { gap: 5px; }
+  .tt-dock-btns .pp-btn { padding: 5px 9px; font-size: 14px; gap: 5px; }
   .tcard.sel { transform: translateY(-5px); }
   .tt-res-head h3 { font-size: 28px; }
   .tt-res-head p { margin: 1px 0; }
@@ -574,6 +602,7 @@ body.tt-over :is(.tt-wrap, .tt-dock, .sh-turn-strip) { visibility: hidden; }
   .tt-inv .tt-acts { margin: 0; }
   .tt-inv .code { margin: 0; font-size: 40px; }
 }
+@media (orientation: landscape) and (max-height: 330px) { .tt-react { display: none; } }
 @media (min-width: 1500px) and (min-height: 880px) {
   .tcard { width: 124px; height: 160px; }
   .tcard .art { width: 90px; height: 90px; margin-top: 14px; }

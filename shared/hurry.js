@@ -41,6 +41,7 @@ export function initHurry({ mount, before = null, onHurry }) {
   let name = '';
   let used = null;
   let timer = 0;
+  let shown = '';
   const refresh = () => {
     clearTimeout(timer);
     if (key == null || used === key) { btn.hidden = true; return; }
@@ -48,7 +49,7 @@ export function initHurry({ mount, before = null, onHurry }) {
     if (wait > 0) { btn.hidden = true; timer = setTimeout(refresh, wait + 30); return; }
     btn.hidden = false;
     btn.title = name ? t('hurry_t', { name }) : t('hurry');
-    btn.innerHTML = ic('clock') + t('hurry');
+    if (shown !== t('hurry')) { shown = t('hurry'); btn.innerHTML = ic('clock') + shown; }
   };
   btn.addEventListener('click', () => {
     if (key == null) return;

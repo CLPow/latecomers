@@ -1,4 +1,4 @@
-import { initVoice } from '../../shared/voice.js';
+import { initVoice, playClip } from '../../shared/voice.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { initHurry } from '../../shared/hurry.js';
@@ -20,7 +20,7 @@ import { startHost, savedHost, clearSavedHost } from './host.js';
 import * as R from './rules.js';
 import { Board, tileSvg, actionArt, ART, TOOL_ART, ROLE_ART, roleScene, deco, strip } from './board.js';
 import { sfx, unlockAudio, center } from './fx.js';
-import { setMood, setHeat, kickMusic, duck } from './music.js';
+import { setMood, setHeat, kickMusic } from './music.js';
 import { initPwa, keepAwake } from './pwa.js';
 
 const COLORS = ['#b5662a', '#9c2f2a', '#2f7a5c', '#2d5f97', '#6a4a8a', '#a8823a', '#2c7480', '#8a3a5e', '#5c6b34', '#7c7f86'];
@@ -54,8 +54,10 @@ function loadMe() {
   const saved = store('l', 'tt-me') || {};
   let key = store('s', 'tt-key');
   if (!key) { key = rid(); store('s', 'tt-key', key); }
+  let tok = store('s', 'tt-tok');
+  if (!tok) { tok = rid() + rid(); store('s', 'tt-tok', tok); }
   return {
-    key,
+    key, tok,
     name: saved.name || '',
     avatar: saved.avatar || newAvatar(),
     color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -248,6 +250,12 @@ function beginHost(resume) {
     onFx,
     onReady: () => {},
     onError: () => { toast('netTrouble', 'bad'); },
+    onReplaced: () => {
+      app.host?.destroy(true);
+      app.host = null;
+      leaveRoom(true);
+      toast('hostMoved', 'bad');
+    },
   });
   hit('host', { room: code });
 }
@@ -260,7 +268,8 @@ function beginJoin(code) {
   store('s', 'tt-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  app.rejoin = join;
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -268,6 +277,7 @@ function beginJoin(code) {
       if (m.t === 'welcome') {
         if (!app.welcomed) { toast('joined'); ui('success'); hit('join', { room: code }); }
         app.welcomed = true;
+        app.seq = -1;
         if (m.spectator) toast('spectate');
         else if (m.wait) toast('waitRound');
       } else if (m.t === 'state') {
@@ -284,7 +294,11 @@ function beginJoin(code) {
       } else if (m.t === 'kicked') {
         toast('kicked', 'bad');
         leaveRoom(true);
+      } else if (m.t === 'taken' || m.t === 'closed') {
+        toast(m.t === 'taken' ? 'seatTaken' : 'mineClosed', 'bad');
+        leaveRoom(true);
       } else if (m.t === 'err') {
+        if (app.pub?.await?.pid === app.me.key) app.claimOpen = null;
         errToast(m.err);
       }
     },
@@ -449,7 +463,7 @@ function maybeShowRole() {
 function maybeClaim() {
   const pub = app.pub;
   if (!pub || pub.phase !== 'play' || !pub.await || pub.await.pid !== app.me.key) return;
-  if (app.claimOpen === pub.roundId + ':' + pub.turnNo) return;
+  if (cur || app.claimOpen === pub.roundId + ':' + pub.turnNo) return;
   if (!app.priv || app.priv.rid !== pub.roundId || app.priv.peeks[pub.await.goal] === undefined) return;
   openClaim();
 }
@@ -471,7 +485,7 @@ function openClaim() {
       <div class="vrow" id="cVoice" hidden><button class="pp-btn small ghost" id="cPlay" type="button">${esc(t('claimPlay'))}</button><span id="cVLen"></span><button class="pp-btn small danger" id="cDel" type="button">${esc(t('claimDel'))}</button></div>
       <p class="req">${esc(t('claimReq'))} <span id="cLeft"></span></p>
       <div class="tt-acts"><button class="pp-btn primary big" id="cSend" disabled>${esc(t('claimSend'))}</button></div>
-    </div>`, { sticky: true, cls: 'tt-claimsheet' });
+    </div>`, { sticky: true, cls: 'tt-claimsheet', onClose: () => { if (!st.sent) app.claimOpen = null; } });
   const card = s.el;
   const text = card.querySelector('#cText');
   const sendBtn = card.querySelector('#cSend');
@@ -530,7 +544,7 @@ function openClaim() {
     mic.classList.add('rec');
     sfx.click();
   });
-  card.querySelector('#cPlay').addEventListener('click', () => { if (st.voice) new Audio(st.voice).play().catch(() => {}); });
+  card.querySelector('#cPlay').addEventListener('click', () => { if (st.voice) playClip(st.voice, 15000); });
   card.querySelector('#cDel').addEventListener('click', () => { st.voice = null; card.querySelector('#cVoice').hidden = true; ok(); });
   const left = setInterval(() => {
     if (!document.body.contains(card) || !app.pub?.await || app.pub.await.pid !== app.me.key) {
@@ -555,7 +569,7 @@ function openClaim() {
     if (res) { toast('err_claimFail', 'bad'); app.claimOpen = null; return; }
     if (app.role === 'client') {
       let n2 = 0;
-      const again = () => { if (!app.client || !app.pub?.await || app.pub.await.pid !== app.me.key || n2++ >= 3) return; app.client.send(m); setTimeout(again, 3000); };
+      const again = () => { if (!app.client || !app.pub?.await || app.pub.await.pid !== app.me.key || app.pub.roundId + ':' + app.pub.turnNo !== m.ctx) return; if (n2++ >= 3) { app.claimOpen = null; return; } app.client.send(m); setTimeout(again, 3000); };
       setTimeout(again, 3000);
     }
   });
@@ -592,7 +606,7 @@ function claimBubble(e) {
 function playVoice(k) {
   const data = app.voices[k];
   if (!data) return;
-  try { duck(1); new Audio(data).play().catch(() => toast('tapVoice')); } catch { /* audio unavailable */ }
+  playClip(data, 15000, () => toast('tapVoice'));
 }
 
 function showRoleCard(sub) {
@@ -771,6 +785,7 @@ function renderFinal() {
 function updateResultTimer() {
   const el = document.getElementById('nextIn');
   if (!el || !app.pub || app.pub.phase !== 'end') return;
+  if (!app.pub.left) { el.textContent = t('previewFew'); return; }
   const rem = Math.max(0, app.pub.left - (performance.now() - app.recvAt));
   el.textContent = t('nextIn', { r: app.pub.round + 1, n: app.pub.settings.rounds, s: Math.ceil(rem / 1000) });
 }
@@ -1280,7 +1295,25 @@ function clearSel() {
   updateSelection();
 }
 
+const nowIn = () => (app.nowLine ? `<span class="tt-nowin${app.nowMine ? ' mine' : ''}">${app.nowLine}</span>` : '');
+
+const PHONE_MQ = '(max-width: 820px), (orientation: landscape) and (max-height: 560px)';
+function placeDrawer() {
+  const side = window.matchMedia(PHONE_MQ).matches && window.matchMedia('(orientation: portrait)').matches;
+  $('#players').style.bottom = side ? $('#dock').offsetHeight + 'px' : '';
+}
+
 function updateSelection() {
+  const want = drawSelection() || '';
+  if (want === (app.pickFor || '')) return;
+  app.pickFor = want;
+  if (!window.matchMedia(PHONE_MQ).matches) return;
+  placeDrawer();
+  $('#players').classList.toggle('open', !!want);
+  $('.pl.target')?.scrollIntoView({ block: 'nearest' });
+}
+
+function drawSelection() {
   const pub = app.pub;
   const sel = app.sel;
   const b = app.board;
@@ -1294,7 +1327,7 @@ function updateSelection() {
   $('#cancelBtn').hidden = !sel;
   if (b) { b.highlight([]); if (!app.pending) b.preview(null); }
   deco(info);
-  if (!sel || !pub || pub.phase !== 'play') { info.innerHTML = ''; app.pending = null; b?.preview(null); return; }
+  if (!sel || !pub || pub.phase !== 'play') { b?.focus(null); info.innerHTML = nowIn(); app.pending = null; b?.preview(null); return; }
   const c = R.CARDS[sel.k];
   const turn = myTurn();
   const head = `<b>${esc(cardName(sel.k, R.CARDS))}</b>`;
@@ -1307,31 +1340,35 @@ function updateSelection() {
     }
     const cells = R.legalCells(boardState(), sel.k, sel.r);
     b.highlight(cells, turn ? 'place' : 'ghost');
+    if (turn) b.focus(cells);
     if (app.pending && !cells.some(([cx, cy]) => cx + ',' + cy === app.pending)) { app.pending = null; b.preview(null); }
     info.innerHTML = `${head}<span>${esc(cells.length ? (turn ? t('sel_drag') : t('sel_spots', { n: cells.length })) : t('sel_none'))}</span>`;
     markPending();
     return;
   }
-  info.innerHTML = `${head}<span>${esc(cardRule(sel.k, R.CARDS))}</span>`;
+  const rule = `<span>${esc(cardRule(sel.k, R.CARDS))}</span>`;
+  info.innerHTML = head + rule;
+  const hint = (x) => { info.innerHTML = `${head}<span class="hint2">${esc(x)}</span>${rule}`; };
   if (!turn) return;
   if (c.target === 'self') { $('#selfBtn').hidden = false; return; }
   if (c.target === 'goal') {
     const gs = R.cellTargets({ goals: app.pub.goals.map((g) => ({ ...g, open: !!g.open })) }, 'survey');
     b.highlight([], 'act', gs);
-    info.innerHTML += `<span class="hint2">${esc(t('sel_goal'))}</span>`;
+    hint(t('sel_goal'));
     return;
   }
   if (c.target === 'cell') {
     const cells = R.cellTargets(boardState(), sel.k);
     b.highlight(cells, sel.k === 'pump' || sel.k === 'flood' ? 'water' : 'danger');
-    info.innerHTML += `<span class="hint2">${esc(cells.length ? t('sel_cell') : t('sel_noCell'))}</span>`;
+    b.focus(cells);
+    hint(cells.length ? t('sel_cell') : t('sel_noCell'));
     markPending();
     return;
   }
   const ts = R.targets(targetState(), app.me.key, sel.k);
   ts.forEach((id) => rowOf(id)?.classList.add('target'));
-  info.innerHTML += `<span class="hint2">${esc(ts.length ? t('sel_player') : t('sel_noPlayer'))}</span>`;
-  if (window.matchMedia('(max-width: 820px), (orientation: landscape) and (max-height: 560px)').matches && ts.length) $('#players').classList.add('open');
+  hint(ts.length ? t('sel_player') : t('sel_noPlayer'));
+  return ts.length ? `${sel.id}:${pub.turnNo}` : '';
 }
 
 let suppressClick = 0;
@@ -1391,6 +1428,7 @@ function setupHandDrag() {
     d.ghost.classList.toggle('over', !!d.drop);
   });
   const end = (e) => {
+    if (d && e.type === 'pointercancel' && e.pointerId === d.pid) d.drop = null;
     if (!d || e.pointerId !== d.pid) return;
     const c = d;
     d = null;
@@ -1458,7 +1496,7 @@ function onCell(x, y, type) {
 function markPending() {
   $$('#board .hl').forEach((h) => h.classList.toggle('pending', app.pending === h.dataset.x + ',' + h.dataset.y));
   $('#selInfo .hint3')?.remove();
-  if (app.pending) $('#selInfo').insertAdjacentHTML('beforeend', `<span class="hint2 hint3">${esc(t('sel_confirm'))}</span>`);
+  if (app.pending) $('#selInfo b')?.insertAdjacentHTML('afterend', `<span class="hint2 hint3">${esc(t('sel_confirm'))}</span>`);
 }
 
 function onHover(cell) {
@@ -1601,6 +1639,9 @@ function renderStatus() {
   else if (pub.phase === 'over') line = `${esc(t('now_over'))} <button class="sh-link" data-action="final">${esc(t('finalResults'))}</button>`;
   if (setHtml(now, line)) deco(now);
   now.classList.toggle('idle', !mine);
+  app.nowLine = line;
+  app.nowMine = mine;
+  if (!app.sel && setHtml($('#selInfo'), nowIn())) deco($('#selInfo'));
   document.body.classList.toggle('sh-my-turn', mine && !calm());
   if (pub.phase === 'play' && who) {
     const next = upcoming(1)[0];
@@ -1645,10 +1686,20 @@ function hurryTick(p) {
   hurryBtn.update(key, name);
 }
 
+let oddSince = 0;
+function checkHand(p) {
+  const mine = p && app.client && p.phase === 'play' && p.order.includes(app.me.key) && meP();
+  if (!mine || (app.priv?.rid === p.roundId && app.priv.hand.length === mine.cards)) { oddSince = 0; return; }
+  if (!oddSince) oddSince = Date.now();
+  else if (Date.now() - oddSince > 3000) { oddSince = Date.now(); app.rejoin(); }
+}
+
 function timerLoop() {
   const p = app.pub;
   const el = $('#timer');
   hurryTick(p);
+  maybeClaim();
+  checkHand(p);
   if ($('#game').hidden) document.body.classList.remove('sh-my-turn');
   if (!p || !p.left || p.phase !== 'play' || $('#game').hidden) { el.hidden = true; updateResultTimer(); return; }
   if (p.await && p.await.pid !== app.me.key && !p.settings.turnSecs) { el.hidden = true; return; }
@@ -1699,7 +1750,7 @@ function openMenu() {
     const m = e.target.closest('[data-m]')?.dataset.m;
     const h = e.target.closest('[data-h]')?.dataset.h;
     if (m === 'zh' || m === 'en') setLang(m);
-    else if (h === 'next') { closeSheet(); app.host.act({ a: 'next' }); return; }
+    else if (h === 'next') { closeSheet(); if (app.host.act({ a: 'next' }) === 'too-few') toast('err_few', 'bad'); return; }
     else if (h === 'skip') { closeSheet(); app.host.act({ a: 'skip' }); return; }
     else if (h === 'addbot') { app.host.act({ a: 'bot' }); toast(t('h_bot')); }
     else if (h === 'lobby') {
@@ -1826,7 +1877,7 @@ document.addEventListener('click', async (e) => {
       break;
     }
     case 'addbot': app.host.act({ a: 'bot' }); break;
-    case 'next': closeSheet(); app.host.act({ a: 'next' }); break;
+    case 'next': if (app.host.act({ a: 'next' }) === 'too-few') toast('err_few', 'bad'); else closeSheet(); break;
     case 'again': app.host.act({ a: 'lobby' }); app.host.act({ a: 'start' }); break;
     case 'tolobby': app.host.act({ a: 'lobby' }); break;
     case 'seeboard': app.resultsView = false; $('#results').hidden = true; document.body.classList.remove('tt-over'); app.board?.fit(true, null, true); break;
@@ -1843,7 +1894,7 @@ document.addEventListener('click', async (e) => {
     case 'fit': app.board?.toggleFit(); break;
     case 'zin': app.board?.zoom(1.25); break;
     case 'zout': app.board?.zoom(0.8); break;
-    case 'players': $('#players').classList.toggle('open'); break;
+    case 'players': placeDrawer(); $('#players').classList.toggle('open'); break;
     case 'leave': {
       closeSheet();
       if (await ask(t('leaveQ'), esc(isHost() ? t('leaveHost') : t('leaveGuest')), t('leave'), true)) leaveRoom(false);
@@ -1858,7 +1909,7 @@ $('#nameIn').addEventListener('change', saveMe);
 window.addEventListener('beforeunload', (e) => {
   if (isHost() && app.pub && app.pub.players.some((p) => p.on && !p.bot && p.id !== app.me.key)) { e.preventDefault(); e.returnValue = ''; }
 });
-window.addEventListener('resize', () => { if (app.board && app.pub && app.pub.phase !== 'lobby' && Date.now() - app.board.lastUser > 3000) app.board.fit(false, null, app.board.wide); });
+window.addEventListener('resize', () => { placeDrawer(); if (app.board && app.pub && app.pub.phase !== 'lobby' && Date.now() - app.board.lastUser > 3000) app.board.fit(false, null, app.board.wide); });
 
 onLang(() => {
   applyStatic();

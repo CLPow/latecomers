@@ -1,4 +1,4 @@
-import { addStrings, t } from './i18n.js';
+import { addStrings, t, onLang } from './i18n.js';
 import { ic } from './icons.js';
 import { voiceCtx } from './voice.js';
 
@@ -58,7 +58,7 @@ const CSS = `
 [data-ppchat] { position: relative; }
 [data-ppchat] .pp-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red, #c8362f); color: #fff; font: 700 11px/18px var(--display, system-ui, sans-serif); text-align: center; border: 2px solid var(--paper, #17100b); }
 .pp-chat-sheet-back { position: fixed; inset: 0; z-index: 85; background: rgba(5, 3, 2, .8); display: flex; align-items: flex-end; justify-content: center; animation: ppPeekFade .15s ease-out both; }
-.pp-chat-sheet { width: min(520px, 100%); height: min(70vh, 560px); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: var(--shadow-s); animation: ppSheetUp .22s cubic-bezier(.2,.9,.3,1) both; }
+.pp-chat-sheet { width: min(520px, 100%); height: min(calc(var(--vh, 100vh) * .7), 560px, 100%); display: flex; flex-direction: column; gap: 8px; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-bottom: 0; border-radius: 8px 8px 0 0; box-shadow: var(--shadow-s); animation: ppSheetUp .22s cubic-bezier(.2,.9,.3,1) both; }
 .pp-chat-sheet header { display: flex; justify-content: space-between; align-items: center; font: 700 18px var(--display, system-ui, sans-serif); }
 .pp-chat-sheet header button { width: 42px; height: 42px; border: 0; border-radius: 6px; background: var(--paper-3, #2d2018); color: inherit; font-size: 16px; }
 .pp-chat-sheet .pp-chat { flex: 1; }
@@ -93,7 +93,12 @@ const nameOf = (pid) => players().find((p) => p.id === pid || p.key === pid)?.na
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const hue = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) % 360; return `hsl(${h} 62% 40%)`; };
 
-export function bindChat(fn) { sendFn = fn; }
+export function bindChat(fn) {
+  sendFn = fn;
+  log.length = 0;
+  clearUnread();
+  mounts.forEach((f) => f.render());
+}
 export function unbindChat() { sendFn = null; }
 export const onChat = (f) => listeners.push(f);
 
@@ -196,6 +201,12 @@ export function mountChat(el, { emoji = true } = {}) {
       while (feed.children.length > KEEP) feed.firstChild.remove();
       if (near || m.from === String(meId())) feed.scrollTop = feed.scrollHeight;
     },
+    relabel() {
+      input.placeholder = t('ch_ph');
+      input.setAttribute('aria-label', t('ch_ph'));
+      el.querySelector('.pp-chat-form button').textContent = t('ch_send');
+      render();
+    },
     visible: () => el.offsetParent !== null && el.getBoundingClientRect().height > 40,
     render,
     el,
@@ -226,6 +237,8 @@ export function openChatSheet() {
   back.addEventListener('click', (e) => { if (e.target === back) close(); });
   if (!matchMedia('(pointer: coarse)').matches) back.querySelector('input')?.focus();
 }
+
+onLang(() => mounts.forEach((f) => f.relabel()));
 
 export function initChatButtons() {
   style();

@@ -1,4 +1,4 @@
-.sh-screen { min-height: 100vh; display: flex; flex-direction: column; }
+.sh-screen { min-height: 100vh; min-height: var(--vh, 100vh); display: flex; flex-direction: column; }
 .sh-top { position: sticky; top: 0; z-index: 40; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(8px + var(--safe-t)) max(12px, var(--safe-r), calc(50% - 588px)) 8px max(12px, var(--safe-l), calc(50% - 588px)); background: none; border: 0; color: var(--on-bg); }
 .sh-top::before { content: ""; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: linear-gradient(color-mix(in srgb, var(--bg) 88%, transparent) 55%, transparent); }
 @media (orientation: landscape) and (max-height: 540px) { .sh-top { padding-top: calc(4px + var(--safe-t)); padding-bottom: 4px; } }
@@ -50,7 +50,7 @@
 .sh-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
 .sh-head h2 { font-size: 21px; }
 .sh-count { border: var(--line); border-radius: var(--r-s); padding: 1px 9px; font: 700 13px var(--display); background: var(--paper-3); }
-.sh-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; max-height: 46vh; overflow: auto; padding: 2px; }
+.sh-seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 8px; max-height: calc(var(--vh, 100vh) * .46); overflow: auto; padding: 2px; }
 .sh-seat { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 4px; border: var(--line); border-radius: var(--r-m); background: var(--paper-3); }
 .sh-seat .nm { font-size: 12px; font-weight: 600; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .sh-seat .tg { font-size: 11px; min-height: 14px; }

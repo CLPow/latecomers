@@ -1,10 +1,10 @@
 import { addStrings, t, getLang } from './i18n.js';
-import { audioCtx, holdAudio, duckWhile, getSfxVolume } from './audio.js';
+import { audioCtx, holdAudio, duckWhile, getVoiceVolume, playVoice } from './audio.js';
 import { ic } from './icons.js';
 
 addStrings({
-  zh: { v_nosup: '这个浏览器不支持语音。', v_listen: '没有麦克风权限，你以旁听身份加入了通话。', v_allow: '允许麦克风权限才能说话。', v_noptt: '这个浏览器不支持按住说话。', v_blocked: '麦克风被拦截了，去浏览器设置里允许才能说话。', v_hold: '说话时要一直按住麦克风按钮。', v_long: '这条语音太长了。', v_aria: '语音：按住说话，点一下进通话', v_title: '按住说话 · 点一下进通话', v_cancel: '✕ 松手取消', v_send: '松手发送', v_drag: '滑开取消', v_name: '语音', v_talking: '{who} 在说话。', v_help: '在游戏里任何地方按住 麦克风按钮就能发语音，松手前滑开就取消。', v_leave: '退出通话', v_unmute: '开麦', v_muteme: '闭麦', v_join: '加入通话', v_incall: '通话中', v_muted: '已静音', v_mute: '静音', v_alone: '还没有其他人。', v_done: '好了' },
-  en: { v_nosup: 'Voice is not supported in this browser.', v_listen: 'No microphone access, so you joined the call as a listener.', v_allow: 'Allow microphone access to talk.', v_noptt: 'Push-to-talk is not supported in this browser.', v_blocked: 'Microphone access was blocked. Allow it in your browser settings to talk.', v_hold: 'Hold the mic button while you talk.', v_long: 'That message was too long.', v_aria: 'Voice: hold to talk, tap for the live call', v_title: 'Hold to talk · tap for live call', v_cancel: '✕ Let go to cancel', v_send: 'let go to send', v_drag: 'drag away to cancel', v_name: 'Voice', v_talking: '{who} talking.', v_help: 'Hold the mic button anywhere in the game to send a voice message; drag away before letting go to cancel.', v_leave: 'Leave call', v_unmute: 'Unmute', v_muteme: 'Mute me', v_join: 'Join live call', v_incall: 'in call', v_muted: 'Muted', v_mute: 'Mute', v_alone: 'No one else is here yet.', v_done: 'Done' },
+  zh: { v_nosup: '这个浏览器不支持语音。', v_listen: '没有麦克风权限，你以旁听身份加入了通话。', v_allow: '允许麦克风权限才能说话。', v_noptt: '这个浏览器不支持按住说话。', v_blocked: '麦克风被拦截了，去浏览器设置里允许才能说话。', v_hold: '说话时要一直按住麦克风按钮。', v_long: '这条语音太长了。', v_aria: '语音：按住说话，点一下进通话', v_title: '按住说话 · 点一下进通话', v_cancel: '✕ 松手取消', v_send: '松手发送', v_drag: '滑开取消', v_name: '语音', v_talking: '{who} 在说话。', v_help: '在游戏里任何地方按住 麦克风按钮就能发语音，松手前滑开就取消。', v_leave: '退出通话', v_unmute: '开麦', v_muteme: '闭麦', v_join: '加入通话', v_incall: '通话中', v_muted: '已静音', v_mute: '静音', v_alone: '还没有其他人。', v_done: '好了', v_someone: '有人' },
+  en: { v_nosup: 'Voice is not supported in this browser.', v_listen: 'No microphone access, so you joined the call as a listener.', v_allow: 'Allow microphone access to talk.', v_noptt: 'Push-to-talk is not supported in this browser.', v_blocked: 'Microphone access was blocked. Allow it in your browser settings to talk.', v_hold: 'Hold the mic button while you talk.', v_long: 'That message was too long.', v_aria: 'Voice: hold to talk, tap for the live call', v_title: 'Hold to talk · tap for live call', v_cancel: '✕ Let go to cancel', v_send: 'let go to send', v_drag: 'drag away to cancel', v_name: 'Voice', v_talking: '{who} talking.', v_help: 'Hold the mic button anywhere in the game to send a voice message; drag away before letting go to cancel.', v_leave: 'Leave call', v_unmute: 'Unmute', v_muteme: 'Mute me', v_join: 'Join live call', v_incall: 'in call', v_muted: 'Muted', v_mute: 'Mute', v_alone: 'No one else is here yet.', v_done: 'Done', v_someone: 'Someone' },
 });
 
 const RATE = 16000;
@@ -19,6 +19,7 @@ let o = null;
 let sendFn = null;
 let ownCtx = null;
 let inCall = false;
+let joiningCall = false;
 let selfMuted = false;
 let stream = null;
 let capNode = null;
@@ -43,7 +44,7 @@ export const stats = { tx: 0, rx: 0, played: 0, clipsTx: 0, clipsRx: 0, listenOn
 window.__ppVoice = stats;
 
 export function initVoice(opts) {
-  o = { toast: noop, onSpeaking: noop, onChange: noop, onClip: noop, duck: () => {}, hold: holdAudio, audioCtx, sfx: {}, volume: getSfxVolume, players: () => [], ...opts };
+  o = { toast: noop, onSpeaking: noop, onChange: noop, onClip: noop, duck: () => {}, hold: holdAudio, audioCtx, sfx: {}, players: () => [], ...opts };
   mountUi();
 }
 
@@ -96,7 +97,7 @@ function gainNode() {
     voiceGain = ctx.createGain();
     voiceGain.connect(ctx.destination);
   }
-  voiceGain.gain.value = Math.max(0.6, o.volume() + 0.3);
+  voiceGain.gain.value = callGain();
   return voiceGain;
 }
 
@@ -184,12 +185,15 @@ async function micStream() {
 
 export async function joinCall() {
   if (inCall) return true;
-  if (!voiceOn()) return false;
+  if (joiningCall || !voiceOn()) return false;
   if (!supported()) { o.toast(t('v_nosup'), 'bad'); return false; }
   const ctx = talkCtx();
   if (!ctx) return false;
   let mic = true;
+  joiningCall = true;
   try { await micStream(); } catch { mic = false; }
+  joiningCall = false;
+  if (!voiceOn()) { if (!rec) releaseMic(); return false; }
   stats.listenOnly = !mic;
   inCall = true;
   o.hold('voice', true);
@@ -203,7 +207,7 @@ export async function joinCall() {
     refresh();
     return true;
   }
-  src = ctx.createMediaStreamSource(stream);
+  const mySrc = src = ctx.createMediaStreamSource(stream);
   sink = ctx.createGain();
   sink.gain.value = 0;
   sink.connect(ctx.destination);
@@ -211,9 +215,11 @@ export async function joinCall() {
     if (!ctx.audioWorklet) throw new Error('no worklet');
     if (!workletReady.has(ctx)) workletReady.set(ctx, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))));
     await workletReady.get(ctx);
+    if (src !== mySrc) return inCall;
     capNode = new AudioWorkletNode(ctx, 'pp-cap');
     capNode.port.onmessage = (e) => onCapture(e.data, ctx.sampleRate);
   } catch {
+    if (src !== mySrc) return inCall;
     capNode = ctx.createScriptProcessor(2048, 1, 1);
     capNode.onaudioprocess = (e) => onCapture(e.inputBuffer.getChannelData(0).slice(0), ctx.sampleRate);
   }
@@ -316,6 +322,7 @@ function playFrame(from, d, lv) {
   const node = ctx.createBufferSource();
   node.buffer = buf;
   node.connect(g);
+  voiceGain.gain.value = callGain();
   node.start(p.next);
   stats.played++;
   const at = (p.next - now) * 1000;
@@ -324,20 +331,32 @@ function playFrame(from, d, lv) {
   o.duck(0.2);
 }
 
+const callGain = () => 1.2 * getVoiceVolume() ** 2;
+
+export function playClip(d, maxMs = CLIP_MAX_MS + 2500, onFail = () => {}) {
+  const t0 = Date.now();
+  return playVoice(d, { duckTo: 0.22, maxMs }).done.then((ok) => {
+    if (ok || Date.now() - t0 >= maxMs) return;
+    return new Promise((end) => {
+      const a = new Audio(d);
+      duckWhile('clip', true);
+      const done = () => { clearTimeout(cap); duckWhile('clip', false); end(); };
+      const cap = setTimeout(() => { a.pause(); done(); }, maxMs);
+      a.volume = getVoiceVolume();
+      a.onended = done;
+      a.onerror = () => { onFail(); done(); };
+      a.play().catch(() => { onFail(); done(); });
+    });
+  });
+}
+
 function nextClip() {
   if (clipPlaying || !clipQueue.length) return;
   const { from, d, dur } = clipQueue.shift();
   clipPlaying = true;
-  const a = new Audio(d);
-  duckWhile('clip', true);
-  a.volume = Math.min(1, Math.max(0.6, o.volume() + 0.3));
   const pulse = setInterval(() => { speaking(from, 0.35 + Math.random() * 0.5); o.duck(0.2); }, 120);
-  const done = () => { duckWhile('clip', false); clearInterval(pulse); clipPlaying = false; speaking(from, 0); setTimeout(nextClip, 150); };
-  a.onended = done;
-  a.onerror = done;
-  setTimeout(() => { if (clipPlaying && !a.ended) { a.pause(); done(); } }, (dur || CLIP_MAX_MS) + 2500);
   o.onClip(from);
-  a.play().catch(done);
+  playClip(d, (dur || CLIP_MAX_MS) + 2500).then(() => { clearInterval(pulse); clipPlaying = false; speaking(from, 0); setTimeout(nextClip, 150); });
 }
 
 export function handle(m) {
@@ -409,7 +428,7 @@ const STYLE = `
 @keyframes ppvIn { from { opacity: 0; transform: translate(-50%, -6px); } }
 .ppv-sheet { position: fixed; inset: 0; z-index: 1100; background: rgba(5, 3, 2, .8); display: grid; place-items: center; padding: 16px; animation: ppvFade .15s ease-out; }
 @keyframes ppvFade { from { opacity: 0; } }
-.ppv-card { width: min(380px, 100%); max-height: 80vh; overflow: auto; background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-radius: 6px; padding: 20px; font: 14px/1.4 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-l); }
+.ppv-card { width: min(380px, 100%); max-height: calc(var(--vh, 100vh) * .8); overflow: auto; background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-radius: 6px; padding: 20px; font: 14px/1.4 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-l); }
 .ppv-card h3 { margin: 0 0 4px; font: 700 1.2rem/1.2 var(--display, system-ui, sans-serif); }
 .ppv-card p { margin: 0 0 12px; color: var(--ink-soft, #c6b596); font-size: .85rem; }
 .ppv-acts { display: flex; gap: 8px; margin-bottom: 12px; }
@@ -569,7 +588,7 @@ function paintTalk() {
   if (changed || want.size) renderButtons();
 }
 
-const nameOf = (pid) => (o.players().find((p) => p.id === pid)?.name) || 'Someone';
+const nameOf = (pid) => (o.players().find((p) => p.id === pid)?.name) || t('v_someone');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function openSheet() {
