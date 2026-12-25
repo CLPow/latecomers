@@ -231,9 +231,9 @@ function bar() {
     const opts = mine && !no ? options(T.L, sel, T.last) : [];
     const stuck = mine && K.app.priv.stuck;
     const arr = sel.length > 1 ? 'group' : ui.hand.pins.length ? 'ungroup' : 'arrange';
-    const main = opts.length > 1 ? opts.map((o) => `<button class="lc-btn primary ply" data-action="play" data-k="${o.k}">${esc(kname(o.k, o.n))}</button>`).join('') : `<button class="lc-btn primary ply" data-action="play" data-k="${opts[0]?.k || ''}" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : K.app.priv.picked?.length ? 'fl_set' : 'passed') : (T.turn ? t('turnOf', { name: K.nm(T.turn) }) : t('play')) : no === 'pick' ? t('play') : no ? t('why_' + no) : kname(opts[0].k, opts[0].n))}</button>`;
+    const main = opts.length > 1 ? opts.map((o) => `<button class="lc-btn primary ply" data-action="play" data-k="${o.k}">${esc(kname(o.k, o.n))}</button>`).join('') : `<button class="lc-btn primary ply" data-action="play" data-k="${opts[0]?.k || ''}" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : K.app.priv.picked?.length ? 'fl_set' : 'passed') : (T.turn ? t('turnOf', { name: K.nm(T.turn) }) : t('play')) : no ? t('why_' + no) : kname(opts[0].k, opts[0].n))}</button>`;
     cls = opts.length > 1 ? 'two' : '';
-    h = `<button class="lc-btn srt" data-action="arrange">${esc(t(arr))}</button><button class="lc-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="lc-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${esc(t('hint'))}</button>${main}`;
+    h = `<button class="lc-btn srt" data-action="arrange">${esc(t(arr))}</button><button class="lc-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : `disabled${mine ? ` data-why="${esc(t('lead'))}"` : ''}`}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="lc-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${esc(t('hint'))}</button>${main}`;
   }
   el.className = `wh-bar ${cls}`;
   setHtml(el, h);

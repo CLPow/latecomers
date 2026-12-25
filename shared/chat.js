@@ -166,6 +166,7 @@ const isOpen = () => !!sheet || [...mounts].some((f) => f.visible());
 
 function badge() {
   document.querySelectorAll('[data-ppchat]').forEach((b) => {
+    b.setAttribute('aria-label', t('ch_title'));
     let u = b.querySelector('.lc-unread');
     if (!unread) { u?.remove(); return; }
     if (!u) { u = document.createElement('span'); u.className = 'lc-unread'; b.appendChild(u); }
@@ -232,13 +233,15 @@ export function openChatSheet() {
   const f = mountChat(back.querySelector('.sheet-chat'));
   sheet = { back, f };
   clearUnread();
-  const close = () => { mounts.delete(f); back.remove(); sheet = null; };
+  const onEsc = (e) => { if (e.key === 'Escape') close(); };
+  const close = () => { mounts.delete(f); back.remove(); sheet = null; document.removeEventListener('keydown', onEsc); };
+  document.addEventListener('keydown', onEsc);
   back.querySelector('header button').addEventListener('click', close);
   back.addEventListener('click', (e) => { if (e.target === back) close(); });
   if (!matchMedia('(pointer: coarse)').matches) back.querySelector('input')?.focus();
 }
 
-onLang(() => mounts.forEach((f) => f.relabel()));
+onLang(() => { mounts.forEach((f) => f.relabel()); badge(); });
 
 export function initChatButtons() {
   style();

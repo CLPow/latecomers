@@ -22,13 +22,16 @@ export function note(msg, ms = 2800) {
   const bar = [...document.querySelectorAll('.sh-top')].find((b) => b.offsetParent || getComputedStyle(b).position === 'fixed');
   const r = bar && bar.getBoundingClientRect();
   box.style.top = r && r.bottom > 0 ? `${Math.round(r.bottom + 8)}px` : '';
+  const same = [...box.children].find((x) => x.textContent === String(msg) && !x.classList.contains('out'));
+  if (same) { same._off?.(); same.remove(); }
   const el = document.createElement('div');
   el.className = 'lc-note';
   el.textContent = msg;
   box.appendChild(el);
   while (box.children.length > 3) box.firstElementChild.remove();
-  setTimeout(() => el.classList.add('out'), ms);
-  setTimeout(() => el.remove(), ms + 300);
+  const a = setTimeout(() => el.classList.add('out'), ms);
+  const b = setTimeout(() => el.remove(), ms + 300);
+  el._off = () => { clearTimeout(a); clearTimeout(b); };
 }
 
 export function sheet(html, { onClose } = {}) {

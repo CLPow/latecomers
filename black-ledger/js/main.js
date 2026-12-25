@@ -180,7 +180,7 @@ function barHtml(T, pub) {
   const pv = priv();
   if (!playing(T)) return mineT() ? btn('primary wide', 'view', esc(t('mine')), `data-t="${mineT().id}"`) : pub.tables.length > 1 ? btn('ghost wide', 'tables', esc(t('tables'))) : `<p class="note">${esc(t('seatSoon'))}</p>`;
   const wait = `<p class="note">${T.wait.length ? esc(t('waitN', { n: T.wait.length })) : ''}</p>`;
-  if (T.stage === 'deal') { const ok = ui.seen === `${pub.round}:${T.night}`; return T.wait.includes(me) ? btn('big primary wide', 'seen', esc(t(ok ? 'gotit' : 'turnCard')), ok ? '' : 'disabled') : wait; }
+  if (T.stage === 'deal') { const ok = ui.seen === `${pub.round}:${T.night}`; return T.wait.includes(me) ? btn('big primary wide', ok ? 'seen' : 'peek', esc(t(ok ? 'gotit' : 'turnCard'))) : wait; }
   if (T.stage === 'pick' && lead(T)) { const n = T.jobs[T.job].q; return btn('big primary wide', 'propose', esc(t(last(T) ? 'sendLast' : 'send', { a: T.crew.length, n })), T.crew.length === n ? '' : 'disabled'); }
   if (T.stage === 'vote') return pv.vote == null ? `<div class="rx">${btn('yes', 'yes', `${ic('check')}<span>${esc(t('yes'))}</span>`)}${btn('no', 'no', `${ic('x')}<span>${esc(t('no'))}</span>`)}</div>` : `<p class="note">${esc(t('votedMe'))}<small>${T.wait.length ? esc(t('waitN', { n: T.wait.length })) : ''}</small></p>`;
   if (T.stage === 'run') return T.crew.includes(me) ? (pv.play ? `<p class="note">${esc(t('runDone'))}<small>${T.wait.length ? esc(t('waitN', { n: T.wait.length })) : ''}</small></p>` : `<div class="rx run">${btn('yes', 'good', `${ic('gift')}<span>${esc(t('deliver'))}</span>`)}${btn('no', 'cut', `${ic('x')}<span>${esc(t('cut'))}</span>`)}</div>`) : wait;

@@ -28,6 +28,7 @@ import {
   marketText, marketShort, randomName, winLabel, whyText,
 } from './strings.js';
 import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
+import { leaveTo } from '../../shared/manners.js';
 import { la, ART, seal, cityMap } from './art.js';
 
 const gsap = window.gsap;
@@ -1249,6 +1250,7 @@ function setupPhone() {
   $('#tradeTab').onclick = () => { closeSheet(); openTrade(); };
   $('#scoreBtn').onclick = () => { if (isPhone()) openSheet('players'); else openScore(); };
   $('#sheetClose').onclick = closeSheet;
+  $('#sheetClose').setAttribute('aria-label', t('close'));
   $('#sheetBackdrop').onclick = closeSheet;
   $('#chatIn').addEventListener('focus', () => {
     if (isPhone()) setTimeout(() => { $('#feed').scrollTop = $('#feed').scrollHeight; }, 300);
@@ -2649,7 +2651,7 @@ let menuSheet = null;
 setExit(() => ({
   host: H.isHost(),
   others: latest?.players?.some((p) => p.id !== H.me?.() && !p.bot),
-  leave: () => { save('last', ''); H.forget(); location.href = location.pathname; },
+  leave: () => { save('last', ''); H.forget(); leaveTo(location.pathname); },
   end: H.isHost() && latest?.phase === 'playing' ? () => { menuSheet?.close(); H.endGame(); } : null,
   endBody: latest ? esc(t('endSub', { rule: t('endRule_' + (latest.settings.mode || 'classic')) })) : '',
 }));

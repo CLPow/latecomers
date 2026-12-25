@@ -183,9 +183,9 @@ function bar() {
     const r = rules(T);
     const no = mine ? why(r, ui.hand.cards, sel, T.last, K.app.priv.must) : null;
     const x = sel.length ? read(r, sel) : null;
-    const lab = no === 'pick' || !mine ? t('play') : no ? t('why_' + no, { n: T.last?.n, c: K.app.priv.must != null ? short(K.app.priv.must) : '' }) : t('k_' + x.k);
+    const lab = !mine ? t('play') : no ? t('why_' + no, { n: T.last?.n, c: K.app.priv.must != null ? short(K.app.priv.must) : '' }) : t('k_' + x.k);
     const stuck = mine && K.app.priv.stuck;
-    h = `<button class="lc-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="lc-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="lc-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="lc-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? (floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : priv().picked?.length ? 'fl_set' : 'passed') : t('turnOf', { name: K.nm(T.turn) })) : lab)}</button>`;
+    h = `<button class="lc-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="lc-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : `disabled${mine ? ` data-why="${esc(t('lead'))}"` : ''}`}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="lc-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="lc-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? (floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : priv().picked?.length ? 'fl_set' : 'passed') : t('turnOf', { name: K.nm(T.turn) })) : lab)}</button>`;
   }
   setHtml(el, h);
 }

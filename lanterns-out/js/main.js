@@ -331,7 +331,7 @@ function barHtml(T, pub) {
   const pv = priv();
   if (!playing(T)) return mineT() ? btn('primary wide', 'view', esc(t('mine')), `data-t="${mineT().id}"`) : pub.tables.length > 1 ? btn('ghost wide', 'tables', esc(t('tables'))) : `<p class="note">${esc(t('seatSoon'))}</p>`;
   const wait = `<p class="note">${T.wait.length ? esc(t('waitN', { n: T.wait.length })) : ''}</p>`;
-  if (T.stage === 'deal') { const ok = ui.seen.startsWith(`${pub.round}:${T.id}`); return T.wait.includes(me) ? btn('big primary wide', 'seen', esc(t(ok ? 'gotit' : 'turnCard')), ok ? '' : 'disabled') : wait; }
+  if (T.stage === 'deal') { const ok = ui.seen.startsWith(`${pub.round}:${T.id}`); return T.wait.includes(me) ? btn('big primary wide', ok ? 'seen' : 'look', esc(t(ok ? 'gotit' : 'turnCard'))) : wait; }
   if (T.stage === 'night') {
     if (T.dead[me]) return T.asks && pv.ballot == null ? `<div class="qs3">${T.asks.map((q, i) => btn('ghost', 'ballot', `<span>${esc(qText(q))}</span>`, `data-i="${i}"`)).join('')}</div>` : '';
     if (pv.picks || !pv.need) return '';

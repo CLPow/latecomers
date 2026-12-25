@@ -4,6 +4,7 @@ import { getSfxVolume, setSfxVolume, getMusicVolume, setMusicVolume, getVoiceVol
 import { initQuality, qualityPicker, qualityCards, qualityAsked, setQualityMode, qualityMode } from './perf.js';
 import { initStage } from './stage.js';
 import { ic, iconize } from './icons.js';
+import { initManners } from './manners.js';
 
 const pct = (v) => Math.round(v * 100);
 const VOL_IC = { music: 'music', sfx: 'sound', voice: 'mic' };
@@ -81,6 +82,7 @@ export function initToy(game, { low = [], root = '../', ask = () => { const h = 
   initQuality({ low });
   initStage(game, { root });
   iconize();
+  initManners();
   homeTools();
   setTimeout(() => { if (ask() && !document.querySelector('.lc-sheet-back')) askQuality(); }, 500);
 }

@@ -109,9 +109,9 @@ body.pp input, body.pp textarea { user-select: text; -webkit-user-select: text; 
   text-decoration: none; white-space: nowrap;
 }
 .lc-btn.primary, .lc-btn.gold { border-color: var(--accent-rim, var(--coral)); background: var(--accent-fill, var(--foil)); color: var(--on-accent); box-shadow: var(--gloss), var(--shadow-s); }
-@media (hover: hover) { .lc-btn:hover { filter: brightness(1.14); border-color: var(--brass); } .lc-btn.primary:hover { filter: brightness(1.06); } }
-.lc-btn:active { translate: 0 1px; scale: .98; filter: brightness(.92); }
-.lc-btn:disabled { opacity: .42; pointer-events: none; }
+@media (hover: hover) { .lc-btn:hover:not(:disabled) { filter: brightness(1.14); border-color: var(--brass); } .lc-btn.primary:hover:not(:disabled) { filter: brightness(1.06); } }
+.lc-btn:active:not(:disabled) { translate: 0 1px; scale: .98; filter: brightness(.92); }
+.lc-btn:disabled { opacity: .42; cursor: not-allowed; }
 .lc-btn.ghost { background: color-mix(in srgb, var(--bg) 72%, transparent); }
 .lc-btn.danger { background: linear-gradient(180deg, #a92a22, #741410); border-color: #d2564b; color: #fff1e8; }
 .lc-btn.big { min-height: 56px; font-size: calc(18px * var(--tx)); padding: 12px 24px; }

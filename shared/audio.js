@@ -395,6 +395,7 @@ const UI = {
   pop: () => hit(['pop1', 'cork'], { vol: 0.4 }),
   success: () => hit('success', { vol: 0.6, vary: 0 }),
   error: () => hit('buzzer', { vol: 0.3, rate: 0.85 }),
+  denied: () => hit('click', { vol: 0.35, rate: 0.6, vary: 0 }),
   reveal: () => hit('reveal', { vol: 0.65, vary: 0 }),
 };
 const UI_KEYS = ['click', 'pop1', 'pop2', 'cork', 'fan', 'stamp', 'swish', 'success', 'buzzer', 'reveal'];

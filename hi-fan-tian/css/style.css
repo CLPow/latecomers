@@ -39,7 +39,7 @@ body.is-host .guest-only { display: none !important; }
 }
 @media (hover: hover) { .btn:hover { filter: brightness(1.12); border-color: var(--accent); } }
 .btn:active { translate: 0 1px; scale: .98; filter: brightness(.92); }
-.btn:disabled { opacity: .42; pointer-events: none; }
+.btn:disabled { opacity: .42; cursor: not-allowed; }
 .btn.big { min-height: 56px; font-size: calc(18px * var(--tx)); padding: 12px 22px; }
 .btn.small { min-height: 44px; font-size: calc(15px * var(--tx)); padding: 7px 14px; }
 .btn.wide { width: 100%; }
