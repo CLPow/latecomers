@@ -24,7 +24,7 @@ body:has(#table:not([hidden])) {
 .cw { color: #9fd0b6; border-radius: 6px; } .cw.on { background: #ffd23e; color: #1d2a22; }
 .dl-ptr::before { display: none; }
 .cb { background: #f7f0de !important; border: 0; color: #1d2a22; border-radius: 10px; box-shadow: 0 3px 0 #cbbf9f, 0 6px 12px rgba(0, 0, 0, .3); }
-.cb.pass { color: #1d2a22; } .cb b, html[lang=en] .cb b { font: 800 23px/1.1 var(--display); }
+.cb.pass { color: #1d2a22; } .cb b, html[lang=en] .cb b { font: 800 calc(23px * var(--tx-l))/1.1 var(--display); }
 .cb.win { background: #d92a1c !important; color: #fff; box-shadow: 0 3px 0 #8f1710, 0 6px 12px rgba(0, 0, 0, .3); } .cb.win::after { display: none; }
 .wd { background: #0a3d27; border-color: transparent; color: #ffe08a; border-radius: 5px; } .wd.dealer { background: #d92a1c; border-color: transparent; color: #fff; }
 #table .sh-now.hot, #table #nowLine.hot { background: #ffd23e; border-color: #ffd23e; color: #1d2a22; }

@@ -1,4 +1,5 @@
 import { initVoice } from '../../shared/voice.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { logo } from '../../shared/logos.js';
@@ -1180,16 +1181,15 @@ function openMenu() {
       ${p.phase === 'submit' || p.phase === 'judge' ? `<button class="lc-btn" data-m="next">${ic('play')}${t(p.phase === 'judge' ? 'h_forceJ' : 'h_force')}</button>` : ''}
       <button class="lc-btn ghost" data-m="addbot">${ic('robot')}${t('addBot')}</button>
       <button class="lc-btn ghost" data-m="rando">${ic('dice')}${t('chipRando')} · ${t(p.settings.rando ? 'on' : 'off')}</button>
-      <button class="lc-btn ghost" data-m="invite">${ic('share')}${t('invite')}</button>
-      <button class="lc-btn danger" data-m="end">${ic('flag')}${t('h_end')}</button></div>
+      <button class="lc-btn ghost" data-m="invite">${ic('share')}${t('invite')}</button></div>
     <h3 class="sect">${t('h_players')}</h3>${others.map((x) => `<div class="prow">${avatar(x, 's')}<span class="nm">${esc(x.name)}${x.on ? '' : ` <span>${t('away')}</span>`}</span><button class="lc-btn small ghost" data-kick="${esc(x.id)}">${t('remove')}</button></div>`).join('') || `<p>${t('nobody')}</p>`}` : '';
   const s = openSheet(`<h2>${ic('gear')}${esc(t('menu'))}</h2><div class="menu">
     <div class="sh-setrow"><span>${t('m_lang')}</span><button class="lc-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
     ${fxSettings()}
-    <div class="mlist">${inGame ? `<button class="lc-btn ghost" data-m="hall">${ic('trophy')}${t('m_hall')}</button>` : ''}<button class="lc-btn ghost" data-m="rules">${ic('question')}${t('m_rules')}</button><button class="lc-btn ghost" data-m="leave">${ic('door')}${t('m_leave')}</button></div>
+    <div class="mlist">${inGame ? `<button class="lc-btn ghost" data-m="hall">${ic('trophy')}${t('m_hall')}</button>` : ''}<button class="lc-btn ghost" data-m="rules">${ic('question')}${t('m_rules')}</button></div>
     ${hostBlock}</div>
-    <div class="sh-actions"><button class="lc-btn primary" data-close>${t('close')}</button></div>`);
-  s.el.addEventListener('click', async (e) => {
+    <div class="sh-actions"><button class="lc-btn primary" data-close>${t('close')}</button></div>${exitRows()}`);
+  s.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-m]');
     if (!b) return;
     const m = b.dataset.m;
@@ -1197,22 +1197,14 @@ function openMenu() {
     if (m === 'hall') { openHall(); return; }
     if (m === 'rules') { openRules(); return; }
     if (m === 'invite') { openInvite(); return; }
-    if (m === 'leave') { closeSheet(); confirmLeave(); return; }
     if (m === 'next') app.host.act({ a: 'next' });
     if (m === 'addbot') app.host.act({ a: 'bot' });
     if (m === 'rando') app.host.act({ a: 'settings', patch: { rando: !p.settings.rando } });
-    if (m === 'end') {
-      closeSheet();
-      if (await ask(t('endQ'), t('endD'), t('h_end'), true)) app.host.act({ a: 'lobby' });
-      return;
-    }
     closeSheet();
   });
 }
 
-async function confirmLeave() {
-  if (await ask(t('leaveQ'), isHost() ? t('leaveHost') : t('leaveGuest'), t('leave'), true)) leaveRoom(false);
-}
+setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot && !p.rando), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null, endBody: t('endD') }));
 
 let hurryUi = null;
 function hurryLoop() {

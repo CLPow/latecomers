@@ -436,9 +436,10 @@ function body(anim) {
   }
   if (anim) dock(pub, priv);
 }
+const txK = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tx')) || 1;
 function fitAll() {
-  $$('.vc .fit').forEach((el) => { const n = $('.in', el); let f = document.body.dataset.sub === '2' ? 20 : 18; n.style.fontSize = f + 'px'; while (f > 13 && n.scrollHeight > el.clientHeight - 24) { f -= 0.5; n.style.fontSize = f + 'px'; } });
-  $$('.vc .sub').forEach((s) => { let f = [20, 24, 29][size] * (innerWidth > 1100 ? 1.25 : 1); s.style.fontSize = f + 'px'; const box = s.parentElement; while (f > 15 && (box.scrollHeight > box.clientHeight + 1)) { f -= 1; s.style.fontSize = f + 'px'; } });
+  $$('.vc .fit').forEach((el) => { const n = $('.in', el); let f = Math.round((document.body.dataset.sub === '2' ? 20 : 18) * txK()); n.style.fontSize = f + 'px'; while (f > 13 && n.scrollHeight > el.clientHeight - 24) { f -= 0.5; n.style.fontSize = f + 'px'; } });
+  $$('.vc .sub').forEach((s) => { let f = [20, 24, 29][size] * (innerWidth > 1100 ? 1.25 : 1) * txK(); s.style.fontSize = f + 'px'; const box = s.parentElement; while (f > 15 && (box.scrollHeight > box.clientHeight + 1)) { f -= 1; s.style.fontSize = f + 'px'; } });
   const shrink = (box, vars, min) => { if (!box) return; let f = 1; box.style.setProperty('--k', f); const over = () => box.scrollHeight > box.clientHeight + 1 || [...box.querySelectorAll(vars)].some((e) => e.scrollHeight > e.clientHeight + 2); while (f > min && over()) { f -= 0.04; box.style.setProperty('--k', f); } };
   shrink($('.vc .vq'), 'button', 0.7);
   shrink($('.vc .vt-done'), 'i.none', 0.7);

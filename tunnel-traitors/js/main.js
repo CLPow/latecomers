@@ -1,4 +1,5 @@
 import { initVoice, playClip } from '../../shared/voice.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { initHurry } from '../../shared/hurry.js';
@@ -1737,27 +1738,24 @@ function menuHtml() {
       ${p.phase === 'end' ? `<button class="lc-btn small primary" data-h="next">${esc(t('h_next'))}</button>` : ''}
       ${p.phase === 'play' && p.turn !== app.me.key ? `<button class="lc-btn small ghost" data-h="skip">${esc(t('h_skip'))}</button>` : ''}
       <button class="lc-btn small ghost" data-h="addbot">${esc(t('h_bot'))}</button>
-      <button class="lc-btn small ghost" data-action="invite">🔗 ${esc(t('invite'))}</button>
-      <button class="lc-btn small danger" data-h="lobby">${esc(t('h_end'))}</button></div>
+      <button class="lc-btn small ghost" data-action="invite">🔗 ${esc(t('invite'))}</button></div>
       <div class="tt-plist">${others.map((x) => `<div class="row">${avatar(x)}<span>${esc(x.name)}${x.on || x.bot ? '' : ` · ${esc(t('away'))}`}</span><button class="lc-btn small ghost" data-kick="${esc(x.id)}">${esc(t('kickBtn'))}</button></div>`).join('') || `<p class="sh-fine">${esc(t('nobody'))}</p>`}</div>` : ''}
-    <div class="tt-acts"><button class="lc-btn ghost" data-action="rules">${esc(t('menuRules'))}</button><button class="lc-btn ghost" data-action="leave">${esc(t('menuLeave'))}</button></div>
-    <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div></div>`;
+    <div class="tt-acts"><button class="lc-btn ghost" data-action="rules">${esc(t('menuRules'))}</button></div>
+    <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${exitRows()}</div>`;
 }
+
+setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null }));
 
 function openMenu() {
   const s = openSheet(menuHtml(), { cls: 'tt-menusheet' });
-  s.el.addEventListener('click', async (e) => {
+  s.el.addEventListener('click', (e) => {
     const m = e.target.closest('[data-m]')?.dataset.m;
     const h = e.target.closest('[data-h]')?.dataset.h;
     if (m === 'zh' || m === 'en') setLang(m);
     else if (h === 'next') { closeSheet(); if (app.host.act({ a: 'next' }) === 'too-few') toast('err_few', 'bad'); return; }
     else if (h === 'skip') { closeSheet(); app.host.act({ a: 'skip' }); return; }
     else if (h === 'addbot') { app.host.act({ a: 'bot' }); toast(t('h_bot')); }
-    else if (h === 'lobby') {
-      closeSheet();
-      if (await ask(t('endQ'), esc(t('endBody')), t('endOk'), true)) app.host.act({ a: 'lobby' });
-      return;
-    } else return;
+    else return;
     ui('tap');
     if (cur === s) { s.el.innerHTML = menuHtml(); deco(s.el); }
   });
@@ -1895,11 +1893,7 @@ document.addEventListener('click', async (e) => {
     case 'zin': app.board?.zoom(1.25); break;
     case 'zout': app.board?.zoom(0.8); break;
     case 'players': placeDrawer(); $('#players').classList.toggle('open'); break;
-    case 'leave': {
-      closeSheet();
-      if (await ask(t('leaveQ'), esc(isHost() ? t('leaveHost') : t('leaveGuest')), t('leave'), true)) leaveRoom(false);
-      break;
-    }
+    case 'leave': askLeave(); break;
     default: break;
   }
 });

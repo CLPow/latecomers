@@ -4,6 +4,7 @@
 |---|---|---|---|
 | Posters and backdrops | `*/art/*.webp`, `hub/art/*.webp` | FLUX.2 klein 4B, run locally from written prompts | Model: Apache 2.0. Pictures are our own |
 | Meow-ltdown cards | `meowltdown/art/cards/*.webp` | same | same |
+| Meow-ltdown player cats | `meowltdown/art/cats/*.webp` (12 coats, 4 looks) | same | same |
 | The Velvet Case places, portraits, covers | `velvet-case/cases/*/art/*.webp` | same | same |
 | The Velvet Case clue pictures | `velvet-case/cases/*/art/c-*.svg` | `tools/make-case-art.mjs` | our own drawing code |
 | Icons | `*/icons/*`, `hub/icon-*` | `tools/make-icons.py`, cut from the posters | our own |

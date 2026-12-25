@@ -16,6 +16,7 @@ import { sheet as openSheetRaw, ui as paper } from '../../shared/paper.js';
 import { logo } from '../../shared/logos.js';
 import { initHurry } from '../../shared/hurry.js';
 import { rich } from '../../shared/perf.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { fxSettings } from '../../shared/fxmenu.js';
 import { isPhone as ffPhone, onFormFactor } from '../../shared/ff.js';
 import { initLobby } from '../../shared/lobby.js';
@@ -2627,10 +2628,9 @@ function openMenu() {
     </div>
     <div class="sh-actions">
       <button class="lc-btn ghost" data-m="rules">📜 ${esc(t('howToPlay'))}</button>
-      ${playing && H.isHost() ? `<button class="lc-btn ghost" data-m="end">🏁 ${esc(t('endGame'))}</button>` : ''}
-      ${H.roomCode() ? `<button class="lc-btn danger" data-m="leave">🚪 ${esc(t('leave'))}</button>` : ''}
     </div>
-    <div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${H.roomCode() ? exitRows() : ''}`);
+  menuSheet = sh;
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang],[data-q],[data-m]');
     if (!b) return;
@@ -2640,15 +2640,17 @@ function openMenu() {
       if (b.dataset.lang !== getLang()) toggleLang();
       openMenu();
     } else if (b.dataset.m === 'rules') { sh.close(); openRules(); }
-    else if (b.dataset.m === 'end') { sh.close(); confirmEnd(); }
-    else if (b.dataset.m === 'leave') { sh.close(); confirmLeave(); }
   });
 }
 
-function confirmLeave() {
-  const sh = sheet(`<h2>🚪 ${esc(t('leaveQ'))}</h2><p>${esc(H.isHost() ? t('leaveHost') : t('leaveGuest'))}</p><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('stay'))}</button><button class="lc-btn danger" data-yes>${esc(t('leave'))}</button></div>`);
-  sh.el.querySelector('[data-yes]').onclick = () => { save('last', ''); H.forget(); location.href = location.pathname; };
-}
+let menuSheet = null;
+setExit(() => ({
+  host: H.isHost(),
+  others: latest?.players?.some((p) => p.id !== H.me?.() && !p.bot),
+  leave: () => { save('last', ''); H.forget(); location.href = location.pathname; },
+  end: H.isHost() && latest?.phase === 'playing' ? () => { menuSheet?.close(); H.endGame(); } : null,
+  endBody: latest ? esc(t('endSub', { rule: t('endRule_' + (latest.settings.mode || 'classic')) })) : '',
+}));
 
 function openSpace(i) {
   if (!latest) return;
@@ -2753,13 +2755,6 @@ function openRules() {
   }).join('');
   const packs = PACKS.map((p) => `<li><span class="li-ic">${p.icon}</span><span><b>${esc(packName(p.id))}</b>${on.some((x) => x.id === p.id) ? ` <span class="lc-chip on mini">${esc(t('onNow'))}</span>` : ''}<br>${esc(packDesc(p.id))}</span></li>`).join('');
   sheet(`<div class="rules"><h2>📜 ${esc(t('howToPlay'))}</h2><ul>${items}</ul><h3>🧩 ${esc(t('packsTitle'))}</h3><ul>${packs}</ul><p class="sh-fine">${esc(t('rulesTips'))}</p></div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('gotIt'))}</button></div>`);
-}
-
-function confirmEnd() {
-  if (!H.isHost() || !latest || latest.phase !== 'playing') return;
-  paper('rustle');
-  const sh = sheet(`<div class="confirm"><div class="cf-icon">🏁</div><h2>${esc(t('endQ'))}</h2><p>${esc(t('endSub', { rule: t('endRule_' + (latest.settings.mode || 'classic')) }))}</p></div><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('keepPlaying'))}</button><button class="lc-btn danger" data-yes>🏁 ${esc(t('endGame'))}</button></div>`);
-  sh.el.querySelector('[data-yes]').onclick = () => { sh.close(); H.endGame(); };
 }
 
 /* ---------- trading ---------- */

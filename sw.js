@@ -1,4 +1,4 @@
-const VERSION = 'my2uf8cp';
+const VERSION = 'my2wot1j';
 const CACHE = 'lc-hub-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './hub/icon-192.png', './hub/icon-512.png', './hub/favicon-64.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

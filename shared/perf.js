@@ -2,8 +2,8 @@ import './keys.js';
 import { addStrings, t } from './i18n.js';
 
 addStrings({
-  zh: { q_gfx: '画质', q_now: '当前：{q}', q_auto: '自动', q_high: '高', q_med: '中', q_low: '低', q_ultra: '极致', q_askT: '选一下画面效果', q_askS: '效果越高越华丽，手机会更耗电。随时可以在设置里改。', q_dAuto: '按你的设备自动调整', q_dLow: '最省电，只留必要动画', q_dMed: '每个动作都有特效', q_dHigh: '全部特效加立体背景', q_dUltra: '粒子加倍，给强力设备', q_go: '开玩', q_music: '音乐', q_sfx: '音效', q_voice: '语音', q_rec: '推荐' },
-  en: { q_gfx: 'Graphics', q_now: 'now: {q}', q_auto: 'Auto', q_high: 'High', q_med: 'Medium', q_low: 'Low', q_ultra: 'Ultra', q_askT: 'Pick your graphics', q_askS: 'Higher looks flashier but uses more battery on a phone. You can change this in settings any time.', q_dAuto: 'Adjusts to your device', q_dLow: 'Saves the most battery', q_dMed: 'Effects on every action', q_dHigh: 'All effects and a 3D backdrop', q_dUltra: 'Double particles, for fast devices', q_go: 'Let’s play', q_music: 'Music', q_sfx: 'Sound effects', q_voice: 'Voices', q_rec: 'best for most' },
+  zh: { q_set: '设置', q_done: '好了', q_text: '文字大小', q_text0: '标准', q_text1: '大', q_gfx: '画质', q_now: '当前：{q}', q_auto: '自动', q_high: '高', q_med: '中', q_low: '低', q_ultra: '极致', q_askT: '选一下画面效果', q_askS: '效果越高越华丽，手机会更耗电。随时可以在设置里改。', q_dAuto: '按你的设备自动调整', q_dLow: '最省电，只留必要动画', q_dMed: '每个动作都有特效', q_dHigh: '全部特效加立体背景', q_dUltra: '粒子加倍，给强力设备', q_go: '开玩', q_music: '音乐', q_sfx: '音效', q_voice: '语音', q_rec: '推荐' },
+  en: { q_set: 'Settings', q_done: 'Done', q_text: 'Text size', q_text0: 'Normal', q_text1: 'Large', q_gfx: 'Graphics', q_now: 'now: {q}', q_auto: 'Auto', q_high: 'High', q_med: 'Medium', q_low: 'Low', q_ultra: 'Ultra', q_askT: 'Pick your graphics', q_askS: 'Higher looks flashier but uses more battery on a phone. You can change this in settings any time.', q_dAuto: 'Adjusts to your device', q_dLow: 'Saves the most battery', q_dMed: 'Effects on every action', q_dHigh: 'All effects and a 3D backdrop', q_dUltra: 'Double particles, for fast devices', q_go: 'Let’s play', q_music: 'Music', q_sfx: 'Sound effects', q_voice: 'Voices', q_rec: 'best for most' },
 });
 const TIERS = ['low', 'med', 'high', 'ultra'];
 const KEY = 'lc-quality';

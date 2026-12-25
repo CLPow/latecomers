@@ -412,15 +412,15 @@ function refresh() {
 const STYLE = `
 [data-ppv] { position: relative; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-ppv][hidden] { display: none !important; }
-[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: var(--line); background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); font: 700 10px/13px var(--display, system-ui, sans-serif); text-align: center; pointer-events: none; }
+[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: var(--line); background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); font: 700 calc(10px * var(--tx))/13px var(--display, system-ui, sans-serif); text-align: center; pointer-events: none; }
 [data-ppv].ppv-live .ppv-n { background: var(--green, #3f9a6c); }
-[data-ppv] .ppv-m { position: absolute; bottom: -4px; right: -4px; font-size: 10px; line-height: 1; pointer-events: none; }
+[data-ppv] .ppv-m { position: absolute; bottom: -4px; right: -4px; font-size: calc(10px * var(--tx)); line-height: 1; pointer-events: none; }
 [data-ppv].ppv-live { box-shadow: inset 0 0 0 3px var(--green, #3f9a6c) !important; }
 [data-ppv].ppv-speak { box-shadow: inset 0 0 0 3px var(--green, #3f9a6c), 0 0 0 3px rgba(63,154,108,.35) !important; }
 [data-ppv].ppv-rec { background: var(--red, #c8362f) !important; color: #fff !important; box-shadow: 0 0 0 4px rgba(200,54,47,.3) !important; }
 [data-ppv].ppv-rec.ppv-cancel { background: var(--ink-mute, #9a8769) !important; box-shadow: none !important; }
 .ppv-talk { box-shadow: 0 0 0 3px var(--green, #3f9a6c), 0 0 0 6px rgba(63,154,108,.3) !important; }
-.ppv-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 62px); transform: translateX(-50%); z-index: 1200; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 14px 9px; border-radius: 999px; background: var(--paper-2, #1e150f); border: var(--line); color: var(--ink, #f3e8d3); font: 700 13px/1.2 var(--display, system-ui, sans-serif); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow); animation: ppvIn .15s ease-out; }
+.ppv-pill { position: fixed; left: 50%; top: calc(env(safe-area-inset-top) + 62px); transform: translateX(-50%); z-index: 1200; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 14px 9px; border-radius: 999px; background: var(--paper-2, #1e150f); border: var(--line); color: var(--ink, #f3e8d3); font: 700 calc(13px * var(--tx))/1.2 var(--display, system-ui, sans-serif); white-space: nowrap; pointer-events: none; box-shadow: var(--shadow); animation: ppvIn .15s ease-out; }
 .ppv-pill.cancel { background: var(--paper-3, #2d2018); }
 .ppv-pill i { display: block; width: 100%; height: 3px; border-radius: 2px; background: var(--red, #c8362f); transform-origin: left; animation: ppvBar 10s linear forwards; }
 .ppv-pill.cancel i { visibility: hidden; }
@@ -428,20 +428,20 @@ const STYLE = `
 @keyframes ppvIn { from { opacity: 0; transform: translate(-50%, -6px); } }
 .ppv-sheet { position: fixed; inset: 0; z-index: 1100; background: rgba(5, 3, 2, .8); display: grid; place-items: center; padding: 16px; animation: ppvFade .15s ease-out; }
 @keyframes ppvFade { from { opacity: 0; } }
-.ppv-card { width: min(380px, 100%); max-height: calc(var(--vh, 100vh) * .8); overflow: auto; background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-radius: 6px; padding: 20px; font: 14px/1.4 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-l); }
+.ppv-card { width: min(380px, 100%); max-height: calc(var(--vh, 100vh) * .8); overflow: auto; background: var(--paper-2, #1e150f); color: var(--ink, #f3e8d3); border: var(--line); border-radius: 6px; padding: 20px; font: calc(14px * var(--tx))/1.4 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-l); }
 .ppv-card h3 { margin: 0 0 4px; font: 700 1.2rem/1.2 var(--display, system-ui, sans-serif); }
 .ppv-card p { margin: 0 0 12px; color: var(--ink-soft, #c6b596); font-size: .85rem; }
 .ppv-acts { display: flex; gap: 8px; margin-bottom: 12px; }
-.ppv-acts button { flex: 1; min-height: 48px; border-radius: 6px; border: 0; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); font: 700 14px var(--display, system-ui, sans-serif); cursor: pointer; box-shadow: var(--shadow); }
+.ppv-acts button { flex: 1; min-height: 48px; border-radius: 6px; border: 0; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); font: 700 calc(14px * var(--tx)) var(--display, system-ui, sans-serif); cursor: pointer; box-shadow: var(--shadow); }
 .ppv-acts button:active, .ppv-close:active { translate: 0 3px; box-shadow: none; }
 .ppv-acts .go { background: var(--green, #3f9a6c); }
 .ppv-acts .off { background: var(--red, #c8362f); color: #fff; }
 .ppv-row { display: flex; align-items: center; gap: 8px; padding: 8px 4px; border-top: 2px solid var(--paper-3, #2d2018); }
 .ppv-row b { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ppv-row i { font-style: normal; font-size: .75rem; font-weight: 700; color: #6cc496; }
-.ppv-row button, .ppv-close { border: 0; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); border-radius: 6px; padding: 7px 12px; min-height: 44px; font: 700 13px var(--display, system-ui, sans-serif); cursor: pointer; }
+.ppv-row button, .ppv-close { border: 0; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); border-radius: 6px; padding: 7px 12px; min-height: 44px; font: 700 calc(13px * var(--tx)) var(--display, system-ui, sans-serif); cursor: pointer; }
 .ppv-row button.x { background: var(--red, #c8362f); color: #fff; }
-.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: 15px; background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); box-shadow: var(--shadow); }
+.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: calc(15px * var(--tx)); background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) { .ppv-pill, .ppv-sheet { animation: none; } .ppv-pill i { animation-duration: 0s; } }
 `;
 

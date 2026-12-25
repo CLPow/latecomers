@@ -1,4 +1,5 @@
 import { initVoice, isInCall, leaveCall, joinCall } from '../../shared/voice.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { logo } from '../../shared/logos.js';
@@ -790,15 +791,11 @@ function openMenu() {
     <div class="actions">
       ${$('#stage :is(.cluelog, .loglist)') ? `<button class="btn ghost" data-m="log">${t('gameLog')}</button>` : ''}
       ${pub && pub.game ? `<button class="btn ghost" data-rules="${pub.game}">${t('howTo')}</button>` : ''}
-      ${isHost() && pub && pub.phase === 'play' ? `<button class="btn bad" data-m="abort">${t('abort')}</button>` : ''}
-      <button class="btn ghost" data-m="leave">${t('leaveRoom')}</button>
       <button class="btn hot" data-m="close">${t('close')}</button>
-    </div>`);
+    </div>${exitRows()}`);
 }
 
-function confirmLeave() {
-  modal(`<h2>${t('confirmLeave')}</h2><div class="actions"><button class="btn ghost" data-m="close">${t('no')}</button><button class="btn bad" data-m="leaveyes">${t('yes')}</button></div>`);
-}
+setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(); }, end: isHost() && app.pub?.phase === 'play' ? () => { closeModal(); hostAct({ a: 'abort' }); } : null }));
 
 function openDisplayJoin() {
   modal(`<h2>${ic('expand')}${t('displayJoin')}</h2><p class="hint">${t('displayCode')}</p><input id="dispCode" maxlength="5" placeholder="ABCDE" class="code-in"><div class="actions"><button class="btn ghost" data-m="close">${t('no')}</button><button class="btn hot" data-m="dispgo">${t('join')}</button></div>`);
@@ -841,12 +838,9 @@ document.addEventListener('click', (e) => {
     else if (m === 'reset') { hostAct({ a: 'reset' }); closeModal(); }
     else if (m === 'narr') { setNarrate(!getNarrate()); openMenu(); }
     else if (m === 'lang') { setLang(uiLang() === 'zh' ? 'en' : 'zh'); openMenu(); }
-    else if (m === 'abort') { hostAct({ a: 'abort' }); closeModal(); }
     else if (m === 'log') modal(`<h2>${t('gameLog')}</h2><div class="fulllog">${$('#stage :is(.cluelog, .loglist)')?.parentElement.outerHTML || ''}</div><div class="actions"><button class="btn hot" data-m="close">${t('close')}</button></div>`);
-    else if (m === 'leave') confirmLeave();
     else if (m === 'copylink') { const url = `${location.origin}${location.pathname}?room=${app.code}`; navigator.clipboard?.writeText(url).then(() => toast(t('copied'), 'good')).catch(() => toast(url)); }
     else if (m === 'share') { const url = `${location.origin}${location.pathname}?room=${app.code}`; navigator.share?.({ title: '嗨翻天 Hi Fan Tian', text: t('inviteMsg'), url }).catch(() => {}); }
-    else if (m === 'leaveyes') { closeModal(); leaveRoom(); }
     else if (m === 'dispgo') {
       const code = ($('#dispCode').value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
       if (code.length === 5) { closeModal(); beginJoin(code, true); }
@@ -890,7 +884,7 @@ document.addEventListener('click', (e) => {
     }
     case 'addbot': sfx('ready'); hostAct({ a: 'bot' }); break;
     case 'start': unlockAudio(); sfx('slam'); mv.cheer(el); hostAct({ a: 'start' }); break;
-    case 'leave': confirmLeave(); break;
+    case 'leave': askLeave(); break;
     case 'board': openBoard(); break;
     case 'menu': openMenu(); break;
     default: break;

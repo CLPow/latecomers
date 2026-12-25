@@ -3,7 +3,7 @@ const CSS = `
 .lc-peek-box { position: relative; transform-origin: center; animation: lcPeekIn .2s cubic-bezier(.2,.9,.3,1.2) both; pointer-events: none; }
 .lc-peek-box > * { margin: 0 !important; transform: none !important; rotate: none !important; translate: none !important; position: static !important; opacity: 1 !important; filter: none !important; }
 .lc-peek-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 92vw; }
-.lc-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, system-ui, sans-serif); opacity: .85; pointer-events: none; }
+.lc-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 calc(13px * var(--tx)) var(--display, system-ui, sans-serif); opacity: .85; pointer-events: none; }
 @keyframes lcPeekFade { from { opacity: 0; } }
 @keyframes lcPeekIn { from { opacity: 0; scale: .7; } }
 `;

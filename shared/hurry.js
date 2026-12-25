@@ -10,11 +10,11 @@ export const HURRY_IDLE_MS = 30000;
 export const HURRY_MS = 20000;
 
 const CSS = `
-.lc-hurry { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 0; border-radius: 6px; background: var(--orange, #c46f2c); color: var(--on-brass, #1a1008); font: 700 13px var(--display, system-ui, sans-serif); box-shadow: var(--shadow-s); cursor: pointer; white-space: nowrap; animation: lcHurryIn .25s ease-out both; }
+.lc-hurry { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 3px 10px; border: 0; border-radius: 6px; background: var(--orange, #c46f2c); color: var(--on-brass, #1a1008); font: 700 calc(13px * var(--tx)) var(--display, system-ui, sans-serif); box-shadow: var(--shadow-s); cursor: pointer; white-space: nowrap; animation: lcHurryIn .25s ease-out both; }
 .lc-hurry[hidden] { display: none; }
 .lc-hurry:active { translate: 0 2px; box-shadow: none; }
 @keyframes lcHurryIn { from { transform: scale(.6); opacity: 0; } }
-@media (max-width: 440px) { .lc-hurry { min-height: 30px; padding: 2px 8px; font-size: 12px; } }
+@media (max-width: 440px) { .lc-hurry { min-height: 30px; padding: 2px 8px; font-size: calc(12px * var(--tx)); } }
 `;
 let styled = false;
 

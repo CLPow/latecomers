@@ -6,7 +6,7 @@ import { t, addStrings, getLang, toggleLang, onLang, applyI18n, L } from './shar
 import { note, sheet, ui } from './shared/paper.js';
 import './shared/ff.js';
 import { ic } from './shared/icons.js';
-import { initToy, fxSettings } from './shared/fxmenu.js';
+import { initToy, fxSettings, floatTools } from './shared/fxmenu.js';
 import { initAudio } from './shared/audio.js';
 
 initAudio({ game: 'hub', keys: ['slam', 'woosh1'] });
@@ -133,7 +133,6 @@ findIn.addEventListener('input', () => { query = findIn.value; renderShelves(); 
 document.addEventListener('click', (e) => {
   const go = e.target.closest('[data-go]');
   if (go) { remember(go.dataset.go); ui('peel'); return; }
-  if (fb) { featIdx = fb.dataset.featto != null ? Number(fb.dataset.featto) : (featIdx + Number(fb.dataset.feat) + GAMES.length) % GAMES.length; ui('pop'); renderFeatured(); const a = document.querySelector('#featured .art'); burst(a, { n: 26, kinds: ['ember'], speed: 8, size: 5, life: 90, gravity: -0.03 }); return; }
   const f = e.target.closest('[data-filter]');
   if (f) { filter = f.dataset.filter; ui('tap'); render(); return; }
   const a = e.target.closest('[data-act]');
@@ -144,11 +143,9 @@ document.addEventListener('click', (e) => {
 
 function openSettings() {
   const body = () => {
-    const big = document.documentElement.classList.contains('lc-big');
     return `<h2>${t('settings')}</h2>
     <div class="set-list">${fxSettings()}
       <button class="lc-btn ghost wide" data-s="lang">${ic('globe')}${t('language')}: ${getLang() === 'zh' ? '中文' : 'English'}</button>
-      <button class="lc-btn ghost wide" data-s="big" aria-pressed="${big}">${ic('eye')}${t('bigText')}: ${big ? t('on') : t('off')}</button>
     </div><div class="sheet-foot"><button class="lc-btn primary small" data-close>${t('done')}</button></div>`;
   };
   const s = sheet(body());
@@ -157,11 +154,6 @@ function openSettings() {
     if (!b) return;
     ui('tap');
     if (b.dataset.s === 'lang') toggleLang();
-    if (b.dataset.s === 'big') {
-      const on = !document.documentElement.classList.contains('lc-big');
-      document.documentElement.classList.toggle('lc-big', on);
-      try { localStorage.setItem('lc-big', on ? '1' : '0'); } catch { /* storage unavailable */ }
-    }
     const k = b.dataset.s;
     s.el.innerHTML = body();
     s.el.querySelector('[data-close]').addEventListener('click', s.close);
@@ -198,7 +190,6 @@ addStrings({
     codeBad: '房间号是 5 个字母或数字',
     settings: '设置',
     language: '语言',
-    bigText: '大字模式',
     on: '开',
     off: '关',
     codePh: '房间号',
@@ -240,7 +231,6 @@ addStrings({
     codeBad: 'Room codes are 5 letters or numbers',
     settings: 'Settings',
     language: 'Language',
-    bigText: 'Large text',
     on: 'On',
     off: 'Off',
     codePh: 'Room code',
@@ -256,10 +246,10 @@ addStrings({
   },
 });
 
-try { if (localStorage.getItem('lc-big') === '1') document.documentElement.classList.add('lc-big'); } catch { /* storage unavailable */ }
 onLang(render);
 render();
 document.querySelector('[data-act=settings]').innerHTML = ic('gear');
 initToy('hub', { root: '', ask: () => true });
+floatTools(document.getElementById('langBtn'), document.querySelector('.h-tools [data-act="settings"]'), openSettings);
 initFeedback({ game: 'hub', always: true });
 initPwa({ toast: (m) => note(m) });

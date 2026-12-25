@@ -15,11 +15,12 @@ import './strings.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { CARDS, PACKS, HOUSE, PLAYABLE, TARGETED } from './packs.js';
-import { catSvg, figSvg, cardArt, BACK, STARE, FURS, ACCS } from './avatars.js';
+import { catPic, catAt, cardArt, BACK, STARE, COATS, LOOKS } from './avatars.js';
 import * as F from './fx.js';
 import { setMood, setDanger, kickMusic, duck, duckHard } from './music.js';
 import { initPwa, keepAwake } from './pwa.js';
 import * as V from './voice.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 
 const { sfx } = F;
@@ -65,7 +66,7 @@ function loadMe() {
     key,
     tok,
     name: saved.name || '',
-    avatar: saved.avatar || `${Math.floor(Math.random() * FURS.length)}-${Math.floor(Math.random() * ACCS.length)}`,
+    avatar: saved.avatar || catAt(Math.floor(Math.random() * COATS * LOOKS)),
     color: COLORS.includes(saved.color) ? saved.color : COLORS[OLD_COLORS.indexOf(saved.color)] || COLORS[Math.floor(Math.random() * COLORS.length)],
   };
 }
@@ -93,7 +94,7 @@ const app = {
   shownWin: 0,
   lastSec: -1,
   logs: [],
-  buildTab: 'fur',
+  buildTab: 'cat',
   codeShown: true,
   turnKey: '',
 };
@@ -175,7 +176,7 @@ function cardHtml(k, { id = null, cls = '' } = {}) {
 
 function avatarHtml(p, mood = 'normal', cls = '') {
   if (!p) return '';
-  return `<span class="cat-sticker ${cls}" style="--c:${esc(p.color)}">${catSvg(p.avatar, mood)}</span>`;
+  return `<span class="cat-sticker ${cls}" style="--c:${esc(p.color)}">${catPic(p.avatar, mood)}</span>`;
 }
 
 function renderHome() {
@@ -198,11 +199,11 @@ function renderHome() {
   $('#resumeBox').hidden = !saved;
   if (saved) $('#resumeTxt').textContent = t('resumeTxt', { code: saved.code });
   const steps = [['nap', 'how1'], ['peek', 'how2'], ['meltdown', 'how3'], ['hiss', 'how4']];
-  setHtml($('#howto'), `<h2>${esc(t('howTitle'))}</h2><ol class="how-steps">${steps.map(([k, s], i) => `<li><span class="hs-art f-${fnOf(k)}">${i === 0 ? catSvg(app.me.avatar, 'happy') : cardArt(k)}</span><span><b>${esc(t(s + 't'))}</b><small>${esc(t(s + 'd'))}</small></span></li>`).join('')}</ol>`);
+  setHtml($('#howto'), `<h2>${esc(t('howTitle'))}</h2><ol class="how-steps">${steps.map(([k, s], i) => `<li><span class="hs-art f-${fnOf(k)}">${i === 0 ? catPic(app.me.avatar, 'happy') : cardArt(k)}</span><span><b>${esc(t(s + 't'))}</b><small>${esc(t(s + 'd'))}</small></span></li>`).join('')}</ol>`);
 }
 
 function meFig(mood = 'happy') {
-  return `<span class="me-fig" style="--c:${esc(app.me.color)}">${figSvg(app.me.avatar, mood)}</span>`;
+  return `<span class="me-fig" style="--c:${esc(app.me.color)}">${catPic(app.me.avatar, mood)}</span>`;
 }
 
 function renderMe() {
@@ -212,12 +213,10 @@ function renderMe() {
 function renderBuilder() {
   const box = document.getElementById('build');
   if (!box) return;
-  const [f, a] = app.me.avatar.split('-').map(Number);
   const tab = app.buildTab;
   const sw = (attr, on, x, y, label) => `<button type="button" ${attr} class="sw ${on ? 'on' : ''}" style="--a:${x};--b:${y}" aria-label="${esc(label)}"></button>`;
   const rows = {
-    fur: () => FURS.map((c, i) => sw(`data-fur="${i}"`, i === f, c[0], c[1], `${t('tab_fur')} ${i + 1}`)),
-    gear: () => ACCS.map((_, i) => `<button type="button" data-acc="${i}" class="gr ${i === a ? 'on' : ''}">${catSvg(`${f}-${i}`)}<span>${esc(t('acc_' + i))}</span></button>`),
+    cat: () => Array.from({ length: COATS * LOOKS }, (_, n) => { const k = `${Math.floor(n / LOOKS)}-${n % LOOKS}`; return `<button type="button" data-cat="${k}" class="gr ${k === app.me.avatar ? 'on' : ''}" aria-label="${esc(t('tab_cat'))} ${n + 1}">${catPic(k)}</button>`; }),
     colour: () => COLORS.map((c, i) => sw(`data-col="${c}"`, c === app.me.color, c, `color-mix(in srgb, ${c} 45%, #050706)`, `${t('tab_colour')} ${i + 1}`)),
   };
   box.innerHTML = `<div class="build-show">${meFig()}</div>
@@ -640,8 +639,8 @@ async function launch(pid) {
   sfx.out();
   J.smoke(r, { n: 12, color: '#232a24', size: 44, speed: 3 });
   J.burst(r, { n: 14, colors: ['#e8502e', '#e8943c'], kinds: ['ember'], speed: 5 });
-  const ey = fig.querySelector('.ey');
-  if (ey && !F.calm()) await ey.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(.5)', offset: 0.35 }, { transform: 'scaleY(.72)', offset: 0.5 }, { transform: 'scaleY(.04)' }], { duration: 620, easing: 'ease-in', fill: 'forwards' }).finished;
+  const cat = fig.querySelector('.cat');
+  if (cat && !F.calm()) await cat.animate([{ filter: 'none', transform: 'none' }, { filter: 'grayscale(.4) brightness(1.5)', transform: 'rotate(-7deg) scale(1.1)', offset: 0.3 }, { filter: 'grayscale(1) brightness(.62)', transform: 'none' }], { duration: 620, easing: 'ease-in' }).finished.catch(() => {});
   app.limbo.delete(pid);
   renderSeats();
 }
@@ -881,7 +880,7 @@ async function animate(e, fast) {
       sfx.leave();
       const p = P(by);
       const a = seatC(by);
-      if (p) J.fly(`<div style="width:80px">${figSvg(p.avatar, 'happy')}</div>`, a, { x: a.x < innerWidth / 2 ? -90 : innerWidth + 90, y: a.y }, { dur: 650, arc: 70 });
+      if (p) J.fly(`<div style="width:80px">${catPic(p.avatar, 'happy')}</div>`, a, { x: a.x < innerWidth / 2 ? -90 : innerWidth + 90, y: a.y }, { dur: 650, arc: 70 });
       app.limbo.delete(by);
       renderSeats();
       break;
@@ -1606,7 +1605,7 @@ function renderSeats() {
     if (s._sig !== sig) {
       s._sig = sig;
       s.title = dispName(pl);
-      s.innerHTML = `<i class="pad"></i><div class="ava">${small ? catSvg(pl.avatar, mood) : figSvg(pl.avatar, mood)}</div><i class="rip">${ic('skull')}</i>
+      s.innerHTML = `<i class="pad"></i><div class="ava">${catPic(pl.avatar, mood)}</div><i class="rip">${ic('skull')}</i>
         <div class="plate"><span class="nm">${esc(id === app.me.key ? t('you') : small && pl.bot && lang === 'zh' ? dispName(pl).replace('机器人 ', '机') : dispName(pl))}</span><span class="cc">${pl.cards}</span></div>${turn && p.turnsLeft > 1 ? `<span class="tl">×${p.turnsLeft}</span>` : ''}`;
     }
   });
@@ -1843,7 +1842,7 @@ function turnFx() {
   if (mine) {
     sfx.turn();
     F.buzz([60, 40, 60]);
-    J.slam(t('turnYou'), { sub: t('turnHint'), art: catSvg(app.me.avatar, 'happy'), color: '#8fcf5c', ms: 720, rays: false });
+    J.slam(t('turnYou'), { sub: t('turnHint'), art: catPic(app.me.avatar, 'happy'), color: '#8fcf5c', ms: 720, rays: false });
     J.burst(s, { n: 20, colors: ['#e8b04a', '#d9e6cf'], kinds: ['star'], speed: 9 });
     $$('#hand .card').forEach((c, i) => J.move(c, 'pop', { ms: 300, delay: i * 28 }));
   } else {
@@ -1895,7 +1894,7 @@ function showResults() {
   const w = P(p.winner);
   renderTable();
   sfx.win();
-  J.slam(mine ? t('res_you') : t('res_win', { name: dispName(w) }), { art: w ? catSvg(w.avatar) : '', color: '#8fcf5c', ms: 1200 });
+  J.slam(mine ? t('res_you') : t('res_win', { name: dispName(w) }), { art: w ? catPic(w.avatar) : '', color: '#8fcf5c', ms: 1200 });
   J.win();
   setTimeout(() => { if (app.pub?.phase === 'over') J.burst($('#results .p1 .fig'), { n: 40, colors: ['#e6bd74', '#f6e3b0'], kinds: ['leaf', 'ember'], speed: 14 }); }, 1900);
   if (mine) setTimeout(() => { if (app.pub?.phase === 'over') J.fireworks(5); }, 2500);
@@ -1905,7 +1904,7 @@ function renderResults() {
   const p = app.pub;
   const ranks = [...p.players].filter((x) => p.order.includes(x.id)).sort((a, b) => (a.place || 99) - (b.place || 99));
   const w = P(p.winner);
-  const podium = `<div class="lc-podium">${[1, 0, 2].map((k) => { const x = ranks[k]; return x ? `<div class="pd p${k + 1}">${k ? '' : `<span class="crown">${ic('crown')}</span>`}${figSvg(x.avatar, k ? 'dead' : 'normal')}<span class="nm">${esc(dispName(x))}</span><div class="blk">${k + 1}</div></div>` : ''; }).join('')}</div>`;
+  const podium = `<div class="lc-podium">${[1, 0, 2].map((k) => { const x = ranks[k]; return x ? `<div class="pd p${k + 1}">${k ? '' : `<span class="crown">${ic('crown')}</span>`}${catPic(x.avatar, k ? 'normal' : 'happy', 'fig')}<span class="nm">${esc(dispName(x))}</span><div class="blk">${k + 1}</div></div>` : ''; }).join('')}</div>`;
   const html = `<div class="res-top"><h2 class="res-h">${esc(p.winner === app.me.key ? t('res_you') : t('res_win', { name: dispName(w) }))}</h2><p>${esc(t('res_sub', { n: p.round }))}</p>${podium}
     <div class="sh-actions res-act">${isHost() ? `<button class="lc-btn big primary" data-action="again">${ic('rotate')}${esc(t('again'))}</button><button class="lc-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p>${esc(t('waitHost'))}</p>`}</div></div>
     <div class="lc-card res-list"><h3>${esc(t('res_list'))}</h3>${ranks.map((x) => `<div class="rl-row ${x.id === p.winner ? 'win' : ''}"><b>${x.place || '-'}</b>${avatarHtml(x, x.out ? 'dead' : 'happy', 'mini')}<span class="nm">${esc(dispName(x))}</span><span class="tot">${ic('trophy')}${x.wins}</span></div>`).join('')}</div>`;
@@ -1964,11 +1963,11 @@ function openMenu() {
     <div class="sh-actions">
       <button class="lc-btn ghost" data-action="rules">${ic('question')}${esc(t('howTo'))}</button>
       ${isHost() && inGame ? `<button class="lc-btn ghost" data-action="hostmenu">${ic('people')}${esc(t('players'))}</button>` : ''}
-      ${isHost() && inGame && app.pub.phase === 'play' ? `<button class="lc-btn danger" data-action="tolobby">${ic('flag')}${esc(t('endRound'))}</button>` : ''}
-      <button class="lc-btn ghost" data-action="leave">${ic('door')}${esc(t('leave'))}</button>
       <button class="lc-btn primary" data-close>${esc(t('close'))}</button>
-    </div>`, { tag: 'menu' });
+    </div>${exitRows()}`, { tag: 'menu' });
 }
+
+setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host.act({ a: 'lobby' }); } : null }));
 
 function hostMenu() {
   const p = app.pub;
@@ -2069,8 +2068,8 @@ const topDiscard = () => { const c = $('#discardPile').querySelectorAll('.card')
 bindPeek($('#discardPile'), '.card', { pick: topDiscard, opts: () => PEEK });
 $('#discardPile').addEventListener('click', () => { const c = topDiscard(); if (c) openPeek(c, PEEK); });
 
-function setAvatar(f, a) {
-  app.me.avatar = `${f}-${a}`;
+function setAvatar(a) {
+  app.me.avatar = a;
   meChanged();
 }
 
@@ -2091,10 +2090,8 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-close]')) { closeModal(); return; }
   const btab = e.target.closest('[data-btab]');
   if (btab) { app.buildTab = btab.dataset.btab; renderBuilder(); ui('tap'); return; }
-  const fur = e.target.closest('[data-fur]');
-  if (fur) { setAvatar(fur.dataset.fur, app.me.avatar.split('-')[1]); sfx.select(); return; }
-  const acc = e.target.closest('[data-acc]');
-  if (acc) { setAvatar(app.me.avatar.split('-')[0], acc.dataset.acc); sfx.pop(); return; }
+  const cat = e.target.closest('[data-cat]');
+  if (cat) { setAvatar(cat.dataset.cat); sfx.select(); return; }
   const col = e.target.closest('[data-col]');
   if (col) { app.me.color = col.dataset.col; meChanged(); sfx.select(); return; }
   const pre = e.target.closest('[data-preset]');
@@ -2160,7 +2157,7 @@ document.addEventListener('click', async (e) => {
   switch (b.dataset.action) {
     case 'lang': toggleLang(); break;
     case 'builder': openBuilder(); sfx.pop(); break;
-    case 'randcat': app.me.color = COLORS[Math.floor(Math.random() * COLORS.length)]; setAvatar(Math.floor(Math.random() * FURS.length), Math.floor(Math.random() * ACCS.length)); sfx.safe(); break;
+    case 'randcat': app.me.color = COLORS[Math.floor(Math.random() * COLORS.length)]; setAvatar(catAt(Math.floor(Math.random() * COATS * LOOKS))); sfx.safe(); break;
     case 'randname': { const list = RAND[getLang()]; $('#nameIn').value = list[Math.floor(Math.random() * list.length)] + Math.floor(Math.random() * 90 + 10); saveMe(); ui('tap'); break; }
     case 'create': if (needName()) beginHost(null); break;
     case 'join': {
@@ -2202,11 +2199,7 @@ document.addEventListener('click', async (e) => {
     case 'board': openBoard(); break;
     case 'log': openLog(); break;
     case 'hostmenu': hostMenu(); break;
-    case 'leave': {
-      closeModal();
-      if (await ask(t('leaveQ'), esc(t(isHost() ? 'leaveHost' : 'leaveGuest')), t('leave'), true)) leaveRoom(false);
-      break;
-    }
+    case 'leave': askLeave(); break;
     default: break;
   }
 });

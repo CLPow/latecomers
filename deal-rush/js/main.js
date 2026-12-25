@@ -1,4 +1,5 @@
 import { initVoice } from '../../shared/voice.js';
+import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { logo } from '../../shared/logos.js';
@@ -1471,13 +1472,11 @@ function openMenu() {
       <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="lc-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
       ${fxSettings()}
     </div>
-    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="lc-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="lc-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
-    <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
+    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="lc-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
+    <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${exitRows()}`, { tag: 'menu' });
 }
 
-function confirmLeave() {
-  modal(`<h2>${esc(t('leaveQ'))}</h2><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('no'))}</button><button class="lc-btn danger" data-m="leaveyes">${esc(t('yes'))}</button></div>`);
-}
+setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host?.act({ a: 'lobby' }); } : null }));
 
 function reactMenu() {
   const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '🤑', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="lc-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="lc-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });
@@ -1510,9 +1509,7 @@ document.addEventListener('click', (e) => {
       case 'share': share(); return;
       case 'lang': toggleLang(); return;
       case 'rules': rules(); return;
-      case 'leave': confirmLeave(); return;
-      case 'leaveyes': closeModal(); leaveRoom(false); return;
-      case 'lobby': closeModal(); app.host?.act({ a: 'lobby' }); return;
+      case 'leave': askLeave(); return;
       default: return;
     }
   }
@@ -1532,7 +1529,7 @@ document.addEventListener('click', (e) => {
       case 'lang': toggleLang(); return;
       case 'resume': { const s = savedHost(); if (s) beginHost(s); return; }
       case 'forget': clearSavedHost(); renderHome(); return;
-      case 'leave': confirmLeave(); return;
+      case 'leave': askLeave(); return;
       case 'rules': rules(); return;
       case 'credits': credits(); return;
       case 'menu': openMenu(); return;
