@@ -270,7 +270,6 @@ export function startGame(s, rng = Math.random, now = Date.now(), fresh = true) 
   if (fresh) { s.scores = {}; s.match = 1; } else s.match = (s.match || 1) + 1;
   s.ed = ed.id;
   s.R = { ...s.settings.rules };
-  if (ed.dos || ed.liars) s.R.jumpIn = 'off';
   if (ed.launcher) s.R.draw = 'one';
   s.opt = { ...OPT_DEFAULTS, ...s.settings.opt };
   s.order = shuffle(ids.slice(), rng);
@@ -459,22 +458,6 @@ export function legal(s, pid, id, o = {}) {
   return matches(s, f, o.side === 'flex');
 }
 
-export function jumpOk(s, pid, id) {
-  const mode = s.R.jumpIn;
-  if (mode === 'off' || s.phase !== 'play' || s.stage !== 'act' || pid === s.turn || !live(s, pid)) return false;
-  if (!s.hands[pid].includes(id) || s.pile || s.drawn != null) return false;
-  const k = face(s, id);
-  const f = P_(k);
-  if (f.wild || f.target || (mode === 'num' && !f.num)) return false;
-  const top = s.disc.length ? face(s, topId(s)) : null;
-  if (!top) return false;
-  const a = k.split(':');
-  const b = top.split(':');
-  if (a[0] !== b[0] || a[1] !== b[1]) return false;
-  if (s.stack) return s.R.stack !== 'off' && !!f.d && s.stack.kind === 'd';
-  return true;
-}
-
 const sameValue = (a, b) => !!a.wild === !!b.wild && (a.num ? !!b.num && a.n === b.n : !b.num && a.s === b.s);
 
 export function comboMates(s, pid, id) {
@@ -550,9 +533,8 @@ export function play(s, pid, o, now = Date.now(), rng = Math.random) {
   if (edOf(s).dos) return 'not-now';
   const id = Number(o.id);
   if (!s.hands[pid] || !s.hands[pid].includes(id)) return 'no-card';
-  const jump = s.turn !== pid;
-  if (jump) { if (!jumpOk(s, pid, id)) return 'not-your-turn'; }
-  else if (!legal(s, pid, id, o)) return s.drawn != null && id !== s.drawn ? 'only-drawn' : 'illegal';
+  if (s.turn !== pid) return 'not-your-turn';
+  if (!legal(s, pid, id, o)) return s.drawn != null && id !== s.drawn ? 'only-drawn' : 'illegal';
   const ids = comboList(s, pid, id, o);
   if (!ids) return 'bad-combo';
   const real = fOf(s, id);
@@ -563,7 +545,7 @@ export function play(s, pid, o, now = Date.now(), rng = Math.random) {
   const cs = colorsOf(s);
   if ((f.wild || o.side === 'flex') && !f.nocolor && !edOf(s).allWild && !cs.includes(o.color)) return 'need-color';
   if (edOf(s).allWild && o.color && !cs.includes(o.color)) o.color = null;
-  const needTarget = f.target || (s.R.sevenO && f.num && f.n === 7 && !jump) || (o.side === 'flex' && ['fwtd2', 'fwd4'].includes(f.s));
+  const needTarget = f.target || (s.R.sevenO && f.num && f.n === 7) || (o.side === 'flex' && ['fwtd2', 'fwd4'].includes(f.s));
   if (f.s === 'way') { if (!validTarget(s, pid, o.target)) return 'need-target'; }
   else if (needTarget && f.s !== 'wlink' && s.hands[pid].length > ids.length && !validTarget(s, pid, o.target)) return 'need-target';
   if (f.s === 'wlink') {
@@ -572,11 +554,11 @@ export function play(s, pid, o, now = Date.now(), rng = Math.random) {
     o.targets = t;
   }
   if (o.coin && (s.ed !== 'merciless' || !s.opt.exp || s.coins[pid]?.used || o.coin !== 'nomercy' || !f.d)) o.coin = null;
-  apply(s, pid, ids, f, o, now, rng, jump);
+  apply(s, pid, ids, f, o, now, rng);
   return null;
 }
 
-function apply(s, pid, ids, f0, o, now, rng, jump) {
+function apply(s, pid, ids, f0, o, now, rng) {
   const h = s.hands[pid];
   const id = ids[ids.length - 1];
   const f = ids.length > 1 ? fOf(s, id) : f0;
@@ -586,8 +568,6 @@ function apply(s, pid, ids, f0, o, now, rng, jump) {
     if (o.claim) s.claimOf[x] = o.claim; else if (s.claimOf[x]) delete s.claimOf[x];
   }
   const prevColor = s.color;
-  const wasTurn = s.turn;
-  s.turn = pid;
   s.plays++;
   s.drawn = null;
   if (o.coin) { s.coins[pid] = { used: true, side: 'nomercy' }; ev(s, 'coin', { pid, side: 'nomercy' }); }
@@ -607,7 +587,7 @@ function apply(s, pid, ids, f0, o, now, rng, jump) {
     s.power[pid] = false;
     if (liveIds(s).every((x) => !s.power[x])) for (const x of s.order) s.power[x] = true;
   }
-  ev(s, 'play', { pid, k: shownKey(s, id), ...(ids.length > 1 ? { n: ids.length, ks: ids.map((x) => shownKey(s, x)) } : {}), jump: jump || undefined, side: o.side || undefined, c: s.color, wasTurn: jump ? wasTurn : undefined });
+  ev(s, 'play', { pid, k: shownKey(s, id), ...(ids.length > 1 ? { n: ids.length, ks: ids.map((x) => shownKey(s, x)) } : {}), side: o.side || undefined, c: s.color });
   if (h.length === 1) s.uno = { pid, at: now, called: !!o.uno };
   else if (s.uno && s.uno.pid === pid) s.uno = null;
   const liarCard = !!o.claim;

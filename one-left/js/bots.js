@@ -212,13 +212,6 @@ export function botStep(s, now = Date.now(), rng = Math.random, fast = false) {
     const c = liveIds(s).find((x) => bot(x) && x !== s.liar.by);
     if (c && rng() < (fast ? 0.2 : 0.06)) { R.liarCall(s, c, now, rng); return done(); }
   }
-  if (s.stage === 'act' && s.R.jumpIn !== 'off' && rng() < (fast ? 0.3 : 0.08)) {
-    for (const x of liveIds(s)) {
-      if (!bot(x) || x === s.turn) continue;
-      const id = s.hands[x].find((c) => R.jumpOk(s, x, c));
-      if (id != null && !R.play(s, x, { id, ...R.autoOpts(s, x, id), uno: s.hands[x].length === 2 }, now, rng)) return done();
-    }
-  }
   const pd = s.pend;
   switch (s.stage) {
     case 'race': {

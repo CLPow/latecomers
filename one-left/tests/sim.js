@@ -36,7 +36,7 @@ for (const e of EDITIONS) {
 }
 variants.push({ ed: 'classic', opt: {}, preset: 'house', rules: { untilEnd: true, deflect: true, draw: 'match', robo: true, noFinishAction: true, drawPlay: true } });
 variants.push({ ed: 'classic', opt: {}, preset: 'house', rules: { lastStanding: true, stack: 'any', force: true, mercy: true } });
-variants.push({ ed: 'flip', opt: {}, preset: 'house', rules: { stack: 'same', sevenO: true, jumpIn: 'all', wd4Any: true } });
+variants.push({ ed: 'flip', opt: {}, preset: 'house', rules: { stack: 'same', sevenO: true, wd4Any: true } });
 
 const SPARE = { b1: ['r:9', 'g:9', 'b:9'], b2: ['r:8', 'g:8', 'b:8'], b3: ['y:8', 'y:9', 'y:6'] };
 function table(rules, hands, top, { ed = 'classic', n = 4 } = {}) {
@@ -62,11 +62,13 @@ if (!only) {
     const st = R.newGame('x').settings;
     R.sanitizeSettings(st, { ed: e.id, preset: p });
     ok(`${e.id}/${p} 7-0 off`, st.rules.sevenO === false);
-    ok(`${e.id}/${p} combo`, st.rules.multi === (p === 'house' && !e.dos && !e.liars));
+    ok(`${e.id}/${p} combo`, st.rules.multi === ((p === 'house' || e.id === 'party') && !e.dos && !e.liars));
   }
   const go = (s, o = {}) => R.play(s, 'b0', { id: s.hands.b0[0], ids: s.hands.b0.slice(0, o.k || 3), ...o }, 1e6, rng);
   let s = table(null, { b0: ['r:5', 'g:5', 'b:5', ...H] }, 'r:2');
   ok('number combo', !go(s) && s.color === 'b' && s.hands.b0.length === 3 && s.turn === 'b1');
+  s = table(null, { b0: ['r:5', 'g:5', 'b:5', ...H], b1: ['r:2', 'g:2', 'b:9', 'y:9'] }, 'r:2');
+  ok('same card out of turn refused', ['r:2', 'g:2'].every((k) => R.play(s, 'b1', { id: s.hands.b1.find((x) => R.face(s, x) === k) }, 1e6, rng) === 'not-your-turn') && s.hands.b1.length === 4 && s.turn === 'b0');
   s = table(null, { b0: ['g:5', 'r:5', 'b:5', ...H] }, 'r:2');
   ok('first card must be legal', go(s) === 'illegal' && s.hands.b0.length === 6);
   s = table(null, { b0: ['r:5', 'g:5', 'b:6', ...H] }, 'r:2');

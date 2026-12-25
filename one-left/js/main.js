@@ -107,7 +107,7 @@ const isHost = () => app.role === 'host';
 const ed = () => ED[app.pub?.ed || 'classic'];
 const rules = () => {
   const r = { ...(app.pub?.settings.rules || {}) };
-  if (ed().dos || ed().liars) { r.jumpIn = 'off'; r.multi = false; }
+  if (ed().dos || ed().liars) r.multi = false;
   if (ed().launcher) r.draw = 'one';
   return r;
 };
@@ -326,7 +326,7 @@ function describe(e) {
   const a = nm(e.pid);
   switch (e.k) {
     case 'start': return t('l_start', { n: e.players, ed: edName(e.ed) });
-    case 'play': if (e.num > 1) return t(parse(e.card).wild && e.c ? 'l_comboWild' : 'l_combo', { a, n: e.num, c: comboName(e.card), col: colName(e.c) }); return e.jump ? t('l_jump', { a, c: cn(e.card) }) : parse(e.card).wild && e.c ? t('l_playWild', { a, c: cn(e.card), col: colName(e.c) }) : t('l_play', { a, c: cn(e.card) });
+    case 'play': if (e.num > 1) return t(parse(e.card).wild && e.c ? 'l_comboWild' : 'l_combo', { a, n: e.num, c: comboName(e.card), col: colName(e.c) }); return parse(e.card).wild && e.c ? t('l_playWild', { a, c: cn(e.card), col: colName(e.c) }) : t('l_play', { a, c: cn(e.card) });
     case 'draw': return t('l_draw', { a, n: e.num });
     case 'take': return t('l_take', { a, n: e.num });
     case 'stack': return t('l_stack', { a, b: nm(e.to), n: amtOf(e) });
@@ -476,7 +476,7 @@ function renderLobby() {
   const r = st.rules;
   const chips = [
     [t('chip_stack', { v: choiceName('stack', r.stack) }), r.stack !== 'off'],
-    ...(e.dos || e.liars ? [] : [[t('rk_multi'), r.multi]]), [t('rk_sevenO'), r.sevenO], [t('chip_jump', { v: choiceName('jumpIn', r.jumpIn) }), r.jumpIn !== 'off'],
+    ...(e.dos || e.liars ? [] : [[t('rk_multi'), r.multi]]), [t('rk_sevenO'), r.sevenO],
     [st.timer ? t('chipTimer', { s: st.turnSecs }) : t('chipNoTimer'), st.timer],
     [st.scoring ? t('chipScore', { n: st.target }) : t('chipOneRound'), st.scoring],
     [t('chipDecks', { n: decksFor(st.ed, Math.max(2, n), st.opt) }), false],
@@ -554,7 +554,6 @@ function customRows() {
     <h3 class="set-h">${esc(t('s_rules'))}</h3>
     ${e.dos ? '' : seg('stack', RULE_CHOICES.stack, r.stack)}
     ${e.dos ? '' : tog('deflect', r.deflect, t('rd_deflect'))}
-    ${e.dos || e.liars ? '' : seg('jumpIn', RULE_CHOICES.jumpIn, r.jumpIn)}
     ${e.dos || e.liars ? '' : tog('multi', r.multi, t('rd_multi'))}
     ${tog('sevenO', r.sevenO, t('rd_sevenO'))}
     ${e.launcher || e.dos ? '' : seg('draw', RULE_CHOICES.draw, r.draw)}
@@ -842,19 +841,6 @@ function canPlayLocal(c) {
   return matchLocal(f, false) || (f.flex && !!power && matchLocal(f, true));
 }
 
-function jumpLocal(c) {
-  const pub = app.pub;
-  const r = rules();
-  if (r.jumpIn === 'off' || !pub || pub.phase !== 'play' || pub.stage !== 'act' || pub.turn === me() || pub.pile || pub.drawnBy || !liveP(P(me()))) return false;
-  const f = parse(c.k);
-  if (f.wild || f.target || (r.jumpIn === 'num' && !f.num) || !pub.top) return false;
-  const a = c.k.split(':');
-  const b = pub.top.split(':');
-  if (a[0] !== b[0] || a[1] !== b[1]) return false;
-  if (pub.stack) return r.stack !== 'off' && !!f.d && pub.stack.kind === 'd';
-  return true;
-}
-
 const sameValue = (a, b) => !!a.wild === !!b.wild && (a.num ? !!b.num && a.n === b.n : !b.num && a.s === b.s);
 function comboMates(c) {
   if (!rules().multi || !myTurn() || app.pub.pile) return [];
@@ -882,9 +868,8 @@ function renderHand() {
   const lead = !ed().dos && app.sel.length ? new Set(comboMates(app.hand.find((x) => x.id === app.sel[0])).map((x) => x.id)) : null;
   const html = list.map((c, i) => {
     const can = turn && canPlayLocal(c);
-    const jump = !turn && jumpLocal(c);
     const sel = app.sel.includes(c.id) || (app.dosPlan || []).some((pl) => pl.ids.includes(c.id));
-    return `<div class="hc ${can ? 'can' : ''} ${jump ? 'jump' : ''} ${turn && !can && !ed().dos ? 'no' : ''} ${sel ? 'sel' : ''} ${lead && !sel && lead.has(c.id) ? 'mate' : ''} ${app.priv.drawn === c.id ? 'drawn' : ''}" data-id="${c.id}" style="--hz:${i}">${cardHtml(c.k, { id: c.id, owner: true, item: pub.ed === 'kart' })}${jump ? `<span class="jtag">${esc(t('jumpIn'))}</span>` : ''}</div>`;
+    return `<div class="hc ${can ? 'can' : ''} ${turn && !can && !ed().dos ? 'no' : ''} ${sel ? 'sel' : ''} ${lead && !sel && lead.has(c.id) ? 'mate' : ''} ${app.priv.drawn === c.id ? 'drawn' : ''}" data-id="${c.id}" style="--hz:${i}">${cardHtml(c.k, { id: c.id, owner: true, item: pub.ed === 'kart' })}</div>`;
   }).join('') || `<p class="empty-note">${esc(t(P(me())?.fin || P(me())?.dead ? (P(me())?.dead ? 'youOut' : 'youDone') : 'noHand'))}</p>`;
   const changed = setHtml(hand, html);
   hand.classList.toggle('idle', !turn);
@@ -1161,7 +1146,6 @@ function playLand(e, f) {
   else if (f.d) shake(0.24);
   if (f.wild && !heavy) sfx.wild();
   if (f.wild && e.c) flood(e.c);
-  if (e.jump) { sfx.slam(); shake(0.4); sparks(d, { n: 26, color: JADE }); word(wordEl(e.pid), t('stk_jump'), { color: JADE, size: 40 }); }
   if (many > 1) { word(d, `×${many}`, { color: GOLD, size: 46 + Math.min(5, many) * 6, rise: 90 }); sparks(d, { n: 10 * many, color: GOLD, speed: 12 + many * 2 }); if (!heavy) { sfx.slam(); shake(0.3); } }
   const k = ACT_WORD[f.s];
   if (!k || (k === 'stk_rev' && many % 2 === 0)) return;
@@ -1438,14 +1422,13 @@ function playCard(id, el, combo = null) {
   const pub = app.pub;
   const e = ed();
   const r = rules();
-  const jump = !myTurn() && jumpLocal(c);
-  if (!myTurn() && !jump) { openCardPeek(el); return; }
-  if (!combo && myTurn() && comboTap(c)) return;
-  if (myTurn() && !canPlayLocal(c)) { sfx.bad(); move(el, 'hit', { ms: 300 }); toast(app.priv.drawn != null && c.id !== app.priv.drawn ? t('err_only_drawn') : t('cantPlay')); return; }
+  if (!myTurn()) { openCardPeek(el); return; }
+  if (!combo && comboTap(c)) return;
+  if (!canPlayLocal(c)) { sfx.bad(); move(el, 'hit', { ms: 300 }); toast(app.priv.drawn != null && c.id !== app.priv.drawn ? t('err_only_drawn') : t('cantPlay')); return; }
   const real = parse(c.k);
   const o = count > 1 ? { id, ids: combo } : { id };
   const go = () => {
-    if (app.hand.length - count === 1 && (app.unoArm || jump)) o.uno = true;
+    if (app.hand.length - count === 1 && app.unoArm) o.uno = true;
     if (app.coinArm && (parse(o.claim || c.k).d)) o.coin = 'nomercy';
     if (el?.isConnected) app.playFrom = { r: rectOf(el), at: performance.now() };
     const err = act('play', o);
@@ -1456,7 +1439,7 @@ function playCard(id, el, combo = null) {
     const flexSide = o.side === 'flex';
     if ((f.wild || flexSide) && !f.nocolor && !(e.allWild && !f.wild)) steps.push((next) => (e.allWild ? next() : colorPick(t('pickColor2'), (v) => { o.color = v; next(); })));
     if (e.allWild && f.wild) steps.unshift((next) => { o.color = pub.color || 'r'; next(); });
-    const needT = !jump && app.hand.length > count && (f.target || (r.sevenO && f.num && f.n === 7) || (flexSide && ['fwtd2', 'fwd4'].includes(f.s)));
+    const needT = app.hand.length > count && (f.target || (r.sevenO && f.num && f.n === 7) || (flexSide && ['fwtd2', 'fwd4'].includes(f.s)));
     if (f.s === 'way') steps.push((next) => targetPick(t('pickWay'), (v) => { o.target = v; next(); }));
     else if (f.s === 'wlink') steps.push((next) => targetPick(t('pickLink1'), (a) => targetPick(t('pickLink2'), (b) => { o.targets = [a, b]; next(); }, { self: true, filter: (p) => p.id !== a }), { self: true }));
     else if (needT) steps.push((next) => targetPick(f.num ? t('pickSwap') : t('pickTarget', { c: cn(o.claim || c.k) }), (v) => { o.target = v; next(); }));

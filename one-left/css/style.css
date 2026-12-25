@@ -383,9 +383,6 @@ body.side-dark .now.mine { background: linear-gradient(180deg, #5d1512, #2b0808)
 .hand .hc.mate .ocard { box-shadow: 0 0 0 3px #62cb98, 0 16px 20px rgba(0, 0, 0, .65); }
 .hand .hc.mate.no .ocard::after { background: none; }
 .hand .hc.drawn .ocard { box-shadow: 0 0 0 3px #7fc8bd, 0 18px 22px rgba(0, 0, 0, .65); }
-.hand .hc.jump { z-index: 55; transform: translateY(calc(var(--y, 0px) - 18px)); }
-.hand .hc.jump .ocard { box-shadow: 0 0 0 3px #62cb98, 0 18px 22px rgba(0, 0, 0, .65); }
-.hand .jtag { position: absolute; top: -16px; left: 50%; translate: -50% 0; padding: 4px 10px; border: 1px solid #62cb98; border-radius: var(--r-s); background: #0f3d2b; color: #e6fff1; font: 700 14px/1 var(--display); white-space: nowrap; }
 .hand.pp-hscroll { scroll-snap-type: none; }
 .hand.pp-hscroll > .hc { scroll-snap-align: none; }
 .empty-note { margin: 18px 0; color: var(--ink-soft); font: 600 17px var(--display); text-align: center; flex: 1; }
