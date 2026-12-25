@@ -30,5 +30,21 @@
   "tw-nighttrain": {
     "en": {"yeh": "nt-yeh", "ko": "nt-ko", "lo": "nt-lo", "chun": "nt-chun", "tsai": "nt-tsai", "pai": "nt-pai", "wen": "nt-wen", "lin": "nt-lin"},
     "zh": {"yeh": "nt-yeh", "ko": "nt-ko", "lo": "nt-lo", "chun": "nt-chun", "tsai": "nt-tsai", "pai": "nt-pai", "wen": "nt-wen", "lin": "nt-lin"}
+  },
+  "tw-lighthouse": {
+    "en": {"lu": "tl-lu", "su": "tl-su", "yen": "tl-yen", "shih": "tl-shih", "cheng": "tl-cheng", "tuan": "tl-tuan", "chi": "tl-chi", "weng": "tl-weng"},
+    "zh": {"lu": "tl-lu", "su": "tl-su", "yen": "tl-yen", "shih": "tl-shih", "cheng": "tl-cheng", "tuan": "tl-tuan", "chi": "tl-chi", "weng": "tl-weng"}
+  },
+  "us-deadair": {
+    "en": {"gil": "da-gil", "vera": "da-vera", "orrin": "da-orrin", "marian": "da-marian", "tully": "da-tully", "edith": "da-edith", "benny": "da-benny", "wes": "da-wes"},
+    "zh": {"gil": "da-gil", "vera": "da-vera", "orrin": "da-orrin", "marian": "da-marian", "tully": "da-tully", "edith": "da-edith", "benny": "da-benny", "wes": "da-wes"}
+  },
+  "cn-kiln": {
+    "en": {"geng": "ki-geng", "lu": "ki-lu", "he": "ki-he", "cheng": "ki-cheng", "feng": "ki-feng", "tang": "ki-tang", "shuisheng": "ki-shuisheng", "hong": "ki-hong"},
+    "zh": {"geng": "ki-geng", "lu": "ki-lu", "he": "ki-he", "cheng": "ki-cheng", "feng": "ki-feng", "tang": "ki-tang", "shuisheng": "ki-shuisheng", "hong": "ki-hong"}
+  },
+  "us-lightsout": {
+    "en": {"teddy": "li-teddy", "winston": "li-winston", "luz": "li-luz", "harriet": "li-harriet", "freddie": "li-freddie", "priya": "li-priya", "carl": "li-carl", "lyle": "li-lyle"},
+    "zh": {"teddy": "li-teddy", "winston": "li-winston", "luz": "li-luz", "harriet": "li-harriet", "freddie": "li-freddie", "priya": "li-priya", "carl": "li-carl", "lyle": "li-lyle"}
   }
 }

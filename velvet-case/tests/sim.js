@@ -1,6 +1,7 @@
 import * as R from '../js/rules.js';
 import { LIBRARY } from '../js/library.js';
 import { mark } from '../js/mark.js';
+import { readFileSync } from 'node:fs';
 const N = Number(process.argv[2] || 1);
 let checks = 0, fails = 0, slow = 0;
 const ok = (c, m) => { checks++; if (!c && fails++ < 12) console.log('FAIL', m); };
@@ -98,6 +99,8 @@ function game(id, people, bots, { leave = 0, late = 0, timer = 'off', quiet = 0,
   }
   return { min: (now - t0) / 60000, caught: s.tables.filter((t) => t.end === 'caught').length / s.tables.length, tables: s.tables.length };
 }
+const words = readFileSync(new URL('../js/strings.js', import.meta.url), 'utf8');
+for (const c of LIBRARY) for (const k of [`pl_${c.place}`, ...c.types.map((x) => `ty_${x}`), ...c.moods.map((x) => `mo_${x}`)]) ok(words.split(`${k}:`).length === 3, `${c.id} label ${k}`);
 const only = process.argv[3]; for (const c of LIBRARY.filter((q) => !only || only.split(',').includes(q.id))) {
   const r = [];
   for (let k = 0; k < 3 * N; k++) for (const n of [1, 2, 3, 5, 6, 7, 13, 24, 40]) { r.push(game(c.id, n, n < 5 ? 5 - n : 0)); if (n === 1) { r.push(game(c.id, 1, 0)); r.push(game(c.id, 1, 1)); r.push(game(c.id, 1, 9)); } if (n < 14) r.push(game(c.id, n, 0, { mode: 'detective', late: n === 3 ? 1 : 0, leave: n === 5 ? 1 : 0 })); }

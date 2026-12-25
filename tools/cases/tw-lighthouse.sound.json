@@ -1,0 +1,2406 @@
+{
+ "sources": {
+  "basind": "fs:117302",
+  "bedsp": "fs:645480",
+  "bigbr": "fs:540913",
+  "bigpap": "fs:332434",
+  "bigrat": "fs:487082",
+  "boat1": "fs:328617",
+  "boat2": "fs:328616",
+  "brnenv": "fs:658609",
+  "brshift": "fs:843348",
+  "buckd": "fs:565966",
+  "cabinw": "fs:853990",
+  "cabsq": "fs:482768",
+  "cavA": "fs:818888",
+  "cavC": "fs:443061",
+  "chalkA": "fs:378400",
+  "chalkB": "fs:233049",
+  "chisel": "fs:718918",
+  "chopA": "fs:345003",
+  "clunk": "fs:660475",
+  "cntalk": "fs:401908",
+  "combo": "fs:439641",
+  "coral": "fs:253607",
+  "corkB": "fs:594459",
+  "cottear": "fs:389805",
+  "crabw": "fs:761559",
+  "creak": "fs:852661",
+  "crowb": "fs:452588",
+  "crowo": "fs:354112",
+  "curt": "fs:509111",
+  "cwmotor": "fs:698991",
+  "doorbang": "fs:686796",
+  "drB": "fs:180948",
+  "drC": "fs:384971",
+  "ember": "fs:471160",
+  "envA": "fs:140869",
+  "envD": "fs:444426",
+  "envS": "fs:444431",
+  "fabdrop": "fs:768130",
+  "fanss": "fs:667277",
+  "fireC": "fs:459393",
+  "firerod": "fs:802220",
+  "flaps": "fs:580967",
+  "gatel": "fs:126041",
+  "glsq": "fs:209699",
+  "gravh": "fs:801812",
+  "gullB": "fs:496203",
+  "gustA": "fs:505473",
+  "ironst": "fs:749712",
+  "kclock": "fs:530171",
+  "kirche": "fs:722593",
+  "klid": "fs:761317",
+  "kstove": "fs:453470",
+  "ladle": "fs:693960",
+  "lanto": "fs:516740",
+  "lantsw": "fs:411530",
+  "lapc": "fs:838025",
+  "lapr": "fs:737556",
+  "lapshull": "fs:637206",
+  "lowhowl": "fs:815100",
+  "m1920": "fs:754343",
+  "nailA": "fs:540139",
+  "padflip": "fs:706208",
+  "paph": "fs:693923",
+  "pebR": "fs:543819",
+  "pencA": "fs:876971",
+  "phh": "fs:513849",
+  "phrec": "fs:450805",
+  "pips": "fs:316855",
+  "potfill": "fs:634134",
+  "railrub": "fs:832547",
+  "rattleW": "fs:785117",
+  "rod": "fs:774269",
+  "rope": "fs:254735",
+  "ropecut": "fs:540266",
+  "rosC": "fs:347928",
+  "sandmet": "fs:199397",
+  "seacave": "fs:279048",
+  "seanight": "fs:507734",
+  "sglass": "fs:829235",
+  "shellst": "fs:435841",
+  "shlatch": "fs:370731",
+  "shutW": "fs:829588",
+  "slamA": "fs:512521",
+  "slamB": "fs:873019",
+  "stoned": "fs:578491",
+  "stove": "fs:455132",
+  "stwater": "fs:752270",
+  "surfcliff": "fs:426074",
+  "surfd": "fs:539808",
+  "swst": "fs:583364",
+  "taip": "fs:656518",
+  "tempest": "fs:770264",
+  "tilescr": "fs:364984",
+  "tincook": "fs:403629",
+  "tinlid": "fs:829244",
+  "torre": "fs:756766",
+  "trace": "fs:537267",
+  "tyA": "fs:440514",
+  "tyC": "fs:490656",
+  "vboil": "fs:16584",
+  "vmman": "fs:612867",
+  "wallfall": "fs:829103",
+  "winwin": "fs:816508",
+  "woodmetB": "fs:610185",
+  "wristw": "fs:209793"
+ },
+ "lines": {
+  "P-03": "storm",
+  "P-04": "storm",
+  "P-05": "storm",
+  "P-06": "storm",
+  "P-07": "eye",
+  "P-08": "eye",
+  "P-09": "eye",
+  "P-10": "turned",
+  "P-11": "turned",
+  "P-12": "turned",
+  "P-13": "store",
+  "E1-06": "tower",
+  "E1-07": "tower",
+  "E2-01": "slip",
+  "E2-03": "motor",
+  "R-1": "stormtower",
+  "R-5": "store",
+  "R-12": "turned",
+  "R-13": "flood"
+ },
+ "places": {
+  "common": {
+   "bed": "bed-common",
+   "spots": [
+    "s-bench",
+    "s-beads",
+    "s-basin",
+    "s-surf"
+   ]
+  },
+  "common@1": {
+   "bed": "bed-common1",
+   "spots": [
+    "s-bench",
+    "s-beads",
+    "s-basin",
+    "s-shutter"
+   ]
+  },
+  "common@5": {
+   "bed": "bed-still",
+   "spots": [
+    "s-beads",
+    "s-bench"
+   ]
+  },
+  "common@6": {
+   "bed": "bed-still",
+   "spots": [
+    "s-beads",
+    "s-bench"
+   ]
+  },
+  "kitchen": {
+   "bed": "bed-kitchen",
+   "spots": [
+    "s-cinder",
+    "s-peg",
+    "s-lid",
+    "s-jar"
+   ]
+  },
+  "tower": {
+   "bed": "bed-tower",
+   "spots": [
+    "s-cable",
+    "s-gullrail",
+    "s-ironstep"
+   ]
+  },
+  "store": {
+   "bed": "bed-store",
+   "spots": [
+    "s-brick",
+    "s-crab",
+    "s-hinge"
+   ]
+  },
+  "store@3": {
+   "bed": "bed-store3",
+   "spots": [
+    "s-brick",
+    "s-crab",
+    "s-hinge",
+    "s-knockwater"
+   ]
+  },
+  "wall": {
+   "bed": "bed-wall",
+   "spots": [
+    "s-gull",
+    "s-shutter",
+    "s-shell",
+    "s-tile"
+   ]
+  },
+  "wall@4": {
+   "bed": "bed-wall4",
+   "spots": [
+    "s-gull",
+    "s-shell",
+    "s-tile"
+   ]
+  },
+  "wall@6": {
+   "bed": "bed-eye",
+   "spots": [
+    "s-shell",
+    "s-basin"
+   ]
+  },
+  "chief": {
+   "bed": "bed-chief",
+   "spots": [
+    "s-page",
+    "s-chair",
+    "s-voices"
+   ]
+  },
+  "hut": {
+   "bed": "bed-hut",
+   "spots": [
+    "s-vane",
+    "s-pencil",
+    "s-grass"
+   ]
+  },
+  "hut@6": {
+   "bed": "bed-hut6",
+   "spots": [
+    "s-pencil",
+    "s-vane"
+   ]
+  },
+  "slip": {
+   "bed": "bed-slip",
+   "spots": [
+    "s-tooth",
+    "s-hull",
+    "s-farboat",
+    "s-rope"
+   ]
+  },
+  "slip@4": {
+   "bed": "bed-slip4",
+   "spots": [
+    "s-tooth",
+    "s-hull",
+    "s-rope"
+   ]
+  },
+  "sick": {
+   "bed": "bed-sick",
+   "spots": [
+    "s-bottles",
+    "s-spring",
+    "s-curtain",
+    "s-steps"
+   ]
+  },
+  "storm": {
+   "bed": "bed-storm",
+   "spots": [
+    "s-shutter",
+    "s-bench"
+   ]
+  },
+  "turned": {
+   "bed": "bed-turned",
+   "spots": [
+    "s-shutter",
+    "s-bench"
+   ]
+  },
+  "eye": {
+   "bed": "bed-eye",
+   "spots": [
+    "s-shell",
+    "s-basin"
+   ]
+  },
+  "stormtower": {
+   "bed": "bed-stormtower",
+   "spots": [
+    "s-cable",
+    "s-ironstep"
+   ]
+  },
+  "motor": {
+   "bed": "bed-motor",
+   "spots": [
+    "s-gullrail",
+    "s-cable"
+   ]
+  },
+  "flood": {
+   "bed": "bed-flood",
+   "spots": [
+    "s-knockwater",
+    "s-hinge"
+   ]
+  }
+ },
+ "beds": {
+  "bed-storm": {
+   "mix": [
+    {
+     "src": "taip",
+     "at": 18,
+     "af": "highpass=f=90,lowpass=f=1500,pan=stereo|c0=1.0*c0|c1=0.55*c1"
+    },
+    {
+     "src": "creak",
+     "at": 14,
+     "db": -5,
+     "af": "highpass=f=100,lowpass=f=3000,pan=stereo|c0=1.0*c0|c1=0.6*c1"
+    },
+    {
+     "src": "lowhowl",
+     "at": 4,
+     "db": -8,
+     "af": "highpass=f=80,lowpass=f=900"
+    }
+   ],
+   "dur": 40,
+   "lufs": -30
+  },
+  "bed-turned": {
+   "mix": [
+    {
+     "src": "tempest",
+     "at": 12,
+     "af": "highpass=f=100,lowpass=f=2600,pan=stereo|c0=0.45*c0|c1=1.0*c1"
+    },
+    {
+     "src": "taip",
+     "at": 91,
+     "db": -3,
+     "af": "highpass=f=90,lowpass=f=1300,pan=stereo|c0=0.4*c0|c1=1.0*c1"
+    },
+    {
+     "src": "tyC",
+     "at": 60,
+     "db": -4,
+     "af": "highpass=f=110,lowpass=f=2400,pan=stereo|c0=0.5*c0|c1=1.0*c1"
+    }
+   ],
+   "dur": 36,
+   "lufs": -29.5
+  },
+  "bed-eye": {
+   "mix": [
+    {
+     "src": "drB",
+     "at": 1,
+     "af": "highpass=f=300,lowpass=f=6000"
+    },
+    {
+     "src": "surfcliff",
+     "at": 31,
+     "db": -7,
+     "af": "highpass=f=80,lowpass=f=420"
+    }
+   ],
+   "dur": 28,
+   "lufs": -41
+  },
+  "bed-stormtower": {
+   "mix": [
+    {
+     "src": "kirche",
+     "at": 12,
+     "db": 2,
+     "af": "aecho=0.9:0.65:120|260:0.28|0.15"
+    },
+    {
+     "src": "torre",
+     "at": 62,
+     "db": -1,
+     "af": "highpass=f=70,lowpass=f=900"
+    },
+    {
+     "src": "taip",
+     "at": 92,
+     "db": -5,
+     "af": "highpass=f=90,lowpass=f=700"
+    }
+   ],
+   "dur": 33.752,
+   "lufs": -31
+  },
+  "bed-tower": {
+   "mix": [
+    {
+     "src": "kirche",
+     "at": 40,
+     "af": "highpass=f=80,aecho=0.9:0.65:120|260:0.28|0.15"
+    },
+    {
+     "src": "gearhum",
+     "at": 1,
+     "db": -14,
+     "af": "highpass=f=70,lowpass=f=260"
+    },
+    {
+     "src": "torre",
+     "at": 14,
+     "db": -9,
+     "af": "highpass=f=70,lowpass=f=500"
+    }
+   ],
+   "dur": 40.498,
+   "lufs": -35
+  },
+  "bed-motor": {
+   "mix": [
+    {
+     "src": "gearhum",
+     "at": 1,
+     "af": "highpass=f=70,equalizer=f=240:t=q:w=1:g=6,lowpass=f=900"
+    },
+    {
+     "src": "cwmotor",
+     "at": 6,
+     "db": -10,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=2600,aecho=0.9:0.6:47|83:0.25|0.14"
+    },
+    {
+     "src": "torre",
+     "at": 30,
+     "db": -5,
+     "af": "highpass=f=70,lowpass=f=500"
+    }
+   ],
+   "dur": 26,
+   "lufs": -38
+  },
+  "bed-common": {
+   "mix": [
+    {
+     "src": "clockbed",
+     "at": 0.3,
+     "af": "aecho=0.9:0.6:47|83:0.25|0.14"
+    },
+    {
+     "src": "surfcliff",
+     "at": 31,
+     "db": -7,
+     "af": "highpass=f=70,lowpass=f=260"
+    },
+    {
+     "src": "stove",
+     "at": 42,
+     "db": -14,
+     "af": "highpass=f=90,lowpass=f=1500"
+    }
+   ],
+   "dur": 44.16,
+   "lufs": -35
+  },
+  "bed-common1": {
+   "mix": [
+    {
+     "src": "clockbed",
+     "at": 0.3,
+     "af": "aecho=0.9:0.6:47|83:0.25|0.14"
+    },
+    {
+     "src": "winwin",
+     "at": 18,
+     "db": -6,
+     "af": "highpass=f=110,lowpass=f=650"
+    },
+    {
+     "src": "drC",
+     "at": 6,
+     "db": -9,
+     "af": "highpass=f=250,lowpass=f=3000"
+    }
+   ],
+   "dur": 44.16,
+   "lufs": -34
+  },
+  "bed-still": {
+   "mix": [
+    {
+     "src": "clockbed",
+     "at": 0.3,
+     "af": "aecho=0.9:0.6:47|83:0.25|0.14"
+    },
+    {
+     "src": "surfcliff",
+     "at": 31,
+     "db": -16,
+     "af": "highpass=f=70,lowpass=f=300"
+    }
+   ],
+   "dur": 44.16,
+   "lufs": -38
+  },
+  "bed-kitchen": {
+   "mix": [
+    {
+     "src": "fireC",
+     "at": 0.6,
+     "af": "highpass=f=180,lowpass=f=6500"
+    },
+    {
+     "src": "stove",
+     "at": 44,
+     "db": -9,
+     "af": "highpass=f=80,lowpass=f=700"
+    },
+    {
+     "src": "cavA",
+     "at": 9,
+     "db": -13,
+     "af": "highpass=f=300"
+    }
+   ],
+   "dur": 20,
+   "lufs": -35
+  },
+  "bed-store": {
+   "mix": [
+    {
+     "src": "cavA",
+     "at": 1,
+     "af": "highpass=f=150"
+    },
+    {
+     "src": "surfcliff",
+     "at": 2,
+     "db": -6,
+     "af": "highpass=f=80,lowpass=f=800"
+    },
+    {
+     "src": "cavC",
+     "at": 10,
+     "db": -12,
+     "af": "highpass=f=300"
+    }
+   ],
+   "dur": 26,
+   "lufs": -35
+  },
+  "bed-store3": {
+   "mix": [
+    {
+     "src": "seacave",
+     "at": 20,
+     "af": "dynaudnorm=f=300:g=5:m=6,acompressor=threshold=0.05:ratio=5:attack=30:release=500,highpass=f=90,lowpass=f=4500"
+    },
+    {
+     "src": "cavA",
+     "at": 1,
+     "db": -7,
+     "af": "highpass=f=150"
+    }
+   ],
+   "dur": 38,
+   "lufs": -33
+  },
+  "bed-flood": {
+   "mix": [
+    {
+     "src": "seacave",
+     "at": 42,
+     "af": "dynaudnorm=f=900:g=9:m=4,highpass=f=70,lowpass=f=1100"
+    },
+    {
+     "src": "taip",
+     "at": 88,
+     "db": -3,
+     "af": "highpass=f=80,lowpass=f=480"
+    },
+    {
+     "src": "lapshull",
+     "at": 4,
+     "db": -2,
+     "af": "lowpass=f=700,aecho=0.9:0.7:60|130:0.3|0.2"
+    }
+   ],
+   "dur": 36,
+   "lufs": -31
+  },
+  "bed-wall": {
+   "mix": [
+    {
+     "src": "pebR",
+     "at": 14,
+     "af": "dynaudnorm=f=900:g=11:m=3,highpass=f=70,lowpass=f=2600"
+    },
+    {
+     "src": "gustA",
+     "at": 20,
+     "db": -6,
+     "af": "highpass=f=100,lowpass=f=900"
+    }
+   ],
+   "dur": 40,
+   "lufs": -33
+  },
+  "bed-wall4": {
+   "mix": [
+    {
+     "src": "surfd",
+     "at": 2,
+     "af": "highpass=f=80,lowpass=f=2200"
+    },
+    {
+     "src": "seanight",
+     "at": 20,
+     "db": -8,
+     "af": "highpass=f=120,lowpass=f=1200"
+    }
+   ],
+   "dur": 36,
+   "lufs": -36
+  },
+  "bed-chief": {
+   "mix": [
+    {
+     "src": "clockbed",
+     "at": 0.3,
+     "af": "highpass=f=150,lowpass=f=700"
+    },
+    {
+     "src": "winwin",
+     "at": 38,
+     "db": -3,
+     "af": "highpass=f=120,lowpass=f=480"
+    }
+   ],
+   "dur": 44.16,
+   "lufs": -38
+  },
+  "bed-hut": {
+   "mix": [
+    {
+     "src": "barobed",
+     "at": 0.05,
+     "af": "equalizer=f=2200:t=q:w=1:g=3"
+    },
+    {
+     "src": "cabinw",
+     "at": 14,
+     "db": 1,
+     "af": "highpass=f=100,lowpass=f=1500"
+    }
+   ],
+   "dur": 32,
+   "lufs": -36
+  },
+  "bed-hut6": {
+   "mix": [
+    {
+     "src": "barobed",
+     "at": 0.05,
+     "af": "equalizer=f=2200:t=q:w=1:g=3"
+    },
+    {
+     "src": "surfcliff",
+     "at": 31,
+     "db": -10,
+     "af": "highpass=f=70,lowpass=f=400"
+    }
+   ],
+   "dur": 32,
+   "lufs": -41
+  },
+  "bed-slip": {
+   "mix": [
+    {
+     "src": "lapc",
+     "at": 20,
+     "af": "acompressor=threshold=0.008:ratio=6:attack=40:release=700,highpass=f=90,lowpass=f=5000"
+    },
+    {
+     "src": "lapr",
+     "at": 2,
+     "db": -6,
+     "af": "dynaudnorm=f=300:g=7:m=3,highpass=f=90,lowpass=f=2200"
+    },
+    {
+     "src": "rope",
+     "at": 0.4,
+     "db": -13,
+     "af": "asetrate=26460,aresample=44100,lowpass=f=1100"
+    }
+   ],
+   "dur": 38,
+   "lufs": -34
+  },
+  "bed-slip4": {
+   "mix": [
+    {
+     "src": "lapc",
+     "at": 20,
+     "af": "acompressor=threshold=0.008:ratio=6:attack=40:release=700,highpass=f=90,lowpass=f=5000"
+    },
+    {
+     "src": "boat1",
+     "at": 6,
+     "db": -4,
+     "af": "highpass=f=80,equalizer=f=280:t=q:w=1:g=7,lowpass=f=900"
+    },
+    {
+     "src": "lapshull",
+     "at": 3,
+     "db": -6,
+     "af": "lowpass=f=1800"
+    }
+   ],
+   "dur": 38,
+   "lufs": -33
+  },
+  "bed-sick": {
+   "mix": [
+    {
+     "src": "surfd",
+     "at": 42,
+     "af": "highpass=f=100,lowpass=f=520"
+    },
+    {
+     "src": "winwin",
+     "at": 44,
+     "db": -7,
+     "af": "highpass=f=500,lowpass=f=1300"
+    }
+   ],
+   "dur": 36,
+   "lufs": -40
+  }
+ },
+ "spots": {
+  "s-bench": {
+   "src": "shlatch",
+   "at": 10.42,
+   "dur": 0.55,
+   "af": "asetrate=26460,aresample=44100,lowpass=f=1300",
+   "in": 0.03,
+   "out": 0.25,
+   "lufs": -31
+  },
+  "s-beads": {
+   "src": "beads3",
+   "at": 1.92,
+   "dur": 0.4,
+   "af": "lowpass=f=5000",
+   "out": 0.2,
+   "lufs": -33
+  },
+  "s-basin": {
+   "src": "basind",
+   "at": 1.85,
+   "dur": 0.45,
+   "af": "highpass=f=350,aecho=0.9:0.7:90|190:0.35|0.2,apad=pad_dur=0.3",
+   "out": 0.25,
+   "lufs": -31
+  },
+  "s-surf": {
+   "src": "surfcliff",
+   "at": 28,
+   "dur": 5,
+   "af": "highpass=f=60,lowpass=f=380",
+   "in": 1.5,
+   "out": 2.2,
+   "lufs": -32
+  },
+  "s-cinder": {
+   "src": "fireC",
+   "at": 5.48,
+   "dur": 0.16,
+   "out": 0.1,
+   "lufs": -31
+  },
+  "s-peg": {
+   "src": "clunk",
+   "at": 2.79,
+   "dur": 0.3,
+   "af": "lowpass=f=1800,aecho=0.9:0.6:47|83:0.25|0.14",
+   "out": 0.15,
+   "lufs": -31
+  },
+  "s-lid": {
+   "src": "klid",
+   "at": 14.34,
+   "dur": 0.2,
+   "af": "lowpass=f=3500",
+   "out": 0.1,
+   "lufs": -33
+  },
+  "s-jar": {
+   "src": "cavA",
+   "at": 3.62,
+   "dur": 0.6,
+   "af": "highpass=f=300",
+   "out": 0.25,
+   "lufs": -32
+  },
+  "s-cable": {
+   "src": "rope",
+   "at": 6.25,
+   "dur": 1.7,
+   "af": "asetrate=24255,aresample=44100,lowpass=f=900,aecho=0.9:0.65:120|260:0.28|0.15",
+   "in": 0.05,
+   "out": 0.8,
+   "lufs": -31
+  },
+  "s-ironstep": {
+   "src": "ironst",
+   "at": 3.38,
+   "dur": 0.9,
+   "af": "lowpass=f=1800,aecho=0.9:0.65:120|260:0.28|0.15",
+   "out": 0.6,
+   "lufs": -31
+  },
+  "s-gullrail": {
+   "src": "gullB",
+   "at": 0.5,
+   "dur": 0.95,
+   "af": "highpass=f=500,lowpass=f=2200,aecho=0.9:0.65:120|260:0.28|0.15",
+   "out": 0.4,
+   "lufs": -33
+  },
+  "s-brick": {
+   "src": "brshift",
+   "at": 4.14,
+   "dur": 0.4,
+   "af": "lowpass=f=2200,aecho=0.9:0.7:90|190:0.35|0.2",
+   "out": 0.25,
+   "lufs": -31
+  },
+  "s-crab": {
+   "src": "crabw",
+   "at": 0.42,
+   "dur": 1.3,
+   "af": "lowpass=f=5500",
+   "out": 0.3,
+   "lufs": -34
+  },
+  "s-hinge": {
+   "src": "shlatch",
+   "at": 7.7,
+   "dur": 1.0,
+   "af": "asetrate=22050,aresample=44100,lowpass=f=1200,aecho=0.9:0.7:90|190:0.35|0.2",
+   "in": 0.05,
+   "out": 0.6,
+   "lufs": -31
+  },
+  "s-gull": {
+   "src": "gullB",
+   "at": 1.9,
+   "dur": 1.3,
+   "af": "highpass=f=500,lowpass=f=2600,aecho=0.8:0.6:260|480:0.25|0.15",
+   "out": 0.5,
+   "lufs": -32
+  },
+  "s-shutter": {
+   "src": "shutW",
+   "at": 4.93,
+   "dur": 0.8,
+   "af": "lowpass=f=1100,aecho=0.8:0.6:160:0.15",
+   "out": 0.4,
+   "lufs": -31
+  },
+  "s-shell": {
+   "src": "shellst",
+   "at": 35.25,
+   "dur": 0.3,
+   "af": "asetrate=35280,aresample=44100,lowpass=f=5000",
+   "out": 0.15,
+   "lufs": -32
+  },
+  "s-tile": {
+   "src": "tilescr",
+   "at": 27.3,
+   "dur": 0.35,
+   "af": "asetrate=35280,aresample=44100,lowpass=f=2600",
+   "out": 0.2,
+   "lufs": -32
+  },
+  "s-page": {
+   "src": "bigpap",
+   "at": 0.68,
+   "dur": 0.6,
+   "af": "lowpass=f=3500",
+   "in": 0.03,
+   "out": 0.25,
+   "lufs": -33
+  },
+  "s-chair": {
+   "src": "shlatch",
+   "at": 14.5,
+   "dur": 0.4,
+   "af": "asetrate=24255,aresample=44100,lowpass=f=1500",
+   "in": 0.02,
+   "out": 0.2,
+   "lufs": -32
+  },
+  "s-voices": {
+   "src": "cntalk",
+   "at": 4.9,
+   "dur": 2.1,
+   "af": "lowpass=f=360,lowpass=f=360",
+   "in": 0.2,
+   "out": 0.8,
+   "lufs": -34
+  },
+  "s-vane": {
+   "src": "cabsq",
+   "at": 4.52,
+   "dur": 0.3,
+   "af": "asetrate=26460,aresample=44100,highpass=f=300,lowpass=f=2200",
+   "in": 0.02,
+   "out": 0.15,
+   "lufs": -33
+  },
+  "s-pencil": {
+   "src": "rod",
+   "at": 0.38,
+   "dur": 0.4,
+   "af": "asetrate=61739,aresample=44100,lowpass=f=4000",
+   "out": 0.2,
+   "lufs": -33
+  },
+  "s-grass": {
+   "src": "cabinw",
+   "at": 74,
+   "dur": 2.6,
+   "af": "highpass=f=600,lowpass=f=3500",
+   "in": 0.7,
+   "out": 1.1,
+   "lufs": -33
+  },
+  "s-tooth": {
+   "src": "pawl4",
+   "at": 0,
+   "dur": 0.45,
+   "af": "lowpass=f=1500",
+   "out": 0.2,
+   "lufs": -31
+  },
+  "s-hull": {
+   "src": "clunk",
+   "at": 6.94,
+   "dur": 0.2,
+   "af": "asetrate=35280,aresample=44100,lowpass=f=1600",
+   "out": 0.1,
+   "lufs": -32
+  },
+  "s-farboat": {
+   "src": "boat1",
+   "at": 20,
+   "dur": 5,
+   "af": "highpass=f=90,equalizer=f=260:t=q:w=1:g=6,lowpass=f=600",
+   "in": 1.6,
+   "out": 2,
+   "lufs": -34
+  },
+  "s-rope": {
+   "src": "rope",
+   "at": 3.5,
+   "dur": 1.1,
+   "af": "asetrate=30869,aresample=44100,lowpass=f=1400",
+   "in": 0.04,
+   "out": 0.5,
+   "lufs": -31
+  },
+  "s-bottles": {
+   "src": "sglass",
+   "at": 49.77,
+   "dur": 0.2,
+   "af": "asetrate=55125,aresample=44100,lowpass=f=5000",
+   "out": 0.1,
+   "lufs": -33
+  },
+  "s-spring": {
+   "src": "bedsp",
+   "at": 0.1,
+   "dur": 0.6,
+   "af": "lowpass=f=3500",
+   "out": 0.35,
+   "lufs": -32
+  },
+  "s-curtain": {
+   "src": "curt",
+   "at": 7.5,
+   "dur": 0.75,
+   "af": "lowpass=f=5000",
+   "in": 0.05,
+   "out": 0.3,
+   "lufs": -33
+  },
+  "s-steps": {
+   "src": "steps",
+   "at": 0.0,
+   "dur": 1.35,
+   "af": "asetrate=33075,aresample=44100,lowpass=f=600",
+   "out": 0.3,
+   "lufs": -34
+  },
+  "s-knockwater": {
+   "src": "lapshull",
+   "at": 6.4,
+   "dur": 1.0,
+   "af": "lowpass=f=600,aecho=0.9:0.7:90|190:0.35|0.2",
+   "out": 0.5,
+   "lufs": -31
+  }
+ },
+ "cues": {
+  "lens-clockwork": {
+   "mix": [
+    {
+     "src": "kirche",
+     "at": 4.13,
+     "dur": 5.4,
+     "in": 0.01,
+     "out": 1.0
+    },
+    {
+     "src": "gearhum",
+     "at": 2,
+     "dur": 5.4,
+     "db": -11,
+     "af": "highpass=f=70,lowpass=f=420",
+     "in": 0.3,
+     "out": 1.2
+    },
+    {
+     "src": "cwmotor",
+     "at": 5,
+     "dur": 5.4,
+     "db": -19,
+     "af": "lowpass=f=1500,bandpass=f=640:w=700",
+     "in": 0.4,
+     "out": 1.2
+    }
+   ],
+   "lufs": -22,
+   "af": "aecho=0.9:0.65:120|260:0.28|0.15",
+   "lead": 2300
+  },
+  "lens-stops": {
+   "mix": [
+    {
+     "src": "lensstop",
+     "whole": 1,
+     "out": 0.4
+    },
+    {
+     "src": "gearhum",
+     "at": 2,
+     "dur": 4.7,
+     "db": -15,
+     "af": "highpass=f=70,lowpass=f=400,volume=eval=frame:volume=1-t/4.75",
+     "in": 0.02,
+     "out": 0.5
+    }
+   ],
+   "lufs": -21,
+   "long": 1
+  },
+  "eye-silence": {
+   "mix": [
+    {
+     "src": "taip",
+     "at": 62,
+     "dur": 2.0,
+     "af": "highpass=f=90",
+     "in": 0.02,
+     "out": 0.45
+    },
+    {
+     "src": "creak",
+     "at": 14.5,
+     "dur": 1.9,
+     "db": -3,
+     "in": 0.02,
+     "out": 0.35
+    },
+    {
+     "src": "shutW",
+     "at": 4.93,
+     "dur": 0.75,
+     "off": 0.35,
+     "db": -4,
+     "out": 0.15
+    },
+    {
+     "src": "shutW",
+     "at": 1.6,
+     "dur": 0.55,
+     "off": 1.2,
+     "db": -6,
+     "out": 0.12
+    },
+    {
+     "src": "drB",
+     "at": 1.35,
+     "dur": 4.9,
+     "off": 2.05,
+     "db": -21,
+     "in": 0.3,
+     "out": 1.0
+    },
+    {
+     "src": "surfd",
+     "at": 14.4,
+     "dur": 3.6,
+     "off": 3.5,
+     "db": -21,
+     "af": "lowpass=f=900",
+     "in": 1.5,
+     "out": 1.7
+    }
+   ],
+   "lufs": -20,
+   "cut": 0.6,
+   "long": 1,
+   "lead": 4200
+  },
+  "wind-returns": {
+   "mix": [
+    {
+     "src": "lowhowl",
+     "at": 49,
+     "dur": 4.2,
+     "db": -7,
+     "af": "highpass=f=70,lowpass=f=620,volume=eval=frame:volume=0.25+t/3,pan=stereo|c0=1.0*c0|c1=0.12*c0",
+     "in": 1.2,
+     "out": 1.5
+    },
+    {
+     "src": "gustA",
+     "at": 2.6,
+     "dur": 3.4,
+     "db": -8,
+     "af": "lowpass=f=1400,volume=eval=frame:volume=0.15+t/3,pan=stereo|c0=1.0*c0|c1=0.12*c0",
+     "in": 1.0,
+     "out": 1.2
+    },
+    {
+     "src": "slamA",
+     "at": 0.62,
+     "dur": 0.8,
+     "off": 2.72,
+     "db": -3,
+     "af": "lowpass=f=700,pan=stereo|c0=0.2*c0|c1=1.0*c1",
+     "out": 0.4
+    },
+    {
+     "src": "tyA",
+     "at": 26.9,
+     "dur": 3.6,
+     "off": 2.55,
+     "db": 1,
+     "af": "highpass=f=140,pan=stereo|c0=0.2*c0|c1=1.0*c1",
+     "in": 0.22,
+     "out": 1.5
+    },
+    {
+     "src": "taip",
+     "at": 90,
+     "dur": 3.5,
+     "off": 2.65,
+     "db": -5,
+     "af": "highpass=f=120,pan=stereo|c0=0.2*c0|c1=1.0*c1",
+     "in": 0.1,
+     "out": 1.5
+    },
+    {
+     "src": "shutW",
+     "at": 8.78,
+     "dur": 0.7,
+     "off": 3.3,
+     "db": -6,
+     "af": "pan=stereo|c0=0.2*c0|c1=1.0*c1",
+     "out": 0.2
+    },
+    {
+     "src": "creak",
+     "at": 33,
+     "dur": 2.8,
+     "off": 3.2,
+     "db": -9,
+     "af": "pan=stereo|c0=0.2*c0|c1=1.0*c1",
+     "in": 0.1,
+     "out": 1.2
+    }
+   ],
+   "lufs": -20.5,
+   "music": 1,
+   "long": 1,
+   "lead": 3600
+  },
+  "radio-fade": {
+   "src": "radiov2",
+   "whole": 1,
+   "in": 0.05,
+   "out": 0.3,
+   "lufs": -23,
+   "lead": 1700
+  },
+  "storm-shutters": {
+   "mix": [
+    {
+     "src": "taip",
+     "at": 20,
+     "dur": 5,
+     "af": "highpass=f=100,lowpass=f=1900",
+     "in": 0.05,
+     "out": 1.4
+    },
+    {
+     "src": "creak",
+     "at": 15,
+     "dur": 5,
+     "db": -5,
+     "in": 0.05,
+     "out": 1.4
+    },
+    {
+     "src": "rattleW",
+     "at": 1.55,
+     "dur": 1.25,
+     "off": 0.5,
+     "db": -6,
+     "af": "asetrate=26460,aresample=44100,lowpass=f=1500",
+     "out": 0.3
+    },
+    {
+     "src": "rattleW",
+     "at": 3.12,
+     "dur": 1.0,
+     "off": 2.9,
+     "db": -7,
+     "af": "asetrate=26460,aresample=44100,lowpass=f=1500",
+     "out": 0.3
+    },
+    {
+     "src": "woodmetB",
+     "at": 4.05,
+     "dur": 0.35,
+     "off": 0.85,
+     "db": 2,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=1700",
+     "out": 0.2
+    },
+    {
+     "src": "woodmetB",
+     "at": 6.17,
+     "dur": 0.35,
+     "off": 1.3,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=1700",
+     "out": 0.2
+    },
+    {
+     "src": "woodmetB",
+     "at": 7.82,
+     "dur": 0.35,
+     "off": 3.2,
+     "db": 2,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=1700",
+     "out": 0.2
+    }
+   ],
+   "lufs": -22,
+   "lead": 1900
+  },
+  "chopsticks-down": {
+   "mix": [
+    {
+     "src": "chopA",
+     "at": 0.3,
+     "dur": 0.32,
+     "af": "asetrate=35280,aresample=44100",
+     "out": 0.1
+    },
+    {
+     "src": "tinlid",
+     "at": 0.395,
+     "dur": 0.2,
+     "off": 0.02,
+     "db": -9,
+     "af": "lowpass=f=4200",
+     "out": 0.15
+    },
+    {
+     "src": "taip",
+     "at": 30,
+     "dur": 1.4,
+     "db": -17,
+     "af": "lowpass=f=700",
+     "in": 0.03,
+     "out": 0.6
+    }
+   ],
+   "lufs": -23,
+   "lead": 700
+  },
+  "door-bar-lift": {
+   "mix": [
+    {
+     "src": "clunk",
+     "at": 2.79,
+     "dur": 0.3,
+     "af": "lowpass=f=2600",
+     "out": 0.12
+    },
+    {
+     "src": "woodmetB",
+     "at": 2.0,
+     "dur": 0.3,
+     "off": 0.16,
+     "db": -4,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=2600",
+     "out": 0.2
+    },
+    {
+     "src": "clunk",
+     "at": 4.97,
+     "dur": 0.5,
+     "off": 0.62,
+     "db": -3,
+     "af": "lowpass=f=3000",
+     "out": 0.25
+    }
+   ],
+   "lufs": -22.5,
+   "af": "aecho=0.9:0.6:47|83:0.25|0.14",
+   "lead": 900
+  },
+  "door-bar-drop": {
+   "mix": [
+    {
+     "src": "woodmetB",
+     "at": 4.05,
+     "dur": 0.35,
+     "af": "asetrate=22050,aresample=44100,lowpass=f=1900",
+     "out": 0.25
+    },
+    {
+     "src": "doorbang",
+     "at": 1.52,
+     "dur": 0.35,
+     "db": -1,
+     "af": "lowpass=f=900",
+     "out": 0.2
+    },
+    {
+     "src": "woodmetB",
+     "at": 6.17,
+     "dur": 0.35,
+     "off": 0.19,
+     "db": -1,
+     "af": "asetrate=20286,aresample=44100,lowpass=f=1700",
+     "out": 0.25
+    },
+    {
+     "src": "doorbang",
+     "at": 4.34,
+     "dur": 0.35,
+     "off": 0.19,
+     "db": -3,
+     "af": "lowpass=f=800",
+     "out": 0.2
+    }
+   ],
+   "lufs": -21,
+   "af": "aecho=0.9:0.6:47|83:0.25|0.14",
+   "lead": 1000
+  },
+  "store-door": {
+   "mix": [
+    {
+     "src": "stoned",
+     "at": 0.95,
+     "dur": 3.0,
+     "af": "highpass=f=80",
+     "in": 0.03,
+     "out": 0.8
+    },
+    {
+     "src": "shlatch",
+     "at": 7.7,
+     "dur": 1.05,
+     "off": 0.1,
+     "db": -2,
+     "af": "asetrate=30869,aresample=44100,lowpass=f=2600",
+     "in": 0.02,
+     "out": 0.3
+    },
+    {
+     "src": "tilescr",
+     "at": 28.0,
+     "dur": 0.5,
+     "off": 1.15,
+     "db": -5,
+     "af": "asetrate=24255,aresample=44100,lowpass=f=1900",
+     "in": 0.02,
+     "out": 0.15
+    },
+    {
+     "src": "potfill",
+     "at": 10.13,
+     "dur": 2.0,
+     "off": 1.5,
+     "db": -6,
+     "af": "lowpass=f=3000",
+     "in": 0.2,
+     "out": 1.0
+    }
+   ],
+   "lufs": -21.5,
+   "af": "aecho=0.9:0.6:47|83:0.25|0.14",
+   "lead": 2400
+  },
+  "sea-drip": {
+   "mix": [
+    {
+     "src": "cavA",
+     "at": 3.62,
+     "dur": 2.9,
+     "af": "highpass=f=200",
+     "out": 0.8
+    },
+    {
+     "src": "basind",
+     "at": 1.85,
+     "dur": 0.45,
+     "off": 0.55,
+     "db": -3,
+     "af": "highpass=f=350,aecho=0.9:0.7:90|190:0.35|0.2,apad=pad_dur=0.3",
+     "out": 0.25
+    },
+    {
+     "src": "surfcliff",
+     "at": 31,
+     "dur": 3.6,
+     "db": -13,
+     "af": "highpass=f=90,lowpass=f=700",
+     "in": 0.05,
+     "out": 1.4
+    }
+   ],
+   "lufs": -24,
+   "lead": 1700
+  },
+  "dead-telephone": {
+   "mix": [
+    {
+     "src": "phrec",
+     "at": 2.86,
+     "dur": 0.3,
+     "db": -2,
+     "out": 0.1
+    },
+    {
+     "src": "phh",
+     "at": 0.47,
+     "dur": 0.16,
+     "off": 0.62,
+     "out": 0.06
+    },
+    {
+     "src": "phh",
+     "at": 0.47,
+     "dur": 0.16,
+     "off": 0.95,
+     "db": -1,
+     "out": 0.06
+    },
+    {
+     "src": "phh",
+     "at": 0.47,
+     "dur": 0.16,
+     "off": 1.27,
+     "out": 0.06
+    },
+    {
+     "src": "phrec",
+     "at": 12.88,
+     "dur": 0.5,
+     "off": 2.05,
+     "af": "asetrate=39690,aresample=44100",
+     "out": 0.2
+    }
+   ],
+   "lufs": -22.5,
+   "lead": 1500
+  },
+  "door-slam-wind": {
+   "mix": [
+    {
+     "src": "taip",
+     "at": 70,
+     "dur": 0.62,
+     "af": "highpass=f=110",
+     "in": 0.02,
+     "out": 0.05
+    },
+    {
+     "src": "slamB",
+     "at": 0.15,
+     "dur": 0.8,
+     "off": 0.55,
+     "db": 3,
+     "af": "asetrate=33075,aresample=44100",
+     "out": 0.4
+    },
+    {
+     "src": "slamA",
+     "at": 0.64,
+     "dur": 0.7,
+     "off": 0.55,
+     "af": "lowpass=f=900",
+     "out": 0.4
+    },
+    {
+     "src": "lowhowl",
+     "at": 49.5,
+     "dur": 1.9,
+     "off": 0.62,
+     "db": -10,
+     "af": "highpass=f=110,lowpass=f=900",
+     "in": 0.05,
+     "out": 1.0
+    }
+   ],
+   "lufs": -21
+  },
+  "log-page": {
+   "src": "bigpap",
+   "at": 0.66,
+   "dur": 1.0,
+   "af": "asetrate=37485,aresample=44100,lowpass=f=6000",
+   "in": 0.02,
+   "out": 0.3,
+   "lufs": -23.5,
+   "lead": 700
+  },
+  "wood-on-rock": {
+   "mix": [
+    {
+     "src": "clunk",
+     "at": 0.84,
+     "dur": 0.4,
+     "af": "asetrate=33075,aresample=44100",
+     "out": 0.2
+    },
+    {
+     "src": "clunk",
+     "at": 3.97,
+     "dur": 0.3,
+     "off": 0.95,
+     "db": -4,
+     "af": "asetrate=33075,aresample=44100",
+     "out": 0.2
+    },
+    {
+     "src": "clunk",
+     "at": 2.77,
+     "dur": 0.35,
+     "off": 1.75,
+     "db": -1,
+     "af": "asetrate=30869,aresample=44100",
+     "out": 0.2
+    },
+    {
+     "src": "coral",
+     "at": 5.2,
+     "dur": 3.4,
+     "db": -8,
+     "af": "highpass=f=110,lowpass=f=4500",
+     "in": 0.03,
+     "out": 1.2
+    }
+   ],
+   "lufs": -22,
+   "lead": 1300
+  },
+  "prayer-beads": {
+   "src": "beads3",
+   "whole": 1,
+   "out": 0.2,
+   "lufs": -24,
+   "lead": 1200
+  },
+  "biscuit-tin": {
+   "src": "tinbox",
+   "whole": 1,
+   "in": 0.004,
+   "out": 0.1,
+   "lufs": -23,
+   "lead": 900
+  },
+  "bricks-fall": {
+   "mix": [
+    {
+     "src": "wallfall",
+     "at": 0.24,
+     "dur": 2.1,
+     "af": "lowpass=f=5000",
+     "out": 0.5
+    },
+    {
+     "src": "bigbr",
+     "at": 0.005,
+     "dur": 1.5,
+     "off": 0.12,
+     "db": -3,
+     "out": 0.4
+    },
+    {
+     "src": "stwater",
+     "at": 3.7,
+     "dur": 2.1,
+     "off": 0.55,
+     "db": -2,
+     "af": "asetrate=35280,aresample=44100",
+     "in": 0.03,
+     "out": 0.7
+    },
+    {
+     "src": "brshift",
+     "at": 4.14,
+     "dur": 0.4,
+     "off": 2.75,
+     "db": -12,
+     "out": 0.2
+    },
+    {
+     "src": "brshift",
+     "at": 8.13,
+     "dur": 0.45,
+     "off": 3.3,
+     "db": -15,
+     "af": "highpass=f=150",
+     "out": 0.25
+    }
+   ],
+   "lufs": -20.5,
+   "af": "aecho=0.9:0.6:47|83:0.25|0.14",
+   "lead": 2600
+  },
+  "cloth-lay": {
+   "mix": [
+    {
+     "src": "flaps",
+     "at": 3.62,
+     "dur": 0.42,
+     "af": "highpass=f=250,lowpass=f=6500",
+     "in": 0.02,
+     "out": 0.2
+    },
+    {
+     "src": "fabdrop",
+     "at": 0.95,
+     "dur": 0.55,
+     "off": 0.75,
+     "db": -5,
+     "af": "highpass=f=120",
+     "in": 0.05,
+     "out": 0.25
+    },
+    {
+     "src": "basind",
+     "at": 3.52,
+     "dur": 0.5,
+     "off": 1.75,
+     "db": -6,
+     "af": "highpass=f=350,aecho=0.9:0.7:90|190:0.35|0.2,apad=pad_dur=0.4",
+     "out": 0.3
+    }
+   ],
+   "lufs": -25,
+   "lead": 1500
+  },
+  "launch-engine": {
+   "mix": [
+    {
+     "src": "boat2",
+     "at": 2,
+     "dur": 3.1,
+     "af": "highpass=f=100,equalizer=f=420:t=q:w=1:g=9,lowpass=f=2200",
+     "in": 0.5,
+     "out": 0.8
+    },
+    {
+     "src": "boat1",
+     "at": 12,
+     "dur": 3.4,
+     "off": 2.5,
+     "db": -7,
+     "af": "highpass=f=90,equalizer=f=300:t=q:w=1:g=8,lowpass=f=1500",
+     "in": 0.5,
+     "out": 1.5
+    },
+    {
+     "src": "lapshull",
+     "at": 6.4,
+     "dur": 1.0,
+     "off": 3.0,
+     "db": -3,
+     "out": 0.3
+    },
+    {
+     "src": "lapshull",
+     "at": 9.05,
+     "dur": 0.7,
+     "off": 4.1,
+     "db": -4,
+     "out": 0.3
+    }
+   ],
+   "lufs": -22,
+   "lead": 2300
+  },
+  "mail-sack": {
+   "mix": [
+    {
+     "src": "flaps",
+     "at": 5.68,
+     "dur": 0.4,
+     "af": "asetrate=30869,aresample=44100,lowpass=f=2400",
+     "out": 0.2
+    },
+    {
+     "src": "envA",
+     "at": 9.24,
+     "dur": 1.3,
+     "off": 0.42,
+     "db": -1,
+     "af": "lowpass=f=6000",
+     "in": 0.03,
+     "out": 0.35
+    },
+    {
+     "src": "clunk",
+     "at": 5.38,
+     "dur": 0.25,
+     "off": 1.25,
+     "db": -5,
+     "af": "asetrate=30869,aresample=44100,lowpass=f=900",
+     "out": 0.15
+    }
+   ],
+   "lufs": -22.5,
+   "lead": 1300
+  },
+  "letter-on-table": {
+   "mix": [
+    {
+     "src": "envD",
+     "at": 1.68,
+     "dur": 0.42,
+     "af": "highpass=f=90",
+     "in": 0.02,
+     "out": 0.15
+    },
+    {
+     "src": "envS",
+     "at": 0.34,
+     "dur": 0.4,
+     "off": 0.32,
+     "db": -5,
+     "af": "lowpass=f=6000",
+     "in": 0.03,
+     "out": 0.2
+    }
+   ],
+   "lufs": -25,
+   "lead": 700
+  },
+  "wall-clock": {
+   "src": "clock6b",
+   "whole": 1,
+   "out": 0.15,
+   "lufs": -24,
+   "lead": 2900
+  },
+  "weight-crank": {
+   "src": "crank10",
+   "whole": 1,
+   "out": 0.3,
+   "lufs": -22,
+   "lead": 2300
+  },
+  "motor-hum": {
+   "src": "motorsw",
+   "whole": 1,
+   "in": 0.004,
+   "out": 0.3,
+   "lufs": -23,
+   "lead": 1500
+  },
+  "crowbar-stone": {
+   "mix": [
+    {
+     "src": "crowb",
+     "at": 4.1,
+     "dur": 0.38,
+     "db": -3,
+     "af": "lowpass=f=5000",
+     "in": 0.01,
+     "out": 0.12
+    },
+    {
+     "src": "chisel",
+     "at": 6.22,
+     "dur": 0.66,
+     "off": 0.3,
+     "af": "asetrate=30869,aresample=44100",
+     "in": 0.02,
+     "out": 0.15
+    },
+    {
+     "src": "chisel",
+     "at": 8.86,
+     "dur": 0.5,
+     "off": 1.2,
+     "db": -3,
+     "af": "asetrate=30869,aresample=44100",
+     "in": 0.02,
+     "out": 0.2
+    },
+    {
+     "src": "gravh",
+     "at": 2.93,
+     "dur": 0.5,
+     "off": 1.55,
+     "db": -10,
+     "af": "highpass=f=900",
+     "in": 0.03,
+     "out": 0.3
+    }
+   ],
+   "lufs": -22.5,
+   "af": "aecho=0.9:0.6:47|83:0.25|0.14"
+  },
+  "chalk-board": {
+   "mix": [
+    {
+     "src": "chalkB",
+     "at": 0.88,
+     "dur": 1.85,
+     "af": "highpass=f=180",
+     "out": 0.3
+    },
+    {
+     "src": "chalkA",
+     "at": 9.6,
+     "dur": 0.3,
+     "off": 1.05,
+     "db": -6,
+     "af": "highpass=f=300",
+     "out": 0.1
+    }
+   ],
+   "lufs": -23.5
+  },
+  "cove-swell": {
+   "mix": [
+    {
+     "src": "coral",
+     "at": 15.6,
+     "dur": 4.6,
+     "af": "highpass=f=100",
+     "in": 0.25,
+     "out": 1.8
+    },
+    {
+     "src": "pebR",
+     "at": 19.6,
+     "dur": 3.0,
+     "off": 1.7,
+     "db": -7,
+     "af": "highpass=f=120,lowpass=f=6000",
+     "in": 0.7,
+     "out": 1.4
+    }
+   ],
+   "lufs": -21.5,
+   "lead": 2000
+  },
+  "iodine-bottle": {
+   "mix": [
+    {
+     "src": "corkB",
+     "at": 1.73,
+     "dur": 0.22,
+     "out": 0.1
+    },
+    {
+     "src": "cottear",
+     "at": 0.44,
+     "dur": 0.42,
+     "off": 0.42,
+     "db": -5,
+     "af": "asetrate=37485,aresample=44100,lowpass=f=5000",
+     "out": 0.1
+    },
+    {
+     "src": "lanto",
+     "at": 7.54,
+     "dur": 0.24,
+     "off": 1.12,
+     "db": -5,
+     "af": "lowpass=f=4000",
+     "out": 0.15
+    }
+   ],
+   "lufs": -23.5
+  },
+  "pencil-case": {
+   "mix": [
+    {
+     "src": "pencA",
+     "at": 0.5,
+     "dur": 1.35,
+     "af": "highpass=f=500,afftdn=nr=12",
+     "in": 0.03,
+     "out": 0.15
+    },
+    {
+     "src": "pencA",
+     "at": 4.5,
+     "dur": 0.7,
+     "off": 1.3,
+     "db": -1,
+     "af": "highpass=f=500,afftdn=nr=12",
+     "in": 0.02,
+     "out": 0.2
+    }
+   ],
+   "lufs": -24.5
+  },
+  "far-knocking": {
+   "src": "knock43",
+   "whole": 1,
+   "out": 0.4,
+   "lufs": -23.5,
+   "lead": 2700,
+   "long": 1
+  },
+  "winch-pawl": {
+   "src": "pawl4b",
+   "whole": 1,
+   "out": 0.2,
+   "lufs": -22
+  },
+  "carbon-paper": {
+   "src": "trace",
+   "at": 20.45,
+   "dur": 0.95,
+   "af": "highpass=f=250",
+   "in": 0.02,
+   "out": 0.25,
+   "lufs": -24.5
+  },
+  "stove-rake": {
+   "mix": [
+    {
+     "src": "firerod",
+     "at": 0.98,
+     "dur": 1.75,
+     "in": 0.02,
+     "out": 0.4
+    },
+    {
+     "src": "firerod",
+     "at": 2.2,
+     "dur": 0.45,
+     "off": 1.1,
+     "db": -3,
+     "out": 0.2
+    },
+    {
+     "src": "ember",
+     "at": 0.5,
+     "dur": 1.0,
+     "off": 1.05,
+     "db": -9,
+     "out": 0.4
+    }
+   ],
+   "lufs": -23
+  },
+  "footsteps-shells": {
+   "src": "steps",
+   "whole": 1,
+   "out": 0.3,
+   "lufs": -22,
+   "long": 1
+  },
+  "kettle-fill": {
+   "mix": [
+    {
+     "src": "ladle",
+     "at": 0.94,
+     "dur": 0.5,
+     "af": "asetrate=37485,aresample=44100",
+     "in": 0.02,
+     "out": 0.1
+    },
+    {
+     "src": "potfill",
+     "at": 8.0,
+     "dur": 1.15,
+     "off": 0.4,
+     "db": -1,
+     "in": 0.05,
+     "out": 0.3
+    },
+    {
+     "src": "ladle",
+     "at": 4.68,
+     "dur": 0.45,
+     "off": 1.45,
+     "db": -3,
+     "af": "asetrate=37485,aresample=44100",
+     "in": 0.02,
+     "out": 0.15
+    },
+    {
+     "src": "kstove",
+     "at": 7.3,
+     "dur": 0.5,
+     "off": 2.25,
+     "db": -1,
+     "out": 0.3
+    }
+   ],
+   "lufs": -22.5
+  },
+  "kettle-boil": {
+   "mix": [
+    {
+     "src": "vboil",
+     "at": 2.3,
+     "dur": 2.7,
+     "af": "highpass=f=120,lowpass=f=3000",
+     "in": 0.04,
+     "out": 0.6
+    },
+    {
+     "src": "klid",
+     "at": 19.45,
+     "dur": 0.24,
+     "off": 0.35,
+     "db": -7,
+     "af": "lowpass=f=6000",
+     "out": 0.12
+    },
+    {
+     "src": "klid",
+     "at": 16.18,
+     "dur": 0.16,
+     "off": 0.95,
+     "db": -9,
+     "af": "lowpass=f=5000",
+     "out": 0.08
+    },
+    {
+     "src": "klid",
+     "at": 17.8,
+     "dur": 0.18,
+     "off": 1.35,
+     "db": -6,
+     "af": "lowpass=f=5000",
+     "out": 0.1
+    },
+    {
+     "src": "fireC",
+     "at": 5.4,
+     "dur": 2.3,
+     "db": -15,
+     "af": "highpass=f=300",
+     "in": 0.03,
+     "out": 0.8
+    }
+   ],
+   "lufs": -22
+  },
+  "hammer-roof": {
+   "src": "nailA",
+   "at": 0.97,
+   "dur": 2.72,
+   "af": "lowpass=f=2600,aecho=0.9:0.7:190|430:0.07|0.05",
+   "out": 0.2,
+   "lufs": -22
+  },
+  "gallery-rail": {
+   "mix": [
+    {
+     "src": "railrub",
+     "at": 0.05,
+     "dur": 1.05,
+     "af": "lowpass=f=5000",
+     "in": 0.03,
+     "out": 0.3
+    },
+    {
+     "src": "buckd",
+     "at": 0.7,
+     "dur": 0.3,
+     "off": 1.05,
+     "db": -1,
+     "af": "asetrate=33075,aresample=44100",
+     "out": 0.2
+    },
+    {
+     "src": "surfcliff",
+     "at": 40,
+     "dur": 2.3,
+     "db": -13,
+     "af": "highpass=f=90,lowpass=f=900",
+     "in": 0.05,
+     "out": 0.9
+    }
+   ],
+   "lufs": -23
+  },
+  "door-latch": {
+   "mix": [
+    {
+     "src": "shlatch",
+     "at": 16.35,
+     "dur": 0.28,
+     "af": "lowpass=f=3500",
+     "out": 0.12
+    },
+    {
+     "src": "gatel",
+     "at": 0.59,
+     "dur": 0.16,
+     "off": 0.42,
+     "db": -6,
+     "af": "lowpass=f=3000",
+     "out": 0.1
+    },
+    {
+     "src": "cntalk",
+     "at": 1.0,
+     "dur": 2.0,
+     "db": -6,
+     "af": "lowpass=f=420,lowpass=f=420",
+     "in": 0.05,
+     "out": 0.7
+    }
+   ],
+   "lufs": -24
+  },
+  "barograph-drum": {
+   "src": "barocue",
+   "whole": 1,
+   "out": 0.12,
+   "lufs": -25
+  },
+  "time-pips": {
+   "src": "pips6",
+   "whole": 1,
+   "in": 0.03,
+   "out": 0.35,
+   "lufs": -23,
+   "long": 1
+  },
+  "letter-fold": {
+   "src": "paph",
+   "at": 0.92,
+   "dur": 0.78,
+   "af": "highpass=f=250",
+   "in": 0.02,
+   "out": 0.15,
+   "lufs": -24.5
+  },
+  "boat-book": {
+   "mix": [
+    {
+     "src": "fabdrop",
+     "at": 1.15,
+     "dur": 0.3,
+     "db": 2,
+     "af": "highpass=f=90",
+     "out": 0.12
+    },
+    {
+     "src": "clunk",
+     "at": 5.9,
+     "dur": 0.2,
+     "off": 0.03,
+     "db": -6,
+     "af": "lowpass=f=1100",
+     "out": 0.1
+    },
+    {
+     "src": "padflip",
+     "at": 2.88,
+     "dur": 1.1,
+     "off": 0.42,
+     "db": -3,
+     "af": "lowpass=f=6000",
+     "out": 0.15
+    },
+    {
+     "src": "gullB",
+     "at": 3.72,
+     "dur": 1.0,
+     "off": 0.75,
+     "db": -15,
+     "af": "highpass=f=600,lowpass=f=2600,aecho=0.8:0.6:230|410:0.25|0.15",
+     "out": 0.4
+    }
+   ],
+   "lufs": -23
+  },
+  "lantern-handle": {
+   "mix": [
+    {
+     "src": "lantsw",
+     "at": 2.2,
+     "dur": 0.6,
+     "af": "highpass=f=400",
+     "out": 0.25
+    },
+    {
+     "src": "lanto",
+     "at": 9.82,
+     "dur": 0.38,
+     "off": 0.3,
+     "db": -3,
+     "af": "lowpass=f=7000",
+     "out": 0.2
+    }
+   ],
+   "lufs": -23.5
+  },
+  "clock-glass": {
+   "src": "clockglass",
+   "whole": 1,
+   "out": 0.15,
+   "lufs": -23,
+   "long": 1
+  },
+  "parcel-string": {
+   "mix": [
+    {
+     "src": "ropecut",
+     "at": 0.005,
+     "dur": 0.42,
+     "out": 0.08
+    },
+    {
+     "src": "brnenv",
+     "at": 10.98,
+     "dur": 0.75,
+     "off": 0.5,
+     "db": -1,
+     "in": 0.02,
+     "out": 0.15
+    },
+    {
+     "src": "sglass",
+     "at": 22.02,
+     "dur": 0.2,
+     "off": 1.3,
+     "db": -5,
+     "af": "asetrate=61739,aresample=44100",
+     "out": 0.1
+    },
+    {
+     "src": "sglass",
+     "at": 49.77,
+     "dur": 0.2,
+     "off": 1.52,
+     "db": -7,
+     "af": "asetrate=61739,aresample=44100",
+     "out": 0.1
+    }
+   ],
+   "lufs": -23
+  },
+  "glass-vials": {
+   "src": "vials9",
+   "whole": 1,
+   "out": 0.15,
+   "lufs": -23.5
+  },
+  "dustpan-grit": {
+   "mix": [
+    {
+     "src": "sandmet",
+     "at": 1.2,
+     "dur": 1.45,
+     "af": "highpass=f=400,equalizer=f=1700:t=q:w=1:g=4",
+     "in": 0.04,
+     "out": 0.35
+    },
+    {
+     "src": "tinlid",
+     "at": 2.67,
+     "dur": 0.25,
+     "db": -9,
+     "af": "asetrate=26460,aresample=44100,lowpass=f=2500",
+     "out": 0.15
+    }
+   ],
+   "lufs": -23.5
+  },
+  "match-lay": {
+   "src": "match6b",
+   "whole": 1,
+   "out": 0.1,
+   "lufs": -25
+  },
+  "number-wheels": {
+   "mix": [
+    {
+     "src": "combo",
+     "at": 12.3,
+     "dur": 1.5,
+     "af": "asetrate=35280,aresample=44100",
+     "out": 0.1
+    },
+    {
+     "src": "gatel",
+     "at": 0.58,
+     "dur": 0.24,
+     "off": 1.95,
+     "db": 1,
+     "out": 0.12
+    }
+   ],
+   "lufs": -22.5
+  },
+  "tin-lock": {
+   "mix": [
+    {
+     "src": "combo",
+     "at": 16.2,
+     "dur": 1.1,
+     "db": -3,
+     "af": "lowpass=f=9000",
+     "out": 0.1
+    },
+    {
+     "src": "tinlid",
+     "at": 24.7,
+     "dur": 0.42,
+     "off": 1.15,
+     "af": "asetrate=37485,aresample=44100,lowpass=f=6500",
+     "out": 0.2
+    },
+    {
+     "src": "envA",
+     "at": 13.6,
+     "dur": 0.5,
+     "off": 1.5,
+     "db": -9,
+     "in": 0.03,
+     "out": 0.2
+    }
+   ],
+   "lufs": -23
+  }
+ },
+ "music": {
+  "act1": {
+   "src": "music-act1",
+   "gap": 34,
+   "lufs": -27
+  },
+  "act2": {
+   "src": "music-act2",
+   "gap": 30,
+   "lufs": -26
+  },
+  "act3": {
+   "src": "music-act3",
+   "gap": 26,
+   "lufs": -26
+  },
+  "vote": {
+   "src": "music-vote",
+   "gap": 2,
+   "lufs": -25
+  },
+  "reveal": {
+   "src": "music-reveal",
+   "gap": 1,
+   "lufs": -26
+  }
+ }
+}
