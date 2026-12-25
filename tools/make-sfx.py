@@ -106,6 +106,13 @@ CUTS = {
     'clank': {"max": 0.9, "fade": 0.3},
     'rubble': {"max": 2.4, "fade": 0.8, "start": 1.94},
     'boomtoy': {"max": 2.4, "fade": 1.0},
+    'foghorn': {"max": 4.0, "fade": 1.6, "start": 1.1},
+    'lampout': {"max": 0.7, "fade": 0.2, "start": 1.95},
+    'lapping': {"max": 4.0, "fade": 1.8, "start": 5.0},
+    'rowboat': {"max": 2.6, "fade": 0.8, "start": 11.2},
+    'boatbell': {"max": 2.4, "fade": 1.0},
+    'surge': {"max": 3.4, "fade": 1.5, "start": 16.8},
+    'lamplift': {"max": 0.8, "fade": 0.3, "start": 4.1},
     'splash': {"max": 1.0, "fade": 0.3},
     'bats': {"max": 1.2, "fade": 0.3, "start": 2.48},
     'hiss': {"max": 0.7, "fade": 0.15},
@@ -207,7 +214,7 @@ def main():
     if only:
         doc = ROOT / 'AUDIO.md'
         old = [r for r in doc.read_text(encoding='utf-8').split('\n') if not any(r.startswith(f'| `{k}.mp3`') for k in only)]
-        last = max(i for i, r in enumerate(old) if r.startswith('| `'))
+        last = max(i for i, r in enumerate(old) if r.startswith('| `') and '.mp3` |' in r)
         doc.write_text('\n'.join(old[:last + 1] + lines[6:] + old[last + 1:]), encoding='utf-8', newline='\n')
         print(len(done), 'sounds added', sum(d[3] for d in done) // 1024, 'KB')
         return

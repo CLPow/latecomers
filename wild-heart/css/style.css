@@ -71,3 +71,4 @@
 .ff-phone:not(.ff-land) .opn .wh-pile > .pc { --cw: clamp(34px, min(16cqw, 27cqh), 100px); } .ff-phone.ff-land .flo .fw .pc { --cw: 36px; }
 .ff-phone.ff-land .many:not(.sall) .pr { grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .ss { border-radius: var(--r-s); }
+@container (max-height: 160px) { .ff-phone:not(.ff-land) .wh:not(.opn, .hold) .wh-pile > .pc:not(.none) { --cw: 36px; margin-top: 24px; } }

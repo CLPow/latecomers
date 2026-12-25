@@ -14,6 +14,7 @@ Online party games for big groups, in one site: **https://clpow.github.io/lateco
 | 最后一张 One Left! (17 editions: Classic, Flip Side, Merciless, Launcher, All Wild, Flex, Doubles, Spin, Dare, Teams, Party, Downpour, Kart Rush, Rule Maker, Liar's, Mini, Showdown; Official or House rules) | 2–40 | `/one-left/` |
 | Fine Tuning (one dial, one clue) | 2–40 | `/fine-tuning/` |
 | Know-It-All Night (quiz show) | 1–40 | `/know-it-all/` |
+| Lanterns Out 灯灭时分 (social deduction with a storyteller) | 5–40 | `/lanterns-out/` |
 | Black Ledger 黑账本 (hidden roles) | 5–40 | `/black-ledger/` |
 | Loaded Favours 人情债 (bluffing cards) | 2–40 | `/loaded-favours/` |
 | Deuce Parlour 锄大地 (Big Two) | 2–40 | `/big-two/` |

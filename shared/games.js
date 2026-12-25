@@ -1,6 +1,7 @@
 export const GAMES = [
   { id: 'fine-tuning', name: 'Fine Tuning', color: '#1f7a4a' },
   { id: 'know-it-all', name: 'Know-It-All Night', color: '#26345c' },
+  { id: 'lanterns-out', name: 'Lanterns Out', color: '#123c47' },
   { id: 'black-ledger', name: 'Black Ledger', color: '#2b3166' },
   { id: 'loaded-favours', name: 'Loaded Favours', color: '#55581f' },
   { id: 'big-two', name: 'Deuce Parlour', color: '#6d1a27' },

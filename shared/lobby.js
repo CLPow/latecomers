@@ -29,6 +29,7 @@ const THEMES = {
   'mean-meme-card-club': { a: '#d8483a', b: '#141012' },
   'fine-tuning': { a: '#e0b15c', b: '#1f7a4a' },
   'know-it-all': { a: '#ffcf72', b: '#26345c' },
+  'lanterns-out': { a: '#ffd58a', b: '#10343f' },
   'black-ledger': { a: '#ff8f78', b: '#232a55' },
   'loaded-favours': { a: '#e8925a', b: '#3a3f1c' },
   'big-two': { a: '#f0b48c', b: '#6d1a27' },

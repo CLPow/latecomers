@@ -144,12 +144,24 @@ Every recorded sound is free for commercial use with no credit required. Built w
 | `crackers.mp3` | [Freesound 651328](https://freesound.org/people/iliyabylich04/sounds/651328/) | Firecracker - Multiple String.wav | iliyabylich04 | CC0 1.0 | 2.40 | 19,687 |
 | `gong.mp3` | [Freesound 735855](https://freesound.org/people/Logicogonist/sounds/735855/) | French gong 2 | Logicogonist | CC0 1.0 | 4.50 | 36,614 |
 | `waxseal.mp3` | [Freesound 759526](https://freesound.org/people/Cerise_Virtuelle/sounds/759526/) | Wax seal | Cerise_Virtuelle | CC0 1.0 | 0.35 | 3,386 |
+| `foghorn.mp3` | [Freesound 507472](https://freesound.org/people/Danjocross/sounds/507472/) | Great echoing foghorn.aiff | Danjocross | CC0 1.0 | 4.00 | 32,643 |
+| `lampout.mp3` | [Freesound 406647](https://freesound.org/people/tlcolbe/sounds/406647/) | Blowing Out Candle_shorter.wav | tlcolbe | CC0 1.0 | 0.65 | 5,685 |
+| `lapping.mp3` | [Freesound 157370](https://freesound.org/people/kvgarlic/sounds/157370/) | RiverWavesLappingBargeJune22012.wav | kvgarlic | CC0 1.0 | 4.00 | 32,643 |
+| `rowboat.mp3` | [Freesound 588308](https://freesound.org/people/Fenodyrie/sounds/588308/) | rowing boat rear wave.wav | Fenodyrie | CC0 1.0 | 2.60 | 21,358 |
+| `boatbell.mp3` | [Freesound 353232](https://freesound.org/people/Sojan/sounds/353232/) | Ship Bell Two Chimes | Sojan | CC0 1.0 | 2.40 | 19,687 |
+| `surge.mp3` | [Freesound 158439](https://freesound.org/people/davilca/sounds/158439/) | sfx-sea-shore-1.wav | davilca | CC0 1.0 | 3.40 | 27,837 |
+| `lamplift.mp3` | [Freesound 516740](https://freesound.org/people/ImAFoley/sounds/516740/) | Oil Lantern Open and Close | ImAFoley | CC0 1.0 | 0.80 | 6,939 |
 
 ## Music and cues
 
 Original compositions, written in `tools/make-music.py` and rendered with FluidSynth and the GeneralUser GS soundfont (its licence allows commercial use of rendered music).
 Each game has `audio/bed.mp3` (always playing) and `audio/hot.mp3` (tension layer, same length); `audio/music.json` holds the tempo, loop length and the 0.25 s wrap at each end.
 Cues in `shared/sfx`: `call.mp3`, `day.mp3`, `jackpot.mp3`, `judge.mp3`, `lose.mp3`, `night.mp3`, `reveal.mp3`, `set.mp3`, `sting.mp3`, `success.mp3`, `turn.mp3`, `win.mp3`.
+
+## Lanterns Out
+
+The storyteller speaks 23 lines in each language (`lanterns-out/audio/en`, `lanterns-out/audio/zh`), written in `tools/storyteller-lines.json` and recorded with `tools/make-storyteller.py`.
+The voice is a synthetic original made with CosyVoice from an invented Kokoro reference voice; no real person is copied. Every take is checked against its text by speech recognition and against the reference pitch.
 
 ## The Velvet Case
 

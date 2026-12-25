@@ -14,6 +14,7 @@ const runs = [
   ['fine-tuning', ['5']],
   ['know-it-all', ['4']],
   ['loaded-favours', ['4']],
+  ['lanterns-out', ['2']],
   ['black-ledger', ['10']],
   ['big-two', ['2']],
   ['big-two', ['1'], 'floor'],
