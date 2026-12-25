@@ -317,6 +317,19 @@ export function rushSwap(c, r) {
   sfx.toss();
   fly(lone(c, 44), r, { x: innerWidth / 2, y: innerHeight * 0.3 }, { dur: 300, spin: 180, scale: 0.4, onLand: (p) => { sfx.clack(); smoke(p, { n: 5, size: 20 }); } });
 }
+export function rushHu(w, first) {
+  const mine = w.pid === app.me.key;
+  if (!first && !mine) { sfx.clack(); move($('#rush .rw:last-child'), 'pop'); return; }
+  sfx.slam();
+  shake(0.6);
+  slam('胡', { sub: huLine(t('stampHu'), mine, P(w.pid)), color: RED, ms: 800, rays: false, tone: 'hu' });
+  if (mine) later(() => bigWin(), 500);
+}
+export function rushCalled() {
+  sfx.grab();
+  move($('#myMelds .ms:last-child'), 'thud', { ms: 280 });
+  later(() => sfx.clack(), 120);
+}
 export function rushReveal(L) {
   if (!L.winners.length) { sfx.draw0(); slam(t('rushNoWin'), { color: '#a9bfc6', ms: 900, rays: false }); return; }
   const w = L.winners[0];

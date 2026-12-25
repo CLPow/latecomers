@@ -15,8 +15,9 @@ import { RS } from './hand.js';
 import { RULES, rsName, fanName, FAN_TABLE } from './strings.js';
 import { app, $, $$, esc, setHtml, P, isHost, rawName, nm, av, hooks, voiceAllowed } from './state.js';
 import { mountSprite, tile } from './tiles.js';
+import { needsChoice, openChooser, openTree } from './seating.js';
 import { renderRail } from './rail.js';
-import { renderGame, renderResults, timerTick, bindRack, claimClick, boardSheetHtml } from './view.js';
+import { renderGame, renderResults, timerTick, bindRack, claimClick, pickRiver, boardSheetHtml } from './view.js';
 import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
 import { word, move, burst, setMood, setHeat } from './moves.js';
 import { sfx, buzz, unlockAudio } from './fx.js';
@@ -178,6 +179,8 @@ function resetView() {
   app.turnKey = '';
   app.wasMine = false;
   app.rushKey = '';
+  app.stage = null;
+  app.river = null;
   closeModal();
   $('#winBox').hidden = true;
 }
@@ -302,7 +305,7 @@ function send(m) {
 function act(a, extra = {}) {
   if (!app.pub) return null;
   const m = { t: 'act', a, hn: app.tbl?.handNo, ...extra };
-  if (app.pub.mode === 'rush' || a === 'prefs' || a === 'watch') delete m.hn;
+  if (app.pub.mode === 'rush' || a === 'prefs' || a === 'watch' || a === 'back') delete m.hn;
   const res = send(m);
   if (res) errToast(res);
   if (app.role === 'client' && a !== 'prefs' && a !== 'watch') {
@@ -360,7 +363,7 @@ function onPub(pub) {
     app.rushBeat = '';
     app.rushHad = null;
   }
-  if (app.modal && ['custom', 'invite'].includes(modalTag())) closeModal();
+  if (app.modal && ['custom', 'invite', 'format'].includes(modalTag())) closeModal();
   if (modalTag() === 'board') { const el = app.modal.el.querySelector('.pp-sheet'); if (el) setHtml(el, boardSheetHtml()); }
   show('table');
   keepAwake(pub.phase === 'play');
@@ -470,6 +473,7 @@ function customRows() {
   const ro = isHost() ? '' : 'ro';
   const unitK = st.rs === 'tw' ? 'minTai' : 'minFan';
   let html = row(t('s_mode'), t('s_moded'), seg('mode', [['classic', t('modeClassic')], ['rush', t('modeRush')]], st.mode, ro), 'stack');
+  if (st.mode === 'classic') html += row(t('fm_set'), t('fm_setd'), seg('seating', [['boards', t('fm_boards')], ['cup', t('fm_cup')]], st.seating, ro), 'stack');
   html += row(t('s_play'), t('s_playd_' + st.play), seg('play', [['online', t('play_online')], ['physical', t('play_physical')], ['hybrid', t('play_hybrid')]], st.play, ro), 'stack');
   if (st.mode === 'classic') {
     html += row(t('s_rs'), t('s_rsd_' + st.rs), seg('rs', [['my4', t('rs_my4')], ['hk', t('rs_hk')], ['tw', t('rs_tw')]], st.rs, ro), 'stack');
@@ -574,7 +578,7 @@ function setPref(k) {
 
 document.addEventListener('click', (e) => {
   unlockAudio();
-  const b = e.target.closest('[data-action], [data-emoji], [data-col], [data-kick], [data-react], [data-preset], [data-set], [data-seg], [data-m], [data-q], [data-cl], [data-rr], [data-pref], [data-watch], [data-where]');
+  const b = e.target.closest('[data-action], [data-emoji], [data-col], [data-kick], [data-react], [data-preset], [data-set], [data-seg], [data-m], [data-q], [data-cl], [data-rr], [data-pref], [data-watch], [data-where], [data-format], [data-back], [data-river], [data-call]');
   if (!b) return;
   if (b.dataset.emoji) { app.me.emoji = b.dataset.emoji; saveMe(); renderHome(); ui('tap'); return; }
   if (b.dataset.col) { app.me.color = b.dataset.col; saveMe(); renderHome(); ui('tap'); return; }
@@ -583,6 +587,17 @@ document.addEventListener('click', (e) => {
   if (b.dataset.set) { changeSetting(b); return; }
   if (b.dataset.seg) { if (isHost()) { const k = b.dataset.seg; const v = b.dataset.v; const patch = { [k]: v }; if (k === 'rs') { patch.minFan = RS[v].minFan; patch.cap = RS[v].cap; } app.host.act({ a: 'settings', patch }); ui('tap'); } return; }
   if (b.dataset.react) { send({ t: 'react', e: b.dataset.react }); if (!isHost()) onFx({ k: 'react', from: app.me.key, e: b.dataset.react }); closeModal(); return; }
+  if (b.dataset.format) {
+    const f = b.dataset.format;
+    closeModal();
+    app.host?.act({ a: 'settings', patch: f === 'all' ? { mode: 'rush' } : { mode: 'classic', seating: f } });
+    sfx.slam();
+    app.host?.act({ a: 'start' });
+    return;
+  }
+  if (b.dataset.back) { ui('stamp'); act('back', { id: b.dataset.back }); return; }
+  if (b.dataset.river) { pickRiver(Number(b.dataset.river)); return; }
+  if (b.dataset.call) { const [c, st] = b.dataset.call.split(':').map(Number); app.river = null; $('#claimBar').hidden = true; act('call', { c, st }); return; }
   if (b.dataset.cl) { claimClick(b); return; }
   if (b.dataset.pref) { setPref(b.dataset.pref); return; }
   if (b.dataset.where) {
@@ -646,8 +661,10 @@ document.addEventListener('click', (e) => {
     case 'custom': openCustom(); return;
     case 'togglecode': app.codeShown = !app.codeShown; if (app.pub) renderLobby(); return;
     case 'addbot': app.host?.act({ a: 'bot' }); ui('pop'); return;
-    case 'start': sfx.slam(); app.host?.act({ a: 'start' }); return;
+    case 'start': if (needsChoice()) { openChooser(); return; } sfx.slam(); app.host?.act({ a: 'start' }); return;
     case 'tolobby': app.host?.act({ a: 'lobby' }); return;
+    case 'cupgo': app.host?.act({ a: 'hurry' }); return;
+    case 'tree': openTree(); return;
     case 'again': app.resultsFor = 0; app.host?.act({ a: 'again' }); return;
     case 'reactmenu': reactMenu(); return;
     case 'closewin': $('#winBox').hidden = true; return;

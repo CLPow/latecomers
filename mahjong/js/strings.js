@@ -7,7 +7,7 @@ const FAN = {
     xiaoSanYuan: '小三元', daSanYuan: '大三元', xiaoSiXi: '小四喜', daSiXi: '大四喜', ziYiSe: '字一色', shiSanYao: '十三幺', jiuLian: '九莲宝灯', siAnKe: '四暗刻',
     shiBaLuoHan: '十八罗汉', tianHu: '天胡', diHu: '地胡', renHu: '人胡', ziMo: '自摸', menQing: '门清', menQingZiMo: '门清自摸', kongBloom: '杠上开花', flowerBloom: '花上开花',
     robKong: '抢杠', haiDi: '海底捞月', heDi: '河底捞鱼', qingYaoJiu: '清幺九', hunYaoJiu: '混幺九', dealer: '庄家', streak: '连庄', baXian: '八仙过海', flowerKong: '花杠',
-    ownFlowerTw: '正花', duTing: '独听', pingHuTw: '平胡', quanQiu: '全求人', wuAnKe: '五暗刻', siAnKeTw: '四暗刻', sanAnKe: '三暗刻', rushFirst: '第一个胡', rushOther: '同张也胡',
+    ownFlowerTw: '正花', duTing: '独听', pingHuTw: '平胡', quanQiu: '全求人', wuAnKe: '五暗刻', siAnKeTw: '四暗刻', sanAnKe: '三暗刻', rushFirst: '第一个胡', rushOther: '跟着胡',
   },
   en: {
     noFlower: 'No Flowers', ownFlower: 'Own Flower', ownSeason: 'Own Season', flowerSet: 'All Four Flowers', seasonSet: 'All Four Seasons', animal: 'Animals', allAnimals: 'All Four Animals',
@@ -15,7 +15,7 @@ const FAN = {
     xiaoSanYuan: 'Little Three Dragons', daSanYuan: 'Big Three Dragons', xiaoSiXi: 'Little Four Winds', daSiXi: 'Big Four Winds', ziYiSe: 'All Honours', shiSanYao: 'Thirteen Orphans', jiuLian: 'Nine Gates', siAnKe: 'Four Concealed Pungs',
     shiBaLuoHan: 'Four Kongs', tianHu: 'Heavenly Hand', diHu: 'Earthly Hand', renHu: 'Human Hand', ziMo: 'Self-Drawn', menQing: 'Fully Concealed', menQingZiMo: 'Concealed Self-Draw', kongBloom: 'Win on a Kong', flowerBloom: 'Win on a Flower',
     robKong: 'Robbing the Kong', haiDi: 'Last Tile Draw', heDi: 'Last Tile Discard', qingYaoJiu: 'All Terminals', hunYaoJiu: 'Mixed Terminals', dealer: 'Dealer', streak: 'Dealer Streak', baXian: 'All Eight Flowers', flowerKong: 'Flower Set',
-    ownFlowerTw: 'Own Flowers', duTing: 'Single Wait', pingHuTw: 'Plain Hand', quanQiu: 'All From Others', wuAnKe: 'Five Concealed Pungs', siAnKeTw: 'Four Concealed Pungs', sanAnKe: 'Three Concealed Pungs', rushFirst: 'First to Win', rushOther: 'Same-Tile Win',
+    ownFlowerTw: 'Own Flowers', duTing: 'Single Wait', pingHuTw: 'Plain Hand', quanQiu: 'All From Others', wuAnKe: 'Five Concealed Pungs', siAnKeTw: 'Four Concealed Pungs', sanAnKe: 'Three Concealed Pungs', rushFirst: 'First to Win', rushOther: 'Later Win',
   },
 };
 
@@ -48,10 +48,12 @@ const ruleZh = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
 <h3>全场同摸</h3>
 <ul>
 <li>每人各拿一副 13 张的手牌（各用各的牌，不会撞牌）。</li>
-<li>每隔几秒全场翻开同一张牌。你可以 <b>拿</b>（再打出一张），或者 <b>过</b>。</li>
-<li>手牌凑成四组加一对（或七对）就能喊 <b>胡</b>。第一个胡的 +5，同一张也胡的 +3。</li>
-<li>额外加分：清一色 +3、碰碰胡 +2、七对子 +2、混一色 +1。</li>
-<li>一回合最多翻 24 张；没人胡的话，已经听牌的人各 +1。</li>
+<li>每隔几秒全场翻开同一张牌。你可以 <b>拿</b>（再打出一张），或者 <b>过</b>。所有人都选好就马上翻下一张。</li>
+<li>大家打出的牌会在桌上留到下一张翻开之后。点亮着的牌就能 <b>吃</b> 或 <b>碰</b>，全桌谁打的都可以，好几个人可以同时要。</li>
+<li>手牌凑成四组加一对（或七对）就能喊 <b>胡</b>，翻开的牌和桌上的牌都行。第一个胡的 +5，后面胡的 +3。胡桌上的牌，打出那张的人 −1。</li>
+<li>人多就血战到底：每 4 个人要有一个胡，这回合才结束。胡了的人先看戏。</li>
+<li>额外加分：清一色 +3、碰碰胡 +2、七对子 +2、混一色 +1、门清（没吃没碰）+1。</li>
+<li>一回合最多翻 24 张；翻完时已经听牌的人各 +1。</li>
 </ul>` : `
 <h3>经典麻将 · ${name}</h3>
 <ul>
@@ -74,10 +76,12 @@ const ruleEn = ({ rs, rsName: name, mode }) => mode === 'rush' ? `
 <h3>Room Rush</h3>
 <ul>
 <li>Everyone gets their own 13-tile hand from their own set, so nobody blocks anybody.</li>
-<li>Every few seconds one tile is flipped for the whole room. <b>Take</b> it (and throw one of yours) or <b>pass</b>.</li>
-<li>Four sets and a pair (or seven pairs) wins: call <b>Mahjong</b>. First winner +5, anyone else on the same tile +3.</li>
-<li>Bonus: Pure One Suit +3, All Pungs +2, Seven Pairs +2, Mixed One Suit +1.</li>
-<li>Up to 24 flips a round. If nobody wins, everyone who is ready gets +1.</li>
+<li>Every few seconds one tile is flipped for the whole room. <b>Take</b> it (and throw one of yours) or <b>pass</b>. Once everyone has chosen, the next tile comes at once.</li>
+<li>Thrown tiles stay on the table for one flip. Tap a lit one to <b>chow</b> or <b>pung</b> it, whoever threw it. Several people can claim the same throw.</li>
+<li>Four sets and a pair (or seven pairs) wins: call <b>Mahjong</b> on the flip or on a thrown tile. First winner +5, later winners +3. Win on a throw and whoever threw it loses 1.</li>
+<li>Big rooms play on: the round ends once one player in four has won. Winners sit back and watch.</li>
+<li>Bonus: Pure One Suit +3, All Pungs +2, Seven Pairs +2, Mixed One Suit +1, Fully Concealed (no claims) +1.</li>
+<li>Up to 24 flips a round. At the last one, everyone still waiting on one tile gets +1.</li>
 </ul>` : `
 <h3>Classic · ${name}</h3>
 <ul>
@@ -105,7 +109,7 @@ addStrings({
     create: '开个房间', join: '加入', codePh: '房间码', resumeTxt: '继续你的房间', resume: '继续', forget: '不用', install: '安装到手机', rules: '规则', credits: '鸣谢', tvLink: '电视当桌面',
     howTitle: '怎么打', how1: '开房，叫人', how1d: '最多 40 人，自动分桌。', how2: '摸一张，打一张', how2d: '点一下抬起，再点一下打出。', how3: '吃碰杠', how3d: '能抢的牌会弹出按钮，4 秒内决定。', how4: '胡', how4d: '番数逐个亮出来，输家照付。',
     players: '玩家', presets: '玩法', addBot: '+ 加机器人', invite: '邀请', start: '开始', waitHost: '等房主开始…', emptySeat: '空位', remove: '移除',
-    p_my: '马来西亚', p_myd: '13 张 · 花 + 动物 · 3 番起', p_hk: '港式', p_hkd: '广东牌 · 3 番起 · 10 番封顶', p_tw: '台湾 16 张', p_twd: '五组一对 · 算台 · 无起胡', p_rush: '全场同摸', p_rushd: '5–40 人一起抢同一张牌',
+    p_my: '马来西亚', p_myd: '13 张 · 花 + 动物 · 3 番起', p_hk: '港式', p_hkd: '广东牌 · 3 番起 · 10 番封顶', p_tw: '台湾 16 张', p_twd: '五组一对 · 算台 · 无起胡', p_rush: '全场同摸', p_rushd: '全场一张桌，谁打的牌都能要',
     custom: '自定义', customSub: '所有设置', customOn: '你改过的设置', customTitle: '自定义设置', done: '好了',
     s_mode: '模式', s_moded: '经典是一桌四人打；全场同摸是全部人一起玩。', s_play: '在哪玩', s_playd_online: '各在各家，开语音。', s_playd_physical: '大家坐一起，手机当牌架，桌面在房主手机或电视上。', s_playd_hybrid: '有人在场有人远程，远程的人开语音。',
     s_rs: '规则', s_rsd_my4: '13 张，花牌加动物牌，咬到马上收钱。剩 3 人的桌自动用三人版（没有万子）。', s_rsd_hk: '广东牌，半辣算钱，放炮全包。', s_rsd_tw: '16 张，五组加一对，按台算钱。',
@@ -134,7 +138,8 @@ addStrings({
     youWin: '你胡了', someoneWins: '{name} 胡了', winSelf: '自摸', winFrom: '{name} 放炮', stampHu: '胡', totalN: '共 {v}', limitHit: '满贯', nextIn: '下一局', drawTitle: '流局', drawSub: '牌摸完了，谁都没胡。庄家连庄。',
     turnYou: '轮到你', leaderboard: '排行榜', seeAll: '看全部 {n} 人', roomBoard: '全场积分', tables: '各桌', watch: '看这桌', tableDoneShort: '已结束',
     youTop: '全场最大赢家，是你。', topIs: '{name} 是全场最大赢家', topPts: '赢了 {n} 分', again: '再来一场', toLobby: '回大厅', waitNext: '等房主开下一场…',
-    rushTitle: '全场同摸 {r}/{n}', rushSub: '第 {b}/{m} 张', rushGo: '每隔几秒翻一张，拿还是过。', rrTake: '拿', rrPass: '过', rrFlipNo: '第 {b}/{m} 张',
+    cbBack: '返回', riverQ: '拿这张？', riverNone: '上一轮没人打牌', riverHint: '大家打的牌会摆在这里，点亮着的就能要', rushOut: '你胡了，看他们打', rushGoalN: '{w}/{g} 人胡', rushFed: '{names} 打的，−1', fmCupMj: '每桌打 4 把，最高分晋级', fmAllMj: '谁打的牌都能吃碰',
+    rushTitle: '全场同摸 {r}/{n}', rushSub: '第 {b}/{m} 张', rushGo: '每隔几秒翻一张，拿还是过。桌上亮的牌也能要。', rrTake: '拿', rrPass: '过', rrFlipNo: '第 {b}/{m} 张',
     rushCanWin: '这张能胡，快按「胡」', rushPickOut: '选一张打出去（点两下）', rushWaitBeat: '等下一张…', rushDecide: '要拿这张吗？', rushRevealWin: '{name} 胡了', rushRevealNone: '这回合没人胡', rushNext: '下一回合准备…', rushFirst: '马上开始…',
     rushNoWin: '这回合没人胡', rushReady: '听牌 +1：{names}', rushNobodyReady: '没有一个人听牌。', rushTakeFirst: '先按「拿」才能换牌', notYourTurn: '还没轮到你',
     menu: '菜单', lang: '语言', sound: '音效', music: '音乐', musicNone: '这个游戏没有背景音乐', quality: '画质', q_auto: '自动', q_low: '低', q_med: '中', q_high: '高',
@@ -149,7 +154,7 @@ addStrings({
     create: 'Create room', join: 'Join', codePh: 'Room code', resumeTxt: 'Resume your room', resume: 'Resume', forget: 'Discard', install: 'Install on your phone', rules: 'Rules', credits: 'Credits', tvLink: 'Use a TV as the table',
     howTitle: 'How to play', how1: 'Open a room', how1d: 'Up to 40 people; tables are set for you.', how2: 'Draw one, throw one', how2d: 'Tap to lift a tile, tap again to throw it.', how3: 'Chow, pung, kong', how3d: 'Claimable discards bring up buttons. You have 4 s.', how4: 'Mahjong', how4d: 'Fan are counted one by one. Then the losers pay.',
     players: 'Players', presets: 'Game', addBot: '+ Add bot', invite: 'Invite', start: 'Start', waitHost: 'Waiting for the host…', emptySeat: 'Empty', remove: 'Remove',
-    p_my: 'Malaysian', p_myd: '13 tiles · flowers + animals · 3 fan min', p_hk: 'Hong Kong', p_hkd: 'Cantonese · 3 fan min · 10 cap', p_tw: 'Taiwan 16', p_twd: '5 sets + pair · tai · no minimum', p_rush: 'Room Rush', p_rushd: '5–40 players race for one tile',
+    p_my: 'Malaysian', p_myd: '13 tiles · flowers + animals · 3 fan min', p_hk: 'Hong Kong', p_hkd: 'Cantonese · 3 fan min · 10 cap', p_tw: 'Taiwan 16', p_twd: '5 sets + pair · tai · no minimum', p_rush: 'Room Rush', p_rushd: 'One table for the whole room',
     custom: 'Custom', customSub: 'Every setting', customOn: 'Your own settings', customTitle: 'Custom settings', done: 'Done',
     s_mode: 'Mode', s_moded: 'Classic seats tables of four; Room Rush puts everyone in one game.', s_play: 'Where', s_playd_online: 'Everyone at home, with voice.', s_playd_physical: 'Together in one room: phones are racks, the table is on the host or a TV.', s_playd_hybrid: 'Some in the room, some remote; remote players get voice.',
     s_rs: 'Rules', s_rsd_my4: '13 tiles with flowers and animals; bites pay at once. Tables of 3 switch to the 3-player set (no characters).', s_rsd_hk: 'Cantonese, half-spicy payout, discarder pays all.', s_rsd_tw: '16 tiles, five sets and a pair, scored in tai.',
@@ -178,7 +183,8 @@ addStrings({
     youWin: 'You win', someoneWins: '{name} wins', winSelf: 'Self-drawn', winFrom: '{name} threw it', stampHu: 'Win', totalN: 'Total {v}', limitHit: 'Limit', nextIn: 'Next hand', drawTitle: 'Drawn hand', drawSub: 'The wall ran out and nobody won. The dealer stays.',
     turnYou: 'Your turn', leaderboard: 'Leaderboard', seeAll: 'See all {n} players', roomBoard: 'Room scores', tables: 'Tables', watch: 'Watch', tableDoneShort: 'finished',
     youTop: 'You cleaned out the room', topIs: '{name} cleaned out the room', topPts: 'Won {n} points', again: 'Play again', toLobby: 'Back to lobby', waitNext: 'Waiting for the host to deal again…',
-    rushTitle: 'Room Rush {r}/{n}', rushSub: 'Flip {b}/{m}', rushGo: 'A tile flips every few seconds. Take it or let it go.', rrTake: 'Take', rrPass: 'Pass', rrFlipNo: 'Flip {b}/{m}',
+    cbBack: 'Back', riverQ: 'Claim this tile?', riverNone: 'Nobody threw a tile', riverHint: 'Thrown tiles land here. Tap a lit one to claim it.', rushOut: 'You won. Watch the rest fight it out.', rushGoalN: '{w} of {g} won', rushFed: 'Thrown by {names}, −1', fmCupMj: 'Four hands, top score moves on', fmAllMj: 'Claim a throw from anyone in the room',
+    rushTitle: 'Room Rush {r}/{n}', rushSub: 'Flip {b}/{m}', rushGo: 'A tile flips every few seconds. Take it, or claim a throw.', rrTake: 'Take', rrPass: 'Pass', rrFlipNo: 'Flip {b}/{m}',
     rushCanWin: 'This tile wins. Hit “Mahjong”', rushPickOut: 'Pick a tile to throw (tap twice)', rushWaitBeat: 'Waiting for the next flip…', rushDecide: 'Take this tile?', rushRevealWin: '{name} wins', rushRevealNone: 'Nobody won this round', rushNext: 'Next round coming…', rushFirst: 'Starting…',
     rushNoWin: 'Nobody won this round', rushReady: 'Ready +1: {names}', rushNobodyReady: 'Not one of you was ready.', rushTakeFirst: 'Tap “Take” first to swap a tile', notYourTurn: 'Not your turn yet',
     menu: 'Menu', lang: 'Language', sound: 'Sound', music: 'Music', musicNone: 'This game has no music', quality: 'Graphics', q_auto: 'Auto', q_low: 'Low', q_med: 'Medium', q_high: 'High',

@@ -73,7 +73,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
       if (destroyed) return;
       const now = Date.now();
       const p = pub(now);
-      const roomKey = strip(p, ['now', 'endsIn', 'dl']);
+      const roomKey = strip(p, ['now', 'endsIn', 'dl', 'left']);
       if (force || roomKey !== lastRoom || S.mode === 'rush') {
         lastRoom = roomKey;
         seq++;
@@ -151,6 +151,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         const p = m.patch || {};
         const num = (v, lo, hi, d) => (Number.isFinite(+v) ? Math.max(lo, Math.min(hi, Math.round(+v))) : d);
         if (p.mode === 'classic' || p.mode === 'rush') st.mode = p.mode;
+        if (Room.FORMATS.includes(p.seating)) st.seating = p.seating === 'all' ? 'boards' : p.seating;
         if (['my4', 'hk', 'tw'].includes(p.rs)) st.rs = p.rs;
         if ('minFan' in p) st.minFan = num(p.minFan, 0, 8, st.minFan);
         if ('cap' in p) st.cap = Room.CAPS.includes(+p.cap) ? +p.cap : st.cap;
@@ -192,6 +193,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         Room.backToLobby(S);
         break;
       case 'hurry': {
+        if (S.stage === 'bracket') { Room.cupHurry(S, now); break; }
         const T = S.phase === 'play' ? S.tables[Number(m.tid)] : null;
         const err = T ? Room.hurry(T, now) : 'not-now';
         if (err) return err;

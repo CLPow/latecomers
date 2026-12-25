@@ -4,13 +4,15 @@ import { isDesk } from '../../shared/ff.js';
 import { ic } from '../../shared/icons.js';
 import { app, $, $$, esc, setHtml, P, rawName, nm, av, hooks, mySeat, physical, isHost, reduced, lowFx } from './state.js';
 import { tile, setTiles } from './tiles.js';
+import { clearSlam } from '../../shared/juice.js';
+import { renderBetween, champLine, fansLine } from './seating.js';
 import { counts, waits, sortTiles, RS } from './hand.js';
 import { sfx, buzz } from './fx.js';
 import { tileName, fanName, rsName } from './strings.js';
 import { initHurry } from '../../shared/hurry.js';
 import { initHScroll } from '../../shared/hscroll.js';
 import { openPeek } from '../../shared/peek.js';
-import { playEvents, snapshot, flow, winSlam, countFan, rushFlip, rushTake, rushSwap, rushReveal, slam, move, bigWin, setMood, setHeat } from './moves.js';
+import { playEvents, snapshot, flow, winSlam, countFan, rushFlip, rushTake, rushSwap, rushReveal, rushHu, rushCalled, slam, move, bigWin, setMood, setHeat } from './moves.js';
 
 const WINDS = ['東', '南', '西', '北'];
 const windName = (w) => t('wind' + w);
@@ -240,7 +242,7 @@ export function myHandState() {
   if (app.pub?.mode === 'rush') {
     const r = app.priv.rush;
     if (!r) return { hand: [], drawn: null };
-    return { hand: r.hand, drawn: r.took, rush: true };
+    return { hand: r.hand, drawn: r.took, rush: true, due: r.due };
   }
   const pv = app.priv;
   return { hand: pv.hand || [], drawn: pv.drawn ?? null };
@@ -281,8 +283,8 @@ function rushHint() {
   const r = app.priv.rush;
   if (!r || app.pub.rush?.stage !== 'beat') return null;
   const h = r.took != null ? [...r.hand, r.took] : r.hand;
-  const key = `rush|${h.join(',')}`;
-  if (hintMemo.key !== key) hintMemo = { key, v: hintFor(h, 'hk', 0) };
+  const key = `rush|${r.melds.length}|${h.join(',')}`;
+  if (hintMemo.key !== key) hintMemo = { key, v: hintFor(h, 'hk', r.melds.length) };
   return hintMemo.v;
 }
 
@@ -320,7 +322,7 @@ function renderRack() {
 }
 
 function canDiscard() {
-  if (app.pub?.mode === 'rush') return app.priv.rush?.took != null;
+  if (app.pub?.mode === 'rush') return !!app.priv.rush && (app.priv.rush.took != null || app.priv.rush.due);
   const T = app.tbl;
   return !!T && T.stage === 'discard' && T.turn === mySeat() && app.priv.hand?.length % 3 === 2;
 }
@@ -355,7 +357,8 @@ function renderMyMelds() {
   const el = $('#myMelds');
   const T = app.tbl;
   const s = mySeat();
-  if (!T || s < 0 || app.pub.mode === 'rush') { setHtml(el, ''); return; }
+  if (app.pub.mode === 'rush') { const m = app.priv.rush?.melds || []; setHtml(el, m.length ? `<span class="mm">${m.map((x) => `<span class="ms">${x.map((c) => tile(c, 'sm')).join('')}</span>`).join('')}</span>` : ''); return; }
+  if (!T || s < 0) { setHtml(el, ''); return; }
   const melds = T.melds[s].map((m) => `<span class="ms">${setTiles(m, 'sm')}</span>`).join('');
   const fl = T.flowers[s].map((c) => tile(c, 'sm')).join('');
   const sw = (s - T.dealer + T.n) % T.n;
@@ -370,10 +373,36 @@ function previewFor(o, c) {
   return '';
 }
 
+function riverBar(bar) {
+  const c = app.river;
+  const list = app.pub.rush?.stage === 'beat' && c != null ? (app.priv.rush?.calls || []).filter((o) => o.c === c) : [];
+  if (!list.length) { app.river = null; bar.hidden = true; setHtml(bar, ''); return; }
+  const btns = list.map((o) => { const rest = o.tiles.slice(); rest.splice(rest.indexOf(c), 1); const pung = o.tiles[0] === o.tiles[1]; return `<button class="cb ${pung ? 'pung' : 'chow'}" data-call="${c}:${o.tiles[0]}"><b>${esc(t(pung ? 'cl_pung' : 'cl_chow'))}</b><span class="pv">${tile(c, 'xs')}${rest.map((x) => tile(x, 'xs')).join('')}</span></button>`; }).join('');
+  bar.hidden = false;
+  setHtml(bar, `<div class="cb-head">${tile(c, 'sm')}<span>${esc(t('riverQ'))}</span></div><div class="cb-row">${btns}<button class="cb pass" data-river="${c}"><b>${esc(t('cbBack'))}</b></button></div>`);
+}
+export function pickRiver(c) { app.river = app.river === c ? null : c; ui('tap'); renderClaims(); }
+
+function riverHtml(R, r) {
+  if (!R.river.length) return `<div class="rr-river empty"><small>${esc(t(R.beat > 1 ? 'riverNone' : 'riverHint'))}</small></div>`;
+  const can = new Set((r?.calls || []).map((o) => o.c));
+  const list = R.river.slice().sort((a, b) => can.has(b[0]) - can.has(a[0]) || a[0] - b[0]);
+  let room = landPhone() ? Math.floor((vp.w - 190) / 27) : portraitPhone() ? Math.floor((vp.w - 50) / 27) : 30;
+  let left = 0;
+  const html = list.map(([c, n]) => {
+    const x = n > 1 ? `<em>${n}</em>` : '';
+    room -= can.has(c) ? 1.65 : 1;
+    if (room < 0 && !can.has(c)) { left++; return ''; }
+    return can.has(c) ? `<button class="rt-c" data-river="${c}">${tile(c, 'sm')}${x}</button>` : `<span class="rt-o">${tile(c, 'xs')}${x}</span>`;
+  }).join('');
+  return `<div class="rr-river">${html}${left ? `<b>+${left}</b>` : ''}</div>`;
+}
+
 function renderClaims() {
   const bar = $('#claimBar');
   const T = app.tbl;
   const pv = app.priv;
+  if (app.pub.mode === 'rush' && !app.display) { riverBar(bar); return; }
   if (!T || app.pub.mode === 'rush' || app.display) { bar.hidden = true; setHtml(bar, ''); return; }
   const unit = RS[T.rs].unit === 'tai' ? 'taiN' : 'fanN';
   if (pv.opts && T.stage === 'claim' && T.claimOn) {
@@ -382,7 +411,7 @@ function renderClaims() {
     const chows = pv.opts.filter((o) => o.a === 'chow');
     let btns = '';
     if (app.chowPick && chows.length > 1) {
-      btns = chows.map((o) => `<button class="cb chow" data-cl="chow" data-st="${o.st}"><b>${esc(t('cl_chow'))}</b><span class="pv">${previewFor(o, c)}</span></button>`).join('') + `<button class="cb pass" data-cl="back"><b>${esc(t('back'))}</b></button>`;
+      btns = chows.map((o) => `<button class="cb chow" data-cl="chow" data-st="${o.st}"><b>${esc(t('cl_chow'))}</b><span class="pv">${previewFor(o, c)}</span></button>`).join('') + `<button class="cb pass" data-cl="back"><b>${esc(t('cbBack'))}</b></button>`;
     } else {
       for (const o of pv.opts) {
         if (o.a === 'chow') continue;
@@ -420,14 +449,16 @@ function nowText() {
   const T = app.tbl;
   if (app.display) return [t('tvWatching', { n: (T?.id ?? 0) + 1 }), false];
   if (pub.phase === 'over') return [t('finalLine'), false];
+  if (pub.stage === 'bracket') return ['', false];
   if (pub.mode === 'rush') {
     const R = pub.rush;
     const r = app.priv.rush;
     if (!R) return ['', false];
     if (R.stage === 'beat') {
       if (!r) return [t('watching'), false];
+      if (r.acted === 'win') return [t('rushOut'), false];
       if (r.canWin) return [t('rushCanWin'), true];
-      if (r.took != null) return [t('rushPickOut'), true];
+      if (r.took != null || r.due) return [t('rushPickOut'), true];
       if (r.acted) return [t('rushWaitBeat'), false];
       return [t('rushDecide'), true];
     }
@@ -475,11 +506,14 @@ function topBar() {
   if (pub.mode === 'rush') {
     const R = pub.rush;
     title = t('rushTitle', { r: R?.round || 1, n: R?.rounds || 1 });
-    sub = R && R.stage === 'beat' ? t('rushSub', { b: R.beat, m: R.maxBeats }) : t('modeRush');
+    sub = R && R.stage === 'beat' && R.goal > 1 && portraitPhone() ? t('rushGoalN', { w: R.winners.length, g: R.goal }) : R && R.stage === 'beat' ? t('rushSub', { b: R.beat, m: R.maxBeats }) + (R.goal > 1 ? ' · ' + t('rushGoalN', { w: R.winners.length, g: R.goal }) : '') : t('modeRush');
+  } else if (pub.stage === 'bracket') {
+    title = t('fm_cup');
+    sub = pub.cup.next.length === 1 ? t('cu_final') : t('cu_round', { n: pub.cup.round });
   } else if (T) {
     title = t('roundLine', { w: windName(T.wind % 4), n: T.handNo });
     const lim = T.minFan ? t(RS[T.rs].unit === 'tai' ? 'minTai' : 'minFan', { n: T.minFan }) : '';
-    sub = [pub.tables.length > 1 ? t('tableN', { n: T.id + 1 }) : '', rsName(T.rs), lim, pub.endsIn ? t('endsIn', { m: Math.ceil(pub.endsIn / 60000) }) : ''].filter(Boolean).join(' · ');
+    sub = [pub.cup ? t(pub.tables.length === 1 ? 'cu_final' : 'cu_round', { n: pub.cup.round }) : '', pub.tables.length > 1 ? t('tableN', { n: T.id + 1 }) : '', rsName(T.rs), lim, pub.endsIn ? t('endsIn', { m: Math.ceil(pub.endsIn / 60000) }) : ''].filter(Boolean).join(' · ');
   }
   setHtml($('#phaseTitle'), esc(pub.phase === 'over' ? t('gameOver') : title));
   setHtml($('#phaseSub'), esc(sub));
@@ -488,7 +522,7 @@ function topBar() {
   document.body.classList.toggle('sh-my-turn', mine && !app.display);
   const now = $('#nowLine');
   now.className = 'sh-now' + (hot ? ' hot' : ' idle');
-  now.hidden = pub.phase === 'over';
+  now.hidden = pub.phase === 'over' || pub.stage === 'bracket';
   const throwNow = hot && pub.mode !== 'rush' && line === t('nowDiscard');
   setHtml(now, throwNow && !isDesk() ? `<b>${esc(app.tbl.handNo === 1 && app.tbl.ponds[mySeat()].length < 2 && !landPhone() ? line : t('stripMine'))}</b>` : throwNow ? `<b>${esc(t('stripMine'))}</b> <span>${esc(line)}</span>` : esc(line));
 }
@@ -503,24 +537,27 @@ function rushHtml() {
   const did = { take: ic('hand'), swap: ic('swap'), pass: ic('skip'), win: ic('trophy') };
   const dots = Array.from({ length: R.maxBeats }, (_, i) => `<i class="${i < R.beat ? 'on' : ''}"></i>`).join('');
   let mid = '';
+  const strip = landPhone() || portraitPhone() ? 10 : 14;
+  const rows = portraitPhone() && vp.h < 620 ? 1 : landPhone() || (portraitPhone() && vp.h < 700) ? 3 : innerWidth > 900 ? 12 : 5;
   if (R.stage === 'beat') {
     const acts = r ? `<div class="rr-acts">
         <button class="pp-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>${ic('hand')} ${esc(t('rrTake'))}</button>
         <button class="pp-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>${ic('skip')} ${esc(t('rrPass'))}</button>
-        <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${esc(t('cl_win'))}</button>
+        <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${r.canWin && r.winTile !== R.flip ? tile(r.winTile, 'xs') : ''}${esc(t('cl_win'))}</button>
       </div>` : '';
-    mid = `<div class="rr-flip"><div class="flip-card" data-rr="take">${tile(R.flip, 'xl')}</div><div class="beat"><i></i></div><small>${esc(t('rrFlipNo', { b: R.beat, m: R.maxBeats }))}</small></div>${acts}`;
-    if (R.winners.length) mid += `<div class="rr-wins">${R.winners.map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}</div>`;
+    mid = `<div class="rr-flip"><div class="flip-card" data-rr="take">${tile(R.flip, 'xl')}</div><div class="beat"><i></i></div><small>${esc(t('rrFlipNo', { b: R.beat, m: R.maxBeats }))}</small></div>${riverHtml(R, r)}${acts}`;
+    if (R.winners.length) mid += `<div class="rr-wins">${R.winners.slice(landPhone() || portraitPhone() ? -3 : -5).map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}</div>`;
   } else if (R.stage === 'reveal' && R.last) {
     const L = R.last;
-    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.map((w) => `<div class="rv pp-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${w.hand.map((c) => tile(c, 'sm' + (c === L.tile ? ' got' : ''))).join('')}</div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}</div></div>`).join('')}</div>`
+    const cap = landPhone() ? 2 : portraitPhone() ? (vp.h < 620 ? 3 : 5) : 12;
+    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.slice(0, 1).map((w) => `<div class="rv pp-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${(w.melds || []).map((m) => `<span class="ms">${m.map((c) => tile(c, 'sm')).join('')}</span>`).join('')}<span class="ms">${w.hand.map((c) => tile(c, 'sm' + (c === w.tile ? ' got' : ''))).join('')}</span></div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}${w.from?.length ? `<span class="fi off">${esc(t('rushFed', { names: w.from.map((id) => nm(id)).slice(0, 3).join(getLang() === 'zh' ? '、' : ', ') }))}</span>` : ''}</div></div>`).join('')}${L.winners.length > 1 ? `<div class="rr-wins">${L.winners.slice(1, cap + 1).map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}${L.winners.length > cap + 1 ? `<span class="rw more">+${L.winners.length - cap - 1}</span>` : ''}</div>` : ''}</div>`
       : `<div class="rr-reveal none pp-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join(getLang() === 'zh' ? '、' : ', ') }) : t('rushNobodyReady'))}</p></div>`;
   } else {
     mid = `<div class="rr-flip"><div class="flip-card wait">${tile(-1, 'xl')}</div><small>${esc(R.round ? t('rushNext') : t('rushFirst'))}</small></div>`;
   }
-  return `<div class="rr-head"><span class="pp-chip on">${esc(t('rushTitle', { r: R.round || 1, n: R.rounds }))}</span><div class="rr-dots">${dots}</div></div>
+  return `<div class="rr-head ${R.stage}"><span class="pp-chip on">${esc(t('rushTitle', { r: R.round || 1, n: R.rounds }))}</span><div class="rr-dots">${dots}</div></div>
     ${mid}
-    ${R.stage === 'beat' ? `<div class="rr-strip">${rank.slice(0, 14).map((p) => `<span class="rs vt ${R.acted[p.id] ? 'did' : ''}" data-pid="${esc(p.id)}" title="${esc(rawName(p))}">${av(p, 'xs')}<i>${did[R.acted[p.id]] || ''}</i></span>`).join('')}${rank.length > 14 ? `<b>+${rank.length - 14}</b>` : ''}</div>` : `<div class="rr-board pp-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < (innerWidth > 900 ? 12 : 5) || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? did[R.acted[p.id]] || ic('hourglass') : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > (innerWidth > 900 ? 12 : 5) + 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`}`;
+    ${R.stage === 'beat' ? `<div class="rr-strip">${rank.slice(0, strip).map((p) => `<span class="rs vt ${R.acted[p.id] ? 'did' : ''}" data-pid="${esc(p.id)}" title="${esc(rawName(p))}">${av(p, 'xs')}<i>${did[R.acted[p.id]] || ''}</i>${R.open[p.id] ? `<em>${R.open[p.id]}</em>` : ''}</span>`).join('')}${rank.length > strip ? `<b>+${rank.length - strip}</b>` : ''}</div>` : `<div class="rr-board pp-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < rows || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? did[R.acted[p.id]] || ic('hourglass') : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > rows + 1 && rows > 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`}`;
 }
 
 function takeEvents(T, fresh) {
@@ -600,6 +637,8 @@ export function renderGame() {
   topBar();
   const res = $('#results');
   if (pub.phase === 'over') {
+    $('#between').hidden = true;
+    app.stage = null;
     $('#board').hidden = true;
     $('#rush').hidden = true;
     $('#dock').hidden = true;
@@ -613,13 +652,25 @@ export function renderGame() {
   let fresh = false;
   const rushFrom = $('#rush .flip-card .mt')?.getBoundingClientRect();
   const hadTook = app.rushHad;
-  $('#dock').hidden = app.display;
+  const gap = pub.stage === 'bracket';
+  if (gap && app.stage !== 'bracket') { clearSlam(); hooks.closeModal(); $('#winBox').hidden = true; app.lastTid = null; if (pub.cup.next.flat().includes(app.me.key)) ui('success'); else ui('pop'); }
+  app.stage = pub.stage;
+  $('#between').hidden = !gap;
+  $('#dock').hidden = app.display || gap || (pub.mode === 'rush' && pub.rush?.stage === 'reveal' && (landPhone() || portraitPhone()));
+  if (gap) { $('#board').hidden = true; $('#rush').hidden = true; document.body.classList.remove('sh-my-turn'); $('#timer').hidden = true; renderBetween(); return; }
   if (pub.mode === 'rush') {
     $('#board').hidden = true;
     $('#rush').hidden = false;
     setHtml($('#rush'), rushHtml());
-    $('#claimBar').hidden = true;
-    setHtml($('#myMelds'), '');
+    renderClaims();
+    renderMyMelds();
+    const mc = app.priv.rush?.melds?.length || 0;
+    if (mc > (app.rushMelds || 0)) rushCalled();
+    app.rushMelds = mc;
+    const wn = pub.rush?.stage === 'beat' ? pub.rush.winners.length : 0;
+    if (wn > (app.rushWins || 0)) rushHu(pub.rush.winners.find((w) => w.pid === app.me.key && !app.rushMine) || pub.rush.winners[wn - 1], wn === 1);
+    app.rushWins = wn;
+    app.rushMine = wn > 0 && pub.rush.winners.some((w) => w.pid === app.me.key);
     const key = pub.rush ? `${pub.rush.round}:${pub.rush.stage}` : '';
     if (key !== app.rushKey) {
       if (pub.rush?.stage === 'reveal' && pub.rush.last) rushReveal(pub.rush.last);
@@ -683,7 +734,7 @@ export function rerenderRack() { renderRack(); renderHelper(); if (app.tbl && ap
 export function ranking() {
   const pub = app.pub;
   const tot = pub.totals || {};
-  return pub.players.filter((p) => tot[p.id] != null && !p.fill).sort((a, b) => tot[b.id] - tot[a.id]);
+  return pub.players.filter((p) => tot[p.id] != null && (!p.fill || (pub.cup && pub.phase === 'over'))).sort((a, b) => tot[b.id] - tot[a.id]);
 }
 
 export function renderResults() {
@@ -702,11 +753,11 @@ export function renderResults() {
   res.hidden = false;
   setHtml(res, `
     <div class="pp-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
-    <div class="sh-hero"><h2>${esc(w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p></div>
+    <div class="sh-hero"><h2>${esc(pub.cup?.champ?.length ? champLine(pub.cup) : w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p>${fansLine(pub.fans)}</div>
     <div class="pp-card res-list"><h3>${esc(t('roomBoard'))}</h3>
       ${rk.map((p, i) => `<div class="res-row ${i === 0 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `${ic('trophy')} ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
     </div>
-    <div class="sh-actions">${isHost() ? `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
+    <div class="sh-actions">${pub.cup ? `<button class="pp-btn big ghost" data-action="tree">${ic('trophy')} ${esc(t('cu_tree'))}</button>` : ''}${isHost() ? `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
   if (w) setTimeout(() => { if (app.pub?.phase === 'over') { sfx.win(); bigWin($('#results .p1')); } }, 1500);
   setMood('victory');
   window.scrollTo({ top: 0 });
@@ -825,7 +876,7 @@ export function boardSheetHtml() {
   const rk = ranking();
   const rows = rk.map((p, i) => `<div class="res-row ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb"></span><span class="pts">${(tot[p.id] || 0) > 0 ? '+' : ''}${tot[p.id] || 0}</span></div>`).join('');
   const tables = pub.mode === 'rush' ? '' : pub.tables.map((T) => `<div class="tb-card ${app.tbl && app.tbl.id === T.id ? 'on' : ''}"><div class="tb-h"><b>${esc(t('tableN', { n: T.id + 1 }))}</b><small>${esc(rsName(T.rs))} · ${T.done ? esc(t('tableDoneShort')) : esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}</small><button class="pp-btn small ghost" data-watch="${T.id}">${esc(t('watch'))}</button></div><div class="tb-s">${T.seats.map((pid, s) => `<span>${av(P(pid), 'xs')}${esc(rawName(P(pid)))} <b>${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>`).join('')}</div></div>`).join('');
-  return `<h2>${ic('trophy')} ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
+  return `<h2>${ic('trophy')} ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions">${pub.cup ? `<button class="pp-btn ghost" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
 }
 
 export { getLang };

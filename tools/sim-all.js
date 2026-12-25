@@ -9,6 +9,7 @@ const runs = [
   ['deal-rush', ['20']],
   ['hi-fan-tian', ['2']],
   ['mahjong', ['400']],
+  ['mahjong', [], 'cup'],
   ['one-left', ['2', '2,4,10,20']],
   ['fine-tuning', ['5']],
   ['know-it-all', ['4']],

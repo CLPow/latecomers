@@ -1,12 +1,14 @@
 import { RS } from './hand.js';
 import * as R from './rules.js';
 import { botDiscardTurn, botClaim } from './bots.js';
-import { newRush, addRushPlayer, rushTick, rushBot, rushPublic, rushPrivate, rushTake, rushPass, rushDiscard, rushWin } from './rush.js';
+import { newRush, addRushPlayer, rushTick, rushBot, rushPublic, rushPrivate, rushTake, rushPass, rushDiscard, rushWin, rushCall } from './rush.js';
+import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupBack, cupFans, cupHurry, cupLeave, cupView } from '../../shared/cup.js';
 import { HURRY_MS } from '../../shared/hurry.js';
 
 export const MAX_PLAYERS = 40;
-export const DEFAULTS = { mode: 'classic', rs: 'my4', minFan: 3, cap: 10, claimSecs: 4, turnSecs: 0, length: 'rounds', rounds: 1, minutes: 30, fill3: 'three', play: 'online', beatSecs: 6, rushRounds: 5 };
+export const DEFAULTS = { mode: 'classic', seating: 'boards', rs: 'my4', minFan: 3, cap: 10, claimSecs: 4, turnSecs: 0, length: 'rounds', rounds: 1, minutes: 30, fill3: 'three', play: 'online', beatSecs: 8, rushRounds: 5 };
 const OFF_MS = 15000;
+const CUP_HANDS = 4;
 export const CAPS = [0, 5, 8, 10, 13];
 
 export function newRoom(hostId) {
@@ -32,7 +34,11 @@ export function removePlayer(S, id) {
   const i = S.players.findIndex((x) => x.id === id);
   if (i < 0) return;
   if (S.phase === 'lobby') S.players.splice(i, 1);
-  else Object.assign(S.players[i], { on: false, offAt: 0 });
+  else {
+    const b = S.cup && cupLeave(S, id);
+    if (b) b.fill = true;
+    Object.assign(S.players[i], { on: false, offAt: 0 });
+  }
 }
 
 export function setConnected(S, id, on) {
@@ -79,7 +85,10 @@ export function startGame(S, rng, now) {
   S.winners = [];
   S.tables = [];
   S.rush = null;
-  S.endsAt = st.mode === 'classic' && st.length === 'timer' ? now + st.minutes * 60000 : 0;
+  S.cup = null;
+  S.stage = 'tables';
+  if (st.mode === 'classic' && formatOf({ settings: st }, people.length) === 'cup') cupStart(S);
+  S.endsAt = st.mode === 'classic' && st.length === 'timer' && !S.cup ? now + st.minutes * 60000 : 0;
   if (st.mode === 'rush') {
     S.rush = newRush(people.map((p) => p.id), { rounds: st.rushRounds, beatMs: st.beatSecs * 1000 }, rng, now);
     return null;
@@ -88,30 +97,36 @@ export function startGame(S, rng, now) {
   for (let i = order.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [order[i], order[j]] = [order[j], order[i]]; }
   const sizes = planTables(order.length, st.fill3);
   let at = 0;
-  sizes.forEach((k, ti) => {
-    const seats = order.slice(at, at + k);
-    at += k;
+  open(S, sizes.map((k) => order.slice(at, (at += k))), rng, now);
+  return null;
+}
+function open(S, groups, rng, now) {
+  const st = S.settings;
+  S.tables = [];
+  groups.forEach((seats, ti) => {
+    const k = seats.length;
     const want = k < 3 || (st.fill3 === 'bot' && k < 4) ? 4 : k;
     while (seats.length < want) seats.push(makeBot(S, true, rng).id);
-    const T = R.newTable(ti, st.rs, seats, { minFan: st.minFan, cap: st.cap, claimMs: st.claimSecs * 1000, turnMs: st.turnSecs * 1000, rounds: st.length === 'rounds' ? st.rounds : 99, maxHands: st.length === 'rounds' ? st.rounds * want * 3 : 400 });
+    const T = R.newTable(ti, st.rs, seats, { minFan: st.minFan, cap: st.cap, claimMs: st.claimSecs * 1000, turnMs: st.turnSecs * 1000, rounds: S.cup ? 1 : st.length === 'rounds' ? st.rounds : 99, maxHands: S.cup ? CUP_HANDS : st.length === 'rounds' ? st.rounds * want * 3 : 400 });
     T.endAt = S.endsAt;
     seats.forEach((pid, s) => { T.auto[s] = S.prefs[pid] || null; });
     R.startHand(T, rng, now);
     S.tables.push(T);
   });
-  return null;
 }
 
 export function backToLobby(S) {
   S.phase = 'lobby';
   S.tables = [];
   S.rush = null;
+  S.cup = null;
   S.players = S.players.filter((p) => !p.fill && (p.on || p.bot));
   for (const p of S.players) p.spectator = false;
   const people = S.players;
   if (people.length > MAX_PLAYERS) people.slice(MAX_PLAYERS).forEach((p) => { p.spectator = true; });
 }
 
+export { cupHurry, FORMATS };
 export const hurry = (T, now) => R.hurry(T, now, HURRY_MS);
 
 export function tableOf(S, pid) {
@@ -140,6 +155,14 @@ export function step(S, now, rng, fast = false) {
     for (const pid of Rr.pids) if (isAuto(S, pid, now) && rushBot(Rr, pid, rng, fast ? now + 1e5 : now)) changed = true;
     return changed;
   }
+  if (S.stage === 'bracket') {
+    if (now < S.cup.at) return false;
+    const g = cupOpen(S);
+    S.stage = 'tables';
+    S.botAt = {};
+    open(S, g, rng, now);
+    return true;
+  }
   const auto = autoTurn(S, rng, now);
   for (const T of S.tables) {
     if (T.stage === 'done') continue;
@@ -163,18 +186,23 @@ export function step(S, now, rng, fast = false) {
     } else S.botAt[key] = 0;
     if (R.tick(T, now, rng, auto)) changed = true;
   }
-  if (S.tables.length && S.tables.every((T) => T.stage === 'done')) { finish(S); changed = true; }
+  if (S.tables.length && S.tables.every((T) => T.stage === 'done')) {
+    changed = true;
+    if (!S.cup || !cupClose(S, now, S.tables.map((T) => { const l = T.seats.map((id, s) => [id, T.pts[s]]).sort((a, b) => b[1] - a[1]); return { ids: T.seats, win: [l[0][0]], pts: Object.fromEntries(l.map(([id, v]) => [id, 50 + v])) }; }))) finish(S);
+  }
   return changed;
 }
 
 function finish(S) {
   S.phase = 'over';
+  if (S.cup) { S.winners = S.cup.champ.slice(); S.fans = cupFans(S); return; }
   const tot = totals(S);
   S.winners = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 1).map((x) => x[0]);
 }
 
 export function totals(S) {
   const t = {};
+  if (S.cup && S.phase === 'over') return { ...S.cup.pts };
   if (S.mode === 'rush' && S.rush) { for (const [p, v] of Object.entries(S.rush.pts)) t[p] = v; return t; }
   for (const T of S.tables) T.seats.forEach((pid, s) => { t[pid] = (t[pid] || 0) + T.pts[s]; });
   return t;
@@ -189,10 +217,13 @@ export function act(S, pid, m, now) {
     return null;
   }
   if (S.phase !== 'play') return 'not-now';
+  if (m.a === 'back') return S.cup ? cupBack(S, pid, m.id) : 'not-now';
+  if (S.stage === 'bracket') return 'not-now';
   if (S.mode === 'rush') {
     const Rr = S.rush;
     switch (m.a) {
       case 'take': return rushTake(Rr, pid);
+      case 'call': return rushCall(Rr, pid, Number(m.c), Number(m.st));
       case 'pass': return rushPass(Rr, pid);
       case 'swap': return rushDiscard(Rr, pid, Number(m.c));
       case 'win': return rushWin(Rr, pid, now);
@@ -220,7 +251,7 @@ export function publicView(S, now) {
     phase: S.phase, mode: S.phase === 'lobby' ? S.settings.mode : S.mode, hostId: S.hostId, settings: S.settings, game: S.game,
     players: S.players.map((p) => ({ id: p.id, name: p.name, emoji: p.emoji, color: p.color, bot: p.bot, fill: p.fill, on: p.on, spectator: p.spectator, where: p.where })),
     tables: S.tables.map((T) => ({ id: T.id, rs: T.rs, n: T.n, seats: T.seats, pts: T.pts, handNo: T.handNo, wind: T.wind, dealer: T.dealer, done: T.stage === 'done' })),
-    totals: tot, endsIn: S.endsAt ? Math.max(0, S.endsAt - now) : 0, winners: S.winners,
+    totals: tot, endsIn: S.endsAt ? Math.max(0, S.endsAt - now) : 0, winners: S.winners, stage: S.phase === 'play' ? S.stage : undefined, cup: S.phase === 'lobby' ? undefined : cupView(S, now), fans: S.phase === 'over' ? S.fans : undefined,
     rush: S.rush ? rushPublic(S.rush, now) : null,
   };
 }

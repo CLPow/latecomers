@@ -1,9 +1,9 @@
 import * as Room from '../js/room.js';
 import * as R from '../js/rules.js';
 import { RS, tileSet, shuffle, counts, complete, decomps, isSeven, isOrphans, waits, shanten } from '../js/hand.js';
-import { rushCount } from '../js/rush.js';
+import { rushCount, rushCalls } from '../js/rush.js';
 
-const HANDS = Number(process.argv[2] || 2400);
+const HANDS = Number(process.argv[2] ?? 2400);
 let seed = 20261207;
 const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
 let fails = 0;
@@ -107,7 +107,7 @@ function runMulti(n) {
 }
 
 function runRush(n, games) {
-  let wins = 0; let rounds = 0; let beats = 0; let noWin = 0;
+  let wins = 0; let rounds = 0; let beats = 0; let noWin = 0; let feeds = 0; let open = 0; let maxCalls = 0;
   for (let g = 0; g < games; g++) {
     let now = 7e9;
     const S = Room.newRoom('h');
@@ -120,22 +120,25 @@ function runRush(n, games) {
       now += 250;
       Room.step(S, now, rng, false);
       const Rr = S.rush;
-      for (const p of Rr.pids) if (Rr.hands[p] && Rr.hands[p].length !== 13) fail('rush', n, 'hand size', Rr.hands[p].length);
+      for (const p of Rr.pids) if (Rr.hands[p] && Rr.hands[p].length + 3 * Rr.melds[p].length !== 13 + (Rr.due[p] ? 1 : 0)) fail('rush', n, 'hand size', Rr.hands[p].length);
+      if (Rr.stage === 'beat' && Rr.key !== Rr.round + ':' + Rr.beat) { Rr.key = Rr.round + ':' + Rr.beat; const all = Rr.pids.filter((p) => Rr.hands[p]); for (const p of all) for (const o of rushCalls(Rr, p)) if (!(Rr.river[o.c] || []).some((x) => x !== p)) fail('rush', n, 'call own tile'); }
       if (Rr.round && rushCount(Rr) + Rr.beat - (Rr.stage === 'beat' ? 1 : 0) !== 136 - 0 && Rr.stage === 'beat') {
         if (Rr.wall.length + Rr.beat !== 136) fail('rush', n, 'wall count', Rr.wall.length, Rr.beat);
       }
+      if (Rr.stage === 'beat') { maxCalls = Math.max(maxCalls, ...Rr.pids.map((p) => new Set(rushCalls(Rr, p).map((o) => o.c)).size)); if (new Set(Rr.winners.map((w) => w.pid)).size !== Rr.winners.length) fail('rush', n, 'won twice'); }
       if (Rr.stage === 'reveal' && Rr.round !== lastRound) {
         lastRound = Rr.round;
         rounds++;
         beats += Rr.beat;
+        feeds += Rr.last.winners.filter((w) => w.from.length).length; open += Rr.last.winners.filter((w) => w.melds.length).length;
         if (Rr.last.winners.length) wins += Rr.last.winners.length; else noWin++;
       }
       const pub = JSON.stringify(Room.publicView(S, now));
-      if (/"hands"|"wall"|"took"/.test(pub)) fail('rush', n, 'public leak');
+      if (/"hands"|"wall"|"took"|"thrown"/.test(pub)) fail('rush', n, 'public leak');
     }
     if (S.phase !== 'over') fail('rush', n, 'stalled', S.rush.stage, S.rush.round);
   }
-  console.log(`rush n=${n}: ${rounds} rounds, avg ${(beats / Math.max(1, rounds)).toFixed(1)} flips (${((beats / Math.max(1, rounds)) * 6 / 60).toFixed(1)} min), winners/round ${(wins / Math.max(1, rounds)).toFixed(2)}, no-winner rounds ${noWin}`);
+  console.log(`rush n=${n}: ${rounds} rounds, avg ${(beats / Math.max(1, rounds)).toFixed(1)} flips (${((beats / Math.max(1, rounds)) * 6 / 60).toFixed(1)} min), winners/round ${(wins / Math.max(1, rounds)).toFixed(2)}, no-winner rounds ${noWin}, off the river ${feeds}, open hands ${open}, most claims at once ${maxCalls}`);
 }
 
 function handCheck(n) {
