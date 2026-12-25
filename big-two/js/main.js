@@ -49,7 +49,7 @@ const game = {
     if (e.k === 'deal') return t('l_deal', { n: e.d });
     if (e.k === 'play') return t('l_play', { name, k: t('k_' + (e.kd || 'single')), c: e.c.map(short).join(' ') });
     if (e.k === 'pass' || e.k === 'sit' || e.k === 'dragon') return t('l_' + e.k, { name });
-    if (e.k === 'show') return e.n ? t('fl_l', { name, n: e.n, k: t('k_' + e.kd) }) : t('fl_l0', { name });
+    if (e.k === 'show') return e.q ? t('fl_l', { name, n: e.q, k: t('k_' + e.kd) }) : t('fl_l0', { name });
     if (e.k === 'out') return t('l_out', { name, n: e.pot });
     if (e.k === 'mod') return t('l_mod', { name, m: t('mod_' + e.mod) });
     return e.k === 'sub' ? t('l_sub') : '';
@@ -255,11 +255,11 @@ function one(e, T) {
   else if (e.k === 'show') {
     if (T.stage !== 'show') return;
     const n = $$('.fr').length;
-    sfx.card(Math.min(5, e.n + 1), 0);
+    sfx.card(Math.min(5, e.q + 1), 0);
     for (let i = 0; i < Math.min(n, 8); i++) later(160 + i * 80, () => sfx.card(1, (i % 2 ? 0.5 : -0.5)));
     const tier = e.c.length === 5 ? KINDS[e.kd] || 1 : 0;
     later(260, () => { if (tier) sfx.five(tier); wave('.fw', { color: GOLD, size: 150 + tier * 30 }); burst('.fw', { n: 12 + tier * 8, speed: 7 + tier }); if (tier) shake(0.15 + tier * 0.1); if (e.pid === K.me()) { sfx.turn(); buzz(30); } });
-    if (e.n) later(700, () => { const x = seatEl(e.pid); if (x) move(x, 'pop'); });
+    if (e.q) later(700, () => { const x = seatEl(e.pid); if (x) move(x, 'pop'); });
   } else if (e.k === 'mod') sfx.rule();
   else if (e.k === 'dragon') { sfx.dragon(); slam(t('dragon'), { sub: K.nm(e.pid), color: GOLD, ms: 1800 }); fireworks(3); } else if (e.k === 'play') {
     const els = $$('.b2-pile .cf');

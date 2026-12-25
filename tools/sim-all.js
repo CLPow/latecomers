@@ -13,6 +13,7 @@ const runs = [
   ['one-left', ['2', '2,4,10,20']],
   ['fine-tuning', ['5']],
   ['know-it-all', ['4']],
+  ['loaded-favours', ['4']],
   ['big-two', ['2']],
   ['big-two', ['1'], 'floor'],
   ['red-eye', ['1']],

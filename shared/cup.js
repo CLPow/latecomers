@@ -3,7 +3,7 @@ import { split, houseBot } from './tables.js';
 
 export const FORMATS = ['boards', 'cup', 'all'];
 const BREAK = 11000;
-export const formatOf = (s, n = seated(s).length) => (n > 4 ? s.settings.seating : 'boards');
+export const formatOf = (s, n = seated(s).length, size = 4) => (n > size ? s.settings.seating : 'boards');
 
 export function cupStart(s) { s.cup = { round: 1, hist: [], next: null, bets: {}, champ: null, at: 0, pts: {} }; }
 export function cupClose(s, now, results, size = 4) {

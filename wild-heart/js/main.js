@@ -42,7 +42,7 @@ const game = {
     if (e.k === 'deal') return t('l_deal', { n: e.d, r: RANKS[e.L] });
     if (e.k === 'play') return t('l_play', { name, k: kname(e.kd, e.c.length), c: e.c.map(short).join(' ') });
     if (['pass', 'sit', 'wind'].includes(e.k)) return t('l_' + e.k, { name });
-    if (e.k === 'show') return e.n ? t('fl_l', { name, n: e.n, k: kname(e.kd, e.c.length) }) : t('fl_l0', { name });
+    if (e.k === 'show') return e.q ? t('fl_l', { name, n: e.q, k: kname(e.kd, e.c.length) }) : t('fl_l0', { name });
     if (e.k === 'outs') return t('fl_outs', { names: e.ids.map((id) => K.nm(id)).join(', ') });
     if (e.k === 'out') return t('l_out', { name, p: t('p' + e.p) });
     if (e.k === 'pay' || e.k === 'back') return t('l_' + e.k, { name, to: K.nm(e.to), c: short(e.c) });
@@ -323,7 +323,7 @@ function one(e, T) {
   } else if (e.k === 'anti') { sfx.anti(); later(250, () => { shake(0.5); flash('#ffb0a0', 0.25); $$('.aj .cf').forEach((c) => burst(c, { n: 22, speed: 9, colors: ['#e2574f', '#ffe3b0', '#fff'] })); }); } else if (e.k === 'play') playFx(e, T);
   else if (e.k === 'show') {
     if (T.stage !== 'show') return;
-    sfx.card(Math.min(6, e.n + 1), 0);
+    sfx.card(Math.min(6, e.q + 1), 0);
     const tier = TIER({ k: e.kd, n: e.c.length });
     const bombs = T.shows.filter((x) => TIER(x)).length;
     later(260, () => { wave('.fw', { color: GOLD, size: 160 }); burst('.fw', { n: 14, speed: 7 }); if (e.kd === 'jokers') { sfx.king(); slam(t('k_jokers'), { sub: K.nm(e.pid), color: GOLD, ms: 2000 }); shake(0.8); fireworks(3); } else if (tier) { sfx.bomb(tier); shake(Math.min(0.9, 0.2 + tier * 0.08)); burst('.fw', { n: 20 + tier * 6, speed: 9, colors: ['#ff7a3a', '#ffd27a', '#fff3d0'] }); buzz(20 + tier * 7); } else if (e.pid === K.me()) sfx.turn(); });

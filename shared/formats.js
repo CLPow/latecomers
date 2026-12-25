@@ -5,13 +5,13 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 
 addStrings({
   zh: {
-    fm_q: '{n} 个人，怎么坐？', fm_boards: '四人一桌', fm_cup: '淘汰赛', fm_all: '全员同桌', fm_crews: '分成机组', fm_boards_d: '各桌同时玩，互不影响', fm_cup_d: '每桌赢家再碰头，打到剩最后一个', fm_all_d: '所有人在同一张桌上，一起行动', fm_crews_d: '全房分成四队，同队轮流',
-    fm_boards_n: '{n} 桌', fm_cup_n: '{n} 轮', fm_all_n: '1 桌', fm_set: '超过 4 个人时', fm_setd: '开始时房主还可以再选',
+    fm_q: '{n} 个人，怎么坐？', fm_boards: '{n} 人一桌', fm_cup: '淘汰赛', fm_all: '全员同桌', fm_crews: '分成机组', fm_boards_d: '各桌同时玩，互不影响', fm_cup_d: '每桌赢家再碰头，打到剩最后一个', fm_all_d: '所有人在同一张桌上，一起行动', fm_crews_d: '全房分成四队，同队轮流',
+    fm_boards_n: '{n} 桌', fm_cup_n: '{n} 轮', fm_all_n: '1 桌', fm_set: '超过 {n} 个人时', fm_setd: '开始时房主还可以再选',
     cu_round: '第 {n} 轮', cu_final: '决赛', cu_through: '你晋级了', cu_out: '你可以押一个人夺冠', cu_backed: '你押了 {name}', cu_watch: '下一轮马上开始', cu_go: '现在开始', cu_tree: '赛程', cu_table: '第 {n} 桌', cu_champ: '冠军是 {name}', cu_champs: '冠军是 {name}', cu_fans: '押中冠军：{names}', cu_note: '每赢一桌得 100 分，最后一桌再按进度加分。', cu_l: '第 {n} 轮开始',
   },
   en: {
-    fm_q: '{n} players. How do you want to sit?', fm_boards: 'Tables of 4', fm_cup: 'Tournament', fm_all: 'All Together', fm_crews: 'Crews', fm_boards_d: 'Every table plays its own game', fm_cup_d: 'Table winners meet until one is left', fm_all_d: 'Everyone at one table, all moving at once', fm_crews_d: 'Four teams share one board and take turns',
-    fm_boards_n: '{n} tables', fm_cup_n: '{n} rounds', fm_all_n: '1 table', fm_set: 'More than 4 players', fm_setd: 'The host can still choose at the start',
+    fm_q: '{n} players. How do you want to sit?', fm_boards: 'Tables of {n}', fm_cup: 'Tournament', fm_all: 'All Together', fm_crews: 'Crews', fm_boards_d: 'Every table plays its own game', fm_cup_d: 'Table winners meet until one is left', fm_all_d: 'Everyone at one table, all moving at once', fm_crews_d: 'Four teams share one board and take turns',
+    fm_boards_n: '{n} tables', fm_cup_n: '{n} rounds', fm_all_n: '1 table', fm_set: 'More than {n} players', fm_setd: 'The host can still choose at the start',
     cu_round: 'Round {n}', cu_final: 'The Final', cu_through: 'You are through', cu_out: 'Tap a player to back them', cu_backed: 'You backed {name}', cu_watch: 'The next round is about to start', cu_go: 'Start now', cu_tree: 'Bracket', cu_table: 'Table {n}', cu_champ: '{name} is the champion', cu_champs: '{name} are the champions', cu_fans: 'Backed the champion: {names}', cu_note: '100 for every table won, plus progress at the last one.', cu_l: 'Round {n} begins',
   },
 });
@@ -28,9 +28,9 @@ export const pic = (f) => `<svg class="fm-p" viewBox="0 0 48 48" aria-hidden="tr
 export function chooserHtml(K, list, cur, { win = 1, size = 4, text = {} } = {}) {
   const n = K.seated().length;
   const num = { boards: Math.ceil(n / size), cup: rounds(n, win, size), all: 1, crews: 1 };
-  return `${K.sheetHead(t('fm_q', { n }))}<div class="fm">${list.map((f) => `<button data-format="${f}" class="${f === cur ? 'on' : ''}">${pic(f)}<span><b>${esc(t('fm_' + f))}</b><small>${esc(t(text[f] || `fm_${f}_d`))}</small></span><em>${esc(t(f === 'crews' ? 'fm_all_n' : `fm_${f}_n`, { n: num[f] }))}</em></button>`).join('')}</div>`;
+  return `${K.sheetHead(t('fm_q', { n }))}<div class="fm">${list.map((f) => `<button data-format="${f}" class="${f === cur ? 'on' : ''}">${pic(f)}<span><b>${esc(t('fm_' + f, { n: size }))}</b><small>${esc(t(text[f] || `fm_${f}_d`))}</small></span><em>${esc(t(f === 'crews' ? 'fm_all_n' : `fm_${f}_n`, { n: num[f] }))}</em></button>`).join('')}</div>`;
 }
-export const formatRow = (list, cur, host) => `<div class="opt"><div class="opt-h">${esc(t('fm_set'))}<small>${esc(t('fm_setd'))}</small></div><div class="opt-r ${host ? '' : 'ro'}">${list.map((f) => `<button data-set="seating" data-v='"${f}"' class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${esc(t('fm_' + f))}</button>`).join('')}</div></div>`;
+export const formatRow = (list, cur, host, n = 4) => `<div class="opt"><div class="opt-h">${esc(t('fm_set', { n }))}<small>${esc(t('fm_setd'))}</small></div><div class="opt-r ${host ? '' : 'ro'}">${list.map((f) => `<button data-set="seating" data-v='"${f}"' class="${f === cur ? 'on' : ''}" aria-pressed="${f === cur}">${esc(t('fm_' + f, { n }))}</button>`).join('')}</div></div>`;
 const seat = (K, id, c, can) => { const p = K.P(id); return p ? `<button class="cu-s vt ${id === K.me() ? 'me' : ''} ${c.bets[K.me()] === id ? 'bet' : ''}" data-pid="${esc(id)}" ${can ? `data-back="${esc(id)}"` : 'disabled'}>${K.av(p)}<b>${esc(K.rawName(p))}</b></button>` : ''; };
 export function betweenHtml(K, pub) {
   const c = pub.cup;

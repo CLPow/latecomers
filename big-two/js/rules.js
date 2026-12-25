@@ -186,7 +186,7 @@ function toShow(s, t, now) {
   }
   const top = t.shows[0] || t.last;
   t.turn = t.seats.indexOf(top.pid);
-  say(t, 'show', { pid: top.pid, n: t.shows.length, kd: top.k, c: top.cards });
+  say(t, 'show', { pid: top.pid, q: t.shows.length, kd: top.k, c: top.cards });
   stage(t, 'show', now, 0);
   t.until = now + 2300 + Math.min(1500, t.shows.length * 90);
 }

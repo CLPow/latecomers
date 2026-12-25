@@ -554,3 +554,475 @@ Voices: synthetic originals made with CosyVoice from invented Kokoro reference v
 | `whistle` | [Freesound 452531](https://freesound.org/people/kyles/sounds/452531/) | wind whistle kitchen window whiny low3 heavier gusty.flac | kyles | CC0 1.0 |
 | `wipe` | [Freesound 204349](https://freesound.org/people/Moonlight Dancer/sounds/204349/) | Glass wipe | Moonlight Dancer | CC0 1.0 |
 | `woodcreak` | [Freesound 438358](https://freesound.org/people/craigsmith/sounds/438358/) | G27-12-Quiet Wooden Creak.wav | craigsmith | CC0 1.0 |
+
+### us-signalpeak
+
+| Recording | Source | Title | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `bagA` | [Freesound 380701](https://freesound.org/people/vckhaze/sounds/380701/) | canvas bag metal buckels moved around.wav | vckhaze | CC0 1.0 |
+| `blA` | [Freesound 191095](https://freesound.org/people/gzooropa/sounds/191095/) | chiavistello.wav | gzooropa | CC0 1.0 |
+| `blB` | [Freesound 51806](https://freesound.org/people/kyles/sounds/51806/) | door wood o,c with bolt.aiff | kyles | CC0 1.0 |
+| `bootA` | [Freesound 556002](https://freesound.org/people/Nox_Sound/sounds/556002/) | Footsteps_Mountain_Boots_Gravel_Mono.wav | Nox_Sound | CC0 1.0 |
+| `brB` | [Freesound 151215](https://freesound.org/people/OwlStorm/sounds/151215/) | Female Breathing Heavily (2) | OwlStorm | CC0 1.0 |
+| `bridle` | [Freesound 481830](https://freesound.org/people/craigsmith/sounds/481830/) | R12-62-Bridle and Leather Foley.wav | craigsmith | CC0 1.0 |
+| `brnA` | [Freesound 157804](https://freesound.org/people/SoundCollectah/sounds/157804/) | rock falls with cracking.mp3 | SoundCollectah | CC0 1.0 |
+| `buckA` | [Freesound 734599](https://freesound.org/people/Vrymaa/sounds/734599/) | Belt buckle - Leather jacket | Vrymaa | CC0 1.0 |
+| `bucket` | [Freesound 825100](https://freesound.org/people/Dreadwolf910/sounds/825100/) | Bucket 0103 | Dreadwolf910 | CC0 1.0 |
+| `caA` | [Freesound 769994](https://freesound.org/people/marlarhouse/sounds/769994/) | Walking With Cane | marlarhouse | CC0 1.0 |
+| `camA` | [Freesound 637342](https://freesound.org/people/kyles/sounds/637342/) | camera 35mm SLR Minolta XE-7 single shot and advance film shutter clicks various.flac | kyles | CC0 1.0 |
+| `caseA` | [Freesound 848933](https://freesound.org/people/randbsoundbites/sounds/848933/) | Opening & closing a sunglasses case | randbsoundbites | CC0 1.0 |
+| `cbA` | [Freesound 437147](https://freesound.org/people/neilraouf/sounds/437147/) | Swiss Alps Ambiance (48kHz/24Bit) | neilraouf | CC0 1.0 |
+| `chA` | [Freesound 362976](https://freesound.org/people/AurielPerson/sounds/362976/) | charcoal1.wav | AurielPerson | CC0 1.0 |
+| `chB` | [Freesound 645460](https://freesound.org/people/tadiyan/sounds/645460/) | Sound of wood charcoal slow burning | tadiyan | CC0 1.0 |
+| `cmbA` | [Freesound 708579](https://freesound.org/people/Group39/sounds/708579/) | SFX-Int.-Combination Lock | Group39 | CC0 1.0 |
+| `cofA` | [Freesound 758372](https://freesound.org/people/Valerie-Vivegnis/sounds/758372/) | Pouring water in metal cup-1 | Valerie-Vivegnis | CC0 1.0 |
+| `crA` | [Freesound 410770](https://freesound.org/people/pancake_shrapnel/sounds/410770/) | Small Creek (Close-Miked) | pancake_shrapnel | CC0 1.0 |
+| `crC` | [Freesound 860801](https://freesound.org/people/i_o_i/sounds/860801/) | Bear Creek (Up close) | i_o_i | CC0 1.0 |
+| `crkA` | [Freesound 857163](https://freesound.org/people/Goldenboy76/sounds/857163/) | Quiet Night Atmosphere – Soft Crickets (Eagle Mountain, Utah) | Goldenboy76 | CC0 1.0 |
+| `crowA` | [Freesound 173866](https://freesound.org/people/conleec/sounds/173866/) | ANML_M_Ext_Crow_Calls_Single1.wav | conleec | CC0 1.0 |
+| `cupA` | [Freesound 528898](https://freesound.org/people/Jae-Aye/sounds/528898/) | Sliding Metal Cup Hit Table at the End.wav | Jae-Aye | CC0 1.0 |
+| `cvA` | [Freesound 481905](https://freesound.org/people/craigsmith/sounds/481905/) | R26-10-Shaking Heavy Cloth.wav | craigsmith | CC0 1.0 |
+| `dayin` | [Freesound 502881](https://freesound.org/people/MrFossy/sounds/502881/) | Indoors_Day_Windy_01.wav | MrFossy | CC0 1.0 |
+| `dpA` | [Freesound 683778](https://freesound.org/people/Elements-Library/sounds/683778/) | Water Dripping on Thin Metal | Elements-Library | CC0 1.0 |
+| `drA` | [Freesound 508859](https://freesound.org/people/tenkism/sounds/508859/) | ticking watch clock midcentury travel alarm.wav | tenkism | CC0 1.0 |
+| `fiB` | [Freesound 637523](https://freesound.org/people/kyles/sounds/637523/) | fire small campfire crackling short +air tone.flac | kyles | CC0 1.0 |
+| `flagA` | [Freesound 176789](https://freesound.org/people/conleec/sounds/176789/) | FOLEY_S_Ext_Flagpole_Wind1.wav | conleec | CC0 1.0 |
+| `flagC` | [Freesound 476936](https://freesound.org/people/felix.blume/sounds/476936/) | Cable knocking on a metal post, flag flapping | felix.blume | CC0 1.0 |
+| `flagD` | [Freesound 146272](https://freesound.org/people/felix.blume/sounds/146272/) | A flag flapping in the wind, the wire is knocking the metal mast, on the top of the chilean cliff. | felix.blume | CC0 1.0 |
+| `flmA` | [Freesound 411981](https://freesound.org/people/Stefan021/sounds/411981/) | Film Projector - Reel Runs Out | Stefan021 | CC0 1.0 |
+| `frB` | [Freesound 583228](https://freesound.org/people/Profispiesser/sounds/583228/) | FX SaSc Door 17 Old Wood Glass Rattle Open Close 3 Versions Close.wav | Profispiesser | CC0 1.0 |
+| `ghA` | [Freesound 397679](https://freesound.org/people/Kamix0/sounds/397679/) | Grasshoppers on meadow.wav | Kamix0 | CC0 1.0 |
+| `grA` | [Freesound 525268](https://freesound.org/people/TheSupremeMuffinPooter/sounds/525268/) | Dry Grass Rustle.wav | TheSupremeMuffinPooter | CC0 1.0 |
+| `gwA` | [Freesound 853991](https://freesound.org/people/fran_marenco/sounds/853991/) | Wind gusts grass | fran_marenco | CC0 1.0 |
+| `gwB` | [Freesound 845415](https://freesound.org/people/flumpytripod/sounds/845415/) | Dry Grasses in Wind | flumpytripod | CC0 1.0 |
+| `hamA` | [Freesound 398610](https://freesound.org/people/klankbeeld/sounds/398610/) | Weak ham radio 14237kHz 170726.wav | klankbeeld | CC0 1.0 |
+| `hissA` | [Freesound 241415](https://freesound.org/people/D.S.G./sounds/241415/) | Tape Hiss | D.S.G. | CC0 1.0 |
+| `hkA` | [Freesound 875513](https://freesound.org/people/loganzsound/sounds/875513/) | Red Tailed Hawk Cries | loganzsound | CC0 1.0 |
+| `humA` | [Freesound 541812](https://freesound.org/people/hetanoyokozuki/sounds/541812/) | 60Hz_Tube_Radio_Hum.wav | hetanoyokozuki | CC0 1.0 |
+| `jayA` | [Freesound 392405](https://freesound.org/people/AlanCat/sounds/392405/) | StellersJays1a.wav | AlanCat | CC0 1.0 |
+| `keA` | [Freesound 556764](https://freesound.org/people/jashngooyen/sounds/556764/) | Kettle Rolling Boil | jashngooyen | CC0 1.0 |
+| `knB` | [Freesound 174635](https://freesound.org/people/altfuture/sounds/174635/) | Wood Knocking | altfuture | CC0 1.0 |
+| `lidA` | [Freesound 868416](https://freesound.org/people/randbsoundbites/sounds/868416/) | Opening & closing a small metal container 2 | randbsoundbites | CC0 1.0 |
+| `ltA` | [Freesound 567945](https://freesound.org/people/TRP/sounds/567945/) | 200817 Thunder, pretty close crack 4pm.flac | TRP | CC0 1.0 |
+| `miA` | [Freesound 741035](https://freesound.org/people/qubodup/sounds/741035/) | Tapping the Microphone | qubodup | CC0 1.0 |
+| `nlA` | [Freesound 438351](https://freesound.org/people/craigsmith/sounds/438351/) | G27-05-Wooden Creaks and Squeaks.wav | craigsmith | CC0 1.0 |
+| `owA` | [Freesound 486390](https://freesound.org/people/danielmcadams/sounds/486390/) | Barred Owl Calling | danielmcadams | CC0 1.0 |
+| `pegA` | [Freesound 733927](https://freesound.org/people/JJTaynos/sounds/733927/) | Chess Pieces Move (Close) | JJTaynos | CC0 1.0 |
+| `penB` | [Freesound 443445](https://freesound.org/people/balloonhead/sounds/443445/) | Pencil rolling of Desk and landing | balloonhead | CC0 1.0 |
+| `pgA` | [Freesound 478743](https://freesound.org/people/timothyd4y/sounds/478743/) | Book Manipulations - Page turns, open, close | timothyd4y | CC0 1.0 |
+| `phC` | [Freesound 844777](https://freesound.org/people/MeanRaccoon/sounds/844777/) | old rotary dial telephone noises collection | MeanRaccoon | CC0 1.0 |
+| `piC` | [Freesound 843926](https://freesound.org/people/nicotep/sounds/843926/) | GAVDOS_Another_Dry_Wind_Pine_Trees | nicotep | CC0 1.0 |
+| `plA` | [Freesound 802603](https://freesound.org/people/JelloApocalypse/sounds/802603/) | Pencil - Drawing a Single Hard Line | JelloApocalypse | CC0 1.0 |
+| `plnA` | [Freesound 507446](https://freesound.org/people/paulprit/sounds/507446/) | Aeroplane Passing Close.wav | paulprit | CC0 1.0 |
+| `pufA` | [Freesound 432170](https://freesound.org/people/rykenn/sounds/432170/) | Various short blows/puffs of air from male mouth | rykenn | CC0 1.0 |
+| `pupB` | [Freesound 234886](https://freesound.org/people/Runey/sounds/234886/) | Unfolding and crumbling paper | Runey | CC0 1.0 |
+| `rackA` | [Freesound 577320](https://freesound.org/people/TRP/sounds/577320/) | Tricycle wheel squeek.wav | TRP | CC0 1.0 |
+| `recC` | [Freesound 796612](https://freesound.org/people/DSAron/sounds/796612/) | Reel to reel player pinch roller motor | DSAron | CC0 1.0 |
+| `ringA` | [Freesound 831894](https://freesound.org/people/Filmscore/sounds/831894/) | Lazy Susan Revolving Tray | Filmscore | CC0 1.0 |
+| `rkA` | [Freesound 249924](https://freesound.org/people/launemax/sounds/249924/) | kicking a stone | launemax | CC0 1.0 |
+| `rnA` | [Freesound 717572](https://freesound.org/people/TRP/sounds/717572/) | 220607 Rain, interior window skylight, heavy varied, Toronto | TRP | CC0 1.0 |
+| `rnB` | [Freesound 583047](https://freesound.org/people/Profispiesser/sounds/583047/) | BG SaSc Rain Water Dripping Drops on Metal Surface Birds.wav | Profispiesser | CC0 1.0 |
+| `rvB` | [Freesound 835857](https://freesound.org/people/CVLTIV8R/sounds/835857/) | Redwood Ravens in Canyon with Echos, Wing Flaps, and Rushing water | CVLTIV8R | CC0 1.0 |
+| `sadA` | [Freesound 481831](https://freesound.org/people/craigsmith/sounds/481831/) | R12-63-Sitting Down on Horse Saddle.wav | craigsmith | CC0 1.0 |
+| `scB` | [Freesound 795697](https://freesound.org/people/randbsoundbites/sounds/795697/) | Scissors 2 | randbsoundbites | CC0 1.0 |
+| `sdA` | [Freesound 616844](https://freesound.org/people/TRP/sounds/616844/) | Screen door, squeaky spring hinge, opening closing many variations, outside, summer, Toronto 2012.wav | TRP | CC0 1.0 |
+| `skB` | [Freesound 330638](https://freesound.org/people/leonelmail/sounds/330638/) | Cloth Flapping On A Clothesline Thickly | leonelmail | CC0 1.0 |
+| `snA` | [Freesound 437111](https://freesound.org/people/craigsmith/sounds/437111/) | G38-16-Four Horse Snorts.wav | craigsmith | CC0 1.0 |
+| `snapA` | [Freesound 459583](https://freesound.org/people/vintage2005/sounds/459583/) | Snap buttons | vintage2005 | CC0 1.0 |
+| `stB2` | [Freesound 553210](https://freesound.org/people/NachtmahrTV/sounds/553210/) | Wooden Stairs | NachtmahrTV | CC0 1.0 |
+| `stC` | [Freesound 524204](https://freesound.org/people/JovianSounds/sounds/524204/) | Radio Static | JovianSounds | CC0 1.0 |
+| `stE` | [Freesound 760335](https://freesound.org/people/LukaCafuka/sounds/760335/) | Radio static | LukaCafuka | CC0 1.0 |
+| `stoveB` | [Freesound 554855](https://freesound.org/people/snds_good/sounds/554855/) | Wood burning stove fire | snds_good | CC0 1.0 |
+| `stoveC` | [Freesound 453472](https://freesound.org/people/kyles/sounds/453472/) | light fire in wood stove with match strike paper burn crackle metal door close.flac | kyles | CC0 1.0 |
+| `swA` | [Freesound 845450](https://freesound.org/people/EskildNP/sounds/845450/) | Projector switches | EskildNP | CC0 1.0 |
+| `tapP` | [Freesound 834340](https://freesound.org/people/IENBA/sounds/834340/) | Tapping and handling paper | IENBA | CC0 1.0 |
+| `teA` | [Freesound 569538](https://freesound.org/people/bmacphail/sounds/569538/) | Tent Fabric Blow in Light Wind.wav | bmacphail | CC0 1.0 |
+| `telB` | [Freesound 424946](https://freesound.org/people/blukotek/sounds/424946/) | old phone's bell.wav | blukotek | CC0 1.0 |
+| `tgA` | [Freesound 811949](https://freesound.org/people/DigPro120/sounds/811949/) | Truck tailgate shutting | DigPro120 | CC0 1.0 |
+| `thA` | [Freesound 796529](https://freesound.org/people/fran_marenco/sounds/796529/) | Dry storm thunders | fran_marenco | CC0 1.0 |
+| `tpA` | [Freesound 739437](https://freesound.org/people/GoatsheadCastle/sounds/739437/) | Tape Dispenser Cellotape/Sellotape Brown Tape - ASMR - Sound Effect | GoatsheadCastle | CC0 1.0 |
+| `trA` | [Freesound 487161](https://freesound.org/people/craigsmith/sounds/487161/) | R19-48-Old Large Truck Start Idle Out.wav | craigsmith | CC0 1.0 |
+| `trD` | [Freesound 450223](https://freesound.org/people/kyles/sounds/450223/) | truck pickup pass bys gravel road +traffic and ventilation tone.flac | kyles | CC0 1.0 |
+| `twA` | [Freesound 486599](https://freesound.org/people/tomhannen/sounds/486599/) | Howling wind through window in tower | tomhannen | CC0 1.0 |
+| `twsA` | [Freesound 763612](https://freesound.org/people/Joshua_van_Zyl/sounds/763612/) | WOODBrk-Int_Twig Snap high Freq_JvZ_OwSFX | Joshua_van_Zyl | CC0 1.0 |
+| `tyC` | [Freesound 801121](https://freesound.org/people/nvmbky/sounds/801121/) | Typewriter Typing 04 | nvmbky | CC0 1.0 |
+| `unfA` | [Freesound 447931](https://freesound.org/people/Breviceps/sounds/447931/) | Unfold a map | Breviceps | CC0 1.0 |
+| `wcA` | [Freesound 830193](https://freesound.org/people/Filmscore/sounds/830193/) | Wall Clock Ticking | Filmscore | CC0 1.0 |
+| `wdA` | [Freesound 511787](https://freesound.org/people/jerry.berumen/sounds/511787/) | wrench  drop 2.wav | jerry.berumen | CC0 1.0 |
+| `whB` | [Freesound 503270](https://freesound.org/people/LadyImperatrix/sounds/503270/) | come back alive whisper.mp3 | LadyImperatrix | CC0 1.0 |
+| `wireA` | [Freesound 666174](https://freesound.org/people/felix.blume/sounds/666174/) | Wind in an electric pole, microphone upwards, slight whistle in the wire, cricket and bird singing, train horn very far away recorded in Texas, Pampa | felix.blume | CC0 1.0 |
+| `wireB` | [Freesound 848745](https://freesound.org/people/nicotep/sounds/848745/) | Vent Ligne Haute Tension 2 | nicotep | CC0 1.0 |
+| `wpA` | [Freesound 626923](https://freesound.org/people/SKrafft/sounds/626923/) | Woodpecker | SKrafft | CC0 1.0 |
+| `wrA` | [Freesound 595082](https://freesound.org/people/21100354/sounds/595082/) | wrench impact on bolt.wav | 21100354 | CC0 1.0 |
+
+### Why each cue fits
+
+- `radio-hum` (humA; stC; swA): tube set warming: the switch, the 60 Hz hum rising, then hiss.
+- `two-clicks` (swA, humA, stC): exactly two dull key presses with the deep hum of a mains set under each.
+- `handset-open` (swA, stC, stE, flagA): dry thin hiss of a portable with no hum, faint wind.
+- `roll-four` (swA, humA, stC, stE): the two clicks, then three squelch tails: dry portable, humming base set, duller third set.
+- `roll-three` (swA, humA, stC, stE): 2.5 s of empty hiss where Signal Peak should answer, then exactly three tails.
+- `truck-start` (tgA; trA): tailgate, old truck engine catching, pulling away.
+- `ford-voice` (brB, whB, crA, stC): quick breath and a whisper cut into scraps so no word can be read, the ford-water creek close by, drop-outs, dead cut.
+- `mule-stop` (bridle; bucket; rnB; snA): hooves and bridle coming to rest, one snort, a lantern handle, light rain.
+- `boots-gravel` (bootA; gwA): mountain boots on dry gravel, one walker, thin wind.
+- `halyard-tick` (flagA, flagC, flagD): cable on a hollow steel mast in open air: taps at 0.1, 2.5 (with a small rebound) and 5.0 s, no hiss and no voice.
+- `channel-open` (swA, humA, stC): desk key thump, then the channel hiss opens.
+- `screen-door` (sdA): spring stretch and two slaps.
+- `stove-roar` (gwA; stoveB; stoveC): paper catching in a wood stove, draught under it.
+- `mailbag-buckle` (bagA; buckA): canvas bag with metal buckles.
+- `mirror-case` (caseA; lidA; snapA): snap, stiff case opened, one touch of glass and metal.
+- `wall-clock` (wcA): one tick a second in a quiet room.
+- `sheriff-truck` (trD): pickup growing from far on a gravel road.
+- `ring-turn` (blA; ringA): heavy turntable on bearings, stop click.
+- `grass-dry` (cvA; grA): dry grass brushed twice, heavy wet cloth lifted.
+- `drum-tick` (drA; plA): small fast clockwork with a pen dragging.
+- `log-page` (pgA): one large page.
+- `map-tap` (tapP): exactly four finger taps.
+- `pencil-roll` (penB): hexagonal pencil rolling on a desk.
+- `paper-corner` (pupB): small stiff paper opened close to the ear.
+- `sign-creak` (gwA; nlA): dry wood creaking in wind.
+- `propeller-tick` (wrA; gwA): uneven metal ticks slowing down as an engine cools, wind.
+- `rail-knock` (gwA; knB; wrA): two knuckle knocks on thick wood, then a tight bolt.
+- `charred-wood` (chA): charcoal crumbling.
+- `frame-glass` (frB): loose glass in an old wooden frame.
+- `card-rack` (pupB; rackA): dry wheel squeak, one card pulled.
+- `cup-saucer` (cupA): two metal cups set down, softened by cloth.
+- `trapdoor-bolt` (blA; blB; gwA): iron bolt drawn, wooden door, wind rising.
+- `mic-tap` (miA): exactly two taps on a live microphone through a small speaker.
+- `shutter-nail` (nlA): nailed wood straining and not moving.
+- `ruler-pencil` (plA): one long hard pencil line, then short strokes.
+- `compass-lid` (lidA): two small metal lid clicks.
+- `saddle-leather` (sadA; snA): western saddle leather, animal breath.
+- `camera-shutter` (camA): 35 mm shutter, then film advance lever.
+- `windup-clock` (wuB): old alarm clock ticks spaced to limp: short, long.
+- `coffee-pot` (cofA): pour into a metal cup.
+- `letter-unfold` (unfA): stiff folded sheet opened.
+- `recorder-switch` (recC): reel-to-reel key and motor.
+- `tape-tick` (hissA, hamA, flagC, flagD): loud tape hiss, blurred radio speech, and the same mast taps thin beneath at 0.8, 2.4, 2.6 and 4.1 s.
+- `number-wheels` (blA; cmbA): combination wheels, then the latch.
+- `phone-dial` (phC): receiver lifted, one number dialled.
+- `cribbage-peg` (pegA; pufA): peg set in wood, dust blown off.
+- `ford-water` (crA): the same creek as ford-voice, clear and near.
+- `splice-snip` (scB; tpA): one scissor cut, tape pressed down.
+- `rain-wall` (dpA; rnA): cloudburst swelling, hard drops on metal.
+- `dry-lightning` (fiB; ltA): close crack with no rain, long roll, small flames.
+- `plane-pass` (plnA): propeller plane low overhead and away.
+
+Assembled from the recordings above before the cut: two-clicks, handset-open, roll-four, roll-three, channel-open, ford-voice, halyard-tick, tape-tick, limp and limp-bed (wuB), cool (wrA), foot-bed (flagA, flagC, flagD).
+
+### us-cutlerpass
+
+| Recording | Source | Title | Author | Licence |
+| --- | --- | --- | --- | --- |
+| `bagd` | [Freesound 434783](https://freesound.org/people/stephenbist/sounds/434783/) | Luggage Drop 3.wav | stephenbist | CC0 1.0 |
+| `bedspr` | [Freesound 390515](https://freesound.org/people/StinkhornAdrian/sounds/390515/) | bedsprings#own#2.wav | StinkhornAdrian | CC0 1.0 |
+| `boltA` | [Freesound 391794](https://freesound.org/people/Alexbuk/sounds/391794/) | METAL SFX & FOLEY, Metal slide, clunk and clink (door bolt).wav | Alexbuk | CC0 1.0 |
+| `burlapA` | [Freesound 344705](https://freesound.org/people/Jamitch2/sounds/344705/) | Burlap_cloth_rub_scratch.wav | Jamitch2 | CC0 1.0 |
+| `burlapB` | [Freesound 517849](https://freesound.org/people/mf_gloom/sounds/517849/) | TELV 152 Burlap Bag Rustles.mp3 | mf_gloom | CC0 1.0 |
+| `cabin` | [Freesound 452517](https://freesound.org/people/kyles/sounds/452517/) | room tone small log cabin with fire in wood stove metal clinks.flac | kyles | CC0 1.0 |
+| `cabinpot` | [Freesound 635731](https://freesound.org/people/kyles/sounds/635731/) | room tone small log cabin with pot of water boiling on iron stove.flac | kyles | CC0 1.0 |
+| `cellard` | [Freesound 451138](https://freesound.org/people/kyles/sounds/451138/) | door wood old heavy cellar door with metal latch in basement open close left side onmic right side offmic.flac | kyles | CC0 1.0 |
+| `chim` | [Freesound 482288](https://freesound.org/people/richwise/sounds/482288/) | Wind over chimney (closed stove) | richwise | CC0 1.0 |
+| `coinpour` | [Freesound 363089](https://freesound.org/people/TheWoodlandNomad/sounds/363089/) | Coins Being Poured | TheWoodlandNomad | CC0 1.0 |
+| `coinscr` | [Freesound 804992](https://freesound.org/people/Colonnades/sounds/804992/) | Scratching a Coin on a Desk | Colonnades | CC0 1.0 |
+| `crackA` | [Freesound 262635](https://freesound.org/people/j_p_higgins/sounds/262635/) | Ice Crack 1 | j_p_higgins | CC0 1.0 |
+| `crackw` | [Freesound 331527](https://freesound.org/people/DAVESTALKER/sounds/331527/) | Wind Howling thru window crack.mp3 | DAVESTALKER | CC0 1.0 |
+| `cuffA` | [Freesound 349864](https://freesound.org/people/jtnewlin13/sounds/349864/) | Various Handcuff Sounds | jtnewlin13 | CC0 1.0 |
+| `cuffF` | [Freesound 327690](https://freesound.org/people/ListenTonyBoy/sounds/327690/) | HANDCUFF CLINK.wav | ListenTonyBoy | CC0 1.0 |
+| `doorw` | [Freesound 380928](https://freesound.org/people/fattirewhitey/sounds/380928/) | Door Open and Wind Noise.wav | fattirewhitey | CC0 1.0 |
+| `dough` | [Freesound 612769](https://freesound.org/people/jb_stems/sounds/612769/) | Kneading dough in metal pot | jb_stems | CC0 1.0 |
+| `fire` | [Freesound 444920](https://freesound.org/people/NomadApe/sounds/444920/) | Fire crackling in fireplace | NomadApe | CC0 1.0 |
+| `fizz` | [Freesound 552687](https://freesound.org/people/dav0r/sounds/552687/) | Mineral Water sparkling in glas | dav0r | CC0 1.0 |
+| `fizzB` | [Freesound 817047](https://freesound.org/people/Sadiquecat/sounds/817047/) | Sodacan fizz (EDITED) | Sadiquecat | CC0 1.0 |
+| `flapA` | [Freesound 795444](https://freesound.org/people/randbsoundbites/sounds/795444/) | Wooden jewellery box | randbsoundbites | CC0 1.0 |
+| `floorb` | [Freesound 248258](https://freesound.org/people/stondi/sounds/248258/) | floorboards creaking | stondi | CC0 1.0 |
+| `floorc` | [Freesound 521153](https://freesound.org/people/maaaks/sounds/521153/) | Floorboard.wav | maaaks | CC0 1.0 |
+| `forkA` | [Freesound 450783](https://freesound.org/people/kyles/sounds/450783/) | cutlery utensil spoon fork knife down plate nice detail roomy.wav | kyles | CC0 1.0 |
+| `glassB` | [Freesound 660529](https://freesound.org/people/Joachim_Berger/sounds/660529/) | Placing something on a glass plate.ogg | Joachim_Berger | CC0 1.0 |
+| `grainA` | [Freesound 556974](https://freesound.org/people/lucasfuchs/sounds/556974/) | Pouring grain or seeds | lucasfuchs | CC0 1.0 |
+| `grainB` | [Freesound 407000](https://freesound.org/people/Amandha/sounds/407000/) | Corn's Noise.wav | Amandha | CC0 1.0 |
+| `handle` | [Freesound 740187](https://freesound.org/people/FOSSarts/sounds/740187/) | iron handle on drawer swing 1 | FOSSarts | CC0 1.0 |
+| `hay` | [Freesound 776155](https://freesound.org/people/soundandmelodies/sounds/776155/) | SFX-Dry Grass,Hay,Movement | soundandmelodies | CC0 1.0 |
+| `hbell` | [Freesound 767307](https://freesound.org/people/Hano_van_Dalen/sounds/767307/) | BELLHand_Ringing Small Hand Bell_HvD_OwSFX | Hano_van_Dalen | CC0 1.0 |
+| `icethin` | [Freesound 452261](https://freesound.org/people/kyles/sounds/452261/) | ice cracks thin brittle.flac | kyles | CC0 1.0 |
+| `ironhit` | [Freesound 371353](https://freesound.org/people/Mrthenoronha/sounds/371353/) | Iron Hits.wav | Mrthenoronha | CC0 1.0 |
+| `jarA` | [Freesound 565725](https://freesound.org/people/ralph.whitehead/sounds/565725/) | Glass Clink Pack.wav | ralph.whitehead | CC0 1.0 |
+| `knockA` | [Freesound 494569](https://freesound.org/people/775noise/sounds/494569/) | Wooden door knock.wav | 775noise | CC0 1.0 |
+| `latch` | [Freesound 383797](https://freesound.org/people/deleted_user_7146007/sounds/383797/) | Metal Latch Latching | deleted_user_7146007 | CC0 1.0 |
+| `latches` | [Freesound 593478](https://freesound.org/people/Scottrex05/sounds/593478/) | Briefcase latches.wav | Scottrex05 | CC0 1.0 |
+| `lid` | [Freesound 369988](https://freesound.org/people/northern87/sounds/369988/) | Lid of chest hitting_northern87 | northern87 | CC0 1.0 |
+| `mclock` | [Freesound 198965](https://freesound.org/people/photog123/sounds/198965/) | mantelclock.wav | photog123 | CC0 1.0 |
+| `micro` | [Freesound 639574](https://freesound.org/people/apintofmild/sounds/639574/) | Micrometer Clicking | apintofmild | CC0 1.0 |
+| `padA` | [Freesound 277155](https://freesound.org/people/LampEight/sounds/277155/) | Old Padlock | LampEight | CC0 1.0 |
+| `padB` | [Freesound 445779](https://freesound.org/people/DDT197/sounds/445779/) | Padlock .WAV | DDT197 | CC0 1.0 |
+| `pageB` | [Freesound 856497](https://freesound.org/people/xkeril/sounds/856497/) | Turning page (heavy paper) | xkeril | CC0 1.0 |
+| `papA` | [Freesound 202107](https://freesound.org/people/spookymodem/sounds/202107/) | Unrolling Scroll.wav | spookymodem | CC0 1.0 |
+| `pinb` | [Freesound 214235](https://freesound.org/people/kd_jack/sounds/214235/) | pin badge falling.wav | kd_jack | CC0 1.0 |
+| `pipeA` | [Freesound 447821](https://freesound.org/people/courter/sounds/447821/) | Ice Hitting Stove Pipe (01/30/14) | courter | CC0 1.0 |
+| `plate` | [Freesound 844755](https://freesound.org/people/MeanRaccoon/sounds/844755/) | steel plate dragging on wooden floor B | MeanRaccoon | CC0 1.0 |
+| `quill` | [Freesound 194905](https://freesound.org/people/marcoman89/sounds/194905/) | Quill pen writing on hard paper various speed.wav | marcoman89 | CC0 1.0 |
+| `saddleA` | [Freesound 481925](https://freesound.org/people/craigsmith/sounds/481925/) | R26-20-Foley Saddle Leather and Chains.wav | craigsmith | CC0 1.0 |
+| `sheetA` | [Freesound 652453](https://freesound.org/people/D0tDashDialUp/sounds/652453/) | metal sheet | D0tDashDialUp | CC0 1.0 |
+| `shut` | [Freesound 528695](https://freesound.org/people/anil1999/sounds/528695/) | window doors moving in storm.wav | anil1999 | CC0 1.0 |
+| `sinkA` | [Freesound 844507](https://freesound.org/people/Sadiquecat/sounds/844507/) | Emptying bowl of water | Sadiquecat | CC0 1.0 |
+| `sinkB` | [Freesound 393323](https://freesound.org/people/RG_Campus/sounds/393323/) | Ausgiessen.wav | RG_Campus | CC0 1.0 |
+| `siz` | [Freesound 101279](https://freesound.org/people/warbly/sounds/101279/) | sizzle.wav | warbly | CC0 1.0 |
+| `sleigh` | [Freesound 261006](https://freesound.org/people/Zott820/sounds/261006/) | Sleigh Bells | Zott820 | CC0 1.0 |
+| `smallglass` | [Freesound 468516](https://freesound.org/people/franciscopcoutinho/sounds/468516/) | Small metal object on a glass surface | franciscopcoutinho | CC0 1.0 |
+| `sn3` | [Freesound 538697](https://freesound.org/people/bruno.auzet/sounds/538697/) | horse snort.wav | bruno.auzet | CC0 1.0 |
+| `snowA` | [Freesound 452102](https://freesound.org/people/kyles/sounds/452102/) | footsteps rubber boots walk run packed snow squeaky on and offmic.flac | kyles | CC0 1.0 |
+| `snowB` | [Freesound 721936](https://freesound.org/people/SoundsLikeYukon/sounds/721936/) | Two people walking on snow | SoundsLikeYukon | CC0 1.0 |
+| `snowhorse` | [Freesound 479801](https://freesound.org/people/craigsmith/sounds/479801/) | R23-58-Horses Snorting and Walking.wav | craigsmith | CC0 1.0 |
+| `spoonA` | [Freesound 822487](https://freesound.org/people/guidofm/sounds/822487/) | KITCH_Cinematis_CutlerySpoonWood_PickUpPutDown_DeskCeramic_Normal_02_Freebie | guidofm | CC0 1.0 |
+| `sq` | [Freesound 209515](https://freesound.org/people/it_was_the_sun/sounds/209515/) | squeak | it_was_the_sun | CC0 1.0 |
+| `stable` | [Freesound 510915](https://freesound.org/people/Lydmakeren/sounds/510915/) | Stable_chickens_horses.wav | Lydmakeren | CC0 1.0 |
+| `stairsA` | [Freesound 693245](https://freesound.org/people/pointnemoprod/sounds/693245/) | steps on squeaky wooden attic ladder2.wav | pointnemoprod | CC0 1.0 |
+| `stick` | [Freesound 868644](https://freesound.org/people/CAT-FOX_ALEX/sounds/868644/) | Break off wood stick 2 | CAT-FOX_ALEX | CC0 1.0 |
+| `storm` | [Freesound 754256](https://freesound.org/people/HECKFRICKER/sounds/754256/) | Winter Snowstorm Ambience | HECKFRICKER | CC0 1.0 |
+| `stoveA` | [Freesound 635748](https://freesound.org/people/kyles/sounds/635748/) | stove antique iron in log cabin open close little door creak latch metal hatch various.flac | kyles | CC0 1.0 |
+| `tool` | [Freesound 81267](https://freesound.org/people/ra_gun/sounds/81267/) | FX-metal tool-click-090720.wav | ra_gun | CC0 1.0 |
+| `wagon` | [Freesound 721122](https://freesound.org/people/SoundsLikeYukon/sounds/721122/) | Wagon pulled on snowy path | SoundsLikeYukon | CC0 1.0 |
+| `wheelA` | [Freesound 785157](https://freesound.org/people/Vrymaa/sounds/785157/) | Spinning wheel for wool | Vrymaa | CC0 1.0 |
+| `whinB` | [Freesound 149024](https://freesound.org/people/foxen10/sounds/149024/) | Horse_Whinny.wav | foxen10 | CC0 1.0 |
+| `windrat` | [Freesound 637990](https://freesound.org/people/kyles/sounds/637990/) | wind gusty through quiet studio full of junk wood rattle metal window frame trees hiss outside.flac | kyles | CC0 1.0 |
+| `winsash` | [Freesound 573194](https://freesound.org/people/TRP/sounds/573194/) | Window moans howl winter cold 60km gusts 77mel 181017.wav | TRP | CC0 1.0 |
+| `wire` | [Freesound 139988](https://freesound.org/people/felix.blume/sounds/139988/) | Wind is blowing in the barbed wire fence.  | felix.blume | CC0 1.0 |
+| `wireB` | [Freesound 671053](https://freesound.org/people/Andrew.soundscape/sounds/671053/) | Wire fe, | Andrew.soundscape | CC0 1.0 |
+| `woodcut` | [Freesound 574311](https://freesound.org/people/Voxelle/sounds/574311/) | WoodCutting.mp3 | Voxelle | CC0 1.0 |
+| `woodfall` | [Freesound 577455](https://freesound.org/people/Manim8/sounds/577455/) | Wood Fall 2.wav | Manim8 | CC0 1.0 |
+
+Every recording was cut and levelled.
+
+- `storm-eaves`: window howl, wind over a chimney with a closed stove, and window frames knocking.
+- `two-horses`: two sets of four-beat steps cut from boots on packed snow and pitched down, nearer each step, with leather, a snort and thin wind.
+- `cuff-four`: four single clicks cut from one real pair of handcuffs, the last one heavier.
+- `cuff-seven-nine`: the same clicks through a wall, seven, 1.1 s of silence, nine, then steel dragged over planks.
+- `cuff-six`: the same clicks, slower towards the end, six, no room noise.
+- `cuff-dangle`: loose cuffs moving on their own chain, no ratchet.
+- `cuff-teeth`: nine even clicks of the same cuffs, close.
+- `horse-snort`: two real snorts with saddle leather and rings.
+- `sounder-chatter`: American Morse at thirty words a minute built from one metal tool click, down and up strokes, heard through a wall.
+- `sounder-behind-door`: the same sounder muffled by a door; four knocks land on top and it does not pause.
+- `sounder-stops`: the same sounder, cut at 2.2 s, then only the hearth.
+- `stove-door`: small iron stove door shut in a real log cabin.
+- `padlock-rattle`: an old padlock shut and pulled.
+- `lantern-lift`: iron drawer handle for the wire bail, and one small hinge squeak.
+- `horse-throw`: a horse squeal, stirrup leather, then a body in snow.
+- `metal-thud`: a chest lid thud with a very short dull iron edge, no ring.
+- `door-burst`: old cellar door with an iron latch, wind through an open door, two planks falling.
+- `mailbag-drop`: heavy bag set down, a lock tick, paper.
+- `strong-bolt`: iron door bolt drawn home, slowed for weight, stone echo.
+- `weak-knock`: five knocks from one wooden door, each later and weaker, low-passed for the thick door.
+- `jar-coins`: a bowl emptied, slowed to sound thick, then many coins sliding.
+- `one-coin`: one small metal piece spinning on glass.
+- `coach-roll`: snow hooves at a trot, a wagon on a snowy path, harness bells, fading away.
+- `ice-skin`: one thin crack and a crumble of thin ice.
+- `doctor-bag`: case latches and small steel on glass.
+- `iron-scratch`: seven strokes cut into wood, each slower and fainter.
+- `plate-fork`: fork moving on a plate.
+- `oven-door`: iron door open, tin turned, iron door shut.
+- `mitten-drip`: three water drops hissing on hot metal.
+- `rope-bell`: small hand bell jerked twice in wind.
+- `sash-wind`: loose window frame and wind in a crack.
+- `saddle-creak`: saddle leather and its rings.
+- `old-paper`: stiff scroll opened.
+- `glass-plate`: an object set on a glass plate.
+- `hatch-flap`: small wooden lid lifted and dropped.
+- `book-pages`: two turns of heavy paper.
+- `frozen-sack`: burlap bent, ice cracking inside.
+- `pipe-scrape`: sheet metal scraped, a push home, loose grains falling.
+- `bed-iron`: scrape, one iron crack, short ring.
+- `snow-pack`: three snow crunches slowed, inside a short pipe echo.
+- `reel-spin`: a wooden spinning wheel slowing to a stop.
+- `oats-pour`: dry grain running back, one touch of metal.
+- `lead-drop`: small coin tick on a hard top, then a thin scrape.
+- `cup-pour`: one vessel emptied.
+- `star-tap`: a pin badge falling on a table.
+- `wire-hum`: contact sound of a wire fence and wind in barbed wire.
+- `hay-press`: dry hay and one floorboard.
+- `jar-ring`: glass struck lightly twice, wood, liquid.
+- `spoon-taps`: slow uneven taps of metal on a desk.
+- `number-wheels`: micrometer ratchet notches, then a latch.
+- `match-lay`: six small wooden ticks.
+- `pocket-key`: the sounder clicks, higher and thinner, in hay.
+
+### cn-emptystage
+
+Every recording is CC0 or under the Mixkit free licence. The music is played by tools/cases/cn-emptystage.music.py from an original melody.
+
+The held notes, the fiddle phrases and the retuning are real sung and bowed recordings re-pitched and re-timed on this machine with the WORLD vocoder, so that count and pitch are exact. No opera performance is used.
+
+| Recording | Source link | Title | Author | Licence |
+|---|---|---|---|---|
+| bbell1 | https://freesound.org/people/cribbler/sounds/441102/ | BIKE_BELL_4.wav | cribbler | CC0 1.0 (public domain) |
+| bccl | https://freesound.org/people/bcginn/sounds/185715/ | Briefcase Latch close.wav | bcginn | CC0 1.0 (public domain) |
+| bclat | https://freesound.org/people/krb21/sounds/118610/ | opening and closing latches.WAV | krb21 | CC0 1.0 (public domain) |
+| bench | https://freesound.org/people/kyles/sounds/454378/ | wood creak low sit down on loose park bench and get up.flac | kyles | CC0 1.0 (public domain) |
+| bootw | https://freesound.org/people/ralph.whitehead/sounds/565712/ | Footsteps Walking On Wooden Floor Slow Pace.wav | ralph.whitehead | CC0 1.0 (public domain) |
+| brbowl | https://freesound.org/people/itinerantmonk108/sounds/617564/ | Small metal bowl.wav | itinerantmonk108 | CC0 1.0 (public domain) |
+| buck | https://freesound.org/people/craigsmith/sounds/437085/ | G52-16-Buckboard Creaking.wav | craigsmith | CC0 1.0 (public domain) |
+| candle | https://freesound.org/people/DeqstersLab/sounds/826338/ | Candle flame flickers, blown out | DeqstersLab | CC0 1.0 (public domain) |
+| candlew | https://freesound.org/people/InMotionAudio/sounds/662891/ | FREESampleSunday_FIRECrkl_CandleWick01-03.wav | InMotionAudio | CC0 1.0 (public domain) |
+| cave | https://freesound.org/people/a23spyro/sounds/344750/ | Cave Echo (Water SFX remixed).wav | a23spyro | CC0 1.0 (public domain) |
+| cellar | https://freesound.org/people/kyles/sounds/637805/ | room tone quiet cellar with distant noises.flac | kyles | CC0 1.0 (public domain) |
+| cellar2 | https://freesound.org/people/Yuval/sounds/185722/ | small cellar room-tone.wav | Yuval | CC0 1.0 (public domain) |
+| chairm | https://freesound.org/people/Vrymaa/sounds/735345/ | Chair - Dragged on the ground | Vrymaa | CC0 1.0 (public domain) |
+| char2 | https://freesound.org/people/digital.arts.MA/sounds/688696/ | drawing with charcoal.wav | digital.arts.MA | CC0 1.0 (public domain) |
+| char3 | https://freesound.org/people/digital.arts.MA/sounds/729110/ | drawing with charcoal | digital.arts.MA | CC0 1.0 (public domain) |
+| chest | https://freesound.org/people/LewisEmmott5/sounds/732683/ | Wooden Chest Closed Soft | LewisEmmott5 | CC0 1.0 (public domain) |
+| chpave | https://freesound.org/people/cribbler/sounds/440423/ | Chalk_Pavement_Scrape.wav | cribbler | CC0 1.0 (public domain) |
+| ck2 | https://freesound.org/people/JarredGibb/sounds/233167/ | Rooster - Crow 3 - 96kHz.wav | JarredGibb | CC0 1.0 (public domain) |
+| clavem | https://freesound.org/people/Sadiquecat/sounds/792633/ | Claves Multi-take | Sadiquecat | CC0 1.0 (public domain) |
+| clid | https://freesound.org/people/LewisEmmott5/sounds/732158/ | Ceramic_Lid_01 | LewisEmmott5 | CC0 1.0 (public domain) |
+| clk1 | https://freesound.org/people/Martineerok/sounds/164080/ | Old pendulum clock.wav | Martineerok | CC0 1.0 (public domain) |
+| cough | https://freesound.org/people/aldenroth2/sounds/272029/ | Male cough | aldenroth2 | CC0 1.0 (public domain) |
+| crk1 | https://freesound.org/people/MichelleGrobler/sounds/410566/ | creaking wooden floors.wav | MichelleGrobler | CC0 1.0 (public domain) |
+| crk2 | https://freesound.org/people/olliehahn12/sounds/264306/ | Floor Creak 1.wav | olliehahn12 | CC0 1.0 (public domain) |
+| crowdcn | https://freesound.org/people/ho52nest/sounds/586146/ | Noisy Chinese restaurant indoor ambience.m4a | ho52nest | CC0 1.0 (public domain) |
+| cup3 | https://freesound.org/people/nikerk/sounds/764773/ | teacup three taps | nikerk | CC0 1.0 (public domain) |
+| cup4 | https://freesound.org/people/madamdata/sounds/712503/ | teacup_222 | madamdata | CC0 1.0 (public domain) |
+| dagu | https://freesound.org/people/sazanami12/sounds/856560/ | Chinese Bass Drum Dagu - Rim Shot from Both Sides - Soft | sazanami12 | CC0 1.0 (public domain) |
+| dead | https://freesound.org/people/kyles/sounds/451170/ | room tone cellar dead quiet- use very low breath tone.flac | kyles | CC0 1.0 (public domain) |
+| dogs | https://freesound.org/people/IENBA/sounds/820267/ | Distant Dogs | IENBA | CC0 1.0 (public domain) |
+| dr1 | https://freesound.org/people/keus92/sounds/502771/ | drawer_wooden_small_sliding.wav | keus92 | CC0 1.0 (public domain) |
+| embers | https://freesound.org/people/Sacha.Julien/sounds/727387/ | Embers in a bread oven | Sacha.Julien | CC0 1.0 (public domain) |
+| embers2 | https://freesound.org/people/SamuelGremaud/sounds/459391/ | FIRE - 1 | SamuelGremaud | CC0 1.0 (public domain) |
+| er4 | https://freesound.org/people/merkahz/sounds/372072/ | Sad-Huqin.wav 95bpm | merkahz | CC0 1.0 (public domain) |
+| er5 | https://freesound.org/people/smdsujon099/sounds/706172/ | Recording.m4a | smdsujon099 | CC0 1.0 (public domain) |
+| gateoc | https://freesound.org/people/quality83/sounds/546160/ | gate_OpenClose.wav | quality83 | CC0 1.0 (public domain) |
+| grend | https://freesound.org/people/trpete/sounds/627419/ | End of 78 Record Gramaphone Running Down .WAV | trpete | CC0 1.0 (public domain) |
+| gsnap | https://freesound.org/people/khenshom/sounds/537084/ | Guitar string snap or breaks - various sounds | khenshom | CC0 1.0 (public domain) |
+| hair1 | https://freesound.org/people/MrFossy/sounds/523272/ | Foley_HairBrush_Rub.wav | MrFossy | CC0 1.0 (public domain) |
+| herb | https://freesound.org/people/Vrymaa/sounds/734627/ | Dried branches | Vrymaa | CC0 1.0 (public domain) |
+| icec2 | https://freesound.org/people/Wigglesworth/sounds/838106/ | Ice crackles under pressure | Wigglesworth | CC0 1.0 (public domain) |
+| icef | https://freesound.org/people/Vrymaa/sounds/735401/ | Ice - Fracture, roots or growing plants | Vrymaa | CC0 1.0 (public domain) |
+| icel | https://freesound.org/people/Vrymaa/sounds/737896/ | Ice - Lake fractures | Vrymaa | CC0 1.0 (public domain) |
+| ist2 | https://freesound.org/people/martinimeniscus/sounds/199407/ | Stir Ice in Glass FF382.aif | martinimeniscus | CC0 1.0 (public domain) |
+| jar1 | https://freesound.org/people/kyles/sounds/453846/ | cookie jar large ceramic clay pot open close lid.flac | kyles | CC0 1.0 (public domain) |
+| kn4 | https://freesound.org/people/NachtmahrTV/sounds/571671/ | Knock on Door 2 | NachtmahrTV | CC0 1.0 (public domain) |
+| kp1 | https://freesound.org/people/uwesoundboiz/sounds/60394/ | kettle pour into cup 001.WAV | uwesoundboiz | CC0 1.0 (public domain) |
+| latchc | https://freesound.org/people/Nightflame/sounds/397602/ | Latch Clicks | Nightflame | CC0 1.0 (public domain) |
+| lcreak | https://freesound.org/people/Vrymaa/sounds/734598/ | Leather - Creak, soft | Vrymaa | CC0 1.0 (public domain) |
+| leath1 | https://freesound.org/people/IENBA/sounds/536187/ | Leather Creak / Stretching | IENBA | CC0 1.0 (public domain) |
+| leath2 | https://freesound.org/people/Crinkem/sounds/501015/ | Leather Stress 1 (Short) | Crinkem | CC0 1.0 (public domain) |
+| logd | https://freesound.org/people/ventousawins/sounds/681416/ | wooden log drop | ventousawins | CC0 1.0 (public domain) |
+| marbs | https://freesound.org/people/Anthousai/sounds/448346/ | marbles - 15cm ceramic bowl - shaking bowl ~10% full - ~13mm marbles 03.wav | Anthousai | CC0 1.0 (public domain) |
+| match1 | https://freesound.org/people/lurpsis/sounds/444130/ | Striking Match | lurpsis | CC0 1.0 (public domain) |
+| match2 | https://freesound.org/people/DiArchangeli/sounds/462111/ | Match Ignite.aif | DiArchangeli | CC0 1.0 (public domain) |
+| moth | https://freesound.org/people/nahmandub/sounds/131340/ | Flying moth 2.wav | nahmandub | CC0 1.0 (public domain) |
+| nightw | https://freesound.org/people/barkenov/sounds/383161/ | windy night.wav | barkenov | CC0 1.0 (public domain) |
+| oxcart | https://freesound.org/people/craigsmith/sounds/437078/ | G52-05-Ox Cart.wav | craigsmith | CC0 1.0 (public domain) |
+| paperw | https://freesound.org/people/kyles/sounds/451412/ | foley paper sheet of white printer paper flap in wind India.flac | kyles | CC0 1.0 (public domain) |
+| pcard | https://freesound.org/people/cmorris035/sounds/319154/ | Index Card Flips (handle business paper mvmt) 02.wav | cmorris035 | CC0 1.0 (public domain) |
+| pgbk | https://freesound.org/people/supaluci/sounds/726518/ | Page Turn, Big Book | supaluci | CC0 1.0 (public domain) |
+| pgs | https://freesound.org/people/shelbyshark/sounds/482712/ | PagesTurning.wav | shelbyshark | CC0 1.0 (public domain) |
+| phturn | https://freesound.org/people/ProductionNow/sounds/443326/ | 1900s Edison phonograph turning.wav | ProductionNow | CC0 1.0 (public domain) |
+| pins | https://freesound.org/people/Wigglesworth/sounds/842638/ | Hair pins dropped in wooden bowl and mixed about. | Wigglesworth | CC0 1.0 (public domain) |
+| plank | https://freesound.org/people/unfa/sounds/857862/ | wood plank impact ground hits forest bouncing | unfa | CC0 1.0 (public domain) |
+| purse | https://freesound.org/people/Canakinsound/sounds/722039/ | Coin pouch handle and movement foley | Canakinsound | CC0 1.0 (public domain) |
+| ratc | https://freesound.org/people/Oldome/sounds/854140/ | Mechanical, ratchet, crank, tighten, small, clicking, slow, fast | Oldome | CC0 1.0 (public domain) |
+| rip2 | https://freesound.org/people/KevinMazzo/sounds/807185/ | Tearing Paper Slowly | KevinMazzo | CC0 1.0 (public domain) |
+| rope1 | https://freesound.org/people/6polnic/sounds/231438/ | hamp rope creaks | 6polnic | CC0 1.0 (public domain) |
+| rope2 | https://freesound.org/people/Patrick_Corra/sounds/557378/ | Creaking wood | Patrick_Corra | CC0 1.0 (public domain) |
+| satin | https://freesound.org/people/tdumoulin/sounds/530110/ | Playing with the fabric in a satin dress.wav | tdumoulin | CC0 1.0 (public domain) |
+| satin2 | https://freesound.org/people/tdumoulin/sounds/530109/ | Putting on a satin dress.wav | tdumoulin | CC0 1.0 (public domain) |
+| scisair | https://freesound.org/people/RutgerMuller/sounds/51164/ | Scissors Cutting Air.wav | RutgerMuller | CC0 1.0 (public domain) |
+| scisair2 | https://freesound.org/people/megashroom/sounds/390167/ | Scissors Snipping in Air 170427_1459.wav | megashroom | CC0 1.0 (public domain) |
+| sciscut | https://freesound.org/people/mht23SD/sounds/707319/ | Aggressively cutting into fabric.wav | mht23SD | CC0 1.0 (public domain) |
+| seed2 | https://freesound.org/people/pepotx/sounds/466620/ | sfx comer pipas.mp3 | pepotx | CC0 1.0 (public domain) |
+| shack | https://freesound.org/people/SpaceJoe/sounds/342711/ | Lock 3 - Shackle.wav | SpaceJoe | CC0 1.0 (public domain) |
+| shoesc | https://freesound.org/people/LPA134/sounds/329514/ | Shoes scrapes on concrete | LPA134 | CC0 1.0 (public domain) |
+| shtea | https://freesound.org/people/JelloApocalypse/sounds/802590/ | Shells Moving - Falling into a Teacup | JelloApocalypse | CC0 1.0 (public domain) |
+| shut1 | https://freesound.org/people/ross_sinc/sounds/444793/ | Sliding wooden shutter with a clunk.wav | ross_sinc | CC0 1.0 (public domain) |
+| shut2 | https://freesound.org/people/Vrymaa/sounds/735344/ | Cupboard - Shutters, open close | Vrymaa | CC0 1.0 (public domain) |
+| simmer | https://freesound.org/people/kyles/sounds/635619/ | pot metal on hot stove water simmering1.flac | kyles | CC0 1.0 (public domain) |
+| simmer2 | https://freesound.org/people/TravieDoodle/sounds/730089/ | Simmer | TravieDoodle | CC0 1.0 (public domain) |
+| siron2 | https://freesound.org/people/cabled_mess/sounds/563976/ | 20180221_Steam iron.wav | cabled_mess | CC0 1.0 (public domain) |
+| sled | https://freesound.org/people/kyles/sounds/450847/ | sled inuit drag across snow.wav | kyles | CC0 1.0 (public domain) |
+| smgong | https://freesound.org/people/cabled_mess/sounds/369428/ | Small Gong_Soft Hit_RAW | cabled_mess | CC0 1.0 (public domain) |
+| snslow | https://freesound.org/people/kyles/sounds/450170/ | footsteps rubber boots walk slow, start, stop crunchy gravel with some snow left onmic right offmic.flac | kyles | CC0 1.0 (public domain) |
+| snst | https://freesound.org/people/florianreichelt/sounds/453168/ | footsteps in fresh snow | florianreichelt | CC0 1.0 (public domain) |
+| spbowl | https://freesound.org/people/f-r-a-g-i-l-e/sounds/506270/ | Spoon on a Bowl | f-r-a-g-i-l-e | CC0 1.0 (public domain) |
+| stamp1 | https://freesound.org/people/I.fekry/sounds/470710/ | traditional stamp.wav | I.fekry | CC0 1.0 (public domain) |
+| stg3 | https://freesound.org/people/harleto/sounds/204470/ | 3people_walking_on_stage.wav | harleto | CC0 1.0 (public domain) |
+| stove | https://freesound.org/people/wwstudioswastaken/sounds/624429/ | closed_wood_stove_heating_up_01.flac | wwstudioswastaken | CC0 1.0 (public domain) |
+| sudrum | https://freesound.org/people/Refrain/sounds/266501/ | Suzhou Drum China.aif | Refrain | CC0 1.0 (public domain) |
+| sweep | https://freesound.org/people/randbsoundbites/sounds/792417/ | Sweeping | randbsoundbites | CC0 1.0 (public domain) |
+| tarp | https://freesound.org/people/bmellow5150/sounds/215316/ | Frozen Tarp Moves 1 BM.L.wav | bmellow5150 | CC0 1.0 (public domain) |
+| towel | https://freesound.org/people/morganveilleux/sounds/389999/ | thump- cloth | morganveilleux | CC0 1.0 (public domain) |
+| towel2 | https://freesound.org/people/BILLARAS299/sounds/641034/ | Throwing a towel.mp3 | BILLARAS299 | CC0 1.0 (public domain) |
+| v2 | https://freesound.org/people/owstu/sounds/628800/ | voc snippets 1 note (6).wav | owstu | CC0 1.0 (public domain) |
+| v5 | https://freesound.org/people/owstu/sounds/555984/ | vocal C sharp long.wav | owstu | CC0 1.0 (public domain) |
+| vicwind | https://freesound.org/people/thaighaudio/sounds/350320/ | 071416 Victor Victrola winding two speeds.wav | thaighaudio | CC0 1.0 (public domain) |
+| walla | https://freesound.org/people/Mariayolanda511/sounds/850562/ | Walla Teatro | Mariayolanda511 | CC0 1.0 (public domain) |
+| wat5 | https://freesound.org/people/Bidone/sounds/65796/ | Uhr.wav | Bidone | CC0 1.0 (public domain) |
+| weep2 | https://freesound.org/people/scottemoil/sounds/263776/ | Crying Man | scottemoil | CC0 1.0 (public domain) |
+| windc | https://freesound.org/people/Skrapadelix/sounds/93039/ | Chapel Wind.wav | Skrapadelix | CC0 1.0 (public domain) |
+| windd | https://freesound.org/people/poots/sounds/627793/ | Old window gusty wind.wav | poots | CC0 1.0 (public domain) |
+| windh | https://freesound.org/people/TRP/sounds/573196/ | Window moans howl winter cold 60km gusts 2 77mel 181017.wav | TRP | CC0 1.0 (public domain) |
+| windin | https://freesound.org/people/AugustSandberg/sounds/677583/ | Strong wind from inside house | AugustSandberg | CC0 1.0 (public domain) |
+
+#### Cues
+
+- **tea-house** (clid, crowdcn, cup4, seed2, smgong, towel, towel2): A real Chinese public hall murmur, lidded cups, melon seeds, a wet towel thrown and caught, a small gong left to settle: the 1926 Peking teahouse house, no Western theatre crowd.
+- **wood-clapper** (clavem): Two hardwood sticks, exactly two strokes 0.62 s apart, short wooden hall decay: the bangzi pair that opens and closes scenes.
+- **oil-lamp** (candlew, match1): Match, then a wick flame fluttering close by.
+- **fiddle-low** (er4): Real bowed fiddle notes re-pitched to the tuning one step low; phrase measured at A sharp, G sharp, C sharp, D sharp.
+- **last-note** (er4, v5): A real held soprano note with the low fiddle under it. Measured: 14 beats of 0.62 s (8.7 s) at 551-558 Hz.
+- **sleeve-fall** (satin, satin2): Real heavy satin falling on a floor: rush, landing, settle, nothing after.
+- **knock-lattice** (kn4, paperw): Three soft knuckle knocks on thin wood (measured: 3) with a paper pane trembling.
+- **stove-tick** (embers, stove): Real iron stove ticking with embers under it.
+- **bag-clasp** (bclat, lcreak): Leather creak, then one brass clasp.
+- **north-wind** (paperw, windh): Real winter wind heard from indoors, with loose window paper.
+- **gate-bar** (gateoc, logd, plank, snslow): Heavy timber dropped into place, iron answering, one snow step.
+- **iron-hiss** (siron2, towel): Damp cloth pressed, a real iron hissing.
+- **cup-lid** (cup4): One porcelain ring in an empty hall.
+- **stiff-paper** (pcard, pgbk): Stiff card strip unfolded and turned.
+- **kettle-pour** (herb, kp1): Boiling water poured on dry leaves.
+- **far-voice** (v2): The young voice alone, no music, heard with the echo of an empty house.
+- **short-note** (v2): The young voice alone. Measured: 9 beats of 0.62 s (5.6 s) at 621 Hz, one whole step above last-note, then breath.
+- **seal-tear** (rip2, shut1): One slow tear of pasted paper off wood.
+- **shop-shutters** (shut1, shut2, windh): Four long boards lifted out one by one, wind in the lane.
+- **medicine-drawer** (dr1, herb): A small wooden drawer, dry roots shifting.
+- **watch-tick** (wat5): A mechanical pocket watch at five beats a second, never a quartz tick.
+- **incense-match** (embers2, match2, snst): Match, glow, stick pushed into ash.
+- **ice-creak** (icef, icel): Real lake ice: a deep creak and one crack (measured: 1).
+- **bowl-ice** (brbowl, ist2, spbowl): Ice stirred in china; small brass cups of the drinks seller behind.
+- **snow-runner** (buck, sled): Sledge runners on crusted snow with a slow wooden creak.
+- **wax-curl** (candle, char2, phturn): Needle scrape on a turning cylinder, one breath of wind over the shavings.
+- **jar-lid** (jar1, pcard, pgbk): Glazed jar opened, two paper packets move.
+- **melon-seeds** (seed2, shtea): Three seeds cracked, husks in a dish.
+- **scissors** (scisair, sciscut): Heavy blades twice in air, then through cloth.
+- **charcoal** (char3, pgbk): Quick charcoal strokes, sheet turned.
+- **pearl-tap** (cup3, marbs): Two drops in porcelain: dull, then bright (measured centres 1.7 and 7.4 kHz).
+- **rickshaw** (bbell1, oxcart, snslow): Cloth-shoe steps on snow, wheel rumble, one brass bell.
+- **silver-pins** (pins): Four thin pins laid down one at a time (measured: 4).
+- **number-wheels** (ratc, shack): Four clicks, then the shackle springs (measured: 4 + 1).
+- **phonograph-crank** (vicwind): A real spring phonograph being wound.
+- **wax-song** (er4, grend, phturn, satin, v5, weep2): The same take as last-note through a horn band and real cylinder surface noise. Measured: 14 beats at the same low pitch, then silk, then the needle runs out; an old man weeps far off.
+- **silk-fold** (satin2): Satin folded and smoothed by hand.
+- **frozen-silk** (icec2, tarp): A real frozen sheet lifted, ice grains on boards.
+- **fiddle-retune** (er4): Two strings together, measured 466/698 Hz falling to 415/622 Hz, a whole step, then one soft bow.
+- **chalk-scrape** (chpave, shoesc): Slow sole scrapes and chalk ground on stone.
+- **book-pages** (pgs): Soft pages turned slowly.
+- **drum-count** (dagu, sudrum): Skin drum, thin sticks, six even taps 0.62 s apart (measured), the beat of the held notes. A neutral count, not a clue total.
+- **ice-drip** (cave): Three slow drips in a cold echo.
+- **silk-twist** (leath1, leath2, satin2): Twisting creak with silk under it.
+- **string-snap** (gsnap, scisair2): One snip, one stiff spring-back.
+- **beard-wire** (hair1): Coarse hair drawn out dry.
+- **boot-thud** (bootw): Four slow steps on boards (measured: 4).
+- **telegraph** (chest, latchc, stamp1): Key clicks (no radio tone) spelling the digits 2 and 4 in Morse, then one rubber stamp.
+
+#### Rooms
+
+- **dressing**: bed paperw, stove; now and then coal (embers), pin (pins), gong (smgong)
+- **stage**: bed crk1, dead; now and then rope (rope2), string (er5), mouse (char2)
+- **hall**: bed simmer2, windd; now and then cup (clid), broom (sweep), bench (bench)
+- **hall@0**: bed crowdcn
+- **box**: bed candlew, cellar, windin; now and then board (crk2), moth (moth), watch (clavem)
+- **backstage**: bed cellar2, satin2, stg3; now and then lid (chest), sleeve (satin2), cough (cough)
+- **yard**: bed nightw, windh; now and then bucket (logd, rope1), dog (dogs), snow (sled, snst, towel)
+- **office**: bed clk1, walla; now and then abacus (clavem), purse (bccl, purse), chair (chairm)
+- **store**: bed dead, windc; now and then chalk (chpave), cloth (towel2), sing (v2)
+- **pharmacy**: bed simmer; now and then drawer (dr1), pan (brbowl), cock (ck2)

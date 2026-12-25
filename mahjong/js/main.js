@@ -474,7 +474,7 @@ function customRows() {
   const ro = isHost() ? '' : 'ro';
   const unitK = st.rs === 'tw' ? 'minTai' : 'minFan';
   let html = row(t('s_mode'), t('s_moded'), seg('mode', [['classic', t('modeClassic')], ['rush', t('modeRush')]], st.mode, ro), 'stack');
-  if (st.mode === 'classic') html += row(t('fm_set'), t('fm_setd'), seg('seating', [['boards', t('fm_boards')], ['cup', t('fm_cup')]], st.seating, ro), 'stack');
+  if (st.mode === 'classic') html += row(t('fm_set', { n: 4 }), t('fm_setd'), seg('seating', [['boards', t('fm_boards', { n: 4 })], ['cup', t('fm_cup')]], st.seating, ro), 'stack');
   html += row(t('s_play'), t('s_playd_' + st.play), seg('play', [['online', t('play_online')], ['physical', t('play_physical')], ['hybrid', t('play_hybrid')]], st.play, ro), 'stack');
   if (st.mode === 'classic') {
     html += row(t('s_rs'), t('s_rsd_' + st.rs), seg('rs', [['my4', t('rs_my4')], ['hk', t('rs_hk')], ['tw', t('rs_tw')]], st.rs, ro), 'stack');

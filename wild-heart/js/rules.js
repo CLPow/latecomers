@@ -219,7 +219,7 @@ function toShow(s, t, now) {
   t.shows.sort((a, b) => (beats(a, b) ? -1 : beats(b, a) ? 1 : t.hands[b.pid].length - t.hands[a.pid].length));
   for (const x of t.shows) { t.hands[x.pid] = t.hands[x.pid].filter((c) => !x.cards.includes(c)); if (TIER(x)) t.bombs[x.pid] = (t.bombs[x.pid] || 0) + 1; }
   const top = t.shows[0] || t.last;
-  say(t, 'show', { pid: top.pid, n: t.shows.length, kd: top.k, c: top.cards });
+  say(t, 'show', { pid: top.pid, q: t.shows.length, kd: top.k, c: top.cards });
   const gone1 = [...t.shows, t.last].filter((x) => !t.hands[x.pid]?.length && !t.order.includes(x.pid));
   for (const x of gone1) t.order.push(x.pid);
   if (gone1.length) say(t, 'outs', { ids: gone1.map((x) => x.pid) });

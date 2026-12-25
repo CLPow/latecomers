@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 ROOT = Path(__file__).resolve().parent.parent
 CROP = {
     'big-two': (128, 128, 136), 'cellar-list': (130, 168, 130), 'deal-rush': (122, 196, 168), 'fine-tuning': (122, 188, 128),
-    'hi-fan-tian': (124, 176, 190), 'know-it-all': (120, 128, 170), 'landlords': (120, 66, 124), 'mahjong': (120, 190, 190),
+    'hi-fan-tian': (124, 176, 190), 'know-it-all': (120, 128, 170), 'landlords': (120, 66, 124), 'loaded-favours': (118, 134, 178), 'mahjong': (120, 190, 190),
     'mean-meme-card-club': (130, 96, 116), 'meowltdown': (122, 98, 128), 'one-left': (130, 116, 150), 'red-eye': (128, 72, 140),
     'tunnel-traitors': (122, 146, 136), 'velvet-case': (108, 96, 132), 'wild-heart': (122, 134, 150),
 }

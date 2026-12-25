@@ -2,7 +2,7 @@
 
 Usage: <CosyVoice python> tools/make-case-voices.py <case-id> <lang> <prompt-dir> <raw-dir> [line,line]
 Prompt voices are synthetic Kokoro voices (Apache 2.0) named in tools/cases/voices.json, saved as p-<lang>-<voice>.wav.
-Every line is written down again by Whisper and measured; the best of several takes is kept.
+Needs pypinyin (Chinese lines are compared by sound). Every line is written down again by Whisper and measured; the best of several takes is kept.
 """
 import difflib
 import json
@@ -33,6 +33,7 @@ import soundfile as sf
 import torch
 import torchaudio
 import whisper
+from pypinyin import lazy_pinyin
 
 
 def _load(path, *a, **k):
@@ -82,7 +83,7 @@ def spell(m):
 
 def norm(s):
     s = re.sub(r'\d+', spell, s.lower())
-    return re.sub(r'[^\w]', '', s) if lang == 'zh' else ''.join(re.findall(r"[a-z0-9]+", s.replace('’', '').replace("'", '')))
+    return lazy_pinyin(re.sub(r'[^\w]', '', s)) if lang == 'zh' else ''.join(re.findall(r"[a-z0-9]+", s.replace('’', '').replace("'", '')))
 
 
 home = {}
@@ -99,16 +100,20 @@ for n, l in enumerate(lines):
     mood = MOOD[lang][l['tension']]
     style = f"You are a helpful assistant. Speak as {l['voice'][0]}. {mood}<|endofprompt|>" if lang == 'en' else f"You are a helpful assistant. 请用这样的声音说话：{l['voice'][1]}。{mood}<|endofprompt|>"
     best = None
-    for take in range(4):
-        torch.manual_seed(500 + take * 91)
-        wav = torch.cat([p['tts_speech'] for p in model.inference_instruct2(text, style, prompt, stream=False)], dim=1)[0].cpu().numpy()
+    redo = bool(only) and out.exists()
+    for take in range(10 if redo else 4):
+        torch.manual_seed((3000 if redo else 500) + take * 91)
+        if redo and take == 0:
+            wav = sf.read(str(out), dtype='float32')[0]
+        else:
+            wav = torch.cat([p['tts_speech'] for p in model.inference_instruct2(text, style, prompt, stream=False)], dim=1)[0].cpu().numpy()
         y = librosa.resample(wav, orig_sr=model.sample_rate, target_sr=16000)
         heard = asr.transcribe(y.astype(np.float32), language=lang, fp16=True, initial_prompt='以下是普通话的句子。' if lang == 'zh' else None)['text']
         sim = difflib.SequenceMatcher(None, norm(text), norm(heard)).ratio()
         f0 = pitch(y)
         off = abs(np.log2(max(f0, 40) / home[voice]))
         secs = len(librosa.effects.trim(y, top_db=40)[0]) / 16000
-        ok = sim >= (0.85 if lang == 'zh' else 0.92) and off < 0.45 and secs <= 7
+        ok = sim >= (0.9 if lang == 'zh' else 0.92) and off < 0.45 and secs <= (8.6 if redo else 7)
         cand = (ok, sim - off * 0.3 - max(0, secs - 7) * 0.1, wav, sim, f0, secs, heard)
         if best is None or cand[:2] > best[:2]:
             best = cand

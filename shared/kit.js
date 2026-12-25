@@ -413,7 +413,7 @@ export function createGame(G) {
     nobots: () => { hostAct('nobots'); ui('tap'); },
     start: () => {
       const f = G.formats?.(app.pub.settings);
-      if (f && isHost() && seated().length > 4) modal(chooserHtml(kit, f.list, app.pub.settings.seating, f), { tag: 'format', wide: true });
+      if (f && isHost() && seated().length > (f.size || 4)) modal(chooserHtml(kit, f.list, app.pub.settings.seating, f), { tag: 'format', wide: true });
       else hostAct('start');
     },
     cupgo: () => { hostAct('hurry'); },
