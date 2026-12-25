@@ -17,6 +17,8 @@ export function initPwa({ toast }) {
   if ('serviceWorker' in navigator && !new URLSearchParams(location.search).has('nosw')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { scope: './' }).catch(() => {});
+      navigator.serviceWorker.getRegistrations().then((rs) => rs.filter((r) => r.scope.includes('/party-pit/')).forEach((r) => r.unregister())).catch(() => {});
+      caches.keys().then((ks) => ks.filter((k) => k.startsWith('pp-')).forEach((k) => caches.delete(k))).catch(() => {});
     });
   }
 

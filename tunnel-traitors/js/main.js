@@ -79,10 +79,10 @@ function hit(kind, extra = {}) {
 }
 
 function say(msg) {
-  let box = $('.pp-toasts');
-  if (!box) { box = document.createElement('div'); box.className = 'pp-toasts'; document.body.append(box); }
+  let box = $('.lc-toasts');
+  if (!box) { box = document.createElement('div'); box.className = 'lc-toasts'; document.body.append(box); }
   const d = document.createElement('div');
-  d.className = 'pp-note';
+  d.className = 'lc-note';
   d.textContent = msg;
   box.append(deco(d));
   while (box.children.length > 3) box.firstElementChild.remove();
@@ -123,7 +123,7 @@ document.addEventListener('keydown', (e) => {
 function ask(title, body, okLabel, danger = false) {
   return new Promise((resolve) => {
     let done = false;
-    const s = openSheet(`<h3>${esc(title)}</h3><p>${body}</p><div class="tt-acts"><button class="pp-btn ghost" data-x="no">${esc(t('cancel'))}</button><button class="pp-btn ${danger ? 'danger' : 'primary'}" data-x="yes">${esc(okLabel)}</button></div>`, {
+    const s = openSheet(`<h3>${esc(title)}</h3><p>${body}</p><div class="tt-acts"><button class="lc-btn ghost" data-x="no">${esc(t('cancel'))}</button><button class="lc-btn ${danger ? 'danger' : 'primary'}" data-x="yes">${esc(okLabel)}</button></div>`, {
       onClose: () => { if (!done) resolve(false); },
     });
     s.el.querySelectorAll('[data-x]').forEach((b) => b.addEventListener('click', () => { done = true; closeSheet(); resolve(b.dataset.x === 'yes'); }));
@@ -133,7 +133,7 @@ function ask(title, body, okLabel, danger = false) {
 function promptText(title, placeholder, maxlen = 140) {
   return new Promise((resolve) => {
     let done = false;
-    const s = openSheet(`<h3>${esc(title)}</h3><input id="pIn" class="pp-input" maxlength="${maxlen}" placeholder="${esc(placeholder)}" autocomplete="off"><div class="tt-acts"><button class="pp-btn ghost" data-x="no">${esc(t('cancel'))}</button><button class="pp-btn primary" data-x="yes">${esc(t('send'))}</button></div>`, {
+    const s = openSheet(`<h3>${esc(title)}</h3><input id="pIn" class="lc-input" maxlength="${maxlen}" placeholder="${esc(placeholder)}" autocomplete="off"><div class="tt-acts"><button class="lc-btn ghost" data-x="no">${esc(t('cancel'))}</button><button class="lc-btn primary" data-x="yes">${esc(t('send'))}</button></div>`, {
       onClose: () => { if (!done) resolve(null); },
     });
     const input = s.el.querySelector('#pIn');
@@ -154,7 +154,7 @@ function show(screen) {
   setMood(screen === 'game' ? 'play' : 'lobby');
 }
 
-const avatar = (p, extra = '') => `<span class="pp-avatar ${extra}" style="--c:${esc(p?.color || '#6b5a48')}">${avSvg(p?.avatar)}</span>`;
+const avatar = (p, extra = '') => `<span class="lc-avatar ${extra}" style="--c:${esc(p?.color || '#6b5a48')}">${avSvg(p?.avatar)}</span>`;
 const P = (id) => app.pub?.players.find((p) => p.id === id);
 const meP = () => P(app.me.key);
 const isHost = () => app.role === 'host';
@@ -167,7 +167,7 @@ function langLabel() { return getLang() === 'zh' ? 'EN' : '中文'; }
 function applyStatic() {
   applyI18n();
   deco($('#home'));
-  $$('#lobby .sh-icon, #game .sh-icon, .sh-foot .pp-btn, #lobby [data-t], .tt-dock-btns .pp-btn').forEach(deco);
+  $$('#lobby .sh-icon, #game .sh-icon, .sh-foot .lc-btn, #lobby [data-t], .tt-dock-btns .lc-btn').forEach(deco);
   $$('[data-langbtn]').forEach((b) => { b.textContent = langLabel(); });
   document.title = t('docTitle');
   $('#heroLogo').setAttribute('aria-label', t('gameName'));
@@ -195,7 +195,7 @@ function renderHome() {
 }
 
 function openAvatar() {
-  openSheet(`<h3>${esc(t('avatarTitle'))}</h3><div class="tt-avgrid">${AVATARS.map((a) => `<button type="button" data-av="${a}" class="${a === avId(app.me.avatar) ? 'on' : ''}">${avSvg(a)}</button>`).join('')}</div><div class="sh-label">${esc(t('colourTitle'))}</div><div class="tt-colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
+  openSheet(`<h3>${esc(t('avatarTitle'))}</h3><div class="tt-avgrid">${AVATARS.map((a) => `<button type="button" data-av="${a}" class="${a === avId(app.me.avatar) ? 'on' : ''}">${avSvg(a)}</button>`).join('')}</div><div class="sh-label">${esc(t('colourTitle'))}</div><div class="tt-colors">${COLORS.map((c) => `<button type="button" data-col="${c}" style="background:${c}" class="${c === app.me.color ? 'on' : ''}" aria-label="${c}"></button>`).join('')}</div><div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`);
 }
 
 function saveMe() {
@@ -376,7 +376,7 @@ function onPriv(priv) {
   if (prev && priv.rid === prev.rid) {
     for (const [pid, role] of Object.entries(priv.intel)) {
       if (prev.intel[pid] !== role) {
-        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front">${roleScene(role)}<div class="rname">${esc(roleName(role))}</div></div></div></div><div class="rtell"><p class="rdesc">${esc(roleDesc(role))}</p></div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`, { cls: 'tt-rolesheet' }).el.parentElement.classList.add('tt-roleback', 'lit', role === 'traitor' ? 'evil' : 'good');
+        openSheet(`<div class="tt-rolewrap tt-intel role-${role}"><h3>${esc(t('intelTitle'))}</h3><p>${esc(t('intelBody', { name: nm(pid) }))}</p><div class="tt-rolecard on"><div class="flip"><div class="face back"></div><div class="face front">${roleScene(role)}<div class="rname">${esc(roleName(role))}</div></div></div></div><div class="rtell"><p class="rdesc">${esc(roleDesc(role))}</p></div><div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('intelOk'))}</button></div></div>`, { cls: 'tt-rolesheet' }).el.parentElement.classList.add('tt-roleback', 'lit', role === 'traitor' ? 'evil' : 'good');
       }
     }
     for (const gi of Object.keys(priv.peeks)) if (prev.peeks[gi] === undefined) { sfx.scan(); app.board?.scan(gi); }
@@ -481,10 +481,10 @@ function openClaim() {
         <div><h3>${esc(t('claimTitle', { n }))}</h3><p>${esc(t('claimSaw'))} <span class="saw">${esc(saw ? t('cbGold') : t('cbRock'))}</span></p><p class="req">${esc(t('claimHint'))}</p></div></div>
       <div class="sh-seg"><button data-says="gold">${esc(t('claimGold'))}</button><button data-says="rock">${esc(t('claimRock'))}</button></div>
       <div class="quick" id="cQuick"></div>
-      <div class="inrow"><input id="cText" class="pp-input" maxlength="160" placeholder="${esc(t('claimPh'))}" autocomplete="off"><button class="pp-btn ghost mic" id="cMic" type="button">${ic('mic')}</button></div>
-      <div class="vrow" id="cVoice" hidden><button class="pp-btn small ghost" id="cPlay" type="button">${esc(t('claimPlay'))}</button><span id="cVLen"></span><button class="pp-btn small danger" id="cDel" type="button">${esc(t('claimDel'))}</button></div>
+      <div class="inrow"><input id="cText" class="lc-input" maxlength="160" placeholder="${esc(t('claimPh'))}" autocomplete="off"><button class="lc-btn ghost mic" id="cMic" type="button">${ic('mic')}</button></div>
+      <div class="vrow" id="cVoice" hidden><button class="lc-btn small ghost" id="cPlay" type="button">${esc(t('claimPlay'))}</button><span id="cVLen"></span><button class="lc-btn small danger" id="cDel" type="button">${esc(t('claimDel'))}</button></div>
       <p class="req">${esc(t('claimReq'))} <span id="cLeft"></span></p>
-      <div class="tt-acts"><button class="pp-btn primary big" id="cSend" disabled>${esc(t('claimSend'))}</button></div>
+      <div class="tt-acts"><button class="lc-btn primary big" id="cSend" disabled>${esc(t('claimSend'))}</button></div>
     </div>`, { sticky: true, cls: 'tt-claimsheet', onClose: () => { if (!st.sent) app.claimOpen = null; } });
   const card = s.el;
   const text = card.querySelector('#cText');
@@ -623,7 +623,7 @@ function showRoleCard(sub) {
       </div></div>
       <div class="rtell"><p class="rdesc">${esc(roleDesc(role))}</p>
       <p class="sh-fine">${inPlay ? esc(t('roleHidden', { t: inPlay.traitors, n: pub.order.length })) : ''}</p></div>
-      <div class="tt-acts"><button class="pp-btn primary big" data-close>${esc(t('roleGo'))}</button></div>
+      <div class="tt-acts"><button class="lc-btn primary big" data-close>${esc(t('roleGo'))}</button></div>
     </div>`, { cls: 'tt-rolesheet ' + (evil ? 'evil' : 'good') });
   s.el.parentElement.classList.add('tt-roleback', evil ? 'evil' : 'good');
   sfx.reveal();
@@ -714,7 +714,7 @@ function showResult() {
       <div class="tt-rlist"><div class="tt-rrow head"><span></span><span>${esc(t('colMiner'))}</span><span>${esc(t('colRound'))}</span><span>${esc(t('colTotal'))}</span></div>${resultRows(res)}</div>
       ${thefts ? `<ul class="tt-thefts">${thefts}</ul>` : ''}
       <p class="tt-next" id="nextIn">${esc(t('nextSoon'))}</p>
-      <div class="tt-acts">${isHost() ? `<button class="pp-btn primary" data-action="next">${esc(t('nextNow'))}</button>` : ''}<button class="pp-btn ghost" data-close>${esc(t('seeBoard'))}</button></div>`, { cls: 'tt-resultsheet' });
+      <div class="tt-acts">${isHost() ? `<button class="lc-btn primary" data-action="next">${esc(t('nextNow'))}</button>` : ''}<button class="lc-btn ghost" data-close>${esc(t('seeBoard'))}</button></div>`, { cls: 'tt-resultsheet' });
   s.el.querySelectorAll('.tt-rrow:not(.head)').forEach((r, i) => { r.style.animationDelay = i * 35 + 'ms'; });
   const meGot = res.pay[app.me.key] || 0;
   if (dig) { sfx.gold(); J.burst(s.el, { n: 40, kinds: ['leaf', 'ember', 'star'], colors: ['#d9a13f', '#ffe39a'], speed: 15, size: 8, life: 90, cone: Math.PI }); } else { sfx.fail(); J.smoke(s.el, { n: 20, size: 110, color: '#5e0f0a', speed: 7, life: 90 }); }
@@ -739,7 +739,7 @@ function showFinal() {
   setTimeout(() => {
     const top = $('#results .p1');
     if (!top || $('#results').hidden) return;
-    J.move(top.querySelector('.pp-avatar'), 'thud');
+    J.move(top.querySelector('.lc-avatar'), 'thud');
     J.wave(top, { color: '#f0b44c', size: 260, width: 14 });
     J.toys(top, { n: isPhoneUi() ? 30 : 60 });
     J.fireworks(isPhoneUi() ? 2 : 4);
@@ -770,11 +770,11 @@ function renderFinal() {
     return `<div class="tt-rrow ${x.id === app.me.key ? 'me' : ''}" style="animation-delay:${i * 35}ms">${avatar(p)}<div class="nm">${i + 1}. ${esc(p.name)}${role ? `<small class="role-${role}"><i class="tart">${ROLE_ART[role]}</i> ${esc(roleName(role))}</small>` : ''}</div><div class="got ${res?.pay[x.id] ? 'yes' : ''}">${res?.pay[x.id] ? '+' + res.pay[x.id] : ''}</div><div class="tot">${x.gold}</div></div>`;
   }).join('');
   const html = `<div class="sh-results">
-    <div class="pp-podium">${cell(top[1], 2)}${cell(top[0], 1)}${cell(top[2], 3)}</div>
+    <div class="lc-podium">${cell(top[1], 2)}${cell(top[0], 1)}${cell(top[2], 3)}</div>
     <div class="sh-hero"><h2>${esc(win ? heroLine(pod) : t('noScores'))}</h2>${win ? `<p>${esc(t(pub.settings.rounds === 1 ? 'heroSub1' : 'heroSub', { g: top[0].gold, r: pub.settings.rounds }))}</p>` : ''}${res ? `<p>${esc(res.side === 'dig' ? t('resDig') : t('resTrt'))} · ${esc(whyLine(res))}</p>` : ''}</div>
-    <div class="pp-card sh-panel"><h3>${esc(t('resultsTitle'))}</h3><div class="tt-rlist">${list}</div>
+    <div class="lc-card sh-panel"><h3>${esc(t('resultsTitle'))}</h3><div class="tt-rlist">${list}</div>
       <div class="tt-hist">${(pub.hist || []).map((h) => `<span>${h.round}. ${h.side === 'dig' ? '💰 ' + esc(t('histDig')) : '🗡️ ' + esc(t('histTrt'))}</span>`).join('')}</div></div>
-    <div class="sh-actions">${isHost() ? `<button class="pp-btn primary big" data-action="again">${esc(t('playAgain'))}</button><button class="pp-btn ghost big" data-action="tolobby">${esc(t('backLobby'))}</button>` : `<div class="sh-now idle">${esc(t('waitNext'))}</div>`}</div>
+    <div class="sh-actions">${isHost() ? `<button class="lc-btn primary big" data-action="again">${esc(t('playAgain'))}</button><button class="lc-btn ghost big" data-action="tolobby">${esc(t('backLobby'))}</button>` : `<div class="sh-now idle">${esc(t('waitNext'))}</div>`}</div>
     <p class="sh-fine"><button class="sh-link" data-action="seeboard">${esc(t('seeBoard'))}</button></p>
   </div>`;
   const el = $('#results');
@@ -860,7 +860,7 @@ const rowOf = (pid) => document.querySelector(`.pl[data-pid="${CSS.escape(pid ||
 const rowCenter = (pid) => {
   const row = rowOf(pid);
   if (!row || !row.offsetParent) return null;
-  const c = center(row.querySelector('.pp-avatar') || row);
+  const c = center(row.querySelector('.lc-avatar') || row);
   return c.x > 0 && c.x < innerWidth && c.y > 0 && c.y < innerHeight ? c : null;
 };
 const seatOf = (pid) => {
@@ -1089,7 +1089,7 @@ function onFx(m) {
     return;
   }
   const c = rowCenter(m.from) || { x: innerWidth * (0.2 + Math.random() * 0.6), y: innerHeight - 160 };
-  if (m.k === 'react') { sfx.pop(); J.word(c, m.e, { size: 46, rise: 110 }); J.move(rowOf(m.from)?.querySelector('.pp-avatar'), 'pop'); return; }
+  if (m.k === 'react') { sfx.pop(); J.word(c, m.e, { size: 46, rise: 110 }); J.move(rowOf(m.from)?.querySelector('.lc-avatar'), 'pop'); return; }
   if (m.k === 'chat') {
     sfx.chat();
     const b = document.createElement('div');
@@ -1142,15 +1142,15 @@ function renderLobby() {
   const want = Math.min(R.MAX_SEATS, Math.max(6, n + 2));
   const empties = Math.max(0, want - p.players.length);
   const seats = p.players.map((x) => `<div class="sh-seat ${x.id === app.me.key ? 'me' : ''} ${x.on || x.bot ? '' : 'off'}" data-pid="${esc(x.id)}">${avatar(x, 'tt-seat-av')}<span class="nm">${esc(x.name)}${x.id === app.me.key ? ` (${esc(t('you'))})` : ''}</span><span class="tg">${x.id === p.hostId ? '👑' : ''}${x.bot ? '🤖' : ''}${x.spectator ? '👀' : ''}</span>${host && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
-    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar tt-seat-av" style="--c:transparent">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join('');
+    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="lc-avatar tt-seat-av" style="--c:transparent">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join('');
   if (setHtml($('#lobbyPlayers'), seats)) deco($('#lobbyPlayers'));
   const s = p.settings;
   const curP = presetOf(s);
   const ro = host ? '' : 'sh-ro';
-  const drew = setHtml($('#setPanel'), `<div class="tt-set-head"><h2>${esc(t('presets'))}</h2><button class="pp-btn small ghost" data-action="rules">${esc(t('rulesLink'))}</button></div>
+  const drew = setHtml($('#setPanel'), `<div class="tt-set-head"><h2>${esc(t('presets'))}</h2><button class="lc-btn small ghost" data-action="rules">${esc(t('rulesLink'))}</button></div>
     <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${curP === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${pr.icon}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + '_d'))}</small></button>`).join('')}<button class="sh-pre custom ${curP === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">⚙️</span><b>${esc(t('custom'))}</b><small>${esc(curP === 'custom' ? t('customOn') : t('customSub'))}</small></button></div>
     <div class="tt-sub">${esc(t('packsTitle'))}</div>
-    <div class="sh-chips ${host ? '' : 'ro'}">${R.PACKS.map((pk) => `<button class="pp-chip ${s.packs.includes(pk.id) ? 'on' : ''}" data-pack="${pk.id}" title="${esc(packDesc(pk.id))}">${pk.icon} ${esc(packName(pk.id))}</button>`).join('')}</div>
+    <div class="sh-chips ${host ? '' : 'ro'}">${R.PACKS.map((pk) => `<button class="lc-chip ${s.packs.includes(pk.id) ? 'on' : ''}" data-pack="${pk.id}" title="${esc(packDesc(pk.id))}">${pk.icon} ${esc(packName(pk.id))}</button>`).join('')}</div>
     <p class="tt-preview">${esc(previewLine(p))}</p>
     <p class="sh-fine">${esc(host ? t('joinMid') : t('onlyHost'))}</p>`);
   if (drew) deco($('#setPanel'));
@@ -1200,7 +1200,7 @@ function customRows() {
 }
 
 function openCustom() {
-  openSheet(`<h3>⚙️ ${esc(t('custom'))}</h3><div class="sh-set tt-setlist ${isHost() ? '' : 'sh-ro'}" id="customSets">${customRows()}</div><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { cls: 'tt-customsheet' });
+  openSheet(`<h3>⚙️ ${esc(t('custom'))}</h3><div class="sh-set tt-setlist ${isHost() ? '' : 'sh-ro'}" id="customSets">${customRows()}</div><div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`, { cls: 'tt-customsheet' });
 }
 
 function refreshCustom() {
@@ -1230,8 +1230,8 @@ function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
   const s = openSheet(`<div class="tt-inv"><h3>${esc(t('inviteTitle'))}</h3><div class="code">${esc(app.code)}</div><div class="tt-qr" id="invQr"></div>
-    <div class="tt-acts"><a class="pp-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
-    <div class="tt-acts"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div></div>`);
+    <div class="tt-acts"><a class="lc-btn" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-action="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-action="share">${esc(t('share'))}</button>` : ''}</div>
+    <div class="tt-acts"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div></div>`);
   try { s.el.querySelector('#invQr').innerHTML = qrSvg(url, { dark: '#120b06' }); } catch { /* qr failed */ }
 }
 
@@ -1239,7 +1239,7 @@ function copyInvite() {
   const url = inviteUrl();
   (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
     () => { toast('copied'); ui('success'); },
-    () => openSheet(`<h3>${esc(t('inviteTitle'))}</h3><input class="pp-input" value="${esc(url)}" readonly onclick="this.select()"><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`),
+    () => openSheet(`<h3>${esc(t('inviteTitle'))}</h3><input class="lc-input" value="${esc(url)}" readonly onclick="this.select()"><div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`),
   );
 }
 
@@ -1462,7 +1462,7 @@ async function onPlayerTap(pid) {
     if (opts.length > 1) {
       tool = await new Promise((resolve) => {
         let done = false;
-        const s = openSheet(`<h3>${esc(t('fixWhich'))}</h3><div class="tt-acts">${opts.map((x) => `<button class="pp-btn primary" data-tool="${x}"><i class="tart">${TOOL_ART[x]}</i> ${esc(toolName(x))}</button>`).join('')}</div>`, { onClose: () => { if (!done) resolve(null); } });
+        const s = openSheet(`<h3>${esc(t('fixWhich'))}</h3><div class="tt-acts">${opts.map((x) => `<button class="lc-btn primary" data-tool="${x}"><i class="tart">${TOOL_ART[x]}</i> ${esc(toolName(x))}</button>`).join('')}</div>`, { onClose: () => { if (!done) resolve(null); } });
         s.el.querySelectorAll('[data-tool]').forEach((b) => b.addEventListener('click', () => { done = true; closeSheet(); resolve(b.dataset.tool); }));
       });
       if (!tool) return true;
@@ -1721,7 +1721,7 @@ function openScore() {
   const any = list.some((p) => p.gold);
   openSheet(`<h3>🏆 ${esc(t('scoreboard'))}</h3>${any ? '' : `<p class="sh-fine">${esc(t('noScores'))}</p>`}<div class="tt-score">${list.map((p, i) => `<div class="row"><span class="rk">${i === 0 && p.gold ? ic('crown') : i + 1}</span>${avatar(p)}<b>${esc(p.name)}</b><span class="sc">${p.gold} 💰</span></div>`).join('')}</div>
     ${(pub.hist || []).length ? `<div class="tt-hist">${pub.hist.map((h) => `<span>${h.round}. ${h.side === 'dig' ? '💰 ' + esc(t('histDig')) : '🗡️ ' + esc(t('histTrt'))}</span>`).join('')}</div>` : ''}
-    <div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`);
+    <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`);
 }
 
 function menuHtml() {
@@ -1734,14 +1734,14 @@ function menuHtml() {
       ${fxSettings()}
     </div>
     ${host && p.phase !== 'lobby' ? `<div class="tt-h">${esc(t('hostTools'))}</div><div class="tt-hbtns">
-      ${p.phase === 'end' ? `<button class="pp-btn small primary" data-h="next">${esc(t('h_next'))}</button>` : ''}
-      ${p.phase === 'play' && p.turn !== app.me.key ? `<button class="pp-btn small ghost" data-h="skip">${esc(t('h_skip'))}</button>` : ''}
-      <button class="pp-btn small ghost" data-h="addbot">${esc(t('h_bot'))}</button>
-      <button class="pp-btn small ghost" data-action="invite">🔗 ${esc(t('invite'))}</button>
-      <button class="pp-btn small danger" data-h="lobby">${esc(t('h_end'))}</button></div>
-      <div class="tt-plist">${others.map((x) => `<div class="row">${avatar(x)}<span>${esc(x.name)}${x.on || x.bot ? '' : ` · ${esc(t('away'))}`}</span><button class="pp-btn small ghost" data-kick="${esc(x.id)}">${esc(t('kickBtn'))}</button></div>`).join('') || `<p class="sh-fine">${esc(t('nobody'))}</p>`}</div>` : ''}
-    <div class="tt-acts"><button class="pp-btn ghost" data-action="rules">${esc(t('menuRules'))}</button><button class="pp-btn ghost" data-action="leave">${esc(t('menuLeave'))}</button></div>
-    <div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div></div>`;
+      ${p.phase === 'end' ? `<button class="lc-btn small primary" data-h="next">${esc(t('h_next'))}</button>` : ''}
+      ${p.phase === 'play' && p.turn !== app.me.key ? `<button class="lc-btn small ghost" data-h="skip">${esc(t('h_skip'))}</button>` : ''}
+      <button class="lc-btn small ghost" data-h="addbot">${esc(t('h_bot'))}</button>
+      <button class="lc-btn small ghost" data-action="invite">🔗 ${esc(t('invite'))}</button>
+      <button class="lc-btn small danger" data-h="lobby">${esc(t('h_end'))}</button></div>
+      <div class="tt-plist">${others.map((x) => `<div class="row">${avatar(x)}<span>${esc(x.name)}${x.on || x.bot ? '' : ` · ${esc(t('away'))}`}</span><button class="lc-btn small ghost" data-kick="${esc(x.id)}">${esc(t('kickBtn'))}</button></div>`).join('') || `<p class="sh-fine">${esc(t('nobody'))}</p>`}</div>` : ''}
+    <div class="tt-acts"><button class="lc-btn ghost" data-action="rules">${esc(t('menuRules'))}</button><button class="lc-btn ghost" data-action="leave">${esc(t('menuLeave'))}</button></div>
+    <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div></div>`;
 }
 
 function openMenu() {
@@ -1771,17 +1771,17 @@ function rulesSheet() {
     <h4>${esc(t('rulesSurvey'))}</h4><p>${t('rulesS1')}</p><p>${t('rulesS2')}</p><p>${t('rulesS3')}</p>
     <h4>${esc(t('rulesBig'))}</h4><p>${t('rulesB1')}</p>
     <h4>${esc(t('rulesPacks'))}</h4><ul>${pk}</ul>
-    <div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('gotIt'))}</button></div></div>`);
+    <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('gotIt'))}</button></div></div>`);
 }
 
 function creditsSheet() {
-  openSheet(`<div class="tt-rules"><h3>${esc(t('creditsTitle'))}</h3><p>${t('credits1')}</p><p>${t('credits2')}</p><p class="sh-fine">${esc(t('credits3'))}</p><div class="tt-acts"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div></div>`);
+  openSheet(`<div class="tt-rules"><h3>${esc(t('creditsTitle'))}</h3><p>${t('credits1')}</p><p>${t('credits2')}</p><p class="sh-fine">${esc(t('credits3'))}</p><div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div></div>`);
 }
 
 document.addEventListener('click', async (e) => {
   unlockAudio();
   kickMusic();
-  if (e.target.closest('.pp-sheet [data-close]')) { closeSheet(); return; }
+  if (e.target.closest('.lc-sheet [data-close]')) { closeSheet(); return; }
   const av = e.target.closest('[data-av]');
   if (av) {
     app.me.avatar = av.dataset.av;

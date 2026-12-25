@@ -1,11 +1,11 @@
 const CSS = `
-.pp-hscroll { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; min-width: 0; max-width: 100%; }
-.pp-hscroll::-webkit-scrollbar { display: none; }
-.pp-hscroll::before, .pp-hscroll::after { content: ""; flex: 1 0 0; min-width: 8px; }
-.pp-hscroll > * { flex: 0 0 auto; scroll-snap-align: center; }
-.pp-hscroll.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px); mask-image: linear-gradient(90deg, transparent 0, #000 26px); }
-.pp-hscroll.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); }
-.pp-hscroll.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); }
+.lc-hscroll { display: flex; flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; min-width: 0; max-width: 100%; }
+.lc-hscroll::-webkit-scrollbar { display: none; }
+.lc-hscroll::before, .lc-hscroll::after { content: ""; flex: 1 0 0; min-width: 8px; }
+.lc-hscroll > * { flex: 0 0 auto; scroll-snap-align: center; }
+.lc-hscroll.fade-l { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px); mask-image: linear-gradient(90deg, transparent 0, #000 26px); }
+.lc-hscroll.fade-r { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, #000 calc(100% - 26px), transparent 100%); }
+.lc-hscroll.fade-l.fade-r { -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 26px, #000 calc(100% - 26px), transparent 100%); }
 `;
 let styled = false;
 
@@ -18,7 +18,7 @@ export function initHScroll(el) {
     document.head.appendChild(st);
   }
   el.dataset.hscroll = '1';
-  el.classList.add('pp-hscroll');
+  el.classList.add('lc-hscroll');
   let raf = 0;
   const update = () => {
     raf = 0;

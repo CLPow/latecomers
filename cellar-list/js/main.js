@@ -109,8 +109,8 @@ function seatHtml(pub) {
   const m = me();
   const co = pub.settings.mode === 'coop';
   const host = K.isHost();
-  const col = (k) => { const a = team(k); const big = a.length > 8; const mineT = m?.team === k; return `<section class="st t${k} ${mineT ? 'me' : ''}"><header>${sign(k)}<b>${esc(co ? t('m_coop') : T(k))}</b><em>${a.length}</em></header><div class="sm ${big ? 'big' : ''}">${a.sort((x, y) => y.wr - x.wr).map((p) => `<span class="${p.wr ? 'wr' : ''} ${p.id === K.me() ? 'you' : ''}">${K.av(p, 'xs')}${big && !p.wr ? '' : `<b>${esc(K.rawName(p))}</b>`}${p.wr ? ic('pencil') : ''}</span>`).join('')}</div>${m && !m.spectator ? (mineT ? `<button class="pp-btn ${m.wr ? 'on' : ''}" data-action="write">${ic(m.wr ? 'hand' : 'pencil')}${esc(t(m.wr ? 'unwrite' : 'write'))}</button>` : `<button class="pp-btn" data-action="team" data-t="${k}">${esc(t('join'))}</button>`) : ''}</section>`; };
-  return `<div class="seats ${co ? 'one' : ''}"><h2>${esc(t(co ? 'seatC' : 'seatT'))}</h2><div class="sts">${col(0)}${co ? '' : col(1)}</div><p>${esc(t('tw'))}</p>${host ? `<button class="pp-btn big primary" data-action="begin">${esc(t('begin'))}</button>` : `<p class="bw">${esc(t('beginWait'))}</p>`}</div>`;
+  const col = (k) => { const a = team(k); const big = a.length > 8; const mineT = m?.team === k; return `<section class="st t${k} ${mineT ? 'me' : ''}"><header>${sign(k)}<b>${esc(co ? t('m_coop') : T(k))}</b><em>${a.length}</em></header><div class="sm ${big ? 'big' : ''}">${a.sort((x, y) => y.wr - x.wr).map((p) => `<span class="${p.wr ? 'wr' : ''} ${p.id === K.me() ? 'you' : ''}">${K.av(p, 'xs')}${big && !p.wr ? '' : `<b>${esc(K.rawName(p))}</b>`}${p.wr ? ic('pencil') : ''}</span>`).join('')}</div>${m && !m.spectator ? (mineT ? `<button class="lc-btn ${m.wr ? 'on' : ''}" data-action="write">${ic(m.wr ? 'hand' : 'pencil')}${esc(t(m.wr ? 'unwrite' : 'write'))}</button>` : `<button class="lc-btn" data-action="team" data-t="${k}">${esc(t('join'))}</button>`) : ''}</section>`; };
+  return `<div class="seats ${co ? 'one' : ''}"><h2>${esc(t(co ? 'seatC' : 'seatT'))}</h2><div class="sts">${col(0)}${co ? '' : col(1)}</div><p>${esc(t('tw'))}</p>${host ? `<button class="lc-btn big primary" data-action="begin">${esc(t('begin'))}</button>` : `<p class="bw">${esc(t('beginWait'))}</p>`}</div>`;
 }
 function topHtml(pub) {
   const co = pub.settings.mode === 'coop';
@@ -148,11 +148,11 @@ function bar() {
   const us = !m.spectator && m.team === pub.turn;
   let key;
   let h;
-  if (pub.stage === 'end') { const rd = pub.ok.includes(K.me()); const last = pub.settings.mode === 'coop' ? pub.cellar >= pub.settings.games : Math.max(...pub.wins) >= pub.settings.games; key = 'end' + rd; h = `<button class="pp-btn" data-action="hist">${ic('book')}<span>${esc(t('meant'))}</span></button><button class="pp-btn primary big" data-action="ready" ${rd || m.spectator ? 'disabled' : ''}>${esc(t(rd ? 'waitR' : last ? 'lastC' : 'nextC'))}</button>`; } else if (m.wr && !m.spectator) {
-    if (priv.next) { key = 'next'; h = `<p class="rd"><b>${esc(t('preReady', priv.next))}</b></p><button class="pp-btn" data-action="unclue">${esc(t('change'))}</button>`; } else if (pub.stage === 'guess' && us) { key = 'quiet'; h = `<p>${esc(t('quiet'))}</p>`; } else {
+  if (pub.stage === 'end') { const rd = pub.ok.includes(K.me()); const last = pub.settings.mode === 'coop' ? pub.cellar >= pub.settings.games : Math.max(...pub.wins) >= pub.settings.games; key = 'end' + rd; h = `<button class="lc-btn" data-action="hist">${ic('book')}<span>${esc(t('meant'))}</span></button><button class="lc-btn primary big" data-action="ready" ${rd || m.spectator ? 'disabled' : ''}>${esc(t(rd ? 'waitR' : last ? 'lastC' : 'nextC'))}</button>`; } else if (m.wr && !m.spectator) {
+    if (priv.next) { key = 'next'; h = `<p class="rd"><b>${esc(t('preReady', priv.next))}</b></p><button class="lc-btn" data-action="unclue">${esc(t('change'))}</button>`; } else if (pub.stage === 'guess' && us) { key = 'quiet'; h = `<p>${esc(t('quiet'))}</p>`; } else {
       const mt = priv.mate;
       key = `form${us && pub.stage === 'clue'}`;
-      h = `<div class="cl-form"><p class="fh">${esc(t(us && pub.stage === 'clue' ? 'myClue' : 'pre'))}</p><input id="clw" class="pp-input" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${esc(t('cluePh'))}" value="${esc(ui.w)}"><div class="cl-n"><button class="pp-btn" data-action="num" data-d="-1" aria-label="−">${ic('minus')}</button><b>${num()}</b><button class="pp-btn" data-action="num" data-d="1" aria-label="+">${ic('plus')}</button></div><button class="pp-btn primary" data-action="send">${esc(t('send'))}</button></div>`;
+      h = `<div class="cl-form"><p class="fh">${esc(t(us && pub.stage === 'clue' ? 'myClue' : 'pre'))}</p><input id="clw" class="lc-input" maxlength="20" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${esc(t('cluePh'))}" value="${esc(ui.w)}"><div class="cl-n"><button class="lc-btn" data-action="num" data-d="-1" aria-label="−">${ic('minus')}</button><b>${num()}</b><button class="lc-btn" data-action="num" data-d="1" aria-label="+">${ic('plus')}</button></div><button class="lc-btn primary" data-action="send">${esc(t('send'))}</button></div>`;
       if (key === ui.formKey && $('#clw')) { form(); mateBtn(mt); return; }
       setHtml(el, h); ui.formKey = key; form(); mateBtn(mt); return;
     }
@@ -160,7 +160,7 @@ function bar() {
     const st = Object.values(pub.votes).filter((v) => v.i === -1).length;
     const top = Math.max(0, ...Object.values(Object.values(pub.votes).filter((v) => v.i >= 0).reduce((a, v) => ({ ...a, [v.i]: (a[v.i] || 0) + 1 }), {})));
     key = 'guess';
-    h = `<p>${esc(ui.dec ? t('decantOn') : pub.lock ? t('mark1') : top ? t('marked', { n: top, m: pub.need }) : t('guess'))}</p>${pub.decant[pub.turn] ? `<button class="pp-btn ${ui.dec ? 'on' : ''}" data-action="dec" aria-pressed="${ui.dec}">${ic('eye')}<span>${esc(t('decantB'))}</span></button>` : ''}<button class="pp-btn ${pub.votes[K.me()]?.i === -1 ? 'on' : ''}" data-action="stop" ${pub.made ? '' : 'disabled'}>${esc(st ? t('stopN', { n: st, m: pub.need }) : t('stop'))}</button>`;
+    h = `<p>${esc(ui.dec ? t('decantOn') : pub.lock ? t('mark1') : top ? t('marked', { n: top, m: pub.need }) : t('guess'))}</p>${pub.decant[pub.turn] ? `<button class="lc-btn ${ui.dec ? 'on' : ''}" data-action="dec" aria-pressed="${ui.dec}">${ic('eye')}<span>${esc(t('decantB'))}</span></button>` : ''}<button class="lc-btn ${pub.votes[K.me()]?.i === -1 ? 'on' : ''}" data-action="stop" ${pub.made ? '' : 'disabled'}>${esc(st ? t('stopN', { n: st, m: pub.need }) : t('stop'))}</button>`;
   } else { key = 'idle'; h = `<p>${esc(us ? '' : t('turnThem', { t: T(pub.turn) }))}</p>`; }
   ui.formKey = key;
   setHtml(el, h);
@@ -168,7 +168,7 @@ function bar() {
 function mateBtn(mt) {
   let b = $('.cl-mate');
   if (!mt) { b?.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.className = 'pp-btn cl-mate'; b.dataset.action = 'their'; $('.cl-form').append(b); }
+  if (!b) { b = document.createElement('button'); b.className = 'lc-btn cl-mate'; b.dataset.action = 'their'; $('.cl-form').append(b); }
   b.textContent = t('sendTheir', { name: K.nm(mt.id), w: mt.w, n: mt.n });
 }
 
@@ -261,7 +261,7 @@ function results(pub, { fresh }) {
   const head = r.coop ? t(r.wins[0] ? 'overC' : 'overCno') : r.win == null ? t('overTie') : t('overT', { t: T(r.win) });
   const aw = Object.entries(r.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, a))}</small></div></div>`).join('');
   const crew = r.win == null ? '' : team(r.win).slice(0, 12).map((p) => `<span>${K.av(p, 'xs')}</span>`).join('');
-  setHtml($('#results'), `<div class="res-side"><div class="cl-won t${r.win ?? 2}">${sign(r.win ?? 2)}${r.coop ? '' : `<strong>${r.wins[0]} : ${r.wins[1]}</strong>`}<div class="crewr">${crew}</div></div><div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div></div>`);
+  setHtml($('#results'), `<div class="res-side"><div class="cl-won t${r.win ?? 2}">${sign(r.win ?? 2)}${r.coop ? '' : `<strong>${r.wins[0]} : ${r.wins[1]}</strong>`}<div class="crewr">${crew}</div></div><div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="lc-card">${K.boardHtml(list)}</div></div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = '';
   setHeat(0);

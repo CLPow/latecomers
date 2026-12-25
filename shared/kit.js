@@ -55,21 +55,21 @@ export function setHtml(el, html) {
   return true;
 }
 
-const btn = (cls, action, icon, key) => `<button class="pp-btn ${cls}" data-action="${action}">${icon ? ic(icon) : ''}<span data-t="${key}"></span></button>`;
+const btn = (cls, action, icon, key) => `<button class="lc-btn ${cls}" data-action="${action}">${icon ? ic(icon) : ''}<span data-t="${key}"></span></button>`;
 const tool = (action, icon, key) => `<button class="sh-icon" data-action="${action}" data-t-title="${key}">${ic(icon)}</button>`;
 
 const SHELL = () => `
 <section id="home" class="sh-screen th" hidden>
-  <header class="th-top"><a class="sh-back" href="../"><i class="bi back">${ic('up')}</i><span data-t="k_back"></span></a><button class="pp-chip th-lang" data-action="lang" data-langbtn></button></header>
+  <header class="th-top"><a class="sh-back" href="../"><i class="bi back">${ic('up')}</i><span data-t="k_back"></span></a><button class="lc-chip th-lang" data-action="lang" data-langbtn></button></header>
   <div class="th-main">
     <div class="th-hero"><div id="heroLogo" class="th-art" role="img"></div><div class="th-words"><h1 class="th-name" data-t="gameName"></h1><p class="th-tag" data-t="tagline"></p><div id="homeFacts" class="th-facts"></div></div></div>
-    <div class="pp-card th-form">
-      <div class="sh-me"><button class="sh-av pp-avatar me-av" id="meAv" data-action="avatar" data-t-title="k_av"></button><div class="grow"><label class="sh-label" for="nameIn" data-t="k_name"></label><div class="sh-row"><input id="nameIn" class="pp-input grow" maxlength="20" autocomplete="nickname" data-t-ph="k_namePh"><button class="sh-icon" data-action="randname" data-t-title="k_rand">${ic('dice')}</button></div></div></div>
+    <div class="lc-card th-form">
+      <div class="sh-me"><button class="sh-av lc-avatar me-av" id="meAv" data-action="avatar" data-t-title="k_av"></button><div class="grow"><label class="sh-label" for="nameIn" data-t="k_name"></label><div class="sh-row"><input id="nameIn" class="lc-input grow" maxlength="20" autocomplete="nickname" data-t-ph="k_namePh"><button class="sh-icon" data-action="randname" data-t-title="k_rand">${ic('dice')}</button></div></div></div>
       <div id="avPick" class="av-pick" hidden></div>
       ${btn('primary big wide', 'create', 'play', 'k_create')}
-      <div class="sh-row th-join"><input id="codeIn" class="pp-input pp-code grow" maxlength="5" autocapitalize="characters" autocomplete="off" data-t-ph="k_codePh">${btn('big', 'join', '', 'k_join')}</div>
+      <div class="sh-row th-join"><input id="codeIn" class="lc-input lc-code grow" maxlength="5" autocapitalize="characters" autocomplete="off" data-t-ph="k_codePh">${btn('big', 'join', '', 'k_join')}</div>
       <div id="resumeBox" class="resume" hidden><span><span data-t="k_resumeTxt"></span> <b id="resumeCode"></b></span>${btn('small primary', 'resume', '', 'k_resume')}${btn('small ghost', 'forget', '', 'k_forget')}</div>
-      <div id="installBox" class="install" hidden><button id="installBtn" class="pp-btn ghost wide">${ic('phone')}<span data-t="k_install"></span></button><p id="installHint" class="muted" hidden></p></div>
+      <div id="installBox" class="install" hidden><button id="installBtn" class="lc-btn ghost wide">${ic('phone')}<span data-t="k_install"></span></button><p id="installHint" class="muted" hidden></p></div>
       <div class="th-links"><button class="sh-link" data-action="rules" data-t="k_rules"></button><button class="sh-link" data-action="credits" data-t="k_credits"></button></div>
     </div>
   </div>
@@ -79,17 +79,17 @@ const SHELL = () => `
   <header class="sh-top"><div class="sh-brand"><span class="brand-word" data-t="gameName"></span></div><button class="sh-code" data-action="togglecode" id="topCode"></button>
     <div class="sh-tools"><button class="sh-icon" data-ppv hidden>${ic('mic')}</button><button class="sh-icon txt" data-action="lang" data-langbtn></button>${tool('rules', 'question', 'k_rules')}${tool('leave', 'door', 'k_leave')}</div></header>
   <div class="sh-lobby">
-    <div class="sh-col"><div id="lobbyPick" class="kt-pick" hidden></div><div class="pp-card sh-panel"><div class="sh-head"><h2 data-t="k_players"></h2><span id="lobbyCount" class="sh-count"></span></div><div id="lobbyPlayers" class="sh-seats"></div>
+    <div class="sh-col"><div id="lobbyPick" class="kt-pick" hidden></div><div class="lc-card sh-panel"><div class="sh-head"><h2 data-t="k_players"></h2><span id="lobbyCount" class="sh-count"></span></div><div id="lobbyPlayers" class="sh-seats"></div>
       <div class="host-only lob-btns">${btn('small ghost', 'addbot', 'robot', 'k_addBot')}${btn('small ghost', 'add5', 'plus', 'k_add5')}${btn('small ghost', 'nobots', 'x', 'k_noBots')}</div></div></div>
-    <div class="sh-col"><div class="pp-card sh-panel" id="setup"></div></div>
+    <div class="sh-col"><div class="lc-card sh-panel" id="setup"></div></div>
   </div>
-  <div class="sh-foot">${btn('big ghost', 'invite', 'share', 'k_invite')}<div class="sh-start"><button class="pp-btn big primary host-only" data-action="start" id="startBtn">${ic('play')}<span data-t="k_start"></span></button><div id="startWhy" class="sh-why host-only"></div><div class="sh-why guest-only" data-t="k_waitHost"></div></div></div>
+  <div class="sh-foot">${btn('big ghost', 'invite', 'share', 'k_invite')}<div class="sh-start"><button class="lc-btn big primary host-only" data-action="start" id="startBtn">${ic('play')}<span data-t="k_start"></span></button><div id="startWhy" class="sh-why host-only"></div><div class="sh-why guest-only" data-t="k_waitHost"></div></div></div>
 </section>
 <section id="table" class="sh-screen kt" hidden>
   <header class="sh-top"><div class="sh-title"><b id="phaseTitle"></b><small id="phaseSub"></small></div>
     <div class="sh-tools"><div id="timer" class="sh-timer" hidden><i></i><b></b></div><button class="sh-icon" data-ppv hidden>${ic('mic')}</button><button class="sh-icon tbl-chatbtn" data-ppchat>${ic('chat')}</button>${tool('board', 'trophy', 'k_board')}${tool('menu', 'menu', 'k_menu')}</div></header>
   <main id="stage" class="kt-stage" data-shake><div id="game" class="kt-game"></div><div id="results" class="kt-results" hidden></div></main>
-  <aside id="tblSide" class="tbl-side"><div class="pp-card tbl-log"><h3 class="tbl-h" data-t="k_log"></h3><div id="logSlot" class="tbl-logslot"></div></div><div class="pp-card tbl-chat"><h3 class="tbl-h" data-t="k_chat"></h3><div id="tblChat" class="tbl-chatslot"></div></div></aside>
+  <aside id="tblSide" class="tbl-side"><div class="lc-card tbl-log"><h3 class="tbl-h" data-t="k_log"></h3><div id="logSlot" class="tbl-logslot"></div></div><div class="lc-card tbl-chat"><h3 class="tbl-h" data-t="k_chat"></h3><div id="tblChat" class="tbl-chatslot"></div></div></aside>
 </section>`;
 
 export function createGame(G) {
@@ -118,7 +118,7 @@ export function createGame(G) {
   const seated = () => (app.pub?.players || []).filter((p) => !p.spectator);
   const rawName = (p) => { const m = p?.bot && /(\d+)$/.exec(p.name || ''); return !p ? '?' : m ? t('k_bot', { n: m[1] }) : p.name || '?'; };
   const nm = (id) => (id === me() ? t('k_you') : rawName(P(id)));
-  const av = (p, cls = '') => `<span class="pp-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
+  const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
   const toast = (m) => note(m);
 
   function track(kind, extra = {}) {
@@ -137,8 +137,8 @@ export function createGame(G) {
     clearSlam();
     closeModal();
     const back = document.createElement('div');
-    back.className = `pp-sheet-back kit-sheet ${cls}`;
-    back.innerHTML = `<div class="pp-sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
+    back.className = `lc-sheet-back kit-sheet ${cls}`;
+    back.innerHTML = `<div class="lc-sheet ${wide ? 'wide' : ''}" role="dialog" aria-modal="true">${html}</div>`;
     const at = Date.now();
     back.addEventListener('click', (e) => { if (e.target === back && !lock && Date.now() - at > 450) closeModal(); if (e.target.closest('[data-close]')) closeModal(); });
     document.body.appendChild(back);
@@ -346,7 +346,7 @@ export function createGame(G) {
     $('#lobbyCount').textContent = `${n}/${R.MAX_PLAYERS}`;
     const want = Math.min(R.MAX_PLAYERS, Math.max(6, n + 2));
     setHtml($('#lobbyPlayers'), list.map((x) => `<div class="sh-seat vt ${x.id === me() ? 'me' : ''}" data-pid="${esc(x.id)}">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? ic('crown') : ''}${x.bot ? ic('robot') : ''}</span>${isHost() && x.id !== me() ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('k_remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
-      + Array.from({ length: Math.max(0, want - n) }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('k_empty'))}</span><span class="tg"></span></div>`).join(''));
+      + Array.from({ length: Math.max(0, want - n) }, () => `<div class="sh-seat empty"><span class="lc-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('k_empty'))}</span><span class="tg"></span></div>`).join(''));
     setHtml($('#setup'), G.setup(p.settings, isHost()));
     if (G.pick) { $('#lobbyPick').hidden = false; setHtml($('#lobbyPick'), G.pick(p.settings, isHost())); }
     const why = R.cantStart(p.settings, n);
@@ -365,29 +365,29 @@ export function createGame(G) {
   function openSettings(keep) {
     const html = G.settings(app.pub.settings, isHost());
     if (keep) { setHtml($('.kit-sheet .kit-set'), html); return; }
-    const c = modal(`${sheetHead(t('k_settings'))}<div class="sh-set kit-set"></div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('k_done'))}</button></div>`, { tag: 'settings', wide: true });
+    const c = modal(`${sheetHead(t('k_settings'))}<div class="sh-set kit-set"></div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('k_done'))}</button></div>`, { tag: 'settings', wide: true });
     setHtml($('.kit-set', c), html);
   }
   function openInvite() {
     const url = inviteUrl();
     const msg = `${t('k_msg', { game: t('gameName') })} ${app.code} ${url}`;
-    modal(`${sheetHead(t('k_invite'))}<div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-action="copy">${esc(t('k_copy'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-action="share">${esc(t('k_share'))}</button>` : ''}</div>`, { tag: 'invite' });
+    modal(`${sheetHead(t('k_invite'))}<div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="lc-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-action="copy">${esc(t('k_copy'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-action="share">${esc(t('k_share'))}</button>` : ''}</div>`, { tag: 'invite' });
   }
-  const openRules = () => modal(`${sheetHead(t('k_rules'))}<div class="rules">${G.rulesHtml(app.pub?.settings)}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('k_ok'))}</button></div>`, { tag: 'rules', wide: true });
+  const openRules = () => modal(`${sheetHead(t('k_rules'))}<div class="rules">${G.rulesHtml(app.pub?.settings)}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('k_ok'))}</button></div>`, { tag: 'rules', wide: true });
   const openCredits = () => modal(`${sheetHead(t('k_credits'))}<p>${esc(t('creditsBody'))}</p>`, { tag: 'credits' });
   function openMenu() {
     const pub = app.pub;
     const others = isHost() && pub ? pub.players.filter((p) => p.id !== me()) : [];
-    modal(`${sheetHead(t('k_menu'))}<div class="sh-set"><div class="sh-setrow"><span>${esc(t('k_lang'))}</span><button class="pp-btn small ghost" data-action="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>${fxSettings()}</div>
-      ${isHost() && pub ? `<h3 class="set-h">${esc(t('k_hostTools'))}</h3><button class="pp-btn ghost wide" data-action="tolobby">${esc(t('k_toLobby'))}</button><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('k_offline'))})</small>`}</span><button class="pp-btn small ghost" data-kick="${esc(p.id)}">${esc(t('k_remove'))}</button></div>`).join('')}</div>` : ''}
-      <div class="sh-actions"><button class="pp-btn ghost" data-action="rules">${esc(t('k_rules'))}</button><button class="pp-btn danger" data-action="leave">${esc(t('k_leave'))}</button></div>`, { tag: 'menu' });
+    modal(`${sheetHead(t('k_menu'))}<div class="sh-set"><div class="sh-setrow"><span>${esc(t('k_lang'))}</span><button class="lc-btn small ghost" data-action="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>${fxSettings()}</div>
+      ${isHost() && pub ? `<h3 class="set-h">${esc(t('k_hostTools'))}</h3><button class="lc-btn ghost wide" data-action="tolobby">${esc(t('k_toLobby'))}</button><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('k_offline'))})</small>`}</span><button class="lc-btn small ghost" data-kick="${esc(p.id)}">${esc(t('k_remove'))}</button></div>`).join('')}</div>` : ''}
+      <div class="sh-actions"><button class="lc-btn ghost" data-action="rules">${esc(t('k_rules'))}</button><button class="lc-btn danger" data-action="leave">${esc(t('k_leave'))}</button></div>`, { tag: 'menu' });
   }
   const openBoard = () => { if (app.pub && app.pub.phase !== 'lobby') modal(`${sheetHead(t('k_board'))}${boardHtml()}`, { tag: 'board' }); };
   const ranked = () => seated().slice().sort((a, b) => b.score - a.score || b.wins - a.wins);
   const boardHtml = (list = ranked()) => `<div class="res-list">${list.map((p, i) => `<div class="res-row ${p.id === me() ? 'me' : ''} ${i === 0 ? 'win' : ''}"><span class="rk">${list.findIndex((x) => x.score === p.score) + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="sc">${p.score}</span></div>`).join('')}</div>`;
-  const podium = (list = ranked()) => `<div class="pp-podium">${[1, 0, 2].map((i) => { const p = list[i]; return p ? `<div class="pd p${i + 1}">${i === 0 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${p.score}</div></div>` : ''; }).join('')}</div>`;
-  const againBtns = () => `<div class="sh-actions">${isHost() ? `<button class="pp-btn big primary" data-action="start">${esc(t('k_again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('k_toLobby'))}</button>` : `<p class="muted">${esc(t('k_waitNext'))}</p>`}</div>`;
-  const confirmLeave = () => modal(`<h2>${esc(t('k_leaveQ'))}</h2>${isHost() ? `<p>${esc(t('k_leaveHost'))}</p>` : ''}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('k_stay'))}</button><button class="pp-btn danger" data-action="leaveyes">${esc(t('k_go2'))}</button></div>`);
+  const podium = (list = ranked()) => `<div class="lc-podium">${[1, 0, 2].map((i) => { const p = list[i]; return p ? `<div class="pd p${i + 1}">${i === 0 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${p.score}</div></div>` : ''; }).join('')}</div>`;
+  const againBtns = () => `<div class="sh-actions">${isHost() ? `<button class="lc-btn big primary" data-action="start">${esc(t('k_again'))}</button><button class="lc-btn big ghost" data-action="tolobby">${esc(t('k_toLobby'))}</button>` : `<p class="muted">${esc(t('k_waitNext'))}</p>`}</div>`;
+  const confirmLeave = () => modal(`<h2>${esc(t('k_leaveQ'))}</h2>${isHost() ? `<p>${esc(t('k_leaveHost'))}</p>` : ''}<div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('k_stay'))}</button><button class="lc-btn danger" data-action="leaveyes">${esc(t('k_go2'))}</button></div>`);
   async function copyLink() { try { await navigator.clipboard.writeText(inviteUrl()); toast(t('k_copied')); } catch { toast(inviteUrl()); } }
 
   const ACTIONS = {

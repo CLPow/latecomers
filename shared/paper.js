@@ -12,10 +12,10 @@ export function confetti(x = innerWidth / 2, y = innerHeight / 3, n = 36) {
 }
 
 export function note(msg, ms = 2800) {
-  let box = document.querySelector('.pp-toasts');
+  let box = document.querySelector('.lc-toasts');
   if (!box) {
     box = document.createElement('div');
-    box.className = 'pp-toasts';
+    box.className = 'lc-toasts';
     box.setAttribute('aria-live', 'polite');
     document.body.appendChild(box);
   }
@@ -23,7 +23,7 @@ export function note(msg, ms = 2800) {
   const r = bar && bar.getBoundingClientRect();
   box.style.top = r && r.bottom > 0 ? `${Math.round(r.bottom + 8)}px` : '';
   const el = document.createElement('div');
-  el.className = 'pp-note';
+  el.className = 'lc-note';
   el.textContent = msg;
   box.appendChild(el);
   while (box.children.length > 3) box.firstElementChild.remove();
@@ -33,12 +33,12 @@ export function note(msg, ms = 2800) {
 
 export function sheet(html, { onClose } = {}) {
   const back = document.createElement('div');
-  back.className = 'pp-sheet-back';
-  back.innerHTML = `<div class="pp-sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
+  back.className = 'lc-sheet-back';
+  back.innerHTML = `<div class="lc-sheet" role="dialog" aria-modal="true" tabindex="-1">${html}</div>`;
   const opener = document.activeElement;
   let open = true;
   const onKey = (e) => {
-    if (e.key === 'Escape' && back === [...document.querySelectorAll('.pp-sheet-back')].pop()) { e.preventDefault(); close(); }
+    if (e.key === 'Escape' && back === [...document.querySelectorAll('.lc-sheet-back')].pop()) { e.preventDefault(); close(); }
   };
   const close = () => {
     if (!open) return;
@@ -55,7 +55,7 @@ export function sheet(html, { onClose } = {}) {
   document.body.appendChild(back);
   const sh = back.firstElementChild;
   const h = sh.querySelector('h1, h2, h3');
-  if (h) { h.id = h.id || `pp-sheet-h${at}`; sh.setAttribute('aria-labelledby', h.id); }
+  if (h) { h.id = h.id || `lc-sheet-h${at}`; sh.setAttribute('aria-labelledby', h.id); }
   sh.focus({ preventScroll: true });
   return { el: sh, close };
 }

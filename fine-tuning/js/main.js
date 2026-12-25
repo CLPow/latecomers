@@ -129,7 +129,7 @@ function headHtml(pub, v, priv) {
   return `${face}<div><small>${esc(pub.op === K.me() ? t('youOp') : t('opIs', { name: K.nm(pub.op) }))}</small><b class="${[...c].length > 20 ? 'q' : ''}">“${esc(c)}”</b></div>`;
 }
 
-const lockRow = (label) => `<div class="ft-lock"><button class="pp-btn ft-n" data-action="nl" aria-label="−">${ic('up')}</button><button class="pp-btn big primary" data-action="lockin">${ic('lock')}<span>${esc(label)}</span></button><button class="pp-btn ft-n r" data-action="nr" aria-label="+">${ic('up')}</button></div>`;
+const lockRow = (label) => `<div class="ft-lock"><button class="lc-btn ft-n" data-action="nl" aria-label="−">${ic('up')}</button><button class="lc-btn big primary" data-action="lockin">${ic('lock')}<span>${esc(label)}</span></button><button class="lc-btn ft-n r" data-action="nr" aria-label="+">${ic('up')}</button></div>`;
 function waitLine(pub) {
   const w = pub.wait.filter((id) => id !== K.me());
   return !w.length ? '' : w.length === 1 ? t('waitOne', { name: K.nm(w[0]) }) : t('waitN', { n: w.length });
@@ -142,13 +142,13 @@ function panelHtml(pub, priv, v) {
   switch (v) {
     case 'write':
       if (hot()) return `<p class="ft-say">${esc(t('hotSetD'))}</p>${lockRow(t('hotLock')).replace('lockin', 'setself')}`;
-      return `<form class="ft-write"><input id="clueIn" class="pp-input" maxlength="48" autocomplete="off" enterkeyhint="send" placeholder="${esc(t('cluePh'))}" value="${esc(ui.draft[priv.job.i] || '')}"><button class="pp-btn primary" type="submit">${esc(t('send'))}</button></form><div class="ft-aid"><button class="pp-btn small ghost" data-action="idea">${ic('spark')}${esc(t('idea'))}</button><button class="pp-btn small ghost" data-action="swapcard" ${priv.job.swaps ? '' : 'disabled'}>${ic('swap')}${esc(t('swap', { n: priv.job.swaps }))}</button></div>`;
+      return `<form class="ft-write"><input id="clueIn" class="lc-input" maxlength="48" autocomplete="off" enterkeyhint="send" placeholder="${esc(t('cluePh'))}" value="${esc(ui.draft[priv.job.i] || '')}"><button class="lc-btn primary" type="submit">${esc(t('send'))}</button></form><div class="ft-aid"><button class="lc-btn small ghost" data-action="idea">${ic('spark')}${esc(t('idea'))}</button><button class="lc-btn small ghost" data-action="swapcard" ${priv.job.swaps ? '' : 'disabled'}>${ic('swap')}${esc(t('swap', { n: priv.job.swaps }))}</button></div>`;
     case 'guess': return `${priv.static != null ? `<p class="ft-say bad">${ic('target')}<span><b>${esc(t('staticYou'))}</b> ${esc(t('staticYouD'))}</span></p>` : `<p class="ft-say">${esc(t('drag'))}</p>`}${lockRow(t('lock'))}`;
-    case 'locked': return `<p class="ft-say ok">${ic('check')}<span><b>${esc(t('locked'))}</b> ${esc(waitLine(pub))}</span></p><button class="pp-btn ghost" data-action="unlock">${esc(t('relock'))}</button>`;
+    case 'locked': return `<p class="ft-say ok">${ic('check')}<span><b>${esc(t('locked'))}</b> ${esc(waitLine(pub))}</span></p><button class="lc-btn ghost" data-action="unlock">${esc(t('relock'))}</button>`;
     case 'watch': return `<p class="ft-say">${esc(pub.op === mine ? t('watching') : teams() ? t('teamWait', { name: K.nm(pub.op) }) : '')} <span class="muted">${esc(waitLine(pub))}</span></p>`;
     case 'talk': return `<p class="ft-say"><span><b>${esc(t('talkT'))}</b> ${esc(t('talkD'))}</span></p><div class="ft-sus">${pub.guessers.filter((id) => id !== mine).map((id) => `<button data-action="accuse" data-pid="${esc(id)}" class="${ui.who === id ? 'on' : ''}" aria-pressed="${ui.who === id}">${who(id)}<span>${esc(K.nm(id))}</span></button>`).join('')}</div>${lockRow(t('lock'))}`;
     case 'talkwatch': return `<p class="ft-say"><span><b>${esc(t('talkT'))}</b> ${esc(waitLine(pub))}</span></p>`;
-    case 'call': return `<p class="ft-say"><span><b>${esc(t('callT'))}</b> ${esc(t('callD'))}</span></p><div class="ft-call"><button class="pp-btn big primary" data-action="calll"><i class="bi l">${ic('up')}</i>${esc(t('left'))}</button><button class="pp-btn big primary" data-action="callr">${esc(t('right'))}<i class="bi rr">${ic('up')}</i></button></div>`;
+    case 'call': return `<p class="ft-say"><span><b>${esc(t('callT'))}</b> ${esc(t('callD'))}</span></p><div class="ft-call"><button class="lc-btn big primary" data-action="calll"><i class="bi l">${ic('up')}</i>${esc(t('left'))}</button><button class="lc-btn big primary" data-action="callr">${esc(t('right'))}<i class="bi rr">${ic('up')}</i></button></div>`;
     case 'callwatch': return `<p class="ft-say"><span><b>${esc(t('callT'))}</b> ${esc(waitLine(pub))}</span></p>`;
     case 'reveal': return revealPanel(pub);
     default: return `<p class="ft-say muted">${esc(waitLine(pub))}</p>`;
@@ -182,7 +182,7 @@ function revealPanel(pub) {
     else if (list.length > 2) { const o = list.slice().sort((a, b) => a.v - b.v); if (o[o.length - 1].v - o[0].v > 40) line = t('split', { a: K.nm(o[0].id), b: K.nm(o[o.length - 1].id) }); }
   }
   const ready = pub.ready.includes(K.me());
-  return `<div class="ft-verdict ${done ? 'in' : ''} ${vd.k}"><b>${esc(vd.b)}</b>${vd.n ? `<span class="pts">+${vd.n}</span>` : ''}<small>${esc(line)}</small></div>${K.P(K.me())?.spectator ? '' : `<button class="pp-btn big primary" data-action="nextclue" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
+  return `<div class="ft-verdict ${done ? 'in' : ''} ${vd.k}"><b>${esc(vd.b)}</b>${vd.n ? `<span class="pts">+${vd.n}</span>` : ''}<small>${esc(line)}</small></div>${K.P(K.me())?.spectator ? '' : `<button class="lc-btn big primary" data-action="nextclue" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
 }
 
 function gain(pub, id) {
@@ -352,7 +352,7 @@ function results(pub, { fresh }) {
   if (st.mode === 'coop') { const f = r.pool / (4 * r.rounds); title = t('coop' + (f >= 0.85 ? 4 : f >= 0.65 ? 3 : f >= 0.45 ? 2 : f >= 0.25 ? 1 : 0)); mine = f >= 0.45; } else if (st.mode === 'teams') { const w = r.team[0] === r.team[1] ? null : r.team[0] > r.team[1] ? 0 : 1; title = w == null ? t('overDraw') : t('overTeam', { team: t('team' + w) }); mine = w == null || K.P(K.me())?.team === w; } else { title = tie ? t('overTie') : t('overT', { name: K.rawName(rk[0]) }); mine = rk[0].score === K.P(K.me())?.score; }
   const aw = Object.entries(r.awards).filter(([, id]) => id && K.P(id)).map(([k, id]) => `<div class="aw">${who(id)}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(id))} · ${esc(t(`aw_${k}_d`, { n: r.avgErr[id] ?? '' }))}</small></div></div>`).join('');
   const top = st.mode === 'coop' ? `<div class="ft-pool">${r.pool}<small>/ ${4 * r.rounds}</small></div>` : st.mode === 'teams' ? `<div class="ft-pool">${r.team[0]}<small>:</small>${r.team[1]}</div>` : K.podium(rk);
-  setHtml($('#results'), `<div class="res-side">${top}<div class="sh-hero"><h2>${esc(title)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}${st.mode === 'coop' ? '' : `<div class="pp-card">${K.boardHtml(rk)}</div>`}</div>`);
+  setHtml($('#results'), `<div class="res-side">${top}<div class="sh-hero"><h2>${esc(title)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}${st.mode === 'coop' ? '' : `<div class="lc-card">${K.boardHtml(rk)}</div>`}</div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('m_' + st.mode);
   setHeat(0);

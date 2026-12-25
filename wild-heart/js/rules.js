@@ -41,7 +41,7 @@ export function removePlayer(s, id, now) {
   const t = s.phase === 'play' && tableOf(s, id);
   const p = P(s, id);
   if (t && p) {
-    if (t.seats.some((x) => x !== id && P(s, x) && !P(s, x).bot)) { const b = bot(s, p); swap(s, t, id, b.id); say(t, 'sub', { pid: b.id }); } else {
+    if (s.cup || t.seats.some((x) => x !== id && P(s, x) && !P(s, x).bot)) { const b = bot(s, p); swap(s, t, id, b.id); say(t, 'sub', { pid: b.id }); } else {
       s.tables = s.tables.filter((x) => x !== t);
       s.players = s.players.filter((x) => !t.seats.includes(x.id) || !x.house);
     }

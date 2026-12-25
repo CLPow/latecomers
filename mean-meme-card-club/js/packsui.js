@@ -12,11 +12,11 @@ export function renderPacksSheet(card, { cat, selected, offline, onSave, onCance
   const open = new Set(cat.groups.filter((g) => cat.packs.some((p) => p.group === g && sel.has(p.id))));
   let q = '';
   card.innerHTML = `<div class="sh-head"><h2>${t('packsTitle')}</h2><span class="sh-count" id="pkSel"></span></div>
-    <div class="pk-tools"><input id="pkQ" class="pp-input" placeholder="${esc(t('packsSearch', { n: cat.packs.length }))}" autocomplete="off">
+    <div class="pk-tools"><input id="pkQ" class="lc-input" placeholder="${esc(t('packsSearch', { n: cat.packs.length }))}" autocomplete="off">
       <div class="sh-seg">${PK.map((k) => `<button data-pre="${k}">${t('pk_' + k)}</button>`).join('')}</div></div>
     ${offline ? `<p class="warn">${t('packsOffline')}</p>` : ''}
     <div class="pk-body" id="pkBody"></div>
-    <div class="pk-foot"><div class="tot" id="pkTotal"></div><button class="pp-btn ghost" data-x="cancel">${t('cancel')}</button><button class="pp-btn primary" data-x="save">${t('useThese')}</button></div>`;
+    <div class="pk-foot"><div class="tot" id="pkTotal"></div><button class="lc-btn ghost" data-x="cancel">${t('cancel')}</button><button class="lc-btn primary" data-x="save">${t('useThese')}</button></div>`;
   const body = card.querySelector('#pkBody');
   const totals = () => {
     let w = 0;
@@ -37,7 +37,7 @@ export function renderPacksSheet(card, { cat, selected, offline, onSave, onCance
       const isOpen = ql || open.has(g);
       return `<section class="pkg ${isOpen ? 'open' : ''}" data-g="${esc(g)}">
         <header data-tog="${esc(g)}">${ic('cards')}<span>${esc(t(g))}</span><span class="gc ${on ? 'some' : ''}">${on} / ${all.length}</span><span class="grow"></span>
-          <button class="pp-btn small ghost" data-grp="${esc(g)}">${allOn ? t('clear') : t('selectAll')}</button><span class="chev">${ic('play')}</span></header>
+          <button class="lc-btn small ghost" data-grp="${esc(g)}">${allOn ? t('clear') : t('selectAll')}</button><span class="chev">${ic('play')}</span></header>
         ${isOpen ? `<div class="pk-list">${packs.map((p) => `<button class="pk ${sel.has(p.id) ? 'on' : ''}" data-pk="${p.id}" aria-pressed="${sel.has(p.id)}"><span class="ck">${ic('check')}</span><span><span class="pn">${esc(packName(p.name))}${p.lang === 'zh' ? ` <span class="lt">${t('zhTag')}</span>` : ''}</span><span class="pc">${t('nPrompts', { n: p.black })} · ${t('nAnswers', { n: p.white })}</span></span></button>`).join('')}</div>` : ''}
       </section>`;
     }).join('') || `<p>${t('noMatch')}</p>`;

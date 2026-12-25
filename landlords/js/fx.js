@@ -66,7 +66,7 @@ export function nudge(el) {
 
 export function toast(msg, kind = '') {
   note(msg);
-  const last = document.querySelector('.pp-toasts')?.lastElementChild;
+  const last = document.querySelector('.lc-toasts')?.lastElementChild;
   if (last && kind) last.classList.add(kind);
   return last;
 }

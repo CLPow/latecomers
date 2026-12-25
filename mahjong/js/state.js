@@ -31,7 +31,7 @@ export function rawName(p) {
   return m ? t('botName', { n: m[1] }) : p.name || '?';
 }
 export const nm = (id) => (id === app.me.key ? t('you') : rawName(P(id)));
-export const av = (p, cls = '') => `<span class="pp-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
+export const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
 
 export const hooks = { act: () => null, send: () => null, modal: () => null, closeModal: () => {}, toast: () => {}, modalTag: () => null };
 

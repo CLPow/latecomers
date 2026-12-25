@@ -599,10 +599,10 @@ function renderLobby() {
   const set = pub.gset[pub.pickedGame];
   const { list, cur } = presetOf(V, set, n, pub.mode);
   const extras = V.extras ? V.extras(set, n, pub.mode) : [];
-  patch($('#setPanel'), `<div class="set-head" style="--gc:${V.color}"><div class="pp-ico">${V.icon}</div><div class="grow"><h2>${esc(V.name())}</h2><p>${esc(V.blurb())}</p></div><button class="btn small ghost" data-rules="${pub.pickedGame}">${ic('question')}${t('howTo')}</button></div>
+  patch($('#setPanel'), `<div class="set-head" style="--gc:${V.color}"><div class="lc-ico">${V.icon}</div><div class="grow"><h2>${esc(V.name())}</h2><p>${esc(V.blurb())}</p></div><button class="btn small ghost" data-rules="${pub.pickedGame}">${ic('question')}${t('howTo')}</button></div>
     <div class="presets">${list.map((pr) => `<button class="pre ${cur === pr.id ? 'on' : ''} ${isHost() ? '' : 'ro'}" data-preset="${pr.id}"><span class="pi">${pr.icon}</span><b>${esc(pr.name)}</b><small>${esc(pr.desc)}</small></button>`).join('')}<button class="pre more ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="pi">${ic('gear')}</span><b>${t('customize')}</b><small>${cur === 'custom' ? t('customOn') : t('customSub')}</small></button></div>
     ${extras.length ? `<div class="extras">${extras.map((x) => `<button class="chip-btn ${x.val ? 'on' : ''} ${isHost() ? '' : 'ro'}" data-extra="${x.k}">${x.label}</button>`).join('')}</div>` : ''}
-    ${V.lineup ? `<div class="pp-lineup">${V.lineup(set, n, pub.mode)}</div>` : ''}`);
+    ${V.lineup ? `<div class="lc-lineup">${V.lineup(set, n, pub.mode)}</div>` : ''}`);
   const sb = $('#startBtn');
   const short = Math.max(0, G.min - n);
   patch(sb, `${ic('play', 'fill')}<span>${esc(t('start'))} <em>${esc(V.name())}</em></span>`);

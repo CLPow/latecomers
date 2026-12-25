@@ -175,8 +175,8 @@ function bar() {
   if (!T || !el) return;
   let h = '';
   if (finale(T)) h = '';
-  else if (!playing(T)) h = `<p class="b2-note">${esc(t('watching', { n: T.id }))}${mineT() ? '' : `<small>${esc(t('seatSoon'))}</small>`}</p>${mineT() ? `<button class="pp-btn primary" data-action="view" data-t="${mineT().id}">${esc(t('mine'))}</button>` : ''}`;
-  else if (T.stage === 'end') { const rd = T.ready?.includes(K.me()); h = `<button class="pp-btn big primary" data-action="ready" ${rd ? 'disabled' : ''}>${esc(rd ? t('nextWait') : t(T.deal >= pub.settings.deals ? 'last' : 'next'))}</button>`; } else if (T.stage === 'done') h = pub.tables.length > 1 ? `<button class="pp-btn primary" data-action="tables">${esc(t('tables'))}</button>` : '';
+  else if (!playing(T)) h = `<p class="b2-note">${esc(t('watching', { n: T.id }))}${mineT() ? '' : `<small>${esc(t('seatSoon'))}</small>`}</p>${mineT() ? `<button class="lc-btn primary" data-action="view" data-t="${mineT().id}">${esc(t('mine'))}</button>` : ''}`;
+  else if (T.stage === 'end') { const rd = T.ready?.includes(K.me()); h = `<button class="lc-btn big primary" data-action="ready" ${rd ? 'disabled' : ''}>${esc(rd ? t('nextWait') : t(T.deal >= pub.settings.deals ? 'last' : 'next'))}</button>`; } else if (T.stage === 'done') h = pub.tables.length > 1 ? `<button class="lc-btn primary" data-action="tables">${esc(t('tables'))}</button>` : '';
   else if (inPlay(T)) {
     const mine = myTurn();
     const sel = ui.hand.sel;
@@ -185,7 +185,7 @@ function bar() {
     const x = sel.length ? read(r, sel) : null;
     const lab = no === 'pick' || !mine ? t('play') : no ? t('why_' + no, { n: T.last?.n, c: K.app.priv.must != null ? short(K.app.priv.must) : '' }) : t('k_' + x.k);
     const stuck = mine && K.app.priv.stuck;
-    h = `<button class="pp-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="pp-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="pp-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="pp-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? (floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : priv().picked?.length ? 'fl_set' : 'passed') : t('turnOf', { name: K.nm(T.turn) })) : lab)}</button>`;
+    h = `<button class="lc-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="lc-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="lc-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="lc-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? (floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : priv().picked?.length ? 'fl_set' : 'passed') : t('turnOf', { name: K.nm(T.turn) })) : lab)}</button>`;
   }
   setHtml(el, h);
 }
@@ -293,7 +293,7 @@ function results(pub, { fresh }) {
   const tie = list.length > 1 && list[0].score === list[1].score;
   const aw = Object.entries(pub.result.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, { n: a.n }))}</small></div></div>`).join('');
   const cup = pub.cup;
-  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(cup ? champText(K, cup) : tie ? t('overTie') : t('overT', { name: K.rawName(list[0]) }))}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div>${cup ? `${fansHtml(K, pub.result.fans)}<button class="pp-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button><p class="dn">${esc(t('cu_note'))}</p>` : ''}</div>`);
+  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(cup ? champText(K, cup) : tie ? t('overTie') : t('overT', { name: K.rawName(list[0]) }))}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="lc-card">${K.boardHtml(list)}</div>${cup ? `${fansHtml(K, pub.result.fans)}<button class="lc-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button><p class="dn">${esc(t('cu_note'))}</p>` : ''}</div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);

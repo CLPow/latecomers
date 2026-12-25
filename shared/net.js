@@ -1,3 +1,4 @@
+import './keys.js';
 import { bindVoice, unbindVoice, handle as handleVoice, validVoice, cleanVoice, voiceOn } from './voice.js';
 import { RELAY_URL, RELAY_BASE } from './relay.js';
 import { note } from './paper.js';
@@ -34,10 +35,10 @@ export const randomCode = () => Array.from({ length: 5 }, () => CODE_CHARS[Math.
 const randomId = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
 let hostSecret = '';
 function hostKey() {
-  try { hostSecret = localStorage.getItem('pp-hk') || hostSecret; } catch { /* storage unavailable */ }
+  try { hostSecret = localStorage.getItem('lc-hk') || hostSecret; } catch { /* storage unavailable */ }
   if (!hostSecret) {
     hostSecret = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join('');
-    try { localStorage.setItem('pp-hk', hostSecret); } catch { /* storage unavailable */ }
+    try { localStorage.setItem('lc-hk', hostSecret); } catch { /* storage unavailable */ }
   }
   return hostSecret;
 }

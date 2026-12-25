@@ -55,7 +55,7 @@ const CSS = `
 .pl-room .pl-code.hid { letter-spacing: .3em; color: var(--ink-mute); }
 .pl-how { color: var(--ink-soft); font-size: 13px; line-height: 1.4; margin: 0; }
 .pl-inv-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
-.pl-inv-btns .pp-btn { min-height: 40px; font-size: 15px; }
+.pl-inv-btns .lc-btn { min-height: 40px; font-size: 15px; }
 .pl-qr { width: 150px; height: 150px; padding: 6px; border: var(--line); border-radius: var(--r-s); background: #f3e8d3; cursor: zoom-in; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pl-qr svg { width: 100%; height: 100%; display: block; }
 .pl-qr.hid svg { filter: blur(7px); }
@@ -75,8 +75,8 @@ const CSS = `
 .pl-chatbox { display: flex; flex-direction: column; gap: 8px; min-height: 0; padding: 12px; }
 .pl-chatbox .pl-chat-h { display: flex; align-items: center; gap: 8px; font: 700 17px var(--display); }
 .pl-chatbox .pl-chat { flex: 1; min-height: 0; }
-.pl-chatbox .pp-chat-emo { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
-.pl-chatbox .pp-chat-emo button { width: auto; height: 38px; font-size: 17px; }
+.pl-chatbox .lc-chat-emo { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.pl-chatbox .lc-chat-emo button { width: auto; height: 38px; font-size: 17px; }
 .pl-tabs { display: none; }
 .pl-room .sh-seat.pl-new { animation: plSeatIn .6s var(--ease) both; }
 @keyframes plSeatIn { 0% { transform: translateY(12px); opacity: 0; box-shadow: 0 0 30px var(--brass); } }
@@ -90,7 +90,7 @@ const CSS = `
   grid-template-rows: minmax(0, 1.4fr) minmax(0, 1fr) auto;
   grid-template-areas: "players stage setup" "chat stage setup" "chat foot setup"; }
 .ff-desk .pl-room .pl-players { grid-area: players; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.ff-desk .pl-room .pl-players > .pp-card, .ff-desk .pl-room .pl-players.pp-card { flex: 1; min-height: 0; overflow-y: auto; }
+.ff-desk .pl-room .pl-players > .lc-card, .ff-desk .pl-room .pl-players.lc-card { flex: 1; min-height: 0; overflow-y: auto; }
 .ff-desk .pl-room .pl-players .sh-seats { max-height: none; }
 .ff-desk .pl-room .pl-players .sh-head { position: sticky; top: -14px; z-index: 3; margin: -14px -14px 10px; padding: 14px 14px 8px; background: var(--paper-2); border-radius: var(--r-m) var(--r-m) 0 0; }
 .ff-desk .pl-room .pl-stage { grid-area: stage; overflow-y: auto; padding: 2px 4px 4px 2px; }
@@ -98,7 +98,7 @@ const CSS = `
 .ff-desk .pl-room .pl-chatbox { grid-area: chat; }
 .ff-desk .pl-room .sh-foot { grid-area: foot; position: static; padding: 0; background: none; z-index: auto; }
 .ff-desk .pl-room .sh-foot .sh-start { max-width: none; }
-.ff-desk .pl-room .sh-foot .pp-btn.big { min-height: 60px; }
+.ff-desk .pl-room .sh-foot .lc-btn.big { min-height: 60px; }
 @media (max-height: 760px) {
   .ff-desk .pl-room .sh-lobby { padding-top: 12px; padding-bottom: 12px; gap: 12px; }
   .ff-desk .pl-logo { width: 100px; height: 100px; }
@@ -119,7 +119,7 @@ const CSS = `
 .ff-phone .pl-tabs button { position: relative; flex: 1; min-height: 44px; border: var(--line); border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 88%, transparent); font: 600 15px var(--display); color: var(--ink-soft); }
 .pl-tl { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .ff-phone .pl-tabs button.on { background: var(--foil); border-color: var(--brass-hi); color: var(--on-brass); }
-.ff-phone .pl-tabs .pp-unread { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--display); border: 1px solid var(--bg); }
+.ff-phone .pl-tabs .lc-unread { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--display); border: 1px solid var(--bg); }
 .ff-phone .pl-room[data-tab="room"] .pl-setup, .ff-phone .pl-room[data-tab="room"] .pl-chatbox,
 .ff-phone .pl-room[data-tab="chat"] .pl-setup, .ff-phone .pl-room[data-tab="chat"] .pl-stage, .ff-phone .pl-room[data-tab="chat"] .pl-players,
 .ff-phone .pl-room[data-tab="setup"] .pl-stage, .ff-phone .pl-room[data-tab="setup"] .pl-players, .ff-phone .pl-room[data-tab="setup"] .pl-chatbox { display: none !important; }
@@ -134,7 +134,7 @@ const CSS = `
 .ff-phone .pl-room .pl-code { font-size: clamp(36px, 11vw, 48px); }
 .ff-phone .pl-how { display: none; }
 .ff-phone .pl-qr { width: 96px; height: 96px; padding: 4px; }
-.ff-phone .pl-inv-btns .pp-btn { flex: 1 1 auto; min-height: 40px; font-size: 14px; padding: 6px 10px; }
+.ff-phone .pl-inv-btns .lc-btn { flex: 1 1 auto; min-height: 40px; font-size: 14px; padding: 6px 10px; }
 .ff-phone .pl-status { padding: 10px 12px; font-size: 14px; }
 .ff-phone .pl-players .sh-seats { max-height: none; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
 .ff-phone.ff-land .pl-room .sh-top { position: relative; }
@@ -202,9 +202,9 @@ export function initLobby(o) {
         <button type="button" class="pl-code" data-pl="copy"></button>
         <p class="pl-how"></p>
         <div class="pl-inv-btns">
-          <button type="button" class="pp-btn primary" data-pl="copy"></button>
-          <button type="button" class="pp-btn ghost" data-pl="share"></button>
-          <button type="button" class="pp-btn ghost" data-pl="eye" hidden></button>
+          <button type="button" class="lc-btn primary" data-pl="copy"></button>
+          <button type="button" class="lc-btn ghost" data-pl="share"></button>
+          <button type="button" class="lc-btn ghost" data-pl="eye" hidden></button>
         </div>
       </div>
       <button type="button" class="pl-qr" data-pl="qr"></button>
@@ -214,7 +214,7 @@ export function initLobby(o) {
   grid.insertBefore(stage, setup);
 
   const chatbox = document.createElement('div');
-  chatbox.className = 'pp-card pl-chatbox';
+  chatbox.className = 'lc-card pl-chatbox';
   chatbox.innerHTML = '<div class="pl-chat-h"></div><div class="pl-chat"></div>';
   grid.appendChild(chatbox);
   const chat = mountChat(chatbox.querySelector('.pl-chat'));
@@ -230,9 +230,9 @@ export function initLobby(o) {
   let chatUnread = 0;
   const tabBadge = () => {
     const b = tabs.querySelector('[data-pltab="chat"]');
-    let u = b.querySelector('.pp-unread');
+    let u = b.querySelector('.lc-unread');
     if (!chatUnread) { u?.remove(); return; }
-    if (!u) { u = document.createElement('span'); u.className = 'pp-unread'; b.appendChild(u); }
+    if (!u) { u = document.createElement('span'); u.className = 'lc-unread'; b.appendChild(u); }
     u.textContent = chatUnread > 9 ? '9+' : String(chatUnread);
   };
   onChat((m) => {

@@ -4,13 +4,13 @@ const V = new URL(import.meta.url).search;
 const bufs = new Map();
 const S = { id: '', lang: 'en', sheet: null, on: true, amb: null, mus: null, bed: null, bedKey: '', song: null, songKey: '', live: new Map(), voice: null, vid: 0, spotAt: 0, spotKey: '', place: '', tension: 0, songAt: 0 };
 const store = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : Number(v); } catch { return d; } };
-let ambVol = store('pp-amb', 0.8);
+let ambVol = store('lc-amb', 0.8);
 const sq = (v) => v * v;
 
 export const ambience = () => ambVol;
 export function setAmbience(v) {
   ambVol = Math.max(0, Math.min(1, Number(v) || 0));
-  try { localStorage.setItem('pp-amb', String(ambVol)); } catch { /* storage unavailable */ }
+  try { localStorage.setItem('lc-amb', String(ambVol)); } catch { /* storage unavailable */ }
   level();
 }
 const url = (path) => new URL(`../cases/${S.id}/${path}${V}`, import.meta.url).href;

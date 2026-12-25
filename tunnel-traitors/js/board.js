@@ -173,7 +173,7 @@ const GFX = {
 };
 const GFX_SRC = Object.keys(GFX).sort((a, c) => c.length - a.length).join('|');
 const GFX_RE = new RegExp(GFX_SRC);
-const RAW = '.pp-avatar, .sh-av, .tt-avgrid, .tt-react, .tt-chatb, .tx, .lt, .pp-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
+const RAW = '.lc-avatar, .sh-av, .tt-avgrid, .tt-react, .tt-chatb, .tx, .lt, .lc-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
 const escT = (v) => v.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 export function deco(root) {
   if (!root) return root;

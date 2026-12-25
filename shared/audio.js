@@ -1,3 +1,4 @@
+import './keys.js';
 const phone = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 const V = new URL(import.meta.url).search;
 const SFX = new URL('./sfx/', import.meta.url);
@@ -9,9 +10,9 @@ function firstSaved(keys, fallback) {
   for (const k of keys) { const v = get(k); if (v !== null && v !== '') return clamp(v); }
   return fallback;
 }
-let sfxVol = firstSaved(['pp-sfx', 'pp-ui-sfx', 'landlords-sfx', 'mow-sfx', 'tt-sfx', 'hft-sfx'], 0.8);
-let voiceVol = firstSaved(['pp-voice'], 0.9);
-let musicVol = firstSaved(['pp-music', 'landlords-music', 'mow-music', 'tt-music'], phone ? 0.5 : 0.6);
+let sfxVol = firstSaved(['lc-sfx', 'lc-ui-sfx', 'landlords-sfx', 'mow-sfx', 'tt-sfx', 'hft-sfx'], 0.8);
+let voiceVol = firstSaved(['lc-voice'], 0.9);
+let musicVol = firstSaved(['lc-music', 'landlords-music', 'mow-music', 'tt-music'], phone ? 0.5 : 0.6);
 
 let ac = null;
 let master = null;
@@ -182,13 +183,13 @@ export function run(keys, n, gap, opts = {}) {
 export const getSfxVolume = () => sfxVol;
 export function setSfxVolume(v) {
   sfxVol = clamp(v);
-  put('pp-sfx', String(sfxVol));
+  put('lc-sfx', String(sfxVol));
   if (sfxBus) sfxBus.gain.setTargetAtTime(gainFor(sfxVol), ac.currentTime, 0.03);
 }
 export const getMusicVolume = () => musicVol;
 export function setMusicVolume(v) {
   musicVol = clamp(v);
-  put('pp-music', String(musicVol));
+  put('lc-music', String(musicVol));
   if (musicBus) musicBus.gain.setTargetAtTime(gainFor(musicVol), ac.currentTime, 0.05);
   if (musicVol > 0) startMusic();
   else stopMusic();
@@ -197,7 +198,7 @@ export function setMusicVolume(v) {
 export const getVoiceVolume = () => voiceVol;
 export function setVoiceVolume(v) {
   voiceVol = clamp(v);
-  put('pp-voice', String(voiceVol));
+  put('lc-voice', String(voiceVol));
   if (voiceBus) voiceBus.gain.setTargetAtTime(gainFor(voiceVol), ac.currentTime, 0.03);
 }
 

@@ -41,7 +41,7 @@ const GFX = {
   '🏙️': '@sky', '🏨': '@hotel', '🌳': '@park', '🏭': '@factory', '🛫': '@terminal', '🧹': 'x',
 };
 const GFX_RE = new RegExp(Object.keys(GFX).sort((a, b) => b.length - a.length).join('|'));
-const RAW = '.ll-av, .te, .owner-emo, .tflag, .cicon, .speed-emo, .emotes, .bubble, .fl.chat, .bc-icon, .deed-ic, .fx-deed, .bc-who, .nm, .pp-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
+const RAW = '.ll-av, .te, .owner-emo, .tflag, .cicon, .speed-emo, .emotes, .bubble, .fl.chat, .bc-icon, .deed-ic, .fx-deed, .bc-who, .nm, .lc-chat-emo, .pl-stage > :not(.pl-preview), .pl-tabs, .pl-chatbox, input, svg';
 const gfx = (k) => (k[0] === '@' ? `<i class="art mini">${ART[k.slice(1)]}</i>` : k[0] === '#' ? la(k.slice(1)) : ic(k));
 function deco(root) {
   if (!root) return root;
@@ -70,7 +70,7 @@ function el(tag, cls, text) {
 }
 
 function btn(label, cls, onClick, disabled = false, title = '') {
-  const b = deco(el('button', 'pp-btn ' + (cls || ''), label));
+  const b = deco(el('button', 'lc-btn ' + (cls || ''), label));
   b.type = 'button';
   b.disabled = !!disabled;
   if (disabled) b.dataset.off = '1';
@@ -148,7 +148,7 @@ export function initUI(handlers) {
   setInterval(frame, 250);
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea, select, button, a')) return;
-    if (document.querySelector('.pp-sheet-back') || $('#side').classList.contains('open')) return;
+    if (document.querySelector('.lc-sheet-back') || $('#side').classList.contains('open')) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       const b = $('#actions .primary:not(:disabled)') || $('#buyBox .primary:not(:disabled)');
       if (b) { e.preventDefault(); b.click(); }
@@ -275,7 +275,7 @@ function buildHome() {
 
 function openTokenPicker() {
   paper('rustle');
-  const sh = sheet(`<h2>${esc(t('pickToken'))}</h2><div class="token-grid">${AVATARS.map((e) => `<button type="button" class="ll-av ${e === chosenEmoji ? 'sel' : ''}" data-emo="${e}">${avSvg(e)}</button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`);
+  const sh = sheet(`<h2>${esc(t('pickToken'))}</h2><div class="token-grid">${AVATARS.map((e) => `<button type="button" class="ll-av ${e === chosenEmoji ? 'sel' : ''}" data-emo="${e}">${avSvg(e)}</button>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`);
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-emo]');
     if (!b) return;
@@ -314,7 +314,7 @@ function renderHow() {
 
 function openCredits() {
   paper('rustle');
-  sheet(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsTxt'))}</p><p class="sh-fine">${esc(t('privacyTxt'))}</p><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`);
+  sheet(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsTxt'))}</p><p class="sh-fine">${esc(t('privacyTxt'))}</p><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`);
 }
 
 /* ---------- lobby ---------- */
@@ -378,8 +378,8 @@ function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${url}`;
   const sh = sheet(`<h2 class="inv-h">🔗 ${esc(t('invite'))}</h2><p class="sh-fine">${esc(t('inviteSub'))}</p><div class="inv-code">${esc(H.roomCode())}</div><div id="invQr" class="inv-qr"></div>
-    <div class="sh-actions"><a class="pp-btn ll-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-copy>${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-share>${esc(t('share'))}</button>` : ''}</div>
-    <div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`);
+    <div class="sh-actions"><a class="lc-btn ll-wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-copy>${esc(t('copyLink'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-share>${esc(t('share'))}</button>` : ''}</div>
+    <div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`);
   try { sh.el.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#f6f3ea' }); } catch { /* qr failed */ }
   sh.el.querySelector('[data-copy]').onclick = async () => {
     try { await navigator.clipboard.writeText(url); toast(t('copied'), 'good'); } catch { toast(url); }
@@ -392,7 +392,7 @@ function openInvite() {
 let customSheet = null;
 function openCustom() {
   paper('rustle');
-  customSheet = sheet(`<h2>⚙️ ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets"></div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { onClose: () => { customSheet = null; } });
+  customSheet = sheet(`<h2>⚙️ ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets"></div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`, { onClose: () => { customSheet = null; } });
   fillCustom();
   customSheet.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-set]');
@@ -489,7 +489,7 @@ function renderLobby(s) {
   document.body.classList.remove('sh-my-turn');
   if (!lobbyShownOnce) {
     lobbyShownOnce = true;
-    if (!isLow()) gsap.from('#lobby .pp-card', { y: 24, opacity: 0, stagger: 0.08, duration: 0.38, ease: 'power3.out', clearProps: 'transform,opacity' });
+    if (!isLow()) gsap.from('#lobby .lc-card', { y: 24, opacity: 0, stagger: 0.08, duration: 0.38, ease: 'power3.out', clearProps: 'transform,opacity' });
   }
   const host = H.isHost();
   $('#topCode').innerHTML = `<span class="${codeShown ? '' : 'blur'}">${esc(H.roomCode() || '')}</span> 👁`;
@@ -510,7 +510,7 @@ function renderLobby(s) {
   $('#presets').innerHTML = PRESETS.map((pr) => `<button type="button" class="sh-pre ${cur === pr.id ? 'on' : ''} ${host ? '' : 'ro'}" data-preset="${pr.id}"><span class="ic">${pr.icon}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + 'D'))}</small></button>`).join('')
     + `<button type="button" class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-preset="custom"><span class="ic">⚙️</span><b>${esc(t('pre_custom'))}</b><small>${esc(cur === 'custom' ? t('pre_customOn') : t('pre_customD'))}</small></button>`;
   const packs = st.packs || {};
-  $('#packChips').innerHTML = PACKS.map((p) => `<button type="button" class="pp-chip ${packs[p.id] ? 'on' : ''} ${host ? '' : 'sh-ro'}" data-pack="${p.id}" title="${esc(packDesc(p.id))}">${p.icon} ${esc(packName(p.id))}</button>`).join('');
+  $('#packChips').innerHTML = PACKS.map((p) => `<button type="button" class="lc-chip ${packs[p.id] ? 'on' : ''} ${host ? '' : 'sh-ro'}" data-pack="${p.id}" title="${esc(packDesc(p.id))}">${p.icon} ${esc(packName(p.id))}</button>`).join('');
   const houseOnList = packs.house ? HOUSE_RULES.filter((r) => (st.house || {})[r.id]).map((r) => houseName(r.id)) : [];
   $('#setSummary').innerHTML = [modeLine(st), `💵 ${t('setCash')} ${money(st.startCash)}`, `⏳ ${st.turnSeconds ? t('secN', { n: st.turnSeconds }) : t('timerOff')}`, ...(houseOnList.length ? [`🏠 ${houseOnList.join(' · ')}`] : [])].map((x) => `<span>${esc(x)}</span>`).join('');
   const sb = $('#startBtn');
@@ -1260,7 +1260,7 @@ function openScore() {
   paper('rustle');
   const s = latest;
   const list = [...s.players].sort((a, b) => (a.bankrupt - b.bankrupt) || netWorth(s, b) - netWorth(s, a));
-  sheet(`<h2>🏆 ${esc(t('scoreboard'))}</h2><div class="score-list">${list.map((p, k) => `<div class="score-row ${p.id === H.me() ? 'me' : ''} ${p.bankrupt ? 'out' : ''}"><span class="rk">${k + 1}</span>${avHtml(p, 'sm')}<span class="nm">${esc(p.name)}</span><span class="v">${p.bankrupt ? esc(t('bankruptTag')) : `${money(p.cash)} <small>· ${esc(t('worthShort'))} ${money(netWorth(s, p))}</small>`}</span></div>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`);
+  sheet(`<h2>🏆 ${esc(t('scoreboard'))}</h2><div class="score-list">${list.map((p, k) => `<div class="score-row ${p.id === H.me() ? 'me' : ''} ${p.bankrupt ? 'out' : ''}"><span class="rk">${k + 1}</span>${avHtml(p, 'sm')}<span class="nm">${esc(p.name)}</span><span class="v">${p.bankrupt ? esc(t('bankruptTag')) : `${money(p.cash)} <small>· ${esc(t('worthShort'))} ${money(netWorth(s, p))}</small>`}</span></div>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`);
 }
 
 /* ---------- animations ---------- */
@@ -2053,10 +2053,10 @@ function openCheat(s) {
   paper('rustle');
   const others = s.players.filter((q) => !q.bankrupt && q.id !== p.id);
   const sh = sheet(`<h2>🃏 ${esc(t('cheatTitle'))}</h2><p class="sh-fine">${esc(t('cheatSub'))}</p>
-    <button class="pp-btn primary wide" data-skim>💵 ${esc(t('skimBtn', { m: money(SKIM_AMT) }))}</button>
+    <button class="lc-btn primary wide" data-skim>💵 ${esc(t('skimBtn', { m: money(SKIM_AMT) }))}</button>
     <div class="ll-sub">${esc(t('swipeFrom', { m: money(SWIPE_AMT) }))}</div>
     <div class="pick-row">${others.map((q) => `<button class="pick-p" data-q="${q.id}">${avHtml(q)}<span>${esc(q.name)}</span></button>`).join('')}</div>
-    <div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`);
   const go = (a, msg) => {
     cheatTurn = s.turnId;
     H.send(a);
@@ -2078,7 +2078,7 @@ function openAccuse(s) {
   const cands = [s.players[s.turn], s.prevPid ? P(s, s.prevPid) : null].filter((q, k, arr) => q && !q.bankrupt && q.id !== p.id && arr.indexOf(q) === k);
   const sh = sheet(`<h2>🚨 ${esc(t('accuseTitle'))}</h2><p class="sh-fine">${esc(t('accuseSub'))}</p>
     <div class="pick-row">${cands.map((q) => `<button class="pick-p" data-q="${q.id}">${avHtml(q)}<span>${esc(q.name)}</span></button>`).join('') || `<p>${esc(t('nobodyAccuse'))}</p>`}</div>
-    <div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`);
   sh.el.querySelectorAll('[data-q]').forEach((b) => {
     b.onclick = () => { paper('stamp'); H.send({ t: 'accuse', target: b.dataset.q }); sh.close(); };
   });
@@ -2358,7 +2358,7 @@ function renderActions(s, force = false) {
     box.append(btn(`✨ ${t('bestPick')}`, 'primary', () => H.send({ t: 'teleport', sp: bestTeleport(s, p) })));
   }
   if (packOn(s, 'cheats') && ['roll', 'end', 'buy'].includes(s.stage) && cheatTurn !== s.turnId) {
-    const cb = deco(el('button', 'pp-btn ghost cheat-btn', '🃏'));
+    const cb = deco(el('button', 'lc-btn ghost cheat-btn', '🃏'));
     cb.type = 'button';
     cb.title = t('cheat');
     cb.onclick = () => openCheat(latest);
@@ -2460,11 +2460,11 @@ function renderAuction(s) {
     const who = el('div', 'auc-who', t('noBids'));
     const btns = el('div', 'auc-btns');
     const custom = el('div', 'auc-custom');
-    const inp = el('input', 'pp-input');
+    const inp = el('input', 'lc-input');
     inp.type = 'number';
     inp.min = '1';
     inp.placeholder = t('amount');
-    const cb = el('button', 'pp-btn small', t('bid'));
+    const cb = el('button', 'lc-btn small', t('bid'));
     cb.type = 'button';
     cb.onclick = () => { const v = Math.floor(Number(inp.value)); if (v > 0) { paper('tap'); H.send({ t: 'bid', amt: v }); inp.value = ''; } };
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') cb.click(); });
@@ -2491,7 +2491,7 @@ function renderAuction(s) {
     if (p && !p.bankrupt) {
       [10, 50, 100].forEach((inc) => {
         const amt = a.bid + inc;
-        const b = el('button', 'pp-btn bidb', money(amt));
+        const b = el('button', 'lc-btn bidb', money(amt));
         b.append(el('small', '', `+${inc}`));
         b.type = 'button';
         b.disabled = !canBid || amt > p.cash;
@@ -2626,11 +2626,11 @@ function openMenu() {
       ${fxSettings()}
     </div>
     <div class="sh-actions">
-      <button class="pp-btn ghost" data-m="rules">📜 ${esc(t('howToPlay'))}</button>
-      ${playing && H.isHost() ? `<button class="pp-btn ghost" data-m="end">🏁 ${esc(t('endGame'))}</button>` : ''}
-      ${H.roomCode() ? `<button class="pp-btn danger" data-m="leave">🚪 ${esc(t('leave'))}</button>` : ''}
+      <button class="lc-btn ghost" data-m="rules">📜 ${esc(t('howToPlay'))}</button>
+      ${playing && H.isHost() ? `<button class="lc-btn ghost" data-m="end">🏁 ${esc(t('endGame'))}</button>` : ''}
+      ${H.roomCode() ? `<button class="lc-btn danger" data-m="leave">🚪 ${esc(t('leave'))}</button>` : ''}
     </div>
-    <div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`);
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-lang],[data-q],[data-m]');
     if (!b) return;
@@ -2646,14 +2646,14 @@ function openMenu() {
 }
 
 function confirmLeave() {
-  const sh = sheet(`<h2>🚪 ${esc(t('leaveQ'))}</h2><p>${esc(H.isHost() ? t('leaveHost') : t('leaveGuest'))}</p><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('stay'))}</button><button class="pp-btn danger" data-yes>${esc(t('leave'))}</button></div>`);
+  const sh = sheet(`<h2>🚪 ${esc(t('leaveQ'))}</h2><p>${esc(H.isHost() ? t('leaveHost') : t('leaveGuest'))}</p><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('stay'))}</button><button class="lc-btn danger" data-yes>${esc(t('leave'))}</button></div>`);
   sh.el.querySelector('[data-yes]').onclick = () => { save('last', ''); H.forget(); location.href = location.pathname; };
 }
 
 function openSpace(i) {
   if (!latest) return;
   paper('rustle');
-  const sh = sheet('<div class="space-modal"></div><div class="sh-actions"><button class="pp-btn primary" data-close></button></div>', { onClose: () => { if (spaceModal && spaceModal.sh === sh) spaceModal = null; } });
+  const sh = sheet('<div class="space-modal"></div><div class="sh-actions"><button class="lc-btn primary" data-close></button></div>', { onClose: () => { if (spaceModal && spaceModal.sh === sh) spaceModal = null; } });
   $('[data-close]', sh.el).textContent = t('close');
   const body = $('.space-modal', sh.el);
   spaceModal = { i, body, sh };
@@ -2694,7 +2694,7 @@ function fillSpace(body, i, s) {
   if (owner && owner.id === myId && s.phase === 'playing' && !owner.bankrupt) {
     const acts = el('div', 'manage');
     const mk = (label, ty, err) => {
-      const b = el('button', 'pp-btn small' + (ty === 'build' ? ' primary' : ' ghost'), label);
+      const b = el('button', 'lc-btn small' + (ty === 'build' ? ' primary' : ' ghost'), label);
       b.type = 'button';
       b.disabled = !!err;
       if (err) b.title = trErr(err);
@@ -2707,7 +2707,7 @@ function fillSpace(body, i, s) {
       mk(t('sellBld', { m: money(buildCost(i, Math.max(pr.h, 1)) / 2) }), 'sell', sellError(s, myId, i));
     }
     if (sp.type === 'airport' && packOn(s, 'sky')) {
-      const tb = el('button', 'pp-btn small ghost', pr.t ? t('sellTerminal', { m: money(TERMINAL_COST / 2) }) : `🛫 ${t('terminal')} (${money(TERMINAL_COST)})`);
+      const tb = el('button', 'lc-btn small ghost', pr.t ? t('sellTerminal', { m: money(TERMINAL_COST / 2) }) : `🛫 ${t('terminal')} (${money(TERMINAL_COST)})`);
       tb.type = 'button';
       const terr = terminalError(s, myId, i, !pr.t);
       tb.disabled = !!terr;
@@ -2726,7 +2726,7 @@ function fillSpace(body, i, s) {
     const z = el('div', 'manage');
     const mz = (label, kind) => {
       const err = zoneError(s, myId, i, kind);
-      const b = el('button', 'pp-btn small ghost', label);
+      const b = el('button', 'lc-btn small ghost', label);
       b.type = 'button';
       b.disabled = !!err;
       if (err) b.title = trErr(err);
@@ -2751,14 +2751,14 @@ function openRules() {
     const [, icon, text] = /^(\S+)\s([\s\S]+)$/.exec(t(k, { m: money(PASS_START), f: money(JAIL_FINE) }));
     return `<li><span class="li-ic">${icon}</span><span>${text}</span></li>`;
   }).join('');
-  const packs = PACKS.map((p) => `<li><span class="li-ic">${p.icon}</span><span><b>${esc(packName(p.id))}</b>${on.some((x) => x.id === p.id) ? ` <span class="pp-chip on mini">${esc(t('onNow'))}</span>` : ''}<br>${esc(packDesc(p.id))}</span></li>`).join('');
-  sheet(`<div class="rules"><h2>📜 ${esc(t('howToPlay'))}</h2><ul>${items}</ul><h3>🧩 ${esc(t('packsTitle'))}</h3><ul>${packs}</ul><p class="sh-fine">${esc(t('rulesTips'))}</p></div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('gotIt'))}</button></div>`);
+  const packs = PACKS.map((p) => `<li><span class="li-ic">${p.icon}</span><span><b>${esc(packName(p.id))}</b>${on.some((x) => x.id === p.id) ? ` <span class="lc-chip on mini">${esc(t('onNow'))}</span>` : ''}<br>${esc(packDesc(p.id))}</span></li>`).join('');
+  sheet(`<div class="rules"><h2>📜 ${esc(t('howToPlay'))}</h2><ul>${items}</ul><h3>🧩 ${esc(t('packsTitle'))}</h3><ul>${packs}</ul><p class="sh-fine">${esc(t('rulesTips'))}</p></div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('gotIt'))}</button></div>`);
 }
 
 function confirmEnd() {
   if (!H.isHost() || !latest || latest.phase !== 'playing') return;
   paper('rustle');
-  const sh = sheet(`<div class="confirm"><div class="cf-icon">🏁</div><h2>${esc(t('endQ'))}</h2><p>${esc(t('endSub', { rule: t('endRule_' + (latest.settings.mode || 'classic')) }))}</p></div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('keepPlaying'))}</button><button class="pp-btn danger" data-yes>🏁 ${esc(t('endGame'))}</button></div>`);
+  const sh = sheet(`<div class="confirm"><div class="cf-icon">🏁</div><h2>${esc(t('endQ'))}</h2><p>${esc(t('endSub', { rule: t('endRule_' + (latest.settings.mode || 'classic')) }))}</p></div><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('keepPlaying'))}</button><button class="lc-btn danger" data-yes>🏁 ${esc(t('endGame'))}</button></div>`);
   sh.el.querySelector('[data-yes]').onclick = () => { sh.close(); H.endGame(); };
 }
 
@@ -2793,7 +2793,7 @@ function openTrade(toPid = null, prefill = null) {
   const give = new Set(prefill ? prefill.give.props : []);
   const get = new Set(prefill ? prefill.get.props : []);
   const cash = { give: prefill ? prefill.give.cash : 0, get: prefill ? prefill.get.cash : 0 };
-  const sh = sheet(`<div class="trade"><h2>🤝 ${esc(t('makeDeal'))}</h2><div class="pick-row" id="trPick"></div><div class="trade-cols" id="trCols"></div></div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button><button class="pp-btn primary" id="trSend">${esc(t('sendOffer'))}</button></div>`);
+  const sh = sheet(`<div class="trade"><h2>🤝 ${esc(t('makeDeal'))}</h2><div class="pick-row" id="trPick"></div><div class="trade-cols" id="trCols"></div></div><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button><button class="lc-btn primary" id="trSend">${esc(t('sendOffer'))}</button></div>`);
   const root = sh.el;
   function draw() {
     const st = latest;
@@ -2876,7 +2876,7 @@ function renderTrades(s) {
   mineOut.forEach((tr) => {
     const to = P(s, tr.to);
     const r = deco(el('div', 'offer-pill', `⏳ ${t('offerTo', { name: to ? to.name : '?' })}`));
-    const x = el('button', 'pp-btn small ghost', t('cancel'));
+    const x = el('button', 'lc-btn small ghost', t('cancel'));
     x.type = 'button';
     x.onclick = () => H.send({ t: 'tradeCancel', id: tr.id });
     r.append(x);
@@ -2888,7 +2888,7 @@ function showIncoming(s, tr) {
   const from = P(s, tr.from);
   paper('peel');
   const sh = sheet(`<div class="incoming"><h2>${avHtml(from, 'sm')} ${esc(t('wantsTrade', { name: from.name }))}</h2><div class="trade-cols"><div class="trade-col"><div class="tc-title">${esc(t('youGet'))}</div>${sideSummary(tr.give)}</div><div class="trade-arrows">⇄</div><div class="trade-col"><div class="tc-title">${esc(t('youGive'))}</div>${sideSummary(tr.get)}</div></div></div>
-    <div class="sh-actions"><button class="pp-btn primary" data-r="yes">✅ ${esc(t('accept'))}</button><button class="pp-btn ghost" data-r="no">❌ ${esc(t('decline'))}</button><button class="pp-btn ghost" data-r="counter">↩️ ${esc(t('counter'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn primary" data-r="yes">✅ ${esc(t('accept'))}</button><button class="lc-btn ghost" data-r="no">❌ ${esc(t('decline'))}</button><button class="lc-btn ghost" data-r="counter">↩️ ${esc(t('counter'))}</button></div>`);
   tradeModals[tr.id] = sh;
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-r]');
@@ -2922,7 +2922,7 @@ function renderResults(s, fresh = false) {
   $('#resSub').textContent = `${modeLine(s.settings)} · ${t('roundN', { n: Math.min(s.round, 999) })}`;
   const host = H.isHost();
   const top = ranked.slice(0, 3);
-  const pod = top.length ? `<div class="pp-podium">${[top[1], top[0], top[2]].map((p, k) => (p ? `<div class="pd p${[2, 1, 3][k]}">${[2, 1, 3][k] === 1 ? `<span class="crown">${ic('crown')}</span>` : ''}${avHtml(p, 'lg')}<span class="nm">${esc(p.name)}</span><small>${money(metricOf(s, p, key))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : '')).join('')}</div>` : '';
+  const pod = top.length ? `<div class="lc-podium">${[top[1], top[0], top[2]].map((p, k) => (p ? `<div class="pd p${[2, 1, 3][k]}">${[2, 1, 3][k] === 1 ? `<span class="crown">${ic('crown')}</span>` : ''}${avHtml(p, 'lg')}<span class="nm">${esc(p.name)}</span><small>${money(metricOf(s, p, key))}</small><div class="blk">${[2, 1, 3][k]}</div></div>` : '')).join('')}</div>` : '';
   const heroes = winners.map((w) => {
     const p = P(s, w.pid);
     return p ? `<div class="hero-w">${avHtml(p, 'xl')}<div><div class="hw-l">${esc(winLabel(w.label))}</div><h2>${esc(p.name)}</h2><div class="hw-v">${money(metricOf(s, p, w.key))}</div></div></div>` : '';
@@ -2931,10 +2931,10 @@ function renderResults(s, fresh = false) {
   const rowsH = ranked.map((p, k) => `<div class="go-row ${p.id === H.me() ? 'me' : ''} ${p.bankrupt ? 'out' : ''}"><span class="go-rank">${k + 1}</span>${avHtml(p, 'sm')}<span class="go-name">${esc(p.name)}</span>${p.bankrupt ? `<span class="num out">${esc(t('bankruptTag'))}</span><span class="num"></span><span class="num"></span>` : ['cash', 'property', 'worth'].map((c) => `<span class="num ${keys.has(c) ? 'key' : ''}">${money(metricOf(s, p, c))}</span>`).join('')}</div>`).join('');
   $('#resBody').innerHTML = `${pod}
     <div class="sh-hero"><div class="hero-ws">${heroes}</div><p class="sh-fine">${esc(t('rankedBy', { m: t('metric_' + key) }))}</p></div>
-    <div class="pp-card go-table"><div class="go-row head"><span>#</span><span></span><span>${esc(t('landlord'))}</span><span class="num">${esc(t('cash'))}</span><span class="num">${esc(t('property'))}</span><span class="num">${esc(t('worth'))}</span></div>${rowsH}</div>
+    <div class="lc-card go-table"><div class="go-row head"><span>#</span><span></span><span>${esc(t('landlord'))}</span><span class="num">${esc(t('cash'))}</span><span class="num">${esc(t('property'))}</span><span class="num">${esc(t('worth'))}</span></div>${rowsH}</div>
     <div class="sh-actions">
-      ${host ? `<button class="pp-btn primary big" data-res="again">🔁 ${esc(t('playAgain'))}</button><button class="pp-btn big" data-res="lobby">🏠 ${esc(t('backLobby'))}</button>` : `<p class="sh-fine">${esc(t('waitHostNext'))}</p>`}
-      <button class="pp-btn big ghost" data-res="board">🗺️ ${esc(t('viewBoard'))}</button>
+      ${host ? `<button class="lc-btn primary big" data-res="again">🔁 ${esc(t('playAgain'))}</button><button class="lc-btn big" data-res="lobby">🏠 ${esc(t('backLobby'))}</button>` : `<p class="sh-fine">${esc(t('waitHostNext'))}</p>`}
+      <button class="lc-btn big ghost" data-res="board">🗺️ ${esc(t('viewBoard'))}</button>
     </div>`;
   deco($('#results'));
   $('#resBody').onclick = (e) => {
@@ -2958,7 +2958,7 @@ function renderResults(s, fresh = false) {
 
 function toastBack() {
   document.querySelectorAll('.back-res').forEach((x) => x.remove());
-  const b = deco(el('button', 'pp-btn primary back-res', `🏆 ${t('backResults')}`));
+  const b = deco(el('button', 'lc-btn primary back-res', `🏆 ${t('backResults')}`));
   b.type = 'button';
   b.onclick = () => { b.remove(); if (latest) renderResults(latest); };
   document.body.append(b);

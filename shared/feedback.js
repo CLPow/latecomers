@@ -48,7 +48,7 @@ export function initFeedback({ game, always = false }) {
   document.body.appendChild(tab);
   tab.addEventListener('click', () => open(game));
   const sync = () => {
-    const on = (always || SCREENS.some((id) => shown(document.getElementById(id)))) && !document.querySelector('.pp-sheet-back, .fb-back');
+    const on = (always || SCREENS.some((id) => shown(document.getElementById(id)))) && !document.querySelector('.lc-sheet-back, .fb-back');
     if (tab.hidden === on) tab.hidden = !on;
   };
   sync();

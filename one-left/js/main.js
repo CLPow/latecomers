@@ -76,8 +76,8 @@ function modal(html, { tag = null, lock = false, wide = false, cls = '' } = {}) 
   clearSlam();
   closeModal();
   const back = document.createElement('div');
-  back.className = 'pp-sheet-back ol-sheet ' + cls;
-  back.innerHTML = `<div class="pp-sheet ${wide ? 'wide' : ''}">${html}</div>`;
+  back.className = 'lc-sheet-back ol-sheet ' + cls;
+  back.innerHTML = `<div class="lc-sheet ${wide ? 'wide' : ''}">${html}</div>`;
   const at = Date.now();
   back.addEventListener('click', (e) => { if (e.target === back && !lock && Date.now() - at > 450) closeModal(); });
   back.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal()));
@@ -118,7 +118,7 @@ function rawName(p) {
   return m ? t('botName', { n: m[1] }) : p.name || '?';
 }
 const nm = (id) => (id === me() ? t('you') : rawName(P(id)));
-const av = (p, cls = '') => `<span class="pp-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
+const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
 const seatedN = () => app.pub.players.filter((x) => !x.spectator).length;
 const activeColors = () => (ed().flip && app.pub.side ? DARK : LIGHT);
 const liveP = (p) => p && !p.dead && !p.fin && p.n > 0;
@@ -466,7 +466,7 @@ function renderLobby() {
   $('#lobbyCount').textContent = `${n}/${MAX_PLAYERS}`;
   const want = Math.min(MAX_PLAYERS, Math.max(6, n + 2));
   setHtml($('#lobbyPlayers'), seated.map((x) => `<div class="sh-seat vt ${x.id === me() ? 'me' : ''} ${!x.on && !x.bot ? 'off' : ''}" data-pid="${esc(x.id)}">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? ic('crown') : ''}${x.bot ? ic('robot') : ''}</span>${isHost() && x.id !== me() ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
-    + Array.from({ length: Math.max(0, want - n) }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
+    + Array.from({ length: Math.max(0, want - n) }, () => `<div class="sh-seat empty"><span class="lc-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
   const st = p.settings;
   const e = ED[st.ed];
   const ro = isHost() ? '' : 'ro';
@@ -481,7 +481,7 @@ function renderLobby() {
     [st.scoring ? t('chipScore', { n: st.target }) : t('chipOneRound'), st.scoring],
     [t('chipDecks', { n: decksFor(st.ed, Math.max(2, n), st.opt) }), false],
   ];
-  setHtml($('#lobbyChips'), chips.map(([x, on]) => `<button class="pp-chip ${on ? 'on' : ''} ${ro}" data-action="custom">${esc(x)}</button>`).join(''));
+  setHtml($('#lobbyChips'), chips.map(([x, on]) => `<button class="lc-chip ${on ? 'on' : ''} ${ro}" data-action="custom">${esc(x)}</button>`).join(''));
   const short = Math.max(0, 2 - n);
   const odd = e.teams && (n < 4 || n % 2);
   $('#startBtn').disabled = short > 0 || odd;
@@ -522,13 +522,13 @@ function lobbyUi() {
 function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
-  modal(`<h2>${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
+  modal(`<h2>${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="lc-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
 }
 
 function openEditions() {
   const st = app.pub.settings;
   const waves = [1, 2, 3];
-  modal(`<h2>${esc(t('pickEdition'))}</h2><div class="ed-grid">${waves.map((w) => EDITIONS.filter((e) => e.wave === w).map((e) => `<button class="ed-card ${st.ed === e.id ? 'on' : ''} ${isHost() ? '' : 'ro'}" data-ed="${e.id}"><b>${esc(edName(e.id))}</b><small>${esc(edDesc(e.id))}</small><span class="ed-fan">${edSample(e.id).map((k) => cardHtml(k, { mini: true })).join('')}</span></button>`).join('')).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'editions', wide: true });
+  modal(`<h2>${esc(t('pickEdition'))}</h2><div class="ed-grid">${waves.map((w) => EDITIONS.filter((e) => e.wave === w).map((e) => `<button class="ed-card ${st.ed === e.id ? 'on' : ''} ${isHost() ? '' : 'ro'}" data-ed="${e.id}"><b>${esc(edName(e.id))}</b><small>${esc(edDesc(e.id))}</small><span class="ed-fan">${edSample(e.id).map((k) => cardHtml(k, { mini: true })).join('')}</span></button>`).join('')).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'editions', wide: true });
 }
 
 const SIGN_AT = { classic: 2, merciless: 1, dos: 2, teams: 1, splash: 2, kart: 1, rulemaker: 2, liars: 1 };
@@ -572,10 +572,10 @@ function customRows() {
     ${st.timer ? `<div class="sh-setrow"><span>${esc(t('s_turn'))}</span><div class="sh-step ${ro}"><button data-set="turnSecs" data-d="-1">−</button><b>${esc(t('secs', { n: st.turnSecs }))}</b><button data-set="turnSecs" data-d="1">+</button></div></div>` : ''}
     <div class="sh-setrow"><span>${esc(t('s_scoring'))}<small>${esc(t('s_scoringd'))}</small></span><button class="sh-tog ${st.scoring ? 'on' : ''} ${ro}" data-set="scoring" aria-pressed="${st.scoring}"></button></div>
     ${st.scoring ? `<div class="sh-setrow"><span>${esc(t('s_target'))}</span><div class="sh-step ${ro}"><button data-set="target" data-d="-1">−</button><b>${st.target}</b><button data-set="target" data-d="1">+</button></div></div>` : ''}
-    ${isHost() ? `<div class="sh-actions"><button class="pp-btn small ghost" data-preset="official">${esc(t('resetOfficial'))}</button><button class="pp-btn small ghost" data-preset="house">${esc(t('resetHouse'))}</button></div>` : ''}`;
+    ${isHost() ? `<div class="sh-actions"><button class="lc-btn small ghost" data-preset="official">${esc(t('resetOfficial'))}</button><button class="lc-btn small ghost" data-preset="house">${esc(t('resetHouse'))}</button></div>` : ''}`;
 }
 function openCustom() {
-  modal(`<h2>${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom', wide: true });
+  modal(`<h2>${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom', wide: true });
 }
 function refreshCustom() {
   if (modalTag() === 'custom') { const box = document.getElementById('customSets'); if (box) setHtml(box, customRows()); }
@@ -778,7 +778,7 @@ function renderCenter() {
     pub.decks > 1 ? `<span class="cbadge soft">${esc(t('chipDecks', { n: pub.decks }))}</span>` : '',
   ].join('');
   const rulesBox = Object.keys(pub.hrules || {}).length ? `<div class="hrules">${Object.entries(pub.hrules).map(([n, r]) => `<span><b>${n}</b> ${esc(houseRule(r))}</span>`).join('')}</div>` : '';
-  const liar = pub.liar && pub.phase === 'play' ? `<div class="liarbar"><span>${av(P(pub.liar.by), 'xs')} ${esc(t('liarClaim', { a: nm(pub.liar.by), c: cn(pub.liar.claim) }))}</span>${pub.liar.by !== me() && liveP(P(me())) ? `<button class="pp-btn small danger" data-action="liar">${esc(t('callLiar'))}</button>` : ''}<i style="--d:${pub.liar.left}ms"></i></div>` : '';
+  const liar = pub.liar && pub.phase === 'play' ? `<div class="liarbar"><span>${av(P(pub.liar.by), 'xs')} ${esc(t('liarClaim', { a: nm(pub.liar.by), c: cn(pub.liar.claim) }))}</span>${pub.liar.by !== me() && liveP(P(me())) ? `<button class="lc-btn small danger" data-action="liar">${esc(t('callLiar'))}</button>` : ''}<i style="--d:${pub.liar.left}ms"></i></div>` : '';
   const shown = pub.shown ? `<div class="shownbar">${esc(t('shownHand', { a: nm(pub.shown.pid) }))}<span>${pub.shown.keys.map((k) => cardHtml(k, { mini: true })).join('')}</span></div>` : '';
   const flow = (c) => `<svg class="flow ${c}" viewBox="0 0 64 150" aria-hidden="true"><path d="M50 138C16 112 14 54 44 20M22 24l24-7 5 25"/><path d="M50 138C16 112 14 54 44 20M22 24l24-7 5 25"/></svg>`;
   setHtml(mid, `<div class="plate toy-table"></div><div class="felt"><div class="piles ${pub.piles ? 'dos2' : pub.row ? 'dos1' : ''}">${flow('fl')}${deck}${piles}${flow('fr')}</div>${stack}${pile}<div class="cbadges">${badges}</div>${liar}${shown}${rulesBox}</div>`);
@@ -903,46 +903,46 @@ function renderDock() {
   const hn = app.hand.length;
   if (turn) {
     if (e.dos) {
-      if (app.dosPlan?.length && !app.sel.length) btns.push(`<button class="pp-btn primary" data-action="dossend">${esc(t('dosSendNow'))} (${app.dosPlan.length})</button><button class="pp-btn ghost" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
-      else if (app.sel.length) btns.push(`<button class="pp-btn primary" data-action="dosgo">${esc(t('dosPlay', { n: app.sel.length }))}</button><button class="pp-btn ghost" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
-      else if (pub.need2 === m) btns.push(`<button class="pp-btn danger" data-action="drawbtn">${esc(t('take2skip'))}</button>`);
-      else if (app.priv.drawn == null) btns.push(`<button class="pp-btn" data-action="drawbtn">${esc(t('draw1'))}</button>`);
-      else btns.push(`<button class="pp-btn" data-action="pass">${esc(pub.row ? t('placeRow') : t('passTurn'))}</button>`);
+      if (app.dosPlan?.length && !app.sel.length) btns.push(`<button class="lc-btn primary" data-action="dossend">${esc(t('dosSendNow'))} (${app.dosPlan.length})</button><button class="lc-btn ghost" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
+      else if (app.sel.length) btns.push(`<button class="lc-btn primary" data-action="dosgo">${esc(t('dosPlay', { n: app.sel.length }))}</button><button class="lc-btn ghost" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
+      else if (pub.need2 === m) btns.push(`<button class="lc-btn danger" data-action="drawbtn">${esc(t('take2skip'))}</button>`);
+      else if (app.priv.drawn == null) btns.push(`<button class="lc-btn" data-action="drawbtn">${esc(t('draw1'))}</button>`);
+      else btns.push(`<button class="lc-btn" data-action="pass">${esc(pub.row ? t('placeRow') : t('passTurn'))}</button>`);
     } else if (app.sel.length) {
       const sel = comboSel();
       const all = comboMates(sel[0]).length + 1;
       const last = parse(sel[sel.length - 1].k);
-      btns.push(`<button class="pp-btn ${sel.length > 1 ? 'primary' : ''}" data-action="combogo">${esc(t('comboPlay', { n: sel.length }))}${sel.length > 1 && !last.wild ? mark(last.c, 'in') : ''}</button>`);
-      if (sel.length < all) btns.push(`<button class="pp-btn ${sel.length > 1 ? '' : 'primary'}" data-action="comboall">${esc(t('comboAll', { n: all }))}</button>`);
+      btns.push(`<button class="lc-btn ${sel.length > 1 ? 'primary' : ''}" data-action="combogo">${esc(t('comboPlay', { n: sel.length }))}${sel.length > 1 && !last.wild ? mark(last.c, 'in') : ''}</button>`);
+      if (sel.length < all) btns.push(`<button class="lc-btn ${sel.length > 1 ? '' : 'primary'}" data-action="comboall">${esc(t('comboAll', { n: all }))}</button>`);
       btns.push(`<button class="sh-icon" data-action="dosclear" aria-label="${esc(t('cancel'))}">${ic('x')}</button>`);
     } else if (pub.stack) {
-      if (pub.stack.chal) btns.push(`<button class="pp-btn danger" data-action="chal">${esc(t('challenge'))}</button>`);
-      btns.push(`<button class="pp-btn primary" data-action="drawbtn">${esc(pub.stack.kind === 'h' ? t('takeHits', { n: pub.stack.amt }) : pub.stack.kind === 'u' ? t('takeUntil') : t('takeN', { n: pub.stack.amt }))}</button>`);
+      if (pub.stack.chal) btns.push(`<button class="lc-btn danger" data-action="chal">${esc(t('challenge'))}</button>`);
+      btns.push(`<button class="lc-btn primary" data-action="drawbtn">${esc(pub.stack.kind === 'h' ? t('takeHits', { n: pub.stack.amt }) : pub.stack.kind === 'u' ? t('takeUntil') : t('takeN', { n: pub.stack.amt }))}</button>`);
     } else if (pub.pile) {
-      btns.push(`<button class="pp-btn" data-action="drawbtn">${esc(t('takePile', { n: pub.pile.n }))}</button>`);
+      btns.push(`<button class="lc-btn" data-action="drawbtn">${esc(t('takePile', { n: pub.pile.n }))}</button>`);
     } else if (app.priv.drawn != null || pub.plays) {
-      btns.push(`<button class="pp-btn" data-action="pass">${esc(pub.plays ? t('endTurn') : t('keepPass'))}</button>`);
+      btns.push(`<button class="lc-btn" data-action="pass">${esc(pub.plays ? t('endTurn') : t('keepPass'))}</button>`);
     } else {
-      btns.push(`<button class="pp-btn" data-action="drawbtn">${esc(e.launcher ? t('press1') : rules().draw === 'match' ? t('drawMatch') : t('draw1'))}</button>`);
+      btns.push(`<button class="lc-btn" data-action="drawbtn">${esc(e.launcher ? t('press1') : rules().draw === 'match' ? t('drawMatch') : t('draw1'))}</button>`);
     }
   }
   const mineUno = pub.uno && pub.uno.pid === m && !pub.uno.called;
   const mateUno = e.teams && pub.uno && !pub.uno.called && pub.uno.pid !== m && mateOf(m) === pub.uno.pid;
   const unoReady = turn && !e.dos && (hn === 2 || (hn > 2 && hn - app.sel.length === 1));
   const dosReady = turn && e.dos && hn >= 2 && hn <= 4;
-  if (mineUno || mateUno || unoReady || dosReady) btns.push(`<button class="pp-btn one ${app.unoArm || mineUno || mateUno ? 'hot' : ''}" data-action="one">${esc(callWord(e.dos))}</button>`);
+  if (mineUno || mateUno || unoReady || dosReady) btns.push(`<button class="lc-btn one ${app.unoArm || mineUno || mateUno ? 'hot' : ''}" data-action="one">${esc(callWord(e.dos))}</button>`);
   const tools = [];
   const coin = P(m)?.coin;
   if (coin && turn && !e.dos) {
-    tools.push(`<button class="pp-btn ghost small ${app.coinArm ? 'hot' : ''}" data-action="coinarm" title="${esc(t('coinNoMercyd'))}">${ic('coin')}×2</button>`);
-    tools.push(`<button class="pp-btn ghost small" data-action="coinmercy" title="${esc(t('coinMercyd'))}">${ic('coin')}${ic('rotate')}</button>`);
+    tools.push(`<button class="lc-btn ghost small ${app.coinArm ? 'hot' : ''}" data-action="coinarm" title="${esc(t('coinNoMercyd'))}">${ic('coin')}×2</button>`);
+    tools.push(`<button class="lc-btn ghost small" data-action="coinmercy" title="${esc(t('coinMercyd'))}">${ic('coin')}${ic('rotate')}</button>`);
   }
   tools.push(`<button class="sh-icon" data-action="sort" title="${esc(t('sort'))}">${ic('swap')}</button><button class="sh-icon" data-action="reactmenu" title="${esc(t('react'))}">${ic('laugh')}</button>`);
   const desk = isDesk();
   setHtml($('#dockTools'), desk ? '' : tools.join(''));
   setHtml($('#dockBtns'), [...btns, ...(desk ? tools : [])].join(''));
   const self = P(m);
-  setHtml($('#dockInfo'), self ? `<span class="me-chip vt ${pub.uno?.pid === m ? 'uno' : ''}" data-pid="${esc(m)}">${av(self, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(self))}</b><small>${esc(t('nCards', { n: hn }))}</small></span>${self.team != null ? `<b class="o-tag team t${self.team % 8}">${String.fromCharCode(65 + self.team)}</b>` : ''}${self.power != null ? `<b class="o-tag pow ${self.power ? 'on' : ''}">${ic('bolt')}</b>` : ''}</span>${app.priv.peek ? `<button class="pp-btn ghost small" data-action="peek">${ic('eye')}${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</button>` : ''}` : '');
+  setHtml($('#dockInfo'), self ? `<span class="me-chip vt ${pub.uno?.pid === m ? 'uno' : ''}" data-pid="${esc(m)}">${av(self, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(self))}</b><small>${esc(t('nCards', { n: hn }))}</small></span>${self.team != null ? `<b class="o-tag team t${self.team % 8}">${String.fromCharCode(65 + self.team)}</b>` : ''}${self.power != null ? `<b class="o-tag pow ${self.power ? 'on' : ''}">${ic('bolt')}</b>` : ''}</span>${app.priv.peek ? `<button class="lc-btn ghost small" data-action="peek">${ic('eye')}${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</button>` : ''}` : '');
 }
 
 const mateOf = (pid) => { const o = app.pub.order; const n = o.length; return o[(o.indexOf(pid) + n / 2) % n]; };
@@ -1370,7 +1370,7 @@ function spinWheel(e) {
 }
 
 function pickList(title, items, cb, { sub = '', tag = null, lock = false, cancel = true } = {}) {
-  const card = modal(`<h2>${esc(title)}</h2>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}<div class="pick-list">${items.map((it, i) => `<button class="pick ${it.cls || ''}" style="${it.st || ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${it.html}</button>`).join('')}</div>${cancel ? `<div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('cancel'))}</button></div>` : ''}`, { wide: items.length > 4, tag, lock });
+  const card = modal(`<h2>${esc(title)}</h2>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}<div class="pick-list">${items.map((it, i) => `<button class="pick ${it.cls || ''}" style="${it.st || ''}" data-i="${i}" ${it.disabled ? 'disabled' : ''}>${it.html}</button>`).join('')}</div>${cancel ? `<div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('cancel'))}</button></div>` : ''}`, { wide: items.length > 4, tag, lock });
   card.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { const it = items[Number(b.dataset.i)]; closeModal(); ui('tap'); cb(it.v); }));
 }
 
@@ -1467,9 +1467,9 @@ function liarPick(c, cb) {
   const cs = activeColors();
   const syms = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9', 'skip', 'rev', 'd2'];
   const card = modal(`<h2>${esc(t('liarTitle'))}</h2><p class="muted">${esc(t('liarHint'))}</p>
-    <div class="liar-real">${cardHtml(c.k, { owner: true })}<button class="pp-btn primary" data-claim="${esc(honest)}">${esc(t('liarTruth', { c: cn(honest) }))}</button></div>
+    <div class="liar-real">${cardHtml(c.k, { owner: true })}<button class="lc-btn primary" data-claim="${esc(honest)}">${esc(t('liarTruth', { c: cn(honest) }))}</button></div>
     <div class="claim-grid">${cs.map((col) => syms.map((s) => `<button class="claim" data-claim="${col}:${s}">${cardHtml(`${col}:${s}`, { mini: true })}</button>`).join('')).join('')}<button class="claim" data-claim="w:wild">${cardHtml('w:wild', { mini: true })}</button><button class="claim" data-claim="w:wd4">${cardHtml('w:wd4', { mini: true })}</button></div>
-    <div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('cancel'))}</button></div>`, { wide: true, tag: 'liar' });
+    <div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('cancel'))}</button></div>`, { wide: true, tag: 'liar' });
   card.querySelectorAll('[data-claim]').forEach((b) => b.addEventListener('click', () => {
     const k = b.dataset.claim;
     const cf = parse(k);
@@ -1646,7 +1646,7 @@ function voteHtml() {
   const meV = app.priv.voted;
   const mine = pd.pid === me();
   return `<h2>${esc(t('dareT', { a: nm(pd.pid) }))}</h2><p class="rule-big">${esc(dareText(pd.dare, app.pub.settings.opt.list))}</p>
-    ${mine ? `<p class="muted">${esc(t('dareDoIt'))}</p>` : meV ? `<p class="muted">${esc(t('voted'))}</p>` : `<div class="sh-actions"><button class="pp-btn primary big" data-st="vote" data-v="ok">${ic('check')}${esc(t('dareOk'))}</button><button class="pp-btn danger big" data-st="vote" data-v="no">${ic('x')}${esc(t('dareNo'))}</button></div>`}
+    ${mine ? `<p class="muted">${esc(t('dareDoIt'))}</p>` : meV ? `<p class="muted">${esc(t('voted'))}</p>` : `<div class="sh-actions"><button class="lc-btn primary big" data-st="vote" data-v="ok">${ic('check')}${esc(t('dareOk'))}</button><button class="lc-btn danger big" data-st="vote" data-v="no">${ic('x')}${esc(t('dareNo'))}</button></div>`}
     <p class="muted">${ic('check')} ${pd.ok} &nbsp; ${ic('x')} ${pd.no}</p>`;
 }
 
@@ -1678,7 +1678,7 @@ function openChoose(key) {
     case 'number': numberPick(t('pickDiscNum'), 0, 9, (v) => act('choose', { kind: 'number', v }), lock); return;
     case 'cards': cardsPick(key, pd); return;
     case 'dare': {
-      const card = modal(`<h2>${esc(t('dareFor'))}</h2><p class="rule-big">${esc(dareText(pd.dare, app.pub.settings.opt.list))}</p><div class="sh-actions"><button class="pp-btn primary big" data-v="dare">${esc(t('dareGo'))}</button><button class="pp-btn ghost big" data-v="draw">${esc(t('dareDraw'))}</button></div>`, { tag: key, lock: true });
+      const card = modal(`<h2>${esc(t('dareFor'))}</h2><p class="rule-big">${esc(dareText(pd.dare, app.pub.settings.opt.list))}</p><div class="sh-actions"><button class="lc-btn primary big" data-v="dare">${esc(t('dareGo'))}</button><button class="lc-btn ghost big" data-v="draw">${esc(t('dareDraw'))}</button></div>`, { tag: key, lock: true });
       card.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { closeModal(); act('choose', { kind: 'dare', v: b.dataset.v }); }));
       return;
     }
@@ -1691,7 +1691,7 @@ function cardsPick(key, pd) {
   const n = Math.min(pd.n, app.hand.length);
   const sel = new Set();
   const title = { almost: t('almostT', { n }), unoSpin: t('unoSpinPick'), rowAdd: t('rowAddT', { n }) }[pd.why] || t('pickCards', { n });
-  const card = modal(`<h2>${esc(title)}</h2><div class="pay-list">${sortHand(app.hand).map((c) => `<button class="pay-item" data-id="${c.id}">${cardHtml(c.k, { mini: true, owner: true })}</button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" id="cardsGo" disabled>${esc(t('confirm'))}</button></div>`, { tag: key, lock: true, wide: true });
+  const card = modal(`<h2>${esc(title)}</h2><div class="pay-list">${sortHand(app.hand).map((c) => `<button class="pay-item" data-id="${c.id}">${cardHtml(c.k, { mini: true, owner: true })}</button>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" id="cardsGo" disabled>${esc(t('confirm'))}</button></div>`, { tag: key, lock: true, wide: true });
   const upd = () => { card.querySelectorAll('.pay-item').forEach((b) => b.classList.toggle('on', sel.has(Number(b.dataset.id)))); card.querySelector('#cardsGo').disabled = sel.size !== n; };
   card.querySelectorAll('.pay-item').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.id); if (sel.has(id)) sel.delete(id); else if (sel.size < n) sel.add(id); else if (n === 1) { sel.clear(); sel.add(id); } ui('tap'); upd(); }));
   card.querySelector('#cardsGo').addEventListener('click', () => { closeModal(); act('choose', { kind: 'cards', v: [...sel] }); });
@@ -1700,7 +1700,7 @@ function cardsPick(key, pd) {
 function openPassSheet(key, need) {
   const n = Math.min(need.n, app.hand.length);
   const sel = new Set();
-  const card = modal(`<h2>${esc(t('passT', { n, b: nm(need.to) }))}</h2><p class="muted">${esc(t('passHint'))}</p><div class="pay-list">${sortHand(app.hand).map((c) => `<button class="pay-item" data-id="${c.id}">${cardHtml(c.k, { mini: true, owner: true })}</button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" id="passGo" disabled>${esc(t('passGo'))}</button></div>`, { tag: key, lock: true, wide: true });
+  const card = modal(`<h2>${esc(t('passT', { n, b: nm(need.to) }))}</h2><p class="muted">${esc(t('passHint'))}</p><div class="pay-list">${sortHand(app.hand).map((c) => `<button class="pay-item" data-id="${c.id}">${cardHtml(c.k, { mini: true, owner: true })}</button>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" id="passGo" disabled>${esc(t('passGo'))}</button></div>`, { tag: key, lock: true, wide: true });
   const upd = () => { card.querySelectorAll('.pay-item').forEach((b) => b.classList.toggle('on', sel.has(Number(b.dataset.id)))); card.querySelector('#passGo').disabled = sel.size !== n; };
   card.querySelectorAll('.pay-item').forEach((b) => b.addEventListener('click', () => { const id = Number(b.dataset.id); if (sel.has(id)) sel.delete(id); else if (sel.size < n) sel.add(id); ui('tap'); upd(); }));
   card.querySelector('#passGo').addEventListener('click', () => { closeModal(); act('pass2', { ids: [...sel] }); });
@@ -1718,7 +1718,7 @@ function openLpick(key) {
   const pd = app.pub.pend;
   const sel = new Set();
   const list = Object.entries(pd.claims || {});
-  const card = modal(`<h2>${esc(t('lpickT'))}</h2><p class="muted">${esc(t('lpickHint'))}</p><div class="pick-list">${list.map(([pid, claim]) => `<button class="pick" data-pid="${esc(pid)}">${av(P(pid), 'sm')}<span class="tg-t"><b>${esc(nm(pid))}</b><small>${esc(t('claims', { c: cn(claim) }))}</small></span></button>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" id="lpGo">${esc(t('lpickGo'))}</button></div>`, { tag: key, lock: true, wide: true });
+  const card = modal(`<h2>${esc(t('lpickT'))}</h2><p class="muted">${esc(t('lpickHint'))}</p><div class="pick-list">${list.map(([pid, claim]) => `<button class="pick" data-pid="${esc(pid)}">${av(P(pid), 'sm')}<span class="tg-t"><b>${esc(nm(pid))}</b><small>${esc(t('claims', { c: cn(claim) }))}</small></span></button>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" id="lpGo">${esc(t('lpickGo'))}</button></div>`, { tag: key, lock: true, wide: true });
   card.querySelectorAll('[data-pid]').forEach((b) => b.addEventListener('click', () => { const id = b.dataset.pid; if (sel.has(id)) sel.delete(id); else sel.add(id); b.classList.toggle('sel', sel.has(id)); ui('tap'); card.querySelector('#lpGo').textContent = sel.size ? t('lpickGoN', { n: sel.size }) : t('lpickGo'); }));
   card.querySelector('#lpGo').addEventListener('click', () => { closeModal(); act('lpick', { list: [...sel] }); });
 }
@@ -1731,7 +1731,7 @@ function ruleSheet(key, pd) {
     ${change ? `<div class="pick-list nums">${nums.map((v) => `<button class="pick numpick ${v === n ? 'sel' : ''}" data-rn="${v}"><b>${v}</b></button>`).join('')}</div>` : ''}
     <p class="muted">${esc(t('ruleHint'))}</p>
     <div class="pick-list">${Array.from({ length: HOUSE_RULE_IDS }, (_, i) => `<button class="pick" data-rid="${i}"><b>${esc(houseRule({ id: i }))}</b></button>`).join('')}</div>
-    <div class="sh-row"><input id="ruleIn" class="pp-input grow" maxlength="80" placeholder="${esc(t('rulePh'))}"><button class="pp-btn primary" id="ruleGo">${esc(t('ok'))}</button></div>`, { tag: key, lock: true, wide: true });
+    <div class="sh-row"><input id="ruleIn" class="lc-input grow" maxlength="80" placeholder="${esc(t('rulePh'))}"><button class="lc-btn primary" id="ruleGo">${esc(t('ok'))}</button></div>`, { tag: key, lock: true, wide: true });
   card.querySelectorAll('[data-rn]').forEach((b) => b.addEventListener('click', () => { n = b.dataset.rn; card.querySelectorAll('[data-rn]').forEach((x) => x.classList.toggle('sel', x === b)); }));
   card.querySelectorAll('[data-rid]').forEach((b) => b.addEventListener('click', () => { closeModal(); act('choose', { kind: 'rule', v: { id: Number(b.dataset.rid), n: Number(n) } }); }));
   card.querySelector('#ruleGo').addEventListener('click', () => { const v = card.querySelector('#ruleIn').value.trim(); if (!v) return; closeModal(); act('choose', { kind: 'rule', v: { text: v, n: Number(n) } }); });
@@ -1756,34 +1756,34 @@ function renderResults() {
   const scoring = pub.settings.scoring && !pub.settings.rules.untilEnd && !pub.settings.rules.lastStanding;
   const champ = r.champion;
   setHtml($('#results'), `
-    <div class="pp-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
+    <div class="lc-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
     <div class="sh-hero"><h2>${esc(r.winner ? (r.winner === me() || r.team?.includes(me()) ? t('tc_winYou') : t('tc_win', { name: rawName(P(r.winner)) })) : t('tc_over'))}</h2>
       <p>${r.team ? esc(t('teamWin', { a: nm(r.team[0]), b: nm(r.team[1]) })) : ''} ${r.pts ? esc(t('tc_pts', { n: r.pts })) : ''}</p>
       ${scoring && !champ ? `<p class="muted">${esc(t('toTarget', { n: pub.settings.target }))}</p>` : ''}</div>
-    <div class="pp-card res-list"><h3>${esc(scoring ? t('scoresTitle') : t('leftTitle'))}</h3>
+    <div class="lc-card res-list"><h3>${esc(scoring ? t('scoresTitle') : t('leftTitle'))}</h3>
       <div class="res-row hd"><span></span><span></span><span>${esc(t('colLeft'))}</span><span>${esc(scoring ? t('colTotal') : t('colWins'))}</span></div>
       ${rk.map((p, i) => `<div class="res-row ${p.id === r.winner ? 'win' : ''} ${p.id === me() ? 'me' : ''}"><span class="rk">${p.dead ? ic('skull') : i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span>${(r.hands?.[p.id] || []).length} · ${r.pointsLeft?.[p.id] ?? 0}</span><span>${scoring ? (pub.scores[p.id] || 0) : ic('trophy') + p.wins}</span></div>`).join('')}
     </div>
-    <div class="sh-actions">${isHost() ? `${scoring && !champ ? `<button class="pp-btn big primary" data-action="next">${esc(t('nextRound'))}</button>` : `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button>`}<button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
+    <div class="sh-actions">${isHost() ? `${scoring && !champ ? `<button class="lc-btn big primary" data-action="next">${esc(t('nextRound'))}</button>` : `<button class="lc-btn big primary" data-action="again">${esc(t('again'))}</button>`}<button class="lc-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
   renderTable();
   $('#stage').scrollTop = 0;
-  burst($('.pp-podium .crown'), { n: 40, delay: 1500, kinds: ['leaf', 'ember'], colors: [GOLD, IVORY], speed: 10 });
+  burst($('.lc-podium .crown'), { n: 40, delay: 1500, kinds: ['leaf', 'ember'], colors: [GOLD, IVORY], speed: 10 });
 }
 
 function openBoard() {
   if (!app.pub || app.pub.phase === 'lobby') return;
   const pub = app.pub;
   const rk = pub.order.map(P).filter(Boolean).sort((a, b) => (pub.scores[b.id] || 0) - (pub.scores[a.id] || 0) || a.n - b.n);
-  modal(`<h2>${esc(t('boardTitle'))}</h2><div class="res-list"><div class="res-row hd"><span></span><span></span><span>${esc(t('colCards'))}</span><span>${esc(pub.settings.scoring ? t('colTotal') : t('colWins'))}</span></div>${rk.map((p, i) => `<div class="res-row ${p.id === me() ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span>${p.dead ? ic('skull') : p.fin ? '#' + p.fin : p.n}</span><span>${pub.settings.scoring ? (pub.scores[p.id] || 0) : ic('trophy') + p.wins}</span></div>`).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'board' });
+  modal(`<h2>${esc(t('boardTitle'))}</h2><div class="res-list"><div class="res-row hd"><span></span><span></span><span>${esc(t('colCards'))}</span><span>${esc(pub.settings.scoring ? t('colTotal') : t('colWins'))}</span></div>${rk.map((p, i) => `<div class="res-row ${p.id === me() ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span>${p.dead ? ic('skull') : p.fin ? '#' + p.fin : p.n}</span><span>${pub.settings.scoring ? (pub.scores[p.id] || 0) : ic('trophy') + p.wins}</span></div>`).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'board' });
 }
 
 function rulesSheet() {
   const edId = app.pub?.ed || app.pub?.settings?.ed || 'classic';
-  modal(`<h2>${esc(t('rules'))}</h2><div class="rules">${RULES_HTML(edId, app.pub?.settings)}</div><div class="rules-cards">${edSample(edId).map((k) => cardHtml(k)).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
+  modal(`<h2>${esc(t('rules'))}</h2><div class="rules">${RULES_HTML(edId, app.pub?.settings)}</div><div class="rules-cards">${edSample(edId).map((k) => cardHtml(k)).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
 }
 
 function credits() {
-  modal(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsBody'))}</p><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { tag: 'credits' });
+  modal(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsBody'))}</p><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('ok'))}</button></div>`, { tag: 'credits' });
 }
 
 function openMenu() {
@@ -1791,19 +1791,19 @@ function openMenu() {
   const others = isHost() && pub ? pub.players.filter((p) => p.id !== me()) : [];
   const card = modal(`<h2>${esc(t('menu'))}</h2>
     <div class="sh-set">
-      <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="pp-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
+      <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="lc-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
       ${fxSettings()}
     </div>
-    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="pp-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="pp-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
-    <div class="sh-actions"><button class="pp-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="pp-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
+    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="lc-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="lc-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
+    <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
 }
 
 function confirmLeave() {
-  modal(`<h2>${esc(t('leaveQ'))}</h2><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('no'))}</button><button class="pp-btn danger" data-m="leaveyes">${esc(t('yes'))}</button></div>`);
+  modal(`<h2>${esc(t('leaveQ'))}</h2><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('no'))}</button><button class="lc-btn danger" data-m="leaveyes">${esc(t('yes'))}</button></div>`);
 }
 
 function reactMenu() {
-  const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '😈', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="pp-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="pp-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });
+  const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '😈', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="lc-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="lc-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });
   const go = () => { const v = card.querySelector('#chatIn').value.trim(); if (v) send({ t: 'chat', text: v }); closeModal(); };
   card.querySelector('#chatGo').addEventListener('click', go);
   card.querySelector('#chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -1831,7 +1831,7 @@ function oneBtn() {
   app.unoArm = !app.unoArm;
   if (app.unoArm) toast(t('oneArmed'));
   renderDock();
-  const btn = $('.pp-btn.one');
+  const btn = $('.lc-btn.one');
   ui('pop');
   move(btn, 'pop');
   if (app.unoArm) sparks(btn, { n: 16 });
@@ -1924,7 +1924,7 @@ document.addEventListener('click', (e) => {
       case 'coinarm': app.coinArm = !app.coinArm; renderDock(); toast(t(app.coinArm ? 'coinArmed' : 'coinOff')); return;
       case 'coinmercy': act('coin'); return;
       case 'liar': act('liar'); return;
-      case 'peek': if (app.priv.peek) modal(`<h2>${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</h2><div class="pay-list">${app.priv.peek.keys.map((k) => cardHtml(k, { mini: true })).join('')}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`); return;
+      case 'peek': if (app.priv.peek) modal(`<h2>${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</h2><div class="pay-list">${app.priv.peek.keys.map((k) => cardHtml(k, { mini: true })).join('')}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('ok'))}</button></div>`); return;
       case 'sort': app.sortBy = app.sortBy === 'color' ? 'value' : 'color'; store('l', 'ol-sort', app.sortBy); renderHand(); renderDock(); ui('rustle'); $$('#hand .hc').forEach((h, i) => move(h.firstElementChild, 'pop', { ms: 300, delay: i * 18 })); return;
       case 'dosgo': if (app.sel.length) { toast(t('dosPickPile')); $$('.pile.target').forEach((x) => move(x, 'pop')); } return;
       case 'dossend': dosSend(); return;

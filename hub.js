@@ -1,3 +1,4 @@
+import './shared/keys.js';
 import { initFeedback } from './shared/feedback.js';
 import { initPwa } from './shared/pwa.js';
 import { RELAY_BASE } from './shared/relay.js';
@@ -11,7 +12,7 @@ import { initAudio } from './shared/audio.js';
 initAudio({ game: 'hub', keys: ['slam', 'woosh1'] });
 
 export const GAMES = [
-  { id: 'velvet-case', cat: 'bluff', name: { zh: '丝绒谜案', en: 'The Velvet Case' }, players: '2–40', mins: '50', tags: ['big', 'voice', 'room'], color: '#6a2230', isNew: true, mood: { zh: '谁干的？', en: 'Who did it?' }, desc: { zh: '挑一个剧本，领一个角色。全程配音、有字幕、有记录。搜线索，对时间，指出凶手。', en: 'Pick a script and take a part. Every line is voiced, with subtitles and a log. Search rooms, check the times, name the killer.' } },
+  { id: 'velvet-case', cat: 'bluff', name: { zh: '丝绒谜案', en: 'The Velvet Case' }, players: '1–40', mins: '50', tags: ['big', 'voice', 'room'], color: '#6a2230', isNew: true, mood: { zh: '谁干的？', en: 'Who did it?' }, desc: { zh: '挑一个剧本，领一个角色。全程配音、有字幕、有记录。搜线索，对时间，指出凶手。', en: 'Pick a script and take a part. Every line is voiced, with subtitles and a log. Search rooms, check the times, name the killer.' } },
   { id: 'wild-heart', cat: 'cards', name: { zh: '红心会馆', en: 'Wild Heart Club' }, players: '1–40', mins: '20', tags: ['big', 'voice', 'room'], color: '#5a1840', isNew: true, mood: { zh: '掼蛋，两两搭档', en: 'Guandan in pairs' }, desc: { zh: '两副牌的掼蛋：和对家搭档升级，红心级牌百搭，炸弹满天飞。三局快打，或从 2 打到 A。', en: 'China’s big partner card game. Climb levels with your partner, bend the wild heart and throw bombs. Three quick deals or the full climb to A.' } },
   { id: 'cellar-list', cat: 'party', name: { zh: '暗窖', en: 'The Cellar List' }, players: '2–40', mins: '15', tags: ['big', 'voice', 'room', 'quick'], color: '#33451f', isNew: true, mood: { zh: '一个词，一个数字', en: 'One word, one number' }, desc: { zh: '两队猜词：出题人给一个词和一个数字，队友投票找酒，翻到坏酒立刻输。也能全员合作。', en: 'Two teams, one-word clues. Vote for your bottles and stay off the corked one. Co-op too.' } },
   { id: 'red-eye', cat: 'board', name: { zh: '红眼航班', en: 'Red-Eye Rally' }, players: '2–40', mins: '5–15', tags: ['big', 'voice', 'quick'], color: '#1c2f63', isNew: true, mood: { zh: '先飞回家就赢', en: 'First home wins' }, desc: { zh: '飞行棋夜航版：跳格、飞线、撞机，还有会变的天气。经典飞行棋和 Ludo 规则也有。', en: 'Flying chess at night: jumps, flights, bumps and changing weather. Classic Flying Chess and Ludo rules included.' } },
@@ -39,10 +40,10 @@ const icon = (id) => `${id}/icons/icon-192.png`;
 const art = (id) => `${id}/art/hero.webp`;
 
 function recent() {
-  try { return (JSON.parse(localStorage.getItem('pp-recent') || '[]') || []).filter((id) => GAMES.some((g) => g.id === id)).slice(0, 5); } catch { return []; }
+  try { return (JSON.parse(localStorage.getItem('lc-recent') || '[]') || []).filter((id) => GAMES.some((g) => g.id === id)).slice(0, 5); } catch { return []; }
 }
 function remember(id) {
-  try { localStorage.setItem('pp-recent', JSON.stringify([id, ...recent().filter((x) => x !== id)].slice(0, 6))); } catch { /* storage unavailable */ }
+  try { localStorage.setItem('lc-recent', JSON.stringify([id, ...recent().filter((x) => x !== id)].slice(0, 6))); } catch { /* storage unavailable */ }
 }
 
 const poster = (g, i, small) => `<a class="poster ${g.isNew && !small ? 'new' : ''}" data-new="${t('new')}" href="${g.id}/" data-go="${g.id}" style="--i:${i}">
@@ -66,7 +67,7 @@ function render() {
   document.getElementById('picksT').textContent = t(p.rec ? 'recent' : 'tonight');
   document.querySelector('.h-picks').classList.toggle('fresh', !p.rec);
   document.getElementById('picks').innerHTML = p.list.map((g, i) => poster(g, i, true)).join('');
-  document.getElementById('filters').innerHTML = FILTERS.map((k) => `<button class="pp-chip ${filter === k ? 'on' : ''}" data-filter="${k}" aria-pressed="${filter === k}">${t('f_' + k)}</button>`).join('');
+  document.getElementById('filters').innerHTML = FILTERS.map((k) => `<button class="lc-chip ${filter === k ? 'on' : ''}" data-filter="${k}" aria-pressed="${filter === k}">${t('f_' + k)}</button>`).join('');
   document.getElementById('findIc').innerHTML = ic('search');
   findIn.placeholder = t('find');
   findIn.setAttribute('aria-label', t('find'));
@@ -104,7 +105,7 @@ async function joinCode(code) {
   btn.textContent = t('join');
   if (game && GAMES.some((g) => g.id === game)) { remember(game); location.href = `${game}/?room=${code}`; return; }
   ui('pop');
-  const s = sheet(`<h2>${t('whichGame')}</h2><p>${t(offline ? 'whichGameOff' : 'whichGameSub', { code })}</p><div class="pick-games">${GAMES.map((g) => `<button data-pick="${g.id}"><img src="${icon(g.id)}" alt="" width="34" height="34">${esc(L(g.name))}</button>`).join('')}</div><div class="sheet-foot"><button class="pp-btn ghost small" data-close>${t('cancel')}</button></div>`);
+  const s = sheet(`<h2>${t('whichGame')}</h2><p>${t(offline ? 'whichGameOff' : 'whichGameSub', { code })}</p><div class="pick-games">${GAMES.map((g) => `<button data-pick="${g.id}"><img src="${icon(g.id)}" alt="" width="34" height="34">${esc(L(g.name))}</button>`).join('')}</div><div class="sheet-foot"><button class="lc-btn ghost small" data-close>${t('cancel')}</button></div>`);
   s.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-pick]');
     if (!b) return;
@@ -143,12 +144,12 @@ document.addEventListener('click', (e) => {
 
 function openSettings() {
   const body = () => {
-    const big = document.documentElement.classList.contains('pp-big');
+    const big = document.documentElement.classList.contains('lc-big');
     return `<h2>${t('settings')}</h2>
     <div class="set-list">${fxSettings()}
-      <button class="pp-btn ghost wide" data-s="lang">${ic('globe')}${t('language')}: ${getLang() === 'zh' ? '中文' : 'English'}</button>
-      <button class="pp-btn ghost wide" data-s="big" aria-pressed="${big}">${ic('eye')}${t('bigText')}: ${big ? t('on') : t('off')}</button>
-    </div><div class="sheet-foot"><button class="pp-btn primary small" data-close>${t('done')}</button></div>`;
+      <button class="lc-btn ghost wide" data-s="lang">${ic('globe')}${t('language')}: ${getLang() === 'zh' ? '中文' : 'English'}</button>
+      <button class="lc-btn ghost wide" data-s="big" aria-pressed="${big}">${ic('eye')}${t('bigText')}: ${big ? t('on') : t('off')}</button>
+    </div><div class="sheet-foot"><button class="lc-btn primary small" data-close>${t('done')}</button></div>`;
   };
   const s = sheet(body());
   s.el.addEventListener('click', (e) => {
@@ -157,9 +158,9 @@ function openSettings() {
     ui('tap');
     if (b.dataset.s === 'lang') toggleLang();
     if (b.dataset.s === 'big') {
-      const on = !document.documentElement.classList.contains('pp-big');
-      document.documentElement.classList.toggle('pp-big', on);
-      try { localStorage.setItem('pp-big', on ? '1' : '0'); } catch { /* storage unavailable */ }
+      const on = !document.documentElement.classList.contains('lc-big');
+      document.documentElement.classList.toggle('lc-big', on);
+      try { localStorage.setItem('lc-big', on ? '1' : '0'); } catch { /* storage unavailable */ }
     }
     const k = b.dataset.s;
     s.el.innerHTML = body();
@@ -255,7 +256,7 @@ addStrings({
   },
 });
 
-try { if (localStorage.getItem('pp-big') === '1') document.documentElement.classList.add('pp-big'); } catch { /* storage unavailable */ }
+try { if (localStorage.getItem('lc-big') === '1') document.documentElement.classList.add('lc-big'); } catch { /* storage unavailable */ }
 onLang(render);
 render();
 document.querySelector('[data-act=settings]').innerHTML = ic('gear');

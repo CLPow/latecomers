@@ -3,7 +3,7 @@ import { t } from '../../shared/i18n.js';
 import { app, $, esc, setHtml, P, isHost, rawName, nm, av, hooks } from './state.js';
 
 const K = { P, nm, rawName, av, isHost, me: () => app.me.key, sheetHead: (h) => `<h2>${esc(h)}</h2>`, seated: () => app.pub.players.filter((p) => !p.spectator && !p.fill) };
-const close = () => `<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
+const close = () => `<div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`;
 
 export const needsChoice = () => isHost() && K.seated().length > 4;
 export function openChooser() {

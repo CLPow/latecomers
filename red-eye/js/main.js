@@ -138,11 +138,11 @@ function bar(T = table(), pub = K.app.pub) {
   const who = K.nm(T.pid);
   let h = '';
   if (T.stage === 'done') h = `<p><b>${esc(T.crews[T.res.win].includes(K.me()) ? t('winMe') : t('winBoard', { name: K.nm(T.crews[T.res.win][0]) }))}</b><small>${esc(pub.tables.length > 1 ? t('done') : '')}</small></p>`;
-  else if (T.stage === 'roll') h = can ? `<button class="pp-btn big primary" data-action="roll">${esc(t(T.log.findLast((e) => e.k === 'move' || e.k === 'weather')?.again ? 'rollAgain' : 'roll'))}</button>` : `<p><b>${esc(crewIx(T) === T.turn && !mine ? t('myCrew', { name: who }) : ui.flying ? t('flying') : t('turnOf', { name: who }))}</b></p>`;
-  else if (T.stage === 'move' && mine && !rolling) h = `<div class="ops n${T.opts.length}">${T.opts.map((o) => `<button class="pp-btn ${T.opts.length === 1 ? 'primary' : ''}" data-action="move" data-j="${o.j}"><i>${o.j + 1}</i><span>${esc(what(o.legs, T.planes[T.turn][o.j]))}</span></button>`).join('')}</div>`;
+  else if (T.stage === 'roll') h = can ? `<button class="lc-btn big primary" data-action="roll">${esc(t(T.log.findLast((e) => e.k === 'move' || e.k === 'weather')?.again ? 'rollAgain' : 'roll'))}</button>` : `<p><b>${esc(crewIx(T) === T.turn && !mine ? t('myCrew', { name: who }) : ui.flying ? t('flying') : t('turnOf', { name: who }))}</b></p>`;
+  else if (T.stage === 'move' && mine && !rolling) h = `<div class="ops n${T.opts.length}">${T.opts.map((o) => `<button class="lc-btn ${T.opts.length === 1 ? 'primary' : ''}" data-action="move" data-j="${o.j}"><i>${o.j + 1}</i><span>${esc(what(o.legs, T.planes[T.turn][o.j]))}</span></button>`).join('')}</div>`;
   else if (T.stage === 'move') h = `<p><b>${esc(rolling ? '' : t('choosing', { name: who }))}</b></p>`;
   else { const e = T.log[T.log.length - 1]; h = `<p><b>${esc(rolling || !e || e.k === 'roll' ? '' : e.k === 'stay' ? t('noMove') : e.k === 'three' ? t('threeT') : e.k === 'move' ? what(e.legs, e.from) : '')}</b>${e?.k === 'three' ? `<small>${esc(t(PRESETS[pub.settings.preset].sixes === 'home' ? 'threeHome' : 'threeEnd'))}</small>` : ''}</p>`; }
-  if (crewIx(T) < 0 && T.stage !== 'done') h += `<button class="pp-btn wt" ${mineT() ? `data-action="view" data-t="${mineT().id}"` : 'disabled'}>${esc(mineT() ? t('mine') : t('watching', { n: T.id }))}</button>`;
+  if (crewIx(T) < 0 && T.stage !== 'done') h += `<button class="lc-btn wt" ${mineT() ? `data-action="view" data-t="${mineT().id}"` : 'disabled'}>${esc(mineT() ? t('mine') : t('watching', { n: T.id }))}</button>`;
   setHtml(el, h);
   marks(T, mine && T.stage === 'move' && !rolling);
 }
@@ -354,7 +354,7 @@ function results(pub, { fresh }) {
   const w = tb[0]?.res?.win;
   const head = pub.cup ? champText(K, pub.cup) : pub.result.all ? t('overT', { name: K.rawName(list[0]) }) : tb.length > 1 ? t('overMany', { n: tb.length }) : tb[0]?.crews[w]?.length > 1 ? t('overC', { c: t('c' + tb[0].colors[w]) }) : t('overT', { name: K.rawName(list[0]) });
   const aw = Object.entries(pub.result.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, { n: a.n }))}</small></div></div>`).join('');
-  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div>${pub.cup ? `${fansHtml(K, pub.result.fans)}<button class="pp-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<p class="dn">${esc(t(pub.cup ? 'cu_note' : 'scoreNote'))}</p></div>`);
+  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="lc-card">${K.boardHtml(list)}</div>${pub.cup ? `${fansHtml(K, pub.result.fans)}<button class="lc-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<p class="dn">${esc(t(pub.cup ? 'cu_note' : 'scoreNote'))}</p></div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);

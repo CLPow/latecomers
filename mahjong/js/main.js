@@ -67,8 +67,8 @@ const toast = (msg) => note(msg);
 function modal(html, { tag = null, wide = false } = {}) {
   closeModal();
   const back = document.createElement('div');
-  back.className = 'pp-sheet-back mj-sheet';
-  back.innerHTML = `<div class="pp-sheet ${wide ? 'wide' : ''}">${html}</div>`;
+  back.className = 'lc-sheet-back mj-sheet';
+  back.innerHTML = `<div class="lc-sheet ${wide ? 'wide' : ''}">${html}</div>`;
   const at = Date.now();
   back.addEventListener('click', (e) => { if (e.target.closest('[data-close]') || (e.target === back && Date.now() - at > 450)) closeModal(); });
   document.body.appendChild(back);
@@ -333,7 +333,7 @@ function onFx(m) {
     const el = [...document.querySelectorAll(`[data-pid="${CSS.escape(m.from)}"]`)].find((x) => x.offsetWidth);
     if (!el) return;
     word(el, m.e, { size: 54, ms: 1500, rise: 90 });
-    move(el.querySelector('.pp-avatar') || el, 'pop');
+    move(el.querySelector('.lc-avatar') || el, 'pop');
     burst(el, { n: 8, speed: 5, size: 7 });
     sfx.react();
   }
@@ -364,7 +364,7 @@ function onPub(pub) {
     app.rushHad = null;
   }
   if (app.modal && ['custom', 'invite', 'format'].includes(modalTag())) closeModal();
-  if (modalTag() === 'board') { const el = app.modal.el.querySelector('.pp-sheet'); if (el) setHtml(el, boardSheetHtml()); }
+  if (modalTag() === 'board') { const el = app.modal.el.querySelector('.lc-sheet'); if (el) setHtml(el, boardSheetHtml()); }
   show('table');
   keepAwake(pub.phase === 'play');
   renderGame();
@@ -402,23 +402,23 @@ function renderLobby() {
   const empties = Math.max(0, Math.min(MAX_PLAYERS, want) - n);
   const hyb = st.play === 'hybrid';
   setHtml($('#lobbyPlayers'), seated.map((x) => `<div class="sh-seat vt ${x.id === app.me.key ? 'me' : ''} ${!x.on && !x.bot ? 'off' : ''}" data-pid="${esc(x.id)}">${av(x)}<span class="nm">${esc(rawName(x))}</span><span class="tg">${x.id === p.hostId ? ic('crown', 'fill') : ''}${x.bot ? ic('robot') : ''}${hyb && !x.bot ? ic(x.where === 'away' ? 'globe' : 'house') : ''}</span>${isHost() && x.id !== app.me.key ? `<button class="x" data-kick="${esc(x.id)}" aria-label="${esc(t('remove'))}">${ic('x')}</button>` : ''}</div>`).join('')
-    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="pp-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
+    + Array.from({ length: empties }, () => `<div class="sh-seat empty"><span class="lc-avatar ghost">${ic('plus')}</span><span class="nm">${esc(t('emptySeat'))}</span><span class="tg"></span></div>`).join(''));
   const sizes = st.mode === 'rush' ? [] : tableSizes(Math.max(1, n), st.fill3);
-  setHtml($('#tablePlan'), `<div class="tp-line">${esc(planText(Math.max(1, n), st))}</div>${sizes.length > 1 ? `<div class="tp-tables">${sizes.map((k, i) => `<span class="tp"><b>${i + 1}</b>${tile(-1, 'xs').repeat(k)}</span>`).join('')}</div>` : ''}${hyb ? `<div class="where-row"><span>${esc(t('whereQ'))}</span><button class="pp-chip ${P(app.me.key)?.where !== 'away' ? 'on' : ''}" data-where="here">${ic('house')} ${esc(t('whereHere'))}</button><button class="pp-chip ${P(app.me.key)?.where === 'away' ? 'on' : ''}" data-where="away">${ic('globe')} ${esc(t('whereAway'))}</button></div>` : ''}`);
+  setHtml($('#tablePlan'), `<div class="tp-line">${esc(planText(Math.max(1, n), st))}</div>${sizes.length > 1 ? `<div class="tp-tables">${sizes.map((k, i) => `<span class="tp"><b>${i + 1}</b>${tile(-1, 'xs').repeat(k)}</span>`).join('')}</div>` : ''}${hyb ? `<div class="where-row"><span>${esc(t('whereQ'))}</span><button class="lc-chip ${P(app.me.key)?.where !== 'away' ? 'on' : ''}" data-where="here">${ic('house')} ${esc(t('whereHere'))}</button><button class="lc-chip ${P(app.me.key)?.where === 'away' ? 'on' : ''}" data-where="away">${ic('globe')} ${esc(t('whereAway'))}</button></div>` : ''}`);
   const cur = curPreset(st);
   const ro = isHost() ? '' : 'ro';
   setHtml($('#presets'), PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${pr.icon()}</span><b>${esc(t('p_' + pr.id))}</b><small>${esc(t('p_' + pr.id + 'd'))}</small></button>`).join('')
     + `<button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('custom'))}</b><small>${esc(t(cur === 'custom' ? 'customOn' : 'customSub'))}</small></button>`);
   const playIc = { online: ic('globe'), physical: ic('house'), hybrid: ic('swap') };
-  const chips = [`<button class="pp-chip on ${ro}" data-action="custom">${playIc[st.play]} ${esc(t('play_' + st.play))}</button>`];
+  const chips = [`<button class="lc-chip on ${ro}" data-action="custom">${playIc[st.play]} ${esc(t('play_' + st.play))}</button>`];
   if (st.mode === 'classic') {
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${esc(rsName(st.rs))}</button>`);
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${esc(st.minFan ? t(st.rs === 'tw' ? 'minTai' : 'minFan', { n: st.minFan }) : t('noMin'))}${st.cap ? ' · ' + esc(t('capN', { n: st.cap })) : ''}</button>`);
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${ic('clock')} ${esc(st.length === 'timer' ? t('lenTimer', { m: st.minutes }) : t('lenRounds' + st.rounds))}</button>`);
+    chips.push(`<button class="lc-chip ${ro}" data-action="custom">${esc(rsName(st.rs))}</button>`);
+    chips.push(`<button class="lc-chip ${ro}" data-action="custom">${esc(st.minFan ? t(st.rs === 'tw' ? 'minTai' : 'minFan', { n: st.minFan }) : t('noMin'))}${st.cap ? ' · ' + esc(t('capN', { n: st.cap })) : ''}</button>`);
+    chips.push(`<button class="lc-chip ${ro}" data-action="custom">${ic('clock')} ${esc(st.length === 'timer' ? t('lenTimer', { m: st.minutes }) : t('lenRounds' + st.rounds))}</button>`);
   } else {
-    chips.push(`<button class="pp-chip ${ro}" data-action="custom">${ic('clock')} ${esc(t('beatN', { s: st.beatSecs }))}</button>`, `<button class="pp-chip ${ro}" data-action="custom">${esc(t('roundsN', { n: st.rushRounds }))}</button>`);
+    chips.push(`<button class="lc-chip ${ro}" data-action="custom">${ic('clock')} ${esc(t('beatN', { s: st.beatSecs }))}</button>`, `<button class="lc-chip ${ro}" data-action="custom">${esc(t('roundsN', { n: st.rushRounds }))}</button>`);
   }
-  if (p.displays) chips.push(`<span class="pp-chip">${ic('expand')} ${esc(t('tvCount', { n: p.displays }))}</span>`);
+  if (p.displays) chips.push(`<span class="lc-chip">${ic('expand')} ${esc(t('tvCount', { n: p.displays }))}</span>`);
   setHtml($('#lobbyChips'), chips.join(''));
   setHtml($('#lobbyFan'), [0, 13, 22, 31, 41].map((c, i) => `<div class="lf" style="--i:${i - 2}">${tile(c, 'fan')}</div>`).join(''));
   const need = st.mode === 'rush' ? 2 : 1;
@@ -456,7 +456,7 @@ function lobbyUi() {
 function openInvite() {
   const url = inviteUrl();
   const msg = `${t('inviteMsg')} ${app.code} ${url}`;
-  const card = modal(`<h2>${ic('share')} ${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div id="invQr" class="qr"></div><div class="sh-actions"><a class="pp-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="pp-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="pp-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><p class="sh-fine">${ic('expand')} ${esc(t('tvHint'))} <button class="sh-link" data-m="copytv">${esc(t('copyTv'))}</button></p><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
+  const card = modal(`<h2>${ic('share')} ${esc(t('invite'))}</h2><div class="inv-code">${esc(app.code)}</div><div id="invQr" class="qr"></div><div class="sh-actions"><a class="lc-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-m="copy">${esc(t('copyLink'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-m="share">${esc(t('share'))}</button>` : ''}</div><p class="sh-fine">${ic('expand')} ${esc(t('tvHint'))} <button class="sh-link" data-m="copytv">${esc(t('copyTv'))}</button></p><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'invite' });
   try { card.querySelector('#invQr').innerHTML = qrSvg(url, { light: '#f6efdf' }); } catch { /* qr failed */ }
 }
 
@@ -492,7 +492,7 @@ function customRows() {
   return html;
 }
 function openCustom() {
-  modal(`<h2>${ic('gear')} ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom' });
+  modal(`<h2>${ic('gear')} ${esc(t('customTitle'))}</h2><div class="sh-set" id="customSets">${customRows()}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('done'))}</button></div>`, { tag: 'custom' });
 }
 function refreshCustom() {
   if (modalTag() !== 'custom') return;
@@ -514,11 +514,11 @@ function rules() {
   const rs = app.pub?.tables?.[0]?.rs || app.pub?.settings?.rs || 'my4';
   const mode = app.pub?.mode || app.pub?.settings?.mode || 'classic';
   const table = FAN_TABLE[rs].map(([k, v]) => `<span class="fr"><b>${esc(fanName(k))}</b><i>${esc(v === 'L' ? t('limitV') : String(v))}</i></span>`).join('');
-  modal(`<h2>${ic('question')} ${esc(t('rules'))}</h2><div class="rules">${RULES[getLang()]({ rs, rsName: rsName(rs), mode })}</div>${mode === 'rush' ? '' : `<h3 class="set-h">${esc(t('fanTable', { rs: rsName(rs) }))}</h3><div class="fan-table">${table}</div>`}<div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
+  modal(`<h2>${ic('question')} ${esc(t('rules'))}</h2><div class="rules">${RULES[getLang()]({ rs, rsName: rsName(rs), mode })}</div>${mode === 'rush' ? '' : `<h3 class="set-h">${esc(t('fanTable', { rs: rsName(rs) }))}</h3><div class="fan-table">${table}</div>`}<div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('ok'))}</button></div>`, { wide: true, tag: 'rules' });
 }
 
 function credits() {
-  modal(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsBody'))}</p><div class="sh-actions"><button class="pp-btn primary" data-close>${esc(t('ok'))}</button></div>`, { tag: 'credits' });
+  modal(`<h2>${esc(t('credits'))}</h2><p>${esc(t('creditsBody'))}</p><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('ok'))}</button></div>`, { tag: 'credits' });
 }
 
 function openMenu() {
@@ -527,22 +527,22 @@ function openMenu() {
   const tog = (k, on) => `<button class="sh-tog ${on ? 'on' : ''}" data-pref="${k}" aria-pressed="${on}"></button>`;
   const card = modal(`<h2>${ic('menu')} ${esc(t('menu'))}</h2>
     <div class="sh-set">
-      <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="pp-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
+      <div class="sh-setrow"><span>${esc(t('lang'))}</span><button class="lc-btn small ghost" data-m="lang">${getLang() === 'zh' ? 'English' : '中文'}</button></div>
       ${fxSettings()}
       <div class="sh-setrow"><span>${esc(t('hintToggle'))}<small>${esc(t('hintToggled'))}</small></span>${tog('hint', app.prefs.hint)}</div>
       <div class="sh-setrow"><span>${esc(t('autoWin'))}<small>${esc(t('autoWind'))}</small></span>${tog('win', app.prefs.win)}</div>
       <div class="sh-setrow"><span>${esc(t('autoPass'))}<small>${esc(t('autoPassd'))}</small></span>${tog('pass', app.prefs.pass)}</div>
     </div>
-    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="pp-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="pp-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
-    <div class="sh-actions"><button class="pp-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="pp-btn ghost" data-action="reactmenu">${ic('laugh')} ${esc(t('react'))}</button><button class="pp-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
+    ${isHost() && pub && pub.phase !== 'lobby' ? `<h3 class="set-h">${esc(t('hostTools'))}</h3><div class="menu-opts"><button class="lc-btn ghost wide" data-m="lobby">${esc(t('backLobby'))}</button></div><div class="kick-list">${others.map((p) => `<div class="kick-row">${av(p, 'xs')}<span>${esc(rawName(p))}${p.on || p.bot ? '' : ` <small class="muted">(${esc(t('offline'))})</small>`}</span><button class="lc-btn small ghost" data-kick="${esc(p.id)}">${esc(t('remove'))}</button></div>`).join('') || `<p class="muted">${esc(t('nobodyElse'))}</p>`}</div>` : ''}
+    <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn ghost" data-action="reactmenu">${ic('laugh')} ${esc(t('react'))}</button><button class="lc-btn danger" data-m="leave">${esc(t('leave'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`, { tag: 'menu' });
 }
 
 function confirmLeave() {
-  modal(`<h2>${esc(t('leaveQ'))}</h2><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('no'))}</button><button class="pp-btn danger" data-m="leaveyes">${esc(t('yes'))}</button></div>`);
+  modal(`<h2>${esc(t('leaveQ'))}</h2><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('no'))}</button><button class="lc-btn danger" data-m="leaveyes">${esc(t('yes'))}</button></div>`);
 }
 
 function reactMenu() {
-  const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '🤑', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="pp-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="pp-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });
+  const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '🤑', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="lc-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="lc-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });
   const go = () => { const v = card.querySelector('#chatIn').value.trim(); if (v) send({ t: 'chat', text: v }); closeModal(); };
   card.querySelector('#chatGo').addEventListener('click', go);
   card.querySelector('#chatIn').addEventListener('keydown', (e) => { if (e.key === 'Enter') go(); });
@@ -554,7 +554,7 @@ function openBoard() {
 }
 
 function openTvJoin() {
-  const card = modal(`<h2>${ic('expand')} ${esc(t('tvTitle'))}</h2><p>${esc(t('tvBody'))}</p><div class="sh-row"><input id="tvCode" class="pp-input pp-code grow" maxlength="5" autocapitalize="characters" placeholder="ABCDE"><button class="pp-btn primary" data-m="tvgo">${esc(t('join'))}</button></div><div class="sh-actions"><button class="pp-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'tv' });
+  const card = modal(`<h2>${ic('expand')} ${esc(t('tvTitle'))}</h2><p>${esc(t('tvBody'))}</p><div class="sh-row"><input id="tvCode" class="lc-input lc-code grow" maxlength="5" autocapitalize="characters" placeholder="ABCDE"><button class="lc-btn primary" data-m="tvgo">${esc(t('join'))}</button></div><div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`, { tag: 'tv' });
   card.querySelector('#tvCode').value = $('#codeIn').value;
 }
 

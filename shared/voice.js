@@ -41,7 +41,7 @@ const present = new Map();
 const blocked = new Set();
 const talking = new Map();
 export const stats = { tx: 0, rx: 0, played: 0, clipsTx: 0, clipsRx: 0, listenOnly: false };
-window.__ppVoice = stats;
+window.__lcVoice = stats;
 
 export function initVoice(opts) {
   o = { toast: noop, onSpeaking: noop, onChange: noop, onClip: noop, duck: () => {}, hold: holdAudio, audioCtx, sfx: {}, players: () => [], ...opts };
@@ -174,7 +174,7 @@ function onCapture(chunk, rate) {
   }
 }
 
-const WORKLET = `class PpCap extends AudioWorkletProcessor { constructor() { super(); this.buf = new Float32Array(1024); this.n = 0; } process(inputs) { const ch = inputs[0] && inputs[0][0]; if (!ch) return true; this.buf.set(ch, this.n); this.n += ch.length; if (this.n + 128 > this.buf.length) { const out = this.buf.slice(0, this.n); this.port.postMessage(out, [out.buffer]); this.n = 0; } return true; } } registerProcessor('pp-cap', PpCap);`;
+const WORKLET = `class LcCap extends AudioWorkletProcessor { constructor() { super(); this.buf = new Float32Array(1024); this.n = 0; } process(inputs) { const ch = inputs[0] && inputs[0][0]; if (!ch) return true; this.buf.set(ch, this.n); this.n += ch.length; if (this.n + 128 > this.buf.length) { const out = this.buf.slice(0, this.n); this.port.postMessage(out, [out.buffer]); this.n = 0; } return true; } } registerProcessor('lc-cap', LcCap);`;
 const workletReady = new WeakMap();
 
 async function micStream() {
@@ -216,7 +216,7 @@ export async function joinCall() {
     if (!workletReady.has(ctx)) workletReady.set(ctx, ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' }))));
     await workletReady.get(ctx);
     if (src !== mySrc) return inCall;
-    capNode = new AudioWorkletNode(ctx, 'pp-cap');
+    capNode = new AudioWorkletNode(ctx, 'lc-cap');
     capNode.port.onmessage = (e) => onCapture(e.data, ctx.sampleRate);
   } catch {
     if (src !== mySrc) return inCall;

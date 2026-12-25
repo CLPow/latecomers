@@ -105,7 +105,7 @@
 .sh-hero { text-align: center; padding: 18px; border: var(--line); border-radius: var(--r-m); background: var(--panel); border-color: var(--brass); color: var(--ink); box-shadow: var(--shadow-l); }
 .sh-hero h2 { font-size: 34px; color: var(--brass-hi); }
 .sh-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
-.sh-actions .pp-btn { flex: 1 1 150px; max-width: 320px; }
+.sh-actions .lc-btn { flex: 1 1 150px; max-width: 320px; }
 
 .sh-turn-strip { position: sticky; top: calc(54px + var(--safe-t)); z-index: 39; display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 6px 12px; background: var(--paper); color: var(--brass-hi); border-bottom: 1px solid var(--brass-lo); font-weight: 600; }
 .sh-turn-strip.mine { justify-content: center; background: var(--foil); color: var(--on-brass); font: 700 17px var(--display); }

@@ -99,7 +99,7 @@ const canBack = (pub) => ['classic', 'quick'].includes(pub.settings.mode) && K.s
 function backBtn(pub) {
   if (!canBack(pub)) return '';
   const b = K.P(K.me())?.back;
-  return `<button class="pp-btn ${b ? '' : 'ghost'} kq-back" data-action="openback">${b ? K.av(K.P(b), 'xs') : ic('people')}<span>${esc(b ? t('backing', { name: K.nm(b) }) : t('backT'))}</span></button>`;
+  return `<button class="lc-btn ${b ? '' : 'ghost'} kq-back" data-action="openback">${b ? K.av(K.P(b), 'xs') : ic('people')}<span>${esc(b ? t('backing', { name: K.nm(b) }) : t('backT'))}</span></button>`;
 }
 
 function topHtml(pub) {
@@ -126,7 +126,7 @@ function bodyHtml(pub, priv) {
   if (pub.stage === 'ask') {
     const v = priv.v ?? ui.v;
     const lockedIn = priv.v != null && pub.settings.mode !== 'teams';
-    return `<div class="kq-num ${lockedIn ? 'lk' : ''}"><b id="kqV">${esc(fmt(v, pub))}</b><div class="kq-sl"><button class="pp-btn" data-action="nm1" aria-label="−" ${lockedIn ? 'disabled' : ''}>${ic('minus')}</button><input id="kqR" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}" ${lockedIn || spec() ? 'disabled' : ''} aria-label="${esc(t('slide'))}"><button class="pp-btn" data-action="np1" aria-label="+" ${lockedIn ? 'disabled' : ''}>${ic('plus')}</button></div><div class="kq-ends"><span>${esc(fmt(q.min, pub))}</span><span>${esc(fmt(q.max, pub))}</span></div></div>`;
+    return `<div class="kq-num ${lockedIn ? 'lk' : ''}"><b id="kqV">${esc(fmt(v, pub))}</b><div class="kq-sl"><button class="lc-btn" data-action="nm1" aria-label="−" ${lockedIn ? 'disabled' : ''}>${ic('minus')}</button><input id="kqR" type="range" min="${q.min}" max="${q.max}" step="${q.step}" value="${v}" ${lockedIn || spec() ? 'disabled' : ''} aria-label="${esc(t('slide'))}"><button class="lc-btn" data-action="np1" aria-label="+" ${lockedIn ? 'disabled' : ''}>${ic('plus')}</button></div><div class="kq-ends"><span>${esc(fmt(q.min, pub))}</span><span>${esc(fmt(q.max, pub))}</span></div></div>`;
   }
   const pos = (v) => ((v - q.min) / (q.max - q.min)) * 100;
   const list = Object.entries(s.picks).map(([id, v]) => ({ id, v, p: K.P(id) })).filter((x) => x.p).sort((a, b) => a.v - b.v);
@@ -156,7 +156,7 @@ function footHtml(pub, priv) {
   if (pub.stage === 'cat') {
     if (pub.wager && !spec()) {
       const sc = me?.score || 0;
-      return `<p class="kq-say"><b>${esc(priv.stake != null ? t('stakeOk', { n: priv.stake }) : t('stakeT'))}</b> ${esc(priv.stake != null ? waitLine(pub) : t('stakeD'))}</p><div class="kq-stk">${R.STAKES.map((n) => `<button class="pp-btn ${priv.stake === n ? 'primary' : ''}" data-action="stake" data-n="${n}" ${n > 50 && n > Math.max(50, sc) ? 'disabled' : ''}>${n}</button>`).join('')}</div>${backBtn(pub)}`;
+      return `<p class="kq-say"><b>${esc(priv.stake != null ? t('stakeOk', { n: priv.stake }) : t('stakeT'))}</b> ${esc(priv.stake != null ? waitLine(pub) : t('stakeD'))}</p><div class="kq-stk">${R.STAKES.map((n) => `<button class="lc-btn ${priv.stake === n ? 'primary' : ''}" data-action="stake" data-n="${n}" ${n > 50 && n > Math.max(50, sc) ? 'disabled' : ''}>${n}</button>`).join('')}</div>${backBtn(pub)}`;
     }
     return backBtn(pub) || `<p class="kq-say">${esc(t('getReady'))}</p>`;
   }
@@ -165,14 +165,14 @@ function footHtml(pub, priv) {
     const g = me?.lives === 0 ? `<p class="kq-say">${esc(t('ghost', { n: 3 - (me.ghost || 0) }))}</p>` : '';
     if (ui.opened !== pub.i) return `<p class="kq-say">${esc(t('readIt'))}</p>`;
     if (priv.v != null && !(pub.settings.mode === 'teams' && pub.type === 'n')) return `<p class="kq-say ok">${ic('check')}<b>${esc(t('locked'))}</b> ${esc(waitLine(pub))}</p>`;
-    if (pub.type === 'n') return `${g}<button class="pp-btn big primary" data-action="lockn">${ic('lock')}<span>${esc(t(priv.v != null ? 'locked' : 'lock'))}</span></button>`;
+    if (pub.type === 'n') return `${g}<button class="lc-btn big primary" data-action="lockn">${ic('lock')}<span>${esc(t(priv.v != null ? 'locked' : 'lock'))}</span></button>`;
     return g || `<p class="kq-say">${esc(t('pickOne'))}</p>`;
   }
   const s = pub.show;
   const done = ui.step >= 3;
   const h = headline(pub);
   const ready = pub.done.includes(K.me());
-  return `<div class="kq-res ${done ? 'in' : ''} ${h.good ? 'good' : ''}"><div class="v"><b>${esc(h.b)}</b>${h.pts ? `<span>${h.pts > 0 ? '+' : ''}${h.pts}</span>` : ''}</div><small>${esc(h.extra)}</small><p>${esc(s[getLang()] || s.en)}</p></div>${spec() ? '' : `<button class="pp-btn big primary" data-action="nextq" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
+  return `<div class="kq-res ${done ? 'in' : ''} ${h.good ? 'good' : ''}"><div class="v"><b>${esc(h.b)}</b>${h.pts ? `<span>${h.pts > 0 ? '+' : ''}${h.pts}</span>` : ''}</div><small>${esc(h.extra)}</small><p>${esc(s[getLang()] || s.en)}</p></div>${spec() ? '' : `<button class="lc-btn big primary" data-action="nextq" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
 }
 
 function crewHtml(pub) {
@@ -232,7 +232,7 @@ function renderReveal(pub, priv, changed, redraw) {
   const wrong = pub.type === 'c' ? [0, 1, 2, 3].filter((i) => i !== s.right) : [];
   if (redraw || document.hidden || pub.late < 2500) { ui.off = wrong; ui.step = 3; paint(pub, priv); return; }
   go(0);
-  later(250, () => { go(1); $$('.pk .pp-avatar, .ln .pp-avatar').slice(0, 12).forEach((el, i) => setTimeout(() => { move(el, 'pop'); sfx.other(); }, i * 60)); });
+  later(250, () => { go(1); $$('.pk .lc-avatar, .ln .lc-avatar').slice(0, 12).forEach((el, i) => setTimeout(() => { move(el, 'pop'); sfx.other(); }, i * 60)); });
   later(900, () => { sfx.hush(); setHeat(1); });
   if (pub.type === 'c') {
     const picks = Object.values(s.picks);
@@ -286,7 +286,7 @@ function results(pub, { fresh }) {
     top = `<div class="kq-teams">${r.teams.map((n, i) => `<div class="t${i} ${w.includes(i) ? 'w' : ''}"><b>${n}</b><small>${esc(t('t' + i))}</small></div>`).join('')}</div>`;
   } else { title = rk.length === 1 ? t('solo', { n: rk[0].score }) : tie ? t('overTie') : t('overT', { name: K.rawName(rk[0]) }); mine = rk[0]?.score === K.P(K.me())?.score; }
   const aw = Object.entries(r.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, { n: a.n }))}</small></div></div>`).join('');
-  setHtml($('#results'), `<div class="res-side">${top}<div class="sh-hero"><h2>${esc(title)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(rk)}</div></div>`);
+  setHtml($('#results'), `<div class="res-side">${top}<div class="sh-hero"><h2>${esc(title)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="lc-card">${K.boardHtml(rk)}</div></div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('m_' + pub.settings.mode);
   setHeat(0);

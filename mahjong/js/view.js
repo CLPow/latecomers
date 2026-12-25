@@ -541,23 +541,23 @@ function rushHtml() {
   const rows = portraitPhone() && vp.h < 620 ? 1 : landPhone() || (portraitPhone() && vp.h < 700) ? 3 : innerWidth > 900 ? 12 : 5;
   if (R.stage === 'beat') {
     const acts = r ? `<div class="rr-acts">
-        <button class="pp-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>${ic('hand')} ${esc(t('rrTake'))}</button>
-        <button class="pp-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>${ic('skip')} ${esc(t('rrPass'))}</button>
-        <button class="pp-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${r.canWin && r.winTile !== R.flip ? tile(r.winTile, 'xs') : ''}${esc(t('cl_win'))}</button>
+        <button class="lc-btn big rr-take" data-rr="take" ${r.acted || r.took != null ? 'disabled' : ''}>${ic('hand')} ${esc(t('rrTake'))}</button>
+        <button class="lc-btn big ghost rr-pass" data-rr="pass" ${r.acted && r.acted !== 'take' ? 'disabled' : ''}>${ic('skip')} ${esc(t('rrPass'))}</button>
+        <button class="lc-btn big rr-win ${r.canWin ? 'hot' : ''}" data-rr="win" ${r.canWin ? '' : 'disabled'}>${r.canWin && r.winTile !== R.flip ? tile(r.winTile, 'xs') : ''}${esc(t('cl_win'))}</button>
       </div>` : '';
     mid = `<div class="rr-flip"><div class="flip-card" data-rr="take">${tile(R.flip, 'xl')}</div><div class="beat"><i></i></div><small>${esc(t('rrFlipNo', { b: R.beat, m: R.maxBeats }))}</small></div>${riverHtml(R, r)}${acts}`;
     if (R.winners.length) mid += `<div class="rr-wins">${R.winners.slice(landPhone() || portraitPhone() ? -3 : -5).map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}</div>`;
   } else if (R.stage === 'reveal' && R.last) {
     const L = R.last;
     const cap = landPhone() ? 2 : portraitPhone() ? (vp.h < 620 ? 3 : 5) : 12;
-    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.slice(0, 1).map((w) => `<div class="rv pp-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${(w.melds || []).map((m) => `<span class="ms">${m.map((c) => tile(c, 'sm')).join('')}</span>`).join('')}<span class="ms">${w.hand.map((c) => tile(c, 'sm' + (c === w.tile ? ' got' : ''))).join('')}</span></div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}${w.from?.length ? `<span class="fi off">${esc(t('rushFed', { names: w.from.map((id) => nm(id)).slice(0, 3).join(getLang() === 'zh' ? '、' : ', ') }))}</span>` : ''}</div></div>`).join('')}${L.winners.length > 1 ? `<div class="rr-wins">${L.winners.slice(1, cap + 1).map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}${L.winners.length > cap + 1 ? `<span class="rw more">+${L.winners.length - cap - 1}</span>` : ''}</div>` : ''}</div>`
-      : `<div class="rr-reveal none pp-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join(getLang() === 'zh' ? '、' : ', ') }) : t('rushNobodyReady'))}</p></div>`;
+    mid = L.winners.length ? `<div class="rr-reveal">${L.winners.slice(0, 1).map((w) => `<div class="rv lc-card"><div class="rv-h">${av(P(w.pid), 'sm')}<b>${esc(nm(w.pid))}</b><span class="rank">${ic(w.rank === 0 ? 'crown' : 'star', 'fill')}</span><b class="pts">+${w.pts}</b></div><div class="rv-hand">${(w.melds || []).map((m) => `<span class="ms">${m.map((c) => tile(c, 'sm')).join('')}</span>`).join('')}<span class="ms">${w.hand.map((c) => tile(c, 'sm' + (c === w.tile ? ' got' : ''))).join('')}</span></div><div class="rv-items">${w.items.map(([k, v]) => `<span class="fi">${esc(fanName(k))} +${v}</span>`).join('')}${w.from?.length ? `<span class="fi off">${esc(t('rushFed', { names: w.from.map((id) => nm(id)).slice(0, 3).join(getLang() === 'zh' ? '、' : ', ') }))}</span>` : ''}</div></div>`).join('')}${L.winners.length > 1 ? `<div class="rr-wins">${L.winners.slice(1, cap + 1).map((w) => `<span class="rw">${av(P(w.pid), 'xs')}<b>${esc(nm(w.pid))}</b> +${w.pts}</span>`).join('')}${L.winners.length > cap + 1 ? `<span class="rw more">+${L.winners.length - cap - 1}</span>` : ''}</div>` : ''}</div>`
+      : `<div class="rr-reveal none lc-card"><h3>${esc(t('rushNoWin'))}</h3><p>${esc(L.ready.length ? t('rushReady', { names: L.ready.map((id) => nm(id)).join(getLang() === 'zh' ? '、' : ', ') }) : t('rushNobodyReady'))}</p></div>`;
   } else {
     mid = `<div class="rr-flip"><div class="flip-card wait">${tile(-1, 'xl')}</div><small>${esc(R.round ? t('rushNext') : t('rushFirst'))}</small></div>`;
   }
-  return `<div class="rr-head ${R.stage}"><span class="pp-chip on">${esc(t('rushTitle', { r: R.round || 1, n: R.rounds }))}</span><div class="rr-dots">${dots}</div></div>
+  return `<div class="rr-head ${R.stage}"><span class="lc-chip on">${esc(t('rushTitle', { r: R.round || 1, n: R.rounds }))}</span><div class="rr-dots">${dots}</div></div>
     ${mid}
-    ${R.stage === 'beat' ? `<div class="rr-strip">${rank.slice(0, strip).map((p) => `<span class="rs vt ${R.acted[p.id] ? 'did' : ''}" data-pid="${esc(p.id)}" title="${esc(rawName(p))}">${av(p, 'xs')}<i>${did[R.acted[p.id]] || ''}</i>${R.open[p.id] ? `<em>${R.open[p.id]}</em>` : ''}</span>`).join('')}${rank.length > strip ? `<b>+${rank.length - strip}</b>` : ''}</div>` : `<div class="rr-board pp-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < rows || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? did[R.acted[p.id]] || ic('hourglass') : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > rows + 1 && rows > 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`}`;
+    ${R.stage === 'beat' ? `<div class="rr-strip">${rank.slice(0, strip).map((p) => `<span class="rs vt ${R.acted[p.id] ? 'did' : ''}" data-pid="${esc(p.id)}" title="${esc(rawName(p))}">${av(p, 'xs')}<i>${did[R.acted[p.id]] || ''}</i>${R.open[p.id] ? `<em>${R.open[p.id]}</em>` : ''}</span>`).join('')}${rank.length > strip ? `<b>+${rank.length - strip}</b>` : ''}</div>` : `<div class="rr-board lc-card"><h3>${esc(t('leaderboard'))}</h3><div class="rr-list">${rank.map((p, i) => [p, i]).filter(([p, i]) => i < rows || p.id === app.me.key).map(([p, i]) => `<div class="rl vt ${p.id === app.me.key ? 'me' : ''}" data-pid="${esc(p.id)}"><span class="rk">${i + 1}</span>${av(p, 'xs')}<b>${esc(rawName(p))}</b><span class="st">${R.stage === 'beat' ? did[R.acted[p.id]] || ic('hourglass') : ''}</span><span class="pts">${R.pts[p.id] || 0}</span></div>`).join('')}</div>${rank.length > rows + 1 && rows > 1 ? `<button class="sh-link more" data-action="board">${esc(t('seeAll', { n: rank.length }))}</button>` : ''}</div>`}`;
 }
 
 function takeEvents(T, fresh) {
@@ -606,17 +606,17 @@ function winOverlay() {
     const hand = r.hand.slice();
     hand.splice(hand.lastIndexOf(r.tile), 1);
     const items = r.items.map(([k, v], i) => `<li><b>${esc(fanName(k))}</b><span>+${v}</span></li>`).join('');
-    html = `<div class="win-card pp-card">
+    html = `<div class="win-card lc-card">
       <div class="wc-head">${av(wp, 'big')}<div><h2>${esc(T.seats[r.s] === app.me.key ? t('youWin') : t('someoneWins', { name: rawName(wp) }))}</h2><p>${esc(r.self ? t('winSelf') : t('winFrom', { name: nm(T.seats[r.from]) }))}</p></div><span class="wc-num"><b>0</b><small>${esc(t(unit, { n: '' }).trim())}</small></span></div>
       <div class="wc-hand">${r.melds.map((m) => `<span class="ms">${setTiles(m, 'md')}</span>`).join('')}<span class="ms">${sortTiles(hand).map((c) => tile(c, 'md')).join('')}</span><span class="ms win-t">${tile(r.tile, 'md got')}</span></div>
       ${r.flowers.length ? `<div class="wc-fl">${r.flowers.map((c) => tile(c, 'sm')).join('')}</div>` : ''}
       <ul class="wc-items">${items}</ul>
       <div class="wc-pay">${pays}</div>
-      <div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="pp-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div>
+      <div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="lc-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div>
     </div>`;
     if (T.seats[r.s] === app.me.key) buzz([60, 40, 120]);
   } else {
-    html = `<div class="win-card pp-card draw"><div class="wc-head"><div class="draw-ic">${tile(-1, "md")}${tile(-1, "md")}</div><div><h2>${esc(t('drawTitle'))}</h2><p>${esc(t('drawSub'))}</p></div></div><div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="pp-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div></div>`;
+    html = `<div class="win-card lc-card draw"><div class="wc-head"><div class="draw-ic">${tile(-1, "md")}${tile(-1, "md")}</div><div><h2>${esc(t('drawTitle'))}</h2><p>${esc(t('drawSub'))}</p></div></div><div class="wc-foot"><span class="wc-next">${esc(t('nextIn'))} <b>${Math.ceil(T.dl / 1000)}</b>s</span><button class="lc-btn small ghost" data-action="closewin">${esc(t('close'))}</button></div></div>`;
   }
   box.hidden = true;
   setHtml(box, html);
@@ -752,12 +752,12 @@ export function renderResults() {
   const res = $('#results');
   res.hidden = false;
   setHtml(res, `
-    <div class="pp-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
+    <div class="lc-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
     <div class="sh-hero"><h2>${esc(pub.cup?.champ?.length ? champLine(pub.cup) : w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p>${fansLine(pub.fans)}</div>
-    <div class="pp-card res-list"><h3>${esc(t('roomBoard'))}</h3>
+    <div class="lc-card res-list"><h3>${esc(t('roomBoard'))}</h3>
       ${rk.map((p, i) => `<div class="res-row ${i === 0 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `${ic('trophy')} ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
     </div>
-    <div class="sh-actions">${pub.cup ? `<button class="pp-btn big ghost" data-action="tree">${ic('trophy')} ${esc(t('cu_tree'))}</button>` : ''}${isHost() ? `<button class="pp-btn big primary" data-action="again">${esc(t('again'))}</button><button class="pp-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
+    <div class="sh-actions">${pub.cup ? `<button class="lc-btn big ghost" data-action="tree">${ic('trophy')} ${esc(t('cu_tree'))}</button>` : ''}${isHost() ? `<button class="lc-btn big primary" data-action="again">${esc(t('again'))}</button><button class="lc-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
   if (w) setTimeout(() => { if (app.pub?.phase === 'over') { sfx.win(); bigWin($('#results .p1')); } }, 1500);
   setMood('victory');
   window.scrollTo({ top: 0 });
@@ -875,8 +875,8 @@ export function boardSheetHtml() {
   const tot = pub.totals || {};
   const rk = ranking();
   const rows = rk.map((p, i) => `<div class="res-row ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb"></span><span class="pts">${(tot[p.id] || 0) > 0 ? '+' : ''}${tot[p.id] || 0}</span></div>`).join('');
-  const tables = pub.mode === 'rush' ? '' : pub.tables.map((T) => `<div class="tb-card ${app.tbl && app.tbl.id === T.id ? 'on' : ''}"><div class="tb-h"><b>${esc(t('tableN', { n: T.id + 1 }))}</b><small>${esc(rsName(T.rs))} · ${T.done ? esc(t('tableDoneShort')) : esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}</small><button class="pp-btn small ghost" data-watch="${T.id}">${esc(t('watch'))}</button></div><div class="tb-s">${T.seats.map((pid, s) => `<span>${av(P(pid), 'xs')}${esc(rawName(P(pid)))} <b>${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>`).join('')}</div></div>`).join('');
-  return `<h2>${ic('trophy')} ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions">${pub.cup ? `<button class="pp-btn ghost" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<button class="pp-btn primary" data-close>${esc(t('close'))}</button></div>`;
+  const tables = pub.mode === 'rush' ? '' : pub.tables.map((T) => `<div class="tb-card ${app.tbl && app.tbl.id === T.id ? 'on' : ''}"><div class="tb-h"><b>${esc(t('tableN', { n: T.id + 1 }))}</b><small>${esc(rsName(T.rs))} · ${T.done ? esc(t('tableDoneShort')) : esc(t('roundLine', { w: windName(T.wind % 4), n: T.handNo }))}</small><button class="lc-btn small ghost" data-watch="${T.id}">${esc(t('watch'))}</button></div><div class="tb-s">${T.seats.map((pid, s) => `<span>${av(P(pid), 'xs')}${esc(rawName(P(pid)))} <b>${T.pts[s] > 0 ? '+' : ''}${T.pts[s]}</b></span>`).join('')}</div></div>`).join('');
+  return `<h2>${ic('trophy')} ${esc(t('roomBoard'))}</h2><div class="res-list">${rows}</div>${tables ? `<h3 class="set-h">${esc(t('tables'))}</h3><div class="tb-list">${tables}</div>` : ''}<div class="sh-actions">${pub.cup ? `<button class="lc-btn ghost" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>`;
 }
 
 export { getLang };

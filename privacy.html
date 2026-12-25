@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="shared/pp.css">
+  <link rel="stylesheet" href="shared/lc.css">
   <style>
     .pv { max-width: 760px; margin: 0 auto; padding: calc(14px + var(--safe-t)) 16px calc(40px + var(--safe-b)); }
     .pv-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
@@ -26,16 +26,16 @@
 </head>
 <body class="pp">
   <main class="pv">
-    <div class="pv-top"><a href="./" data-t="back"></a><button class="pp-btn ghost small" id="lang" type="button"></button></div>
+    <div class="pv-top"><a href="./" data-t="back"></a><button class="lc-btn ghost small" id="lang" type="button"></button></div>
     <h1 data-t="h"></h1>
     <p class="upd" data-t="upd"></p>
-    <section class="pp-card tldr"><h2 data-t="s0h"></h2><p data-t="s0"></p></section>
-    <section class="pp-card"><h2 data-t="s1h"></h2><ul><li data-t="s1a"></li><li data-t="s1b"></li><li data-t="s1c"></li><li data-t="s1d"></li></ul></section>
-    <section class="pp-card"><h2 data-t="s2h"></h2><ul><li data-t="s2a"></li><li data-t="s2b"></li><li data-t="s2c"></li></ul></section>
-    <section class="pp-card"><h2 data-t="s3h"></h2><p data-t="s3"></p></section>
-    <section class="pp-card"><h2 data-t="s4h"></h2><ul><li data-t="s4a"></li><li data-t="s4b"></li><li data-t="s4c"></li></ul></section>
-    <section class="pp-card"><h2 data-t="s5h"></h2><p data-t="s5"></p></section>
-    <section class="pp-card"><h2 data-t="s6h"></h2><p data-t="s6"></p></section>
+    <section class="lc-card tldr"><h2 data-t="s0h"></h2><p data-t="s0"></p></section>
+    <section class="lc-card"><h2 data-t="s1h"></h2><ul><li data-t="s1a"></li><li data-t="s1b"></li><li data-t="s1c"></li><li data-t="s1d"></li></ul></section>
+    <section class="lc-card"><h2 data-t="s2h"></h2><ul><li data-t="s2a"></li><li data-t="s2b"></li><li data-t="s2c"></li></ul></section>
+    <section class="lc-card"><h2 data-t="s3h"></h2><p data-t="s3"></p></section>
+    <section class="lc-card"><h2 data-t="s4h"></h2><ul><li data-t="s4a"></li><li data-t="s4b"></li><li data-t="s4c"></li></ul></section>
+    <section class="lc-card"><h2 data-t="s5h"></h2><p data-t="s5"></p></section>
+    <section class="lc-card"><h2 data-t="s6h"></h2><p data-t="s6"></p></section>
   </main>
   <script type="module">
     import { addStrings, applyI18n, toggleLang, onLang, t, getLang } from './shared/i18n.js';

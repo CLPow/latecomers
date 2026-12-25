@@ -18,7 +18,7 @@ const go = (seating, preset, n, g, chaos) => {
     if (chaos && Math.random() < 0.001 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (s.phase === 'play') { for (const p of s.players) if (!p.bot && !['h', 'p1', 'p2'].includes(p.id)) p.on = false; R.tick(s, now); }
   }
-  ok(s.phase === 'over', `unfinished ${seating} ${n}`); if (seating === 'cup' && s.phase === 'over') { const l = s.players.slice().sort((a, b) => b.score - a.score); ok(!s.cup.champ[0] || l[0].id === s.cup.champ[0], 'champion not first'); }
+  ok(s.phase === 'over', `unfinished ${seating} ${n}`); if (seating === 'cup' && s.phase === 'over') { const l = s.players.slice().sort((a, b) => b.score - a.score); ok(l[0].id === s.cup.champ[0], 'champion not first'); }
   return { laps, deals, play, tot, min: (now - 1e6) / 60000, sizes };
 };
 for (const preset of R.PRESET_IDS) for (const n of [5, 8, 20, 40]) { const a = []; for (let g = 0; g < runs; g++) { a.push(go('all', preset, n, g, 0)); go('all', preset, n, g, 1); } const m = (f) => a.reduce((x, y) => x + f(y), 0) / a.length; console.log(preset.padEnd(9), String(n).padStart(2), 'players', (m((x) => x.laps) / m((x) => x.deals)).toFixed(1), 'rounds a deal,', (m((x) => x.play) / m((x) => x.tot) * 100).toFixed(0) + '% answer,', m((x) => x.min).toFixed(1), 'min for 3 deals'); }

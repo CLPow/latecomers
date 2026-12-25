@@ -1,6 +1,6 @@
 # The Latecomers
 
-Online party games for big groups, in one site: **https://clpow.github.io/party-pit/**
+Online party games for big groups, in one site: **https://clpow.github.io/latecomers/**
 
 | Game | Players | Path |
 |---|---|---|
@@ -12,6 +12,13 @@ Online party games for big groups, in one site: **https://clpow.github.io/party-
 | 嗨翻天 Hi Fan Tian (party box: 谁是卧底, 你画我猜, 数字炸弹, 真心话大冒险, 心有灵犀, 狼人杀) | 2–40 | `/hi-fan-tian/` |
 | 麻将 Mahjong (Malaysian, Hong Kong, Taiwan 16-tile; multi-table rooms; 全场同摸 Room Rush) | 2–40 | `/mahjong/` |
 | 最后一张 One Left! (17 editions: Classic, Flip Side, Merciless, Launcher, All Wild, Flex, Doubles, Spin, Dare, Teams, Party, Downpour, Kart Rush, Rule Maker, Liar's, Mini, Showdown; Official or House rules) | 2–40 | `/one-left/` |
+| Fine Tuning (one dial, one clue) | 2–40 | `/fine-tuning/` |
+| Know-It-All Night (quiz show) | 1–40 | `/know-it-all/` |
+| Deuce Parlour 锄大地 (Big Two) | 2–40 | `/big-two/` |
+| Red-Eye Rally 飞行棋 (flying chess, Ludo) | 2–40 | `/red-eye/` |
+| The Cellar List (word grid, two teams) | 2–40 | `/cellar-list/` |
+| Wild Heart Club 掼蛋 (Guandan) | 1–40 | `/wild-heart/` |
+| The Velvet Case 剧本杀 (voiced murder mysteries) | 1–40 | `/velvet-case/` |
 
 Static site with no build step. Every game runs host-authoritative in the host's browser; traffic goes through one Cloudflare Worker (`relay/`, a Durable Object per room, keyed by game and room code) with public MQTT brokers as a fallback.
 
@@ -20,7 +27,7 @@ Static site with no build step. Every game runs host-authoritative in the host's
 - `index.html`, `hub.js`, `hub.css`: the hub page
 - `shared/`: networking, install/PWA and logo code used by every game
 - `stats.html`, `stats.js`: one admin dashboard, filterable by game
-- `relay/`: the `party-pit-relay` Worker (`cd relay && npx wrangler@4 deploy`)
+- `relay/`: the `latecomers-relay` Worker (`cd relay && npx wrangler@4 deploy`)
 - `tools/`: version stamp, icon renderer, logo preview
 
 ## Adding a game

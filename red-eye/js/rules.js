@@ -58,7 +58,7 @@ export function removePlayer(s, id, now) {
   if (t && p) {
     const i = t.crews.findIndex((c) => c.includes(id));
     if (t.crews[i].length > 1) t.crews[i] = t.crews[i].filter((x) => x !== id);
-    else if (t.crews.flat().some((x) => x !== id && !P(s, x)?.bot)) { const b = houseBot(s, p); t.crews[i] = [b.id]; say(t, 'sub', { pid: b.id }); } else { s.tables = s.tables.filter((x) => x !== t); s.players = s.players.filter((x) => !(x.bot && t.crews.flat().includes(x.id))); }
+    else if (s.cup || t.crews.flat().some((x) => x !== id && !P(s, x)?.bot)) { const b = houseBot(s, p); t.crews[i] = [b.id]; say(t, 'sub', { pid: b.id }); } else { s.tables = s.tables.filter((x) => x !== t); s.players = s.players.filter((x) => !(x.bot && t.crews.flat().includes(x.id))); }
     if (t.pid === id && s.tables.includes(t)) { t.pid = captain(s, t); t.tid++; t.botAt = now + 900; }
   }
   drop(s, id);

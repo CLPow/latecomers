@@ -39,7 +39,7 @@ export function betweenHtml(K, pub) {
   const last = c.next.length === 1;
   return `<div class="cu"><div class="cu-h"><h2>${esc(last ? t('cu_final') : t('cu_round', { n: c.round }))}</h2><p>${esc(through ? t('cu_through') : bet ? t('cu_backed', { name: K.nm(bet) }) : t('cu_out'))}</p></div>
     <div class="cu-t n${c.next.length}">${c.next.map((g, i) => `<div class="cu-c" style="--i:${i}">${last ? '' : `<h3>${esc(t('cu_table', { n: i + 1 }))}</h3>`}<div class="cu-g">${g.map((id) => seat(K, id, c, !through)).join('')}</div></div>`).join('')}</div>
-    <div class="cu-f"><i class="cu-b"><i></i></i>${K.isHost() ? `<button class="pp-btn primary" data-action="cupgo">${esc(t('cu_go'))}</button>` : `<p>${esc(t('cu_watch'))}</p>`}</div></div>`;
+    <div class="cu-f"><i class="cu-b"><i></i></i>${K.isHost() ? `<button class="lc-btn primary" data-action="cupgo">${esc(t('cu_go'))}</button>` : `<p>${esc(t('cu_watch'))}</p>`}</div></div>`;
 }
 export function treeHtml(K, pub) {
   const c = pub.cup;

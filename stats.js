@@ -1,3 +1,4 @@
+import './shared/keys.js';
 import { RELAY_BASE as RELAY_URL } from './shared/relay.js';
 
 const GAMES = [['', 'All games'], ['fine-tuning', 'Fine Tuning'], ['know-it-all', 'Know-It-All Night'], ['big-two', 'Deuce Parlour'], ['red-eye', 'Red-Eye Rally'], ['cellar-list', 'The Cellar List'], ['wild-heart', 'Wild Heart Club'], ['velvet-case', 'The Velvet Case'], ['landlords', 'Landlords'], ['mean-meme-card-club', 'Mean Meme Card Club'], ['tunnel-traitors', 'Tunnel Traitors'], ['meowltdown', 'Meow-ltdown'], ['deal-rush', 'Deal Rush'], ['hi-fan-tian', '嗨翻天 Hi Fan Tian'], ['mahjong', '麻将 Mahjong'], ['one-left', '最后一张 One Left!']];
@@ -77,8 +78,8 @@ let data = null;
 let view = 'players';
 const sorts = Object.fromEntries(Object.entries(VIEWS).map(([k, v]) => [k, { ...v.sort }]));
 
-const getKey = () => { try { return localStorage.getItem('pp-admin') || ''; } catch { return ''; } };
-const setKey = (k) => { try { if (k) localStorage.setItem('pp-admin', k); else localStorage.removeItem('pp-admin'); } catch { /* storage unavailable */ } };
+const getKey = () => { try { return localStorage.getItem('lc-admin') || ''; } catch { return ''; } };
+const setKey = (k) => { try { if (k) localStorage.setItem('lc-admin', k); else localStorage.removeItem('lc-admin'); } catch { /* storage unavailable */ } };
 
 let loading = false;
 let again = false;
@@ -178,7 +179,7 @@ function csv() {
   const blob = new Blob([lines.join('\n')], { type: 'text/csv' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `party-pit-${game || 'all'}-${view}-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.download = `latecomers-${game || 'all'}-${view}-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

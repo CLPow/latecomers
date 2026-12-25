@@ -13,16 +13,16 @@ body.pp > .toy-stage { display: none; }
 html[lang^=zh] .brand-zh { order: 1; font-size: 25px; font-weight: 900; color: var(--ink); }
 html[lang^=zh] .brand-mark { order: 2; font-size: 21px; color: var(--ink-soft); }
 .h-tools { display: flex; gap: 10px; }
-.h-tools .pp-chip { min-height: 46px; min-width: 46px; justify-content: center; }
+.h-tools .lc-chip { min-height: 46px; min-width: 46px; justify-content: center; }
 .h-in { padding: clamp(28px, 6vh, 70px) var(--pad) 0; }
 .h-title { font-size: clamp(64px, 8.6vw, 148px) !important; line-height: 1 !important; max-width: 6.2em; text-wrap: balance; animation: hUp .8s var(--ease-out) .15s both; }
 html[lang^=zh] .h-title { font-size: clamp(52px, 5.6vw, 96px) !important; font-weight: 900 !important; line-height: 1.16 !important; max-width: 6.3em; }
 .h-sub { margin: 18px 0 0; max-width: 460px; font-size: 17px; line-height: 1.5; color: var(--ink-soft); animation: hUp .8s var(--ease-out) .25s both; }
 .join { display: flex; gap: 10px; margin: 26px 0 0; animation: hUp .8s var(--ease-out) .35s both; }
-.join .pp-input { width: 230px; height: 56px; background: color-mix(in srgb, #020706 82%, transparent); font: 600 18px var(--body); letter-spacing: .02em; text-align: left; }
-.join .pp-input:not(:placeholder-shown) { letter-spacing: .24em; font-size: 21px; }
-.join .pp-input::placeholder { text-transform: none; font-weight: 500; }
-.join .pp-btn { min-height: 56px; padding: 0 28px; font-size: 17px; }
+.join .lc-input { width: 230px; height: 56px; background: color-mix(in srgb, #020706 82%, transparent); font: 600 18px var(--body); letter-spacing: .02em; text-align: left; }
+.join .lc-input:not(:placeholder-shown) { letter-spacing: .24em; font-size: 21px; }
+.join .lc-input::placeholder { text-transform: none; font-weight: 500; }
+.join .lc-btn { min-height: 56px; padding: 0 28px; font-size: 17px; }
 @keyframes hUp { from { opacity: 0; transform: translateY(22px); } }
 .h-picks { margin-top: auto; padding: 34px var(--pad) 26px; }
 .h-picks h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -50,10 +50,10 @@ html[lang^=zh] .picks .poster b { font-size: 18px; }
 .h-main { max-width: 1560px; margin: 0 auto; padding: 44px max(clamp(20px, 3.4vw, 60px), var(--safe-r)) calc(40px + var(--safe-b)) max(clamp(20px, 3.4vw, 60px), var(--safe-l)); display: flex; flex-direction: column; gap: 52px; overflow-x: clip; }
 .h-find { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.filters .pp-chip { min-height: 46px; padding: 4px 16px; font: 600 15px var(--display); white-space: nowrap; flex: 0 0 auto; }
+.filters .lc-chip { min-height: 46px; padding: 4px 16px; font: 600 15px var(--display); white-space: nowrap; flex: 0 0 auto; }
 .find { position: relative; flex: 0 1 270px; }
 .find .ic-s { position: absolute; left: 14px; top: 14px; color: var(--ink-mute); }
-.find .pp-input { height: 46px; padding: 0 14px 0 44px; font-size: 16px; }
+.find .lc-input { height: 46px; padding: 0 14px 0 44px; font-size: 16px; }
 .shelf + .shelf { margin-top: 56px; }
 .shelf h2, .how h2 { font-size: 44px; }
 html[lang^=zh] :is(.shelf, .how) h2 { font-size: 32px; font-weight: 900; }
@@ -95,8 +95,8 @@ html[lang^=zh] :is(.shelf, .how) h2 { font-size: 32px; font-weight: 900; }
 .ff-phone[lang^=zh] .h-title { font-size: clamp(38px, 11.6vw, 54px) !important; }
 .ff-phone .h-sub { margin-top: 10px; font-size: 15.5px; line-height: 1.42; }
 .ff-phone .join { margin-top: 16px; }
-.ff-phone .join .pp-input { flex: 1; width: auto; min-width: 0; }
-.ff-phone .join .pp-btn { padding: 0 20px; }
+.ff-phone .join .lc-input { flex: 1; width: auto; min-width: 0; }
+.ff-phone .join .lc-btn { padding: 0 20px; }
 .ff-phone .h-picks { display: none; }
 .ff-phone .h-main { padding: 18px max(16px, var(--safe-r)) calc(32px + var(--safe-b)) max(16px, var(--safe-l)); gap: 28px; }
 .ff-phone .h-find { flex-direction: column-reverse; align-items: stretch; gap: 10px; }
@@ -116,6 +116,6 @@ html[lang^=zh] :is(.shelf, .how) h2 { font-size: 32px; font-weight: 900; }
 .ff-phone.ff-land .h-title { font-size: clamp(50px, 19vh, 76px) !important; }
 .ff-phone.ff-land[lang^=zh] .h-title { font-size: clamp(32px, 12vh, 46px) !important; }
 .ff-phone.ff-land .h-sub { display: none; }
-.ff-phone.ff-land .join .pp-input { flex: 0 0 200px; }
+.ff-phone.ff-land .join .lc-input { flex: 0 0 200px; }
 .ff-phone.ff-land .posters { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 @media (max-width: 760px) { .ff-phone.ff-land .posters { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

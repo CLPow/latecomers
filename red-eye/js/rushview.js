@@ -104,8 +104,8 @@ export function rushBar() {
   const opts = !settle && a.stage === 'pick' && pv.lap === a.lap && pv.pick == null && pv.opts?.length > 1 ? pv.opts : null;
   let h;
   if (k < 0) h = `<p><b>${esc(t('ru_watch'))}</b></p>`;
-  else if (canRoll) h = `<button class="pp-btn big primary" data-action="roll">${esc(t(a.extra[k] ? 'ru_roll2' : 'roll'))}</button>`;
-  else if (opts) h = `<div class="ops n${opts.length}">${opts.map((o, i) => `<button class="pp-btn" data-action="move" data-i="${i}">${new Set(st.d).size > 1 ? pip(o.v) : ''}<i>${o.j + 1}</i><span>${esc(label(o, G, a.planes[k][o.j]))}</span></button>`).join('')}</div>`;
+  else if (canRoll) h = `<button class="lc-btn big primary" data-action="roll">${esc(t(a.extra[k] ? 'ru_roll2' : 'roll'))}</button>`;
+  else if (opts) h = `<div class="ops n${opts.length}">${opts.map((o, i) => `<button class="lc-btn" data-action="move" data-i="${i}">${new Set(st.d).size > 1 ? pip(o.v) : ''}<i>${o.j + 1}</i><span>${esc(label(o, G, a.planes[k][o.j]))}</span></button>`).join('')}</div>`;
   else if (a.stage === 'pick' && st?.ok && !settle) { const w = (K.app.pub.wait || []).filter((id) => id !== K.me()); h = `<p><b>${esc(pv.pick === -1 && st.d ? t('noMove') : t('ru_set'))}</b><small>${esc(w.length ? t('ru_wait', { n: w.length }) : t('ru_go'))}</small></p>`; }
   else if (a.stage === 'fly' && !a.moves?.some((m) => m.k === k)) h = `<p><b>${esc(t('ru_all'))}</b><small>${esc(t('ru_order'))}</small></p>`;
   else if (a.stage === 'fly') { const m = a.moves.find((x) => x.k === k); h = `<p><b>${esc(m.legs ? label(m, G, m.from) : t('ru_lost'))}</b><small>${esc(t('ru_order'))}</small></p>`; }

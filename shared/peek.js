@@ -1,11 +1,11 @@
 const CSS = `
-.pp-peek-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 2, .84); animation: ppPeekFade .16s ease-out both; touch-action: none; }
-.pp-peek-box { position: relative; transform-origin: center; animation: ppPeekIn .2s cubic-bezier(.2,.9,.3,1.2) both; pointer-events: none; }
-.pp-peek-box > * { margin: 0 !important; transform: none !important; rotate: none !important; translate: none !important; position: static !important; opacity: 1 !important; filter: none !important; }
-.pp-peek-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 92vw; }
-.pp-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, system-ui, sans-serif); opacity: .85; pointer-events: none; }
-@keyframes ppPeekFade { from { opacity: 0; } }
-@keyframes ppPeekIn { from { opacity: 0; scale: .7; } }
+.lc-peek-back { position: fixed; inset: 0; z-index: 95; display: grid; place-items: center; padding: 16px; background: rgba(5, 3, 2, .84); animation: lcPeekFade .16s ease-out both; touch-action: none; }
+.lc-peek-box { position: relative; transform-origin: center; animation: lcPeekIn .2s cubic-bezier(.2,.9,.3,1.2) both; pointer-events: none; }
+.lc-peek-box > * { margin: 0 !important; transform: none !important; rotate: none !important; translate: none !important; position: static !important; opacity: 1 !important; filter: none !important; }
+.lc-peek-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 92vw; }
+.lc-peek-cap { position: absolute; left: 0; right: 0; bottom: calc(14px + env(safe-area-inset-bottom)); text-align: center; color: #fff; font: 700 13px var(--display, system-ui, sans-serif); opacity: .85; pointer-events: none; }
+@keyframes lcPeekFade { from { opacity: 0; } }
+@keyframes lcPeekIn { from { opacity: 0; scale: .7; } }
 `;
 let styled = false;
 let open = null;
@@ -36,12 +36,12 @@ export function openPeek(src, { width = Math.min(320, innerWidth * 0.8), maxH = 
   const h = nodes[0].offsetHeight || rect.height;
   if ((!w || !h) && !natural) return;
   const back = document.createElement('div');
-  back.className = 'pp-peek-back ' + cls;
+  back.className = 'lc-peek-back ' + cls;
   const box = document.createElement('div');
-  box.className = 'pp-peek-box';
+  box.className = 'lc-peek-box';
   if (nodes.length > 1) {
     const strip = document.createElement('div');
-    strip.className = 'pp-peek-strip';
+    strip.className = 'lc-peek-strip';
     nodes.forEach((n) => strip.appendChild(clone(n, n.offsetWidth, n.offsetHeight, natural, vars)));
     const want = unit && w ? Math.max(1, unit / w) : 2.6;
     if (unit && w) strip.style.maxWidth = (innerWidth * 0.92) / want + 'px';
@@ -63,7 +63,7 @@ export function openPeek(src, { width = Math.min(320, innerWidth * 0.8), maxH = 
   }
   if (caption) {
     const c = document.createElement('div');
-    c.className = 'pp-peek-cap';
+    c.className = 'lc-peek-cap';
     c.textContent = caption;
     back.appendChild(c);
   }

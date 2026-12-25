@@ -6,7 +6,7 @@
 .ft-head b { display: block; font: 600 clamp(24px, 6.4vw, 38px)/1.12 var(--title); color: var(--brass-hi); overflow-wrap: anywhere; }
 .ft-head b.q { font-size: clamp(18px, 4.8vw, 27px); }
 .ft-head b.sm { font-size: 19px; color: var(--ink); }
-.ft-head .pp-avatar { flex: none; width: 44px; height: 44px; }
+.ft-head .lc-avatar { flex: none; width: 44px; height: 44px; }
 .dots::after { content: "…"; animation: ftDots 1.4s steps(4) infinite; display: inline-block; overflow: hidden; vertical-align: bottom; }
 @keyframes ftDots { from { width: 0; } to { width: 1.2em; } }
 .ft-dialbox { grid-area: dial; container-type: size; display: grid; place-items: end center; min-height: 0; }
@@ -38,10 +38,10 @@
 .pins { position: absolute; inset: 0; pointer-events: none; }
 .pin { position: absolute; translate: -50% -50%; animation: ftPin .45s var(--ease-out) both; animation-delay: calc(var(--i) * 70ms); }
 @keyframes ftPin { from { opacity: 0; scale: .3; } }
-.pin .pp-avatar { width: clamp(24px, 6.4cqw, 42px); height: clamp(24px, 6.4cqw, 42px); box-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
-.pin.me .pp-avatar { outline: 2px solid var(--brass-hi); outline-offset: 1px; }
-.pin.best { z-index: 3; } .pin.best .pp-avatar { outline: 3px solid #6dff9d; outline-offset: 1px; }
-.pin.bad .pp-avatar { outline: 3px solid #ff6a4a; }
+.pin .lc-avatar { width: clamp(24px, 6.4cqw, 42px); height: clamp(24px, 6.4cqw, 42px); box-shadow: 0 2px 8px rgba(0, 0, 0, .6); }
+.pin.me .lc-avatar { outline: 2px solid var(--brass-hi); outline-offset: 1px; }
+.pin.best { z-index: 3; } .pin.best .lc-avatar { outline: 3px solid #6dff9d; outline-offset: 1px; }
+.pin.bad .lc-avatar { outline: 3px solid #ff6a4a; }
 .ft-ends { grid-area: ends; display: flex; justify-content: space-between; gap: 16px; width: 100%; max-width: max(300px, calc(var(--dw, 600px) + 40px)); margin: 0 auto; }
 .ft-ends span { flex: 1; min-width: 0; font: 600 clamp(17px, 4.6vw, 25px)/1.15 var(--title); color: var(--ivory, #f4e7cb); text-shadow: 0 1px 6px #000; text-wrap: balance; }
 .ft-ends .r { text-align: right; }
@@ -54,9 +54,9 @@
 .ft-say.bad { padding: 7px 12px; border: 1px solid #ff6a4a; border-radius: var(--r-s); background: var(--paper-2); text-align: left; } .ft-say.bad b, .ft-say.bad .ic-s { color: #ffb09c; }
 .ft-lock { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 8px; }
 .ft-n { min-height: 56px; padding: 0; } .ft-n .ic-s { width: 24px; height: 24px; rotate: -90deg; } .ft-n.r .ic-s { rotate: 90deg; }
-.ft-panel > .pp-btn { align-self: center; min-width: 200px; min-height: 48px; }
+.ft-panel > .lc-btn { align-self: center; min-width: 200px; min-height: 48px; }
 .ft-write { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
-.ft-aid { display: flex; justify-content: center; gap: 8px; } .ft-aid .pp-btn { min-height: 44px; }
+.ft-aid { display: flex; justify-content: center; gap: 8px; } .ft-aid .lc-btn { min-height: 44px; }
 .ft-call { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .ft-call .bi { display: inline-grid; } .ft-call .l { rotate: -90deg; } .ft-call .rr { rotate: 90deg; }
 .ft-sus { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; justify-content: safe center; }
 .ft-sus button { flex: none; display: flex; align-items: center; gap: 6px; min-height: 44px; max-width: 150px; padding: 4px 11px 4px 6px; border: var(--line); border-radius: 22px; background: var(--paper-3); color: var(--ink); font: 600 14px var(--display); }
@@ -74,14 +74,14 @@
 .hd { width: 92%; } .hd .f { fill: var(--brass-hi); stroke: var(--brass); stroke-width: 4; } .hd .w1 { fill: #c4582a; } .hd .w2 { fill: #1f7a4a; } .hd .n { stroke: #8e1f17; stroke-width: 3.4; stroke-linecap: round; } .hd circle { fill: var(--paper); }
 .hw-q { font: 600 54px/1 var(--title); color: var(--brass-hi); }
 .ft-pool { text-align: center; font: 600 84px/1 var(--title); color: var(--brass-hi); text-shadow: 0 2px 14px #000; } .ft-pool small { font-size: .42em; color: var(--ink-soft); margin: 0 8px; }
-.kt-results .pp-card { padding: 10px; } .kt-results .sh-hero { text-align: center; } .kt-results .sh-hero h2 { font-size: clamp(26px, 6vw, 44px); }
+.kt-results .lc-card { padding: 10px; } .kt-results .sh-hero { text-align: center; } .kt-results .sh-hero h2 { font-size: clamp(26px, 6vw, 44px); }
 .kt-results .sh-actions { justify-content: center; }
-@media (max-height: 600px) and (orientation: portrait) { .ft { gap: 6px; } .ft-head { min-height: 52px; padding: 5px 12px; } .ft-panel { min-height: 92px; } .ft-lock .pp-btn { min-height: 50px; } }
+@media (max-height: 600px) and (orientation: portrait) { .ft { gap: 6px; } .ft-head { min-height: 52px; padding: 5px 12px; } .ft-panel { min-height: 92px; } .ft-lock .lc-btn { min-height: 50px; } }
 .ff-phone.ff-land .ft { max-width: none; grid-template: "dial head" auto "dial panel" minmax(0, 1fr) "ends crew" auto / minmax(0, 1.18fr) minmax(0, 1fr); gap: 5px 14px; }
 .ff-phone.ff-land .ft-head { min-height: 50px; padding: 4px 10px; } .ff-phone.ff-land .ft-head b { font-size: 22px; } .ff-phone.ff-land .ft-head b.q { font-size: 16px; } .ff-phone.ff-land .ft-head b.sm { font-size: 16px; } .ff-phone.ff-land .ft-head small { font-size: 13px; }
-.ff-phone.ff-land .ft-head .pp-avatar { width: 36px; height: 36px; }
+.ff-phone.ff-land .ft-head .lc-avatar { width: 36px; height: 36px; }
 .ff-phone.ff-land .ft-ends span { font-size: 16px; } .ff-phone.ff-land .ft-panel { min-height: 0; gap: 6px; } .ff-phone.ff-land .ft-say { font-size: 14px; line-height: 1.25; }
-.ff-phone.ff-land .ft-lock .pp-btn { min-height: 48px; } .ff-phone.ff-land .ft-verdict { min-height: 48px; } .ff-phone.ff-land .ft-verdict b { font-size: 21px; }
+.ff-phone.ff-land .ft-lock .lc-btn { min-height: 48px; } .ff-phone.ff-land .ft-verdict { min-height: 48px; } .ff-phone.ff-land .ft-verdict b { font-size: 21px; }
 .ff-phone.ff-land .ft-pool { font-size: 56px; }
 .ff-desk .ft { max-width: 1100px; gap: 12px; } .ff-desk .ft-head { justify-self: center; min-width: 460px; } .ff-desk .ft-head b { font-size: 36px; } .ff-desk .ft-head b.q { font-size: 26px; } .ff-desk .ft-head b.sm { font-size: 22px; }
 .ff-desk .ft-panel { min-height: 118px; }

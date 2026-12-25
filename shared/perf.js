@@ -1,3 +1,4 @@
+import './keys.js';
 import { addStrings, t } from './i18n.js';
 
 addStrings({
@@ -5,7 +6,7 @@ addStrings({
   en: { q_gfx: 'Graphics', q_now: 'now: {q}', q_auto: 'Auto', q_high: 'High', q_med: 'Medium', q_low: 'Low', q_ultra: 'Ultra', q_askT: 'Pick your graphics', q_askS: 'Higher looks flashier but uses more battery on a phone. You can change this in settings any time.', q_dAuto: 'Adjusts to your device', q_dLow: 'Saves the most battery', q_dMed: 'Effects on every action', q_dHigh: 'All effects and a 3D backdrop', q_dUltra: 'Double particles, for fast devices', q_go: 'Let’s play', q_music: 'Music', q_sfx: 'Sound effects', q_voice: 'Voices', q_rec: 'best for most' },
 });
 const TIERS = ['low', 'med', 'high', 'ultra'];
-const KEY = 'pp-quality';
+const KEY = 'lc-quality';
 const coarse = matchMedia('(pointer: coarse)').matches || /Android|iPhone|iPad/.test(navigator.userAgent);
 const cores = navigator.hardwareConcurrency || 4;
 const mem = navigator.deviceMemory || 4;
@@ -133,17 +134,17 @@ export const qualityCheck = () => watch(6000);
 
 const ORDER = ['auto', 'low', 'med', 'high', 'ultra'];
 export function qualityPicker() {
-  return `<div class="pp-q"><span>${t('q_gfx')} <small>${t('q_now', { q: t('q_' + quality()) })}</small></span><div class="pp-q-seg" role="group" aria-label="${t('q_gfx')}">${ORDER.map((m) => `<button type="button" data-ppq="${m}" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}">${t('q_' + m)}</button>`).join('')}</div></div>`;
+  return `<div class="lc-q"><span>${t('q_gfx')} <small>${t('q_now', { q: t('q_' + quality()) })}</small></span><div class="lc-q-seg" role="group" aria-label="${t('q_gfx')}">${ORDER.map((m) => `<button type="button" data-ppq="${m}" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}">${t('q_' + m)}</button>`).join('')}</div></div>`;
 }
 export const qualityAsked = () => asked;
 export function qualityCards() {
-  return `<div class="pp-qcards">${ORDER.map((m) => `<button type="button" data-ppq="${m}" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}"><b>${t('q_' + m)}${m === 'auto' ? ` <em>${t('q_rec')}</em>` : ''}</b><small>${t('q_d' + m[0].toUpperCase() + m.slice(1))}</small></button>`).join('')}</div>`;
+  return `<div class="lc-qcards">${ORDER.map((m) => `<button type="button" data-ppq="${m}" class="${mode === m ? 'on' : ''}" aria-pressed="${mode === m}"><b>${t('q_' + m)}${m === 'auto' ? ` <em>${t('q_rec')}</em>` : ''}</b><small>${t('q_d' + m[0].toUpperCase() + m.slice(1))}</small></button>`).join('')}</div>`;
 }
 document.addEventListener('click', (e) => {
   const b = e.target.closest?.('[data-ppq]');
   if (!b) return;
   setQualityMode(b.dataset.ppq);
-  const box = b.closest('.pp-q, .pp-qcards');
+  const box = b.closest('.lc-q, .lc-qcards');
   box.querySelectorAll('[data-ppq]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); });
   const now = box.querySelector('span > small');
   if (now) now.textContent = t('q_now', { q: t('q_' + quality()) });

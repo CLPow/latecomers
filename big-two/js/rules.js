@@ -30,7 +30,7 @@ export function removePlayer(s, id, now) {
   const t = s.phase === 'play' && tableOf(s, id);
   const p = P(s, id);
   if (t && p) {
-    if (t.seats.some((x) => x !== id && !P(s, x)?.bot)) {
+    if (s.cup || t.seats.some((x) => x !== id && !P(s, x)?.bot)) {
       const b = houseBot(s, p);
       swapSeat(s, t, id, b.id, SEAT_KEYS);
       if (t.last?.pid === id) t.last.pid = b.id;

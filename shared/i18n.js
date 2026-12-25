@@ -1,4 +1,5 @@
-const KEY = 'pp-lang';
+import './keys.js';
+const KEY = 'lc-lang';
 const dict = { zh: {}, en: {} };
 const listeners = [];
 
