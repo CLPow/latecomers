@@ -13,10 +13,12 @@ const runs = [
   ['fine-tuning', ['5']],
   ['know-it-all', ['4']],
   ['big-two', ['2']],
+  ['big-two', ['1'], 'floor'],
   ['red-eye', ['1']],
   ['red-eye', ['2'], 'rush'],
   ['cellar-list', ['2']],
   ['wild-heart', ['1']],
+  ['wild-heart', ['1'], 'floor'],
   ['velvet-case', ['1']],
 ];
 const only = process.argv.slice(2);

@@ -5,6 +5,8 @@ import { ic } from '../../shared/icons.js';
 import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, move, shake, flash, fireworks, stream } from '../../shared/juice.js';
 import { face, suitSvg, cardBack, createHand, flyCards, SUIT_NAMES } from '../../shared/cards.js';
+import { crowdHtml, everyone, revealHtml, capOf } from '../../shared/floor.js';
+import { formatRow, champText, fansHtml } from '../../shared/formats.js';
 import * as R from './rules.js';
 import { RANKS, PRESETS, rulesOf, read, legal, why, key, rk, st, KINDS } from './combos.js';
 import { sfx, buzz } from './fx.js';
@@ -31,21 +33,23 @@ const game = {
   facts: () => [['people', t('f_players')], ['clock', t('f_mins')], ['mic', t('f_voice')]],
   how: () => [[mini([[6, 2], [7, 3]]), t('h1'), t('h1b')], [mini([[12, 3]]), t('h2'), t('h2b')], [mini([[4, 0], [5, 1], [6, 2], [7, 3], [8, 0]]), t('h3'), t('h3b')], [ic('door') || ic('check'), t('h4'), t('h4b')]],
   setup: (s, host) => `<h2>${esc(t('style'))}</h2><div class="modes b2p ${host ? '' : 'ro'}">${R.PRESET_IDS.map((m) => `<button data-set="preset" data-v='"${m}"' class="${s.preset === m ? 'on' : ''}" aria-pressed="${s.preset === m}"><b>${esc(t('p_' + m))}</b><small>${esc(t(`p_${m}_d`))}</small></button>`).join('')}</div>${summary(s)}${game.settings(s, host)}`,
-  settings: (s, host) => `${group(t('deals'), seg('deals', R.DEALS, s.deals, (n) => t('dealsN', { n }), host))}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}
+  formats: () => ({ list: ['boards', 'cup', 'all'], text: { all: 'fl_d' } }),
+  settings: (s, host) => `${formatRow(['boards', 'cup', 'all'], s.seating, host)}${group(t('deals'), seg('deals', R.DEALS, s.deals, (n) => t('dealsN', { n }), host))}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}
     ${group(t('twist'), seg('twist', [true, false], s.twist, (v) => t(v ? 'on' : 'offS'), host), t('twist_d'))}${group(t('autopass'), seg('autopass', [true, false], s.autopass, (v) => t(v ? 'on' : 'offS'), host), t('autopass_d'))}`,
-  rulesHtml: (s) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + (s?.preset || 'mainland')))}</h3>${summary(s || { preset: 'mainland' })}<h3>${esc(t('h3'))}</h3><p>${['straight', 'flush', 'full', 'quad', 'sflush'].map((k) => esc(t('k_' + k))).join(' ‹ ')}</p><h3>${esc(t('twist'))}</h3><ul>${R.MODS.map((m) => `<li><b>${esc(t('mod_' + m))}.</b> ${esc(t(`mod_${m}_d`))}</li>`).join('')}</ul>`,
+  rulesHtml: (s) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + (s?.preset || 'mainland')))}</h3>${summary(s || { preset: 'mainland' })}<h3>${esc(t('h3'))}</h3><p>${['straight', 'flush', 'full', 'quad', 'sflush'].map((k) => esc(t('k_' + k))).join(' ‹ ')}</p><h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li>${esc(t('fl_r' + i))}</li>`).join('')}</ul><h3>${esc(t('twist'))}</h3><ul>${R.MODS.map((m) => `<li><b>${esc(t('mod_' + m))}.</b> ${esc(t(`mod_${m}_d`))}</li>`).join('')}</ul>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
   waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
   logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
-  hideTimer: () => ['end', 'done'].includes(table()?.stage),
-  tick: () => { if (table()?.turn === K.me()) sfx.tick(); },
+  hideTimer: () => ['end', 'done', 'show'].includes(table()?.stage),
+  tick: () => { if (K.app.pub?.wait?.includes(K.me())) sfx.tick(); },
   reset: () => { clear(); Object.assign(ui, { view: null, hand: null, ev: {}, tid: '', hints: [], hi: -1, pileKey: '' }); $('#game').innerHTML = ''; },
   describe(e) {
     const name = e.pid && K.nm(e.pid);
     if (e.k === 'deal') return t('l_deal', { n: e.d });
     if (e.k === 'play') return t('l_play', { name, k: t('k_' + (e.kd || 'single')), c: e.c.map(short).join(' ') });
     if (e.k === 'pass' || e.k === 'sit' || e.k === 'dragon') return t('l_' + e.k, { name });
+    if (e.k === 'show') return e.n ? t('fl_l', { name, n: e.n, k: t('k_' + e.kd) }) : t('fl_l0', { name });
     if (e.k === 'out') return t('l_out', { name, n: e.pot });
     if (e.k === 'mod') return t('l_mod', { name, m: t('mod_' + e.mod) });
     return e.k === 'sub' ? t('l_sub') : '';
@@ -55,7 +59,7 @@ const game = {
     play: () => doPlay(), pass: () => { if (K.act('pass', { tid: table().tid })) return; ui.hand.select([]); },
     hint: () => hint(), sort: () => { ui.sort = ui.sort === 'rank' ? 'suit' : 'rank'; ui.hand.resort(); sfx.sort(); bar(); },
     mod: (b) => { K.act('mod', { mod: b.dataset.m, tid: table().tid }); }, ready: () => { K.act('ready'); sfx.ui('tap'); },
-    tables: () => tablesSheet(), view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); ui.pileKey = ''; K.app.pub && render(K.app.pub, K.app.priv, { redraw: true }); },
+    everyone: () => everyone(K, table()), tables: () => tablesSheet(), view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); ui.pileKey = ''; K.app.pub && render(K.app.pub, K.app.priv, { redraw: true }); },
   },
 };
 K = createGame(game);
@@ -68,10 +72,13 @@ const mineT = () => K.app.pub?.tables?.find((x) => x.seats.includes(K.me()));
 const table = () => { const p = K.app.pub; if (!p?.tables) return null; return p.tables.find((x) => x.id === ui.view) || mineT() || p.tables[0]; };
 const rules = (T = table()) => rulesOf(K.app.pub.settings, T.mod);
 const playing = (T) => T.seats.includes(K.me());
-const myTurn = () => { const T = table(); return T?.stage === 'play' && T.turn === K.me(); };
+const floor = (T) => T.stage === 'open' || T.stage === 'show';
+const inPlay = (T) => T.stage === 'play' || floor(T);
+const myTurn = () => { const T = table(); return T?.stage === 'play' ? T.turn === K.me() : T?.stage === 'open' && playing(T) && T.last.pid !== K.me() && !T.in.includes(K.me()); };
 
 function build() {
   if ($('.b2')) return;
+  $('#game')._h = null;
   $('#game').innerHTML = '<div class="b2"><div class="b2-seats"></div><div class="b2-mid"><div class="b2-info"></div><div class="b2-prev"></div><div class="b2-pile"></div><div class="b2-say"></div></div><div class="b2-bar"></div><div class="b2-hand"></div></div>';
   ui.hand = createHand($('.b2-hand'), {
     faceOf: cardFace, label: cardName,
@@ -111,7 +118,17 @@ function doPlay() {
   buzz(16);
 }
 
+function endAll(T) {
+  const r = T.res;
+  const rows = Object.entries(r.rows).filter(([id]) => K.P(id)).sort((a, b) => a[1].pts - b[1].pts);
+  const cap = capOf(10, 15, 39);
+  const cut = rows.length > cap ? rows.slice(0, cap - 1) : rows;
+  const me = rows.find(([id]) => id === K.me());
+  if (me && !cut.includes(me)) cut[cut.length - 1] = me;
+  return `<div class="end all"><h3>${esc(r.pid === K.me() ? t('winMe') : t('win', { name: K.nm(r.pid) }))} <em>+${r.pot}</em></h3><div class="eg">${cut.map(([id, x], i) => `<div class="ec ${id === K.me() ? 'me' : ''}" style="--i:${i}">${K.av(K.P(id), 'xs')}<b>−${x.pts}</b></div>`).join('')}${rows.length > cut.length ? `<div class="ec mo">+${rows.length - cut.length}</div>` : ''}</div></div>`;
+}
 function seatsHtml(T) {
+  if (T.open) return crowdHtml(K, T);
   const me = T.seats.indexOf(K.me());
   const n = T.seats.length;
   const order = me >= 0 ? T.seats.map((_, i) => T.seats[(me + 1 + i) % n]).slice(0, n - 1) : T.seats;
@@ -124,7 +141,7 @@ function seatsHtml(T) {
 }
 function infoHtml(T, pub) {
   const many = pub.tables.length > 1;
-  return `${suitKey(rules(T))}<button class="modc ${T.mod ? 'on' : ''}" data-action="rules">${esc(T.mod ? t('mod_' + T.mod) : t('p_' + pub.settings.preset))}</button>${many ? `<button class="modc tb" data-action="tables">${ic('people')}${esc(t('tables'))}</button>` : ''}`;
+  return `${suitKey(rules(T))}<button class="modc ${T.mod ? 'on' : ''}" data-action="rules">${esc(T.mod ? t('mod_' + T.mod) : t('p_' + pub.settings.preset))}</button>${pub.cup ? `<button class="modc" data-action="tree">${ic('trophy')}${esc(t('cu_tree'))}</button>` : ''}${many ? `<button class="modc tb" data-action="tables">${ic('people')}${esc(t('tables'))}</button>` : ''}`;
 }
 function midHtml(T) {
   if (T.stage === 'call') {
@@ -134,18 +151,23 @@ function midHtml(T) {
   if (T.stage === 'end' || T.stage === 'done') {
     const r = T.res;
     if (!r) return '';
+    if (T.open) return endAll(T);
     const rows = T.seats.filter((id) => id !== r.pid).sort((a, b) => r.rows[a]?.pts - r.rows[b]?.pts);
     return `<div class="end"><h3>${esc(r.pid === K.me() ? t('winMe') : t('win', { name: K.nm(r.pid) }))} <em>+${r.pot}</em></h3>${rows.map((id, i) => `<div class="er ${id === K.me() ? 'me' : ''}" style="--i:${i}">${K.av(K.P(id), 'xs')}<span class="lc">${(r.hands[id] || []).map(cardFace).join('')}</span><span class="ep"><b>−${r.rows[id]?.pts ?? 0}</b>${r.rows[id]?.m > 1 ? `<small>×${r.rows[id].m}</small>` : ''}</span></div>`).join('')}</div>`;
   }
+  if (T.stage === 'show') return revealHtml(K, T, { big: (x) => x.cards.map(cardFace).join(''), card: cardFace });
   return T.last ? `<div class="pc">${T.last.cards.map(cardFace).join('')}</div>` : '<div class="pc none"><span></span></div>';
 }
 function sayHtml(T, pub) {
   if (T.stage === 'call' || T.stage === 'end') return '';
   if (T.stage === 'done') return esc(playing(T) ? t('done') : '');
+  if (T.stage === 'open') return `<b>${esc(t('k_' + T.last.k))}</b> · ${esc(K.nm(T.last.pid))}<span class="rdy">${ic('check')}${T.in.length}/${T.seats.length - 1}</span>`;
+  if (T.stage === 'show') return T.shows.length ? `<b>${esc(t('k_' + T.shows[0].k))}</b> · ${esc(t('fl_top', { name: K.nm(T.shows[0].pid) }))}` : esc(t('fl_none', { name: K.nm(T.last.pid) }));
   const last = T.last ? `<b>${esc(t('k_' + T.last.k))}</b> · ${esc(K.nm(T.last.pid))}` : '';
   if (T.turn !== K.me()) return last || esc(t('leadOf', { name: K.nm(T.turn) }));
   return last || esc(K.app.priv.must != null ? t('leadMust', { c: short(K.app.priv.must) }) : t('lead'));
 }
+const priv = () => K.app.priv || {};
 function bar() {
   const T = table();
   const pub = K.app.pub;
@@ -155,7 +177,7 @@ function bar() {
   if (finale(T)) h = '';
   else if (!playing(T)) h = `<p class="b2-note">${esc(t('watching', { n: T.id }))}${mineT() ? '' : `<small>${esc(t('seatSoon'))}</small>`}</p>${mineT() ? `<button class="pp-btn primary" data-action="view" data-t="${mineT().id}">${esc(t('mine'))}</button>` : ''}`;
   else if (T.stage === 'end') { const rd = T.ready?.includes(K.me()); h = `<button class="pp-btn big primary" data-action="ready" ${rd ? 'disabled' : ''}>${esc(rd ? t('nextWait') : t(T.deal >= pub.settings.deals ? 'last' : 'next'))}</button>`; } else if (T.stage === 'done') h = pub.tables.length > 1 ? `<button class="pp-btn primary" data-action="tables">${esc(t('tables'))}</button>` : '';
-  else if (T.stage === 'play') {
+  else if (inPlay(T)) {
     const mine = myTurn();
     const sel = ui.hand.sel;
     const r = rules(T);
@@ -163,7 +185,7 @@ function bar() {
     const x = sel.length ? read(r, sel) : null;
     const lab = no === 'pick' || !mine ? t('play') : no ? t('why_' + no, { n: T.last?.n, c: K.app.priv.must != null ? short(K.app.priv.must) : '' }) : t('k_' + x.k);
     const stuck = mine && K.app.priv.stuck;
-    h = `<button class="pp-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="pp-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t('pass'))}</button><button class="pp-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="pp-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? t('turnOf', { name: K.nm(T.turn) }) : lab)}</button>`;
+    h = `<button class="pp-btn srt" data-action="sort" aria-label="${esc(t(ui.sort === 'rank' ? 'sortSuit' : 'sortRank'))}">${ui.sort === 'rank' ? suitSvg(3) : '<b>A2</b>'}</button><button class="pp-btn pas ${stuck ? 'primary' : ''}" data-action="pass" ${mine && T.last ? '' : 'disabled'}>${esc(t(T.open ? 'fl_skip' : 'pass'))}</button><button class="pp-btn hin" data-action="hint" ${mine && ui.plays.length ? '' : 'disabled'}>${ic('eye')}<span>${esc(t('hint'))}</span></button><button class="pp-btn primary ply" data-action="play" ${mine && !no ? '' : 'disabled'}>${esc(stuck ? t('stuck') : !mine ? (floor(T) ? t(T.stage === 'show' ? 'fl_show' : T.last.pid === K.me() ? 'fl_led' : priv().picked?.length ? 'fl_set' : 'passed') : t('turnOf', { name: K.nm(T.turn) })) : lab)}</button>`;
   }
   setHtml(el, h);
 }
@@ -183,17 +205,17 @@ function render(pub, priv = {}, { redraw } = {}) {
   const mine = playing(T);
   $('#phaseTitle').textContent = t('dealN', { n: T.deal, m: pub.settings.deals });
   $('#phaseSub').textContent = pub.tables.length > 1 ? t('table', { n: T.id }) : `${K.P(K.me())?.score ?? 0}`;
-  $('.b2').className = `b2 s-${fin ? 'play fin' : T.stage} ${mine ? '' : 'watch'} n${T.seats.length}`;
+  $('.b2').className = `b2 ${T.open ? 'opn' : ''} s-${fin ? 'play fin' : T.stage} ${mine ? '' : 'watch'} n${T.seats.length}`;
   setHtml($('.b2-seats'), seatsHtml(T));
   setHtml($('.b2-info'), infoHtml(T, pub));
-  const pk = `${T.id}:${fin}:${T.stage}:${T.last ? T.last.cards.join() : ''}:${T.offers || ''}`;
+  const pk = `${T.id}:${T.lap}:${T.shows?.length}:${fin}:${T.stage}:${T.last ? T.last.cards.join() : ''}:${T.offers || ''}`;
   if (pk !== ui.pileKey || redraw) {
     ui.pileKey = pk;
     setHtml($('.b2-prev'), (T.stage === 'play' || fin) && T.prev ? `<div class="pc">${T.prev.map(cardFace).join('')}</div>` : '');
     setHtml($('.b2-pile'), midHtml(fin ? { ...T, stage: 'play' } : T));
   }
   setHtml($('.b2-say'), fin ? '' : sayHtml(T, pub));
-  const hand = mine && ['play'].includes(T.stage) ? priv.hand || [] : [];
+  const hand = mine && inPlay(T) ? priv.hand || [] : [];
   ui.quiet = true;
   const key2 = `${T.id}:${T.deal}`;
   const newDeal = ui.dealKey !== key2 && hand.length > 0;
@@ -204,7 +226,7 @@ function render(pub, priv = {}, { redraw } = {}) {
   if (tk !== ui.tk) {
     ui.tk = tk;
     ui.hints = [];
-    ui.plays = turn ? legal(rules(T), hand, T.last, priv.must) : [];
+    ui.plays = turn && !(T.stage === 'open' && priv.stuck) ? legal(rules(T), hand, T.last, priv.must) : [];
   }
   choose();
   ui.quiet = false;
@@ -224,13 +246,21 @@ function events(_, pub, { fresh, prev }) {
   const evs = T.log.filter((e) => e.n > old).slice(-4);
   for (const e of evs) one(e, T);
   const pT = prev?.tables?.find((x) => x.id === T.id);
-  if (myTurn() && pT && pT.turn !== K.me()) { sfx.turn(); buzz(30); }
+  if (myTurn() && pT && (T.open ? pT.stage !== T.stage : pT.turn !== K.me())) { sfx.turn(); buzz(30); }
   const low = Math.min(...Object.values(T.counts));
-  setHeat(T.stage !== 'play' ? 0 : low <= 1 ? 1 : low <= 3 ? 0.7 : low <= 6 ? 0.4 : 0.15);
+  setHeat(!inPlay(T) ? 0 : low <= 1 ? 1 : low <= 3 ? 0.7 : low <= 6 ? 0.4 : 0.15);
 }
 function one(e, T) {
   if (e.k === 'deal') { sfx.shuffle(); sfx.deal(13); if (e.mod) slam(t('mod_' + e.mod), { sub: t(`mod_${e.mod}_d`), color: GOLD, ms: 1500 }); } else if (e.k === 'pass') { sfx.pass(panOf(e.pid)); move(seatEl(e.pid), 'shake'); } else if (e.k === 'clear') sfx.clear();
-  else if (e.k === 'mod') sfx.rule();
+  else if (e.k === 'show') {
+    if (T.stage !== 'show') return;
+    const n = $$('.fr').length;
+    sfx.card(Math.min(5, e.n + 1), 0);
+    for (let i = 0; i < Math.min(n, 8); i++) later(160 + i * 80, () => sfx.card(1, (i % 2 ? 0.5 : -0.5)));
+    const tier = e.c.length === 5 ? KINDS[e.kd] || 1 : 0;
+    later(260, () => { if (tier) sfx.five(tier); wave('.fw', { color: GOLD, size: 150 + tier * 30 }); burst('.fw', { n: 12 + tier * 8, speed: 7 + tier }); if (tier) shake(0.15 + tier * 0.1); if (e.pid === K.me()) { sfx.turn(); buzz(30); } });
+    if (e.n) later(700, () => { const x = seatEl(e.pid); if (x) move(x, 'pop'); });
+  } else if (e.k === 'mod') sfx.rule();
   else if (e.k === 'dragon') { sfx.dragon(); slam(t('dragon'), { sub: K.nm(e.pid), color: GOLD, ms: 1800 }); fireworks(3); } else if (e.k === 'play') {
     const els = $$('.b2-pile .cf');
     const from = seatEl(e.pid)?.getBoundingClientRect();
@@ -262,7 +292,8 @@ function results(pub, { fresh }) {
   const list = K.ranked();
   const tie = list.length > 1 && list[0].score === list[1].score;
   const aw = Object.entries(pub.result.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, { n: a.n }))}</small></div></div>`).join('');
-  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(tie ? t('overTie') : t('overT', { name: K.rawName(list[0]) }))}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div></div>`);
+  const cup = pub.cup;
+  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(cup ? champText(K, cup) : tie ? t('overTie') : t('overT', { name: K.rawName(list[0]) }))}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div>${cup ? `${fansHtml(K, pub.result.fans)}<button class="pp-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button><p class="dn">${esc(t('cu_note'))}</p>` : ''}</div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);
