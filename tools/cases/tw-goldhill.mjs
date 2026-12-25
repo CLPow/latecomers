@@ -4,7 +4,7 @@ export default {
   id: 'tw-goldhill', schema: 1, version: 1, hant: true,
   title: ['Rain over Gold Hill', '金山夜雨'],
   hook: ['It rained all night, and one person arrived with dry shoes.', '下了一整夜的雨，有一个人的鞋却是干的。'],
-  place: 'tw', era: [1974, 1974], types: ['deduction'], moods: ['quiet', 'rain'], scare: 0, difficulty: 2, minutes: 45,
+  place: 'tw', era: [1974, 1974], types: ['deduction'], moods: ['quiet', 'rain'], scare: 0, difficulty: 1, minutes: 12,
   notes: ['Death, a mining accident', '死亡、矿难'],
   setting: ['An old mining town in northern Taiwan, October 1974.', '台湾北部的老矿镇，1974年10月。'],
   accent: '#6fa39a',

@@ -6,5 +6,29 @@
   "tw-goldhill": {
     "en": {"ashui": "af_kore", "meiyun": "af_heart", "chen": "am_adam", "atu": "am_michael", "chihming": "am_eric", "lihua": "af_nova", "apin": "am_fenrir"},
     "zh": {"ashui": "zf_006", "meiyun": "zf_044", "chen": "zm_035", "atu": "zm_057", "chihming": "zm_095", "lihua": "zf_001", "apin": "zm_009"}
+  },
+  "us-signalpeak": {
+    "en": {"owen": "sp-owen", "amos": "sp-amos", "nell": "sp-nell", "theo": "sp-theo", "ruth": "sp-ruth", "hank": "sp-hank", "connie": "sp-connie"},
+    "zh": {"owen": "sp-owen", "amos": "sp-amos", "nell": "sp-nell", "theo": "sp-theo", "ruth": "sp-ruth", "hank": "sp-hank", "connie": "sp-connie"}
+  },
+  "us-understudy": {
+    "en": {"walt": "un-walt", "nell": "un-nell", "howard": "un-howard", "pearl": "un-pearl", "sam": "un-sam", "irene": "un-irene", "julian": "un-julian"},
+    "zh": {"walt": "un-walt", "nell": "un-nell", "howard": "un-howard", "pearl": "un-pearl", "sam": "un-sam", "irene": "un-irene", "julian": "un-julian"}
+  },
+  "us-cutlerpass": {
+    "en": {"amos": "cp-amos", "star": "cp-star", "elias": "cp-elias", "hester": "cp-hester", "miriam": "cp-miriam", "lam": "cp-lam", "tess": "cp-tess"},
+    "zh": {"amos": "cp-amos", "star": "cp-star", "elias": "cp-elias", "hester": "cp-hester", "miriam": "cp-miriam", "lam": "cp-lam", "tess": "cp-tess"}
+  },
+  "cn-oldwharf": {
+    "en": {"qi": "ow-qi", "gu": "ow-gu", "bai": "ow-bai", "wei": "ow-wei", "lu": "ow-lu", "ruolan": "ow-ruolan", "atong": "ow-atong"},
+    "zh": {"qi": "ow-qi", "gu": "ow-gu", "bai": "ow-bai", "wei": "ow-wei", "lu": "ow-lu", "ruolan": "ow-ruolan", "atong": "ow-atong"}
+  },
+  "cn-emptystage": {
+    "en": {"tong": "es-tong", "yuetang": "es-yuetang", "wanqing": "es-wanqing", "luo": "es-luo", "ji": "es-ji", "wei": "es-wei", "kang": "es-kang", "fang": "es-fang"},
+    "zh": {"tong": "es-tong", "yuetang": "es-yuetang", "wanqing": "es-wanqing", "luo": "es-luo", "ji": "es-ji", "wei": "es-wei", "kang": "es-kang", "fang": "es-fang"}
+  },
+  "tw-nighttrain": {
+    "en": {"yeh": "nt-yeh", "ko": "nt-ko", "lo": "nt-lo", "chun": "nt-chun", "tsai": "nt-tsai", "pai": "nt-pai", "wen": "nt-wen", "lin": "nt-lin"},
+    "zh": {"yeh": "nt-yeh", "ko": "nt-ko", "lo": "nt-lo", "chun": "nt-chun", "tsai": "nt-tsai", "pai": "nt-pai", "wen": "nt-wen", "lin": "nt-lin"}
   }
 }

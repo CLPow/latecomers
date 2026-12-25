@@ -4,7 +4,7 @@ export default {
   id: 'us-lastpour', schema: 1, version: 1,
   title: ['Last Pour', '最后一杯'],
   hook: ['The lights failed for ninety seconds, but the piano never stopped.', '灯灭了九十秒，琴声却一刻没停。'],
-  place: 'us', era: [1927, 1927], types: ['deduction'], moods: ['tense', 'noir'], scare: 0, difficulty: 2, minutes: 40,
+  place: 'us', era: [1927, 1927], types: ['deduction'], moods: ['tense', 'noir'], scare: 0, difficulty: 1, minutes: 12,
   notes: ['Death, alcohol, grief', '死亡、饮酒、丧亲'],
   setting: ['Chicago, November 1927. A bar under a hat shop.', '芝加哥，1927年11月。帽子店楼下的一间酒馆。'],
   accent: '#c79a4b',

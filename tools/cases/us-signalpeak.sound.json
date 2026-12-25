@@ -1,0 +1,1446 @@
+{
+ "sources": {
+  "bagA": "fs:380701",
+  "blA": "fs:191095",
+  "blB": "fs:51806",
+  "bootA": "fs:556002",
+  "brB": "fs:151215",
+  "bridle": "fs:481830",
+  "brnA": "fs:157804",
+  "buckA": "fs:734599",
+  "bucket": "fs:825100",
+  "caA": "fs:769994",
+  "camA": "fs:637342",
+  "caseA": "fs:848933",
+  "cbA": "fs:437147",
+  "chA": "fs:362976",
+  "chB": "fs:645460",
+  "cmbA": "fs:708579",
+  "cofA": "fs:758372",
+  "crA": "fs:410770",
+  "crC": "fs:860801",
+  "crkA": "fs:857163",
+  "crowA": "fs:173866",
+  "cupA": "fs:528898",
+  "cvA": "fs:481905",
+  "dayin": "fs:502881",
+  "dpA": "fs:683778",
+  "drA": "fs:508859",
+  "fiB": "fs:637523",
+  "flagA": "fs:176789",
+  "flagC": "fs:476936",
+  "flagD": "fs:146272",
+  "flmA": "fs:411981",
+  "frB": "fs:583228",
+  "ghA": "fs:397679",
+  "grA": "fs:525268",
+  "gwA": "fs:853991",
+  "gwB": "fs:845415",
+  "hamA": "fs:398610",
+  "hissA": "fs:241415",
+  "hkA": "fs:875513",
+  "humA": "fs:541812",
+  "jayA": "fs:392405",
+  "keA": "fs:556764",
+  "knB": "fs:174635",
+  "lidA": "fs:868416",
+  "ltA": "fs:567945",
+  "miA": "fs:741035",
+  "nlA": "fs:438351",
+  "owA": "fs:486390",
+  "pegA": "fs:733927",
+  "penB": "fs:443445",
+  "pgA": "fs:478743",
+  "phC": "fs:844777",
+  "piC": "fs:843926",
+  "plA": "fs:802603",
+  "plnA": "fs:507446",
+  "pufA": "fs:432170",
+  "pupB": "fs:234886",
+  "rackA": "fs:577320",
+  "recC": "fs:796612",
+  "ringA": "fs:831894",
+  "rkA": "fs:249924",
+  "rnA": "fs:717572",
+  "rnB": "fs:583047",
+  "rvB": "fs:835857",
+  "sadA": "fs:481831",
+  "scB": "fs:795697",
+  "sdA": "fs:616844",
+  "skB": "fs:330638",
+  "snA": "fs:437111",
+  "snapA": "fs:459583",
+  "stB2": "fs:553210",
+  "stC": "fs:524204",
+  "stE": "fs:760335",
+  "stoveB": "fs:554855",
+  "stoveC": "fs:453472",
+  "swA": "fs:845450",
+  "tapP": "fs:834340",
+  "teA": "fs:569538",
+  "telB": "fs:424946",
+  "tgA": "fs:811949",
+  "thA": "fs:796529",
+  "tpA": "fs:739437",
+  "trA": "fs:487161",
+  "trD": "fs:450223",
+  "twA": "fs:486599",
+  "twsA": "fs:763612",
+  "tyC": "fs:801121",
+  "unfA": "fs:447931",
+  "wcA": "fs:830193",
+  "wdA": "fs:511787",
+  "whB": "fs:503270",
+  "wireA": "fs:666174",
+  "wireB": "fs:848745",
+  "wpA": "fs:626923",
+  "wrA": "fs:595082"
+ },
+ "lines": {},
+ "places": {
+  "foot": {
+   "bed": "bed-foot",
+   "spots": [
+    "s-hawk",
+    "s-stone",
+    "s-hatch"
+   ]
+  },
+  "signal": {
+   "bed": "bed-signal",
+   "spots": [
+    "s-timber",
+    "s-lid",
+    "s-thunder"
+   ]
+  },
+  "station": {
+   "bed": "bed-station",
+   "spots": [
+    "s-type",
+    "s-phone",
+    "s-truck",
+    "s-screen"
+   ]
+  },
+  "station@0": {
+   "bed": "bed-night",
+   "spots": [
+    "s-screen",
+    "s-truck"
+   ]
+  },
+  "station@3": {
+   "bed": "bed-night",
+   "spots": [
+    "s-screen",
+    "s-type"
+   ]
+  },
+  "trail": {
+   "bed": "bed-trail",
+   "spots": [
+    "s-jay",
+    "s-pecker",
+    "s-bell",
+    "s-branch"
+   ]
+  },
+  "strip": {
+   "bed": "bed-strip",
+   "spots": [
+    "s-wrench",
+    "s-wing",
+    "s-crow"
+   ]
+  },
+  "basin": {
+   "bed": "bed-basin",
+   "spots": [
+    "s-twig",
+    "s-tent",
+    "s-owl"
+   ]
+  },
+  "tincup": {
+   "bed": "bed-tincup",
+   "spots": [
+    "s-cane",
+    "s-mule",
+    "s-stair"
+   ]
+  },
+  "bell": {
+   "bed": "bed-bell",
+   "spots": [
+    "s-aerial",
+    "s-drip",
+    "s-boot"
+   ]
+  },
+  "cougar": {
+   "bed": "bed-cougar",
+   "spots": [
+    "s-raven",
+    "s-reel",
+    "s-gust"
+   ]
+  }
+ },
+ "beds": {
+  "bed-foot": {
+   "mix": [
+    {
+     "src": "foot-bed",
+     "at": 0
+    },
+    {
+     "src": "gwB",
+     "at": 2,
+     "db": -9
+    }
+   ],
+   "dur": 40,
+   "lufs": -33
+  },
+  "bed-signal": {
+   "mix": [
+    {
+     "src": "twA",
+     "at": 1,
+     "af": "highpass=f=90,lowpass=f=2400"
+    },
+    {
+     "src": "drA",
+     "at": 8,
+     "af": "highpass=f=900",
+     "db": -9
+    }
+   ],
+   "dur": 28,
+   "lufs": -36
+  },
+  "bed-station": {
+   "mix": [
+    {
+     "src": "wcA",
+     "at": 0.95
+    },
+    {
+     "src": "stE",
+     "at": 2,
+     "af": "highpass=f=500,lowpass=f=1900",
+     "db": -7
+    }
+   ],
+   "dur": 27,
+   "lufs": -38
+  },
+  "bed-night": {
+   "mix": [
+    {
+     "src": "wcA",
+     "at": 0.95,
+     "db": -4
+    },
+    {
+     "src": "stE",
+     "at": 6,
+     "af": "highpass=f=500,lowpass=f=1900",
+     "db": -6
+    },
+    {
+     "src": "crkA",
+     "at": 40,
+     "af": "lowpass=f=5200",
+     "db": -2
+    }
+   ],
+   "dur": 26,
+   "lufs": -37
+  },
+  "bed-trail": {
+   "mix": [
+    {
+     "src": "piC",
+     "at": 30
+    }
+   ],
+   "dur": 40,
+   "lufs": -34
+  },
+  "bed-strip": {
+   "mix": [
+    {
+     "src": "ghA",
+     "at": 1,
+     "db": 3,
+     "af": "highpass=f=2500"
+    },
+    {
+     "src": "gwA",
+     "at": 120,
+     "db": -1
+    },
+    {
+     "src": "skB",
+     "at": 2,
+     "db": -6
+    }
+   ],
+   "dur": 34,
+   "lufs": -34
+  },
+  "bed-basin": {
+   "mix": [
+    {
+     "src": "crC",
+     "at": 5,
+     "af": "lowpass=f=900,volume=1"
+    },
+    {
+     "src": "chB",
+     "at": 20,
+     "db": -7
+    }
+   ],
+   "dur": 32,
+   "lufs": -39
+  },
+  "bed-tincup": {
+   "mix": [
+    {
+     "src": "dayin",
+     "at": 60,
+     "af": "lowpass=f=600"
+    },
+    {
+     "src": "keA",
+     "at": 1,
+     "af": "lowpass=f=3200",
+     "db": -9
+    }
+   ],
+   "dur": 30,
+   "lufs": -37
+  },
+  "bed-bell": {
+   "mix": [
+    {
+     "src": "wireB",
+     "at": 100,
+     "af": "highpass=f=180"
+    },
+    {
+     "src": "wireA",
+     "at": 30,
+     "af": "lowpass=f=900",
+     "db": -5
+    }
+   ],
+   "dur": 36,
+   "lufs": -37
+  },
+  "bed-cougar": {
+   "mix": [
+    {
+     "src": "limp-bed",
+     "at": 1,
+     "db": -2
+    },
+    {
+     "src": "recC",
+     "at": 8,
+     "db": -5
+    },
+    {
+     "src": "twA",
+     "at": 2,
+     "af": "lowpass=f=600",
+     "db": -3
+    }
+   ],
+   "dur": 30,
+   "lufs": -37
+  }
+ },
+ "spots": {
+  "s-hawk": {
+   "src": "hkA",
+   "dur": 3.5,
+   "pick": "loud",
+   "in": 0.1,
+   "out": 1,
+   "af": "lowpass=f=5000,aecho=0.7:0.5:180|310:0.25|0.15",
+   "lufs": -32
+  },
+  "s-stone": {
+   "src": "rkA",
+   "dur": 2.2,
+   "pick": "loud",
+   "af": "lowpass=f=3500",
+   "lufs": -32
+  },
+  "s-hatch": {
+   "src": "blB",
+   "at": 7.6,
+   "dur": 0.9,
+   "af": "lowpass=f=700,aecho=0.7:0.5:60:0.25",
+   "lufs": -31
+  },
+  "s-timber": {
+   "src": "nlA",
+   "at": 24.0,
+   "dur": 2.0,
+   "af": "lowpass=f=1100",
+   "in": 0.2,
+   "out": 0.6,
+   "lufs": -31
+  },
+  "s-lid": {
+   "src": "lidA",
+   "at": 1.58,
+   "dur": 0.4,
+   "af": "lowpass=f=2600",
+   "lufs": -34
+  },
+  "s-thunder": {
+   "src": "thA",
+   "dur": 9,
+   "pick": "loud",
+   "af": "lowpass=f=420",
+   "in": 2,
+   "out": 4,
+   "lufs": -30
+  },
+  "s-type": {
+   "src": "tyC",
+   "dur": 3.2,
+   "pick": "loud",
+   "af": "lowpass=f=2200,aecho=0.8:0.5:30|55:0.3|0.2",
+   "lufs": -32
+  },
+  "s-phone": {
+   "src": "telB",
+   "dur": 2.6,
+   "pick": "loud",
+   "af": "lowpass=f=2600,aecho=0.8:0.5:40|90:0.3|0.2",
+   "lufs": -32
+  },
+  "s-truck": {
+   "src": "trD",
+   "at": 56,
+   "dur": 8,
+   "af": "lowpass=f=900",
+   "in": 2.5,
+   "out": 3,
+   "lufs": -31
+  },
+  "s-screen": {
+   "src": "sdA",
+   "at": 2.4,
+   "dur": 1.6,
+   "af": "lowpass=f=1500,aecho=0.8:0.5:35:0.25",
+   "lufs": -31
+  },
+  "s-pecker": {
+   "src": "wpA",
+   "dur": 3,
+   "pick": "loud",
+   "af": "lowpass=f=5000,aecho=0.7:0.5:120|230:0.3|0.2",
+   "lufs": -32
+  },
+  "s-jay": {
+   "src": "jayA",
+   "dur": 2.5,
+   "pick": "loud",
+   "af": "lowpass=f=6000,aecho=0.7:0.5:110:0.2",
+   "lufs": -31
+  },
+  "s-bell": {
+   "src": "cbA",
+   "dur": 5,
+   "pick": "loud",
+   "af": "lowpass=f=3200",
+   "in": 0.5,
+   "out": 2,
+   "lufs": -34
+  },
+  "s-branch": {
+   "src": "brnA",
+   "dur": 2.6,
+   "pick": "loud",
+   "af": "lowpass=f=3500,aecho=0.7:0.5:90|170:0.3|0.2",
+   "lufs": -31
+  },
+  "s-wrench": {
+   "src": "wdA",
+   "dur": 1.8,
+   "pick": "loud",
+   "af": "lowpass=f=3000,aecho=0.8:0.6:70|150|260:0.4|0.3|0.2",
+   "lufs": -32
+  },
+  "s-wing": {
+   "src": "nlA",
+   "at": 13.0,
+   "dur": 1.6,
+   "af": "highpass=f=250,lowpass=f=2600",
+   "in": 0.1,
+   "out": 0.5,
+   "lufs": -32
+  },
+  "s-crow": {
+   "src": "crowA",
+   "dur": 2.4,
+   "pick": "loud",
+   "af": "lowpass=f=4000,aecho=0.7:0.5:150:0.2",
+   "lufs": -32
+  },
+  "s-twig": {
+   "src": "twsA",
+   "dur": 0.8,
+   "pick": "loud",
+   "lufs": -32
+  },
+  "s-tent": {
+   "src": "teA",
+   "dur": 3,
+   "pick": "loud",
+   "af": "lowpass=f=3500",
+   "in": 0.2,
+   "out": 1,
+   "lufs": -32
+  },
+  "s-owl": {
+   "src": "owA",
+   "dur": 5,
+   "pick": "loud",
+   "af": "lowpass=f=1500,aecho=0.7:0.5:160|290:0.25|0.15",
+   "in": 0.3,
+   "out": 1.2,
+   "lufs": -32
+  },
+  "s-cane": {
+   "src": "caA",
+   "dur": 2.6,
+   "pick": "loud",
+   "af": "lowpass=f=1800,aecho=0.8:0.5:30:0.2",
+   "lufs": -31
+  },
+  "s-mule": {
+   "src": "snA",
+   "at": 5.7,
+   "dur": 1.0,
+   "af": "lowpass=f=1600",
+   "lufs": -33
+  },
+  "s-stair": {
+   "src": "stB2",
+   "dur": 2.4,
+   "pick": "loud",
+   "af": "lowpass=f=2000",
+   "lufs": -32
+  },
+  "s-aerial": {
+   "src": "wireB",
+   "dur": 5,
+   "pick": "loud",
+   "af": "highpass=f=120,lowpass=f=1200",
+   "in": 1.5,
+   "out": 2,
+   "lufs": -33
+  },
+  "s-drip": {
+   "src": "dpA",
+   "at": 6,
+   "dur": 3,
+   "af": "lowpass=f=4000,aecho=0.7:0.5:70:0.2",
+   "in": 0.05,
+   "out": 0.8,
+   "lufs": -34
+  },
+  "s-boot": {
+   "src": "bucket",
+   "at": 0.5,
+   "dur": 0.5,
+   "af": "highpass=f=300,lowpass=f=2600",
+   "lufs": -34
+  },
+  "s-raven": {
+   "src": "rvB",
+   "dur": 3.5,
+   "pick": "loud",
+   "af": "lowpass=f=3500",
+   "in": 0.2,
+   "out": 1,
+   "lufs": -32
+  },
+  "s-reel": {
+   "src": "flmA",
+   "at": 30,
+   "dur": 2.6,
+   "af": "highpass=f=300,lowpass=f=3500",
+   "in": 0.1,
+   "out": 0.8,
+   "lufs": -34
+  },
+  "s-gust": {
+   "src": "gwA",
+   "at": 140,
+   "dur": 7,
+   "in": 2.5,
+   "out": 3,
+   "lufs": -30
+  }
+ },
+ "cues": {
+  "radio-hum": {
+   "mix": [
+    {
+     "src": "humA",
+     "at": 4.2,
+     "dur": 3.2,
+     "in": 0.02,
+     "out": 0.9
+    },
+    {
+     "src": "stC",
+     "at": 0.5,
+     "dur": 2.8,
+     "off": 0.35,
+     "in": 0.5,
+     "out": 0.9,
+     "af": "highpass=f=400,lowpass=f=3400",
+     "db": -5
+    },
+    {
+     "src": "swA",
+     "at": 9.95,
+     "dur": 0.25,
+     "af": "lowpass=f=3000",
+     "db": -3
+    }
+   ],
+   "lufs": -23,
+   "lead": 900
+  },
+  "two-clicks": {
+   "src": "two-clicks",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -24,
+   "lead": 900
+  },
+  "handset-open": {
+   "src": "handset-open",
+   "hp": 0,
+   "lufs": -22,
+   "lead": 500,
+   "at": 0.03,
+   "dur": 1.1
+  },
+  "roll-four": {
+   "src": "roll-four",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -25,
+   "lead": 1200
+  },
+  "roll-three": {
+   "src": "roll-three",
+   "hp": 0,
+   "lufs": -25,
+   "lead": 1500,
+   "at": 0.02,
+   "dur": 5.05
+  },
+  "truck-start": {
+   "mix": [
+    {
+     "src": "tgA",
+     "at": 0.7,
+     "dur": 0.7,
+     "db": -4
+    },
+    {
+     "src": "trA",
+     "at": 0.0,
+     "dur": 2.0,
+     "off": 0.5,
+     "out": 0.6
+    },
+    {
+     "src": "trA",
+     "at": 85.4,
+     "dur": 2.6,
+     "off": 1.7,
+     "in": 0.5,
+     "out": 1.6,
+     "db": 1
+    }
+   ],
+   "lufs": -21,
+   "lead": 900
+  },
+  "ford-voice": {
+   "src": "ford-voice",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -20,
+   "lead": 2400,
+   "long": 1
+  },
+  "mule-stop": {
+   "mix": [
+    {
+     "src": "bridle",
+     "at": 34.2,
+     "dur": 2.4,
+     "out": 0.6
+    },
+    {
+     "src": "snA",
+     "at": 4.15,
+     "dur": 1.0,
+     "off": 1.7,
+     "db": -1
+    },
+    {
+     "src": "rnB",
+     "at": 10,
+     "dur": 3.2,
+     "in": 0.3,
+     "out": 0.9,
+     "db": -14
+    },
+    {
+     "src": "bucket",
+     "at": 0.5,
+     "dur": 0.5,
+     "off": 1.15,
+     "af": "highpass=f=500",
+     "db": -9
+    }
+   ],
+   "lufs": -22,
+   "lead": 900
+  },
+  "boots-gravel": {
+   "mix": [
+    {
+     "src": "bootA",
+     "at": 2.53,
+     "dur": 3.4,
+     "out": 0.4
+    },
+    {
+     "src": "gwA",
+     "at": 30,
+     "dur": 3.4,
+     "in": 0.3,
+     "out": 0.9,
+     "db": -13
+    }
+   ],
+   "lufs": -23,
+   "lead": 900
+  },
+  "halyard-tick": {
+   "src": "halyard-tick",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -22,
+   "lead": 1400,
+   "long": 1
+  },
+  "channel-open": {
+   "src": "channel-open",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -22,
+   "lead": 500
+  },
+  "screen-door": {
+   "mix": [
+    {
+     "src": "sdA",
+     "at": 2.0,
+     "dur": 0.95,
+     "out": 0.1,
+     "in": 0.02
+    },
+    {
+     "src": "sdA",
+     "at": 3.3,
+     "dur": 0.75,
+     "off": 0.85,
+     "db": 5
+    },
+    {
+     "src": "sdA",
+     "at": 10.08,
+     "dur": 0.6,
+     "off": 1.6,
+     "db": 0
+    }
+   ],
+   "lufs": -22,
+   "lead": 700
+  },
+  "stove-roar": {
+   "mix": [
+    {
+     "src": "stoveC",
+     "at": 12,
+     "dur": 3.4,
+     "out": 0.9
+    },
+    {
+     "src": "stoveB",
+     "at": 20,
+     "dur": 3.4,
+     "in": 0.1,
+     "out": 0.9,
+     "db": -2
+    },
+    {
+     "src": "gwA",
+     "at": 60,
+     "dur": 3.4,
+     "in": 0.3,
+     "out": 0.9,
+     "af": "lowpass=f=320",
+     "db": -4
+    }
+   ],
+   "lufs": -21,
+   "lead": 900
+  },
+  "mailbag-buckle": {
+   "mix": [
+    {
+     "src": "bagA",
+     "at": 0.05,
+     "dur": 2.0,
+     "out": 0.3
+    },
+    {
+     "src": "buckA",
+     "at": 1.35,
+     "dur": 0.45,
+     "off": 0.55,
+     "db": -7
+    }
+   ],
+   "lufs": -22,
+   "lead": 600
+  },
+  "mirror-case": {
+   "mix": [
+    {
+     "src": "snapA",
+     "at": 1.29,
+     "dur": 0.25
+    },
+    {
+     "src": "caseA",
+     "at": 0.55,
+     "dur": 0.9,
+     "off": 0.3,
+     "db": -2
+    },
+    {
+     "src": "lidA",
+     "at": 0.16,
+     "dur": 0.35,
+     "off": 0.95,
+     "db": -9
+    }
+   ],
+   "lufs": -22,
+   "lead": 500
+  },
+  "wall-clock": {
+   "src": "wcA",
+   "at": 0.95,
+   "dur": 4.0,
+   "af": "highpass=f=150",
+   "out": 0.3,
+   "lufs": -24,
+   "lead": 900
+  },
+  "sheriff-truck": {
+   "src": "trD",
+   "at": 4.6,
+   "dur": 5.0,
+   "in": 0.12,
+   "out": 1.2,
+   "lufs": -22,
+   "lead": 1200
+  },
+  "ring-turn": {
+   "mix": [
+    {
+     "src": "ringA",
+     "at": 0.62,
+     "dur": 1.5,
+     "af": "lowpass=f=4500",
+     "out": 0.2
+    },
+    {
+     "src": "blA",
+     "at": 2.05,
+     "dur": 0.3,
+     "off": 1.5,
+     "af": "highpass=f=300",
+     "db": -5
+    }
+   ],
+   "lufs": -22,
+   "lead": 500
+  },
+  "grass-dry": {
+   "mix": [
+    {
+     "src": "grA",
+     "at": 5.1,
+     "dur": 0.9
+    },
+    {
+     "src": "grA",
+     "at": 7.4,
+     "dur": 0.9,
+     "off": 0.75
+    },
+    {
+     "src": "cvA",
+     "at": 43,
+     "dur": 1.0,
+     "off": 1.2,
+     "db": -4,
+     "af": "lowpass=f=3000"
+    }
+   ],
+   "lufs": -24
+  },
+  "drum-tick": {
+   "mix": [
+    {
+     "src": "drA",
+     "at": 2.15,
+     "dur": 3.0,
+     "out": 0.3
+    },
+    {
+     "src": "plA",
+     "at": 18.0,
+     "dur": 2.2,
+     "off": 0.6,
+     "in": 0.2,
+     "out": 0.4,
+     "af": "lowpass=f=4000",
+     "db": -12
+    }
+   ],
+   "lufs": -24
+  },
+  "log-page": {
+   "src": "pgA",
+   "at": 17.37,
+   "dur": 1.4,
+   "out": 0.3,
+   "lufs": -22,
+   "lead": 500
+  },
+  "map-tap": {
+   "mix": [
+    {
+     "src": "tapP",
+     "at": 0,
+     "dur": 0.24,
+     "off": 0.0,
+     "db": 0
+    },
+    {
+     "src": "tapP",
+     "at": 0.38,
+     "dur": 0.24,
+     "off": 0.46,
+     "db": -1
+    },
+    {
+     "src": "tapP",
+     "at": 1.24,
+     "dur": 0.24,
+     "off": 0.92,
+     "db": 0
+    },
+    {
+     "src": "tapP",
+     "at": 1.57,
+     "dur": 0.24,
+     "off": 1.3800000000000001,
+     "db": -1
+    }
+   ],
+   "lufs": -23
+  },
+  "pencil-roll": {
+   "src": "penB",
+   "at": 6.9,
+   "dur": 1.88,
+   "lufs": -22
+  },
+  "paper-corner": {
+   "src": "pupB",
+   "at": 12.65,
+   "dur": 1.1,
+   "lufs": -24
+  },
+  "sign-creak": {
+   "mix": [
+    {
+     "src": "nlA",
+     "at": 5.0,
+     "dur": 1.6,
+     "in": 0.05,
+     "out": 0.5
+    },
+    {
+     "src": "gwA",
+     "at": 45,
+     "dur": 2.6,
+     "in": 0.2,
+     "out": 0.8,
+     "db": -9
+    }
+   ],
+   "lufs": -23
+  },
+  "propeller-tick": {
+   "mix": [
+    {
+     "src": "cool",
+     "at": 0,
+     "dur": 3.1
+    },
+    {
+     "src": "gwA",
+     "at": 70,
+     "dur": 3.2,
+     "in": 0.2,
+     "out": 0.9,
+     "db": -9
+    }
+   ],
+   "lufs": -24
+  },
+  "rail-knock": {
+   "mix": [
+    {
+     "src": "knB",
+     "at": 1.74,
+     "dur": 0.3
+    },
+    {
+     "src": "knB",
+     "at": 2.31,
+     "dur": 0.3,
+     "off": 0.42,
+     "db": -1
+    },
+    {
+     "src": "wrA",
+     "at": 1.97,
+     "dur": 0.28,
+     "off": 1.25,
+     "db": -7,
+     "af": "lowpass=f=5000"
+    },
+    {
+     "src": "gwA",
+     "at": 52,
+     "dur": 2.0,
+     "in": 0.05,
+     "out": 0.7,
+     "db": -15
+    }
+   ],
+   "lufs": -21,
+   "lead": 600
+  },
+  "charred-wood": {
+   "src": "chA",
+   "at": 4.68,
+   "dur": 2.3,
+   "out": 0.4,
+   "lufs": -22
+  },
+  "frame-glass": {
+   "src": "frB",
+   "at": 2.3,
+   "dur": 1.0,
+   "af": "highpass=f=800",
+   "lufs": -23
+  },
+  "card-rack": {
+   "mix": [
+    {
+     "src": "rackA",
+     "at": 0.62,
+     "dur": 0.8
+    },
+    {
+     "src": "pupB",
+     "at": 13.0,
+     "dur": 0.5,
+     "off": 0.9,
+     "db": -5
+    }
+   ],
+   "lufs": -24
+  },
+  "cup-saucer": {
+   "mix": [
+    {
+     "src": "cupA",
+     "at": 6.38,
+     "dur": 0.35,
+     "af": "lowpass=f=5200"
+    },
+    {
+     "src": "cupA",
+     "at": 7.98,
+     "dur": 0.4,
+     "off": 0.62,
+     "af": "lowpass=f=4200",
+     "db": -3
+    }
+   ],
+   "lufs": -22
+  },
+  "trapdoor-bolt": {
+   "mix": [
+    {
+     "src": "blA",
+     "at": 0.5,
+     "dur": 1.5,
+     "out": 0.2
+    },
+    {
+     "src": "blB",
+     "at": 7.6,
+     "dur": 0.9,
+     "off": 1.0
+    },
+    {
+     "src": "gwA",
+     "at": 95,
+     "dur": 2.4,
+     "off": 1.2,
+     "in": 0.5,
+     "out": 1.0,
+     "af": "highpass=f=120",
+     "db": -5
+    }
+   ],
+   "lufs": -20,
+   "lead": 700
+  },
+  "mic-tap": {
+   "mix": [
+    {
+     "src": "miA",
+     "at": 0.55,
+     "dur": 0.17
+    },
+    {
+     "src": "miA",
+     "at": 0.95,
+     "dur": 0.17,
+     "off": 0.4,
+     "db": -1
+    }
+   ],
+   "af": "highpass=f=260,lowpass=f=3000,aecho=0.8:0.5:11|23:0.3|0.2",
+   "lufs": -21
+  },
+  "shutter-nail": {
+   "src": "nlA",
+   "at": 8.2,
+   "dur": 1.9,
+   "af": "highpass=f=140",
+   "out": 0.3,
+   "lufs": -22
+  },
+  "ruler-pencil": {
+   "mix": [
+    {
+     "src": "plA",
+     "at": 17.9,
+     "dur": 1.5,
+     "out": 0.05
+    },
+    {
+     "src": "plA",
+     "at": 28.9,
+     "dur": 0.7,
+     "off": 1.6,
+     "db": -3
+    }
+   ],
+   "lufs": -23
+  },
+  "compass-lid": {
+   "mix": [
+    {
+     "src": "lidA",
+     "at": 1.58,
+     "dur": 0.3,
+     "af": "lowpass=f=5200"
+    },
+    {
+     "src": "lidA",
+     "at": 1.58,
+     "dur": 0.28,
+     "off": 0.5,
+     "af": "lowpass=f=3600,asetrate=44100*0.93,aresample=44100",
+     "db": -3
+    }
+   ],
+   "lufs": -24
+  },
+  "saddle-leather": {
+   "mix": [
+    {
+     "src": "sadA",
+     "at": 1.05,
+     "dur": 2.2,
+     "af": "highpass=f=120,lowpass=f=4600",
+     "out": 0.4
+    },
+    {
+     "src": "snA",
+     "at": 2.0,
+     "dur": 0.8,
+     "off": 1.5,
+     "db": -9
+    }
+   ],
+   "lufs": -23
+  },
+  "camera-shutter": {
+   "mix": [
+    {
+     "src": "camA",
+     "at": 2.58,
+     "dur": 0.3
+    },
+    {
+     "src": "camA",
+     "at": 3.9,
+     "dur": 1.1,
+     "off": 0.42,
+     "db": -2
+    }
+   ],
+   "lufs": -21
+  },
+  "windup-clock": {
+   "src": "limp",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -24
+  },
+  "coffee-pot": {
+   "src": "cofA",
+   "at": 1.2,
+   "dur": 2.4,
+   "out": 0.5,
+   "lufs": -22
+  },
+  "letter-unfold": {
+   "src": "unfA",
+   "at": 0.0,
+   "dur": 1.4,
+   "lufs": -23,
+   "lead": 500
+  },
+  "recorder-switch": {
+   "src": "recC",
+   "at": 1.07,
+   "dur": 2.4,
+   "out": 0.6,
+   "lufs": -22
+  },
+  "tape-tick": {
+   "src": "tape-tick",
+   "whole": 1,
+   "hp": 0,
+   "lufs": -21,
+   "lead": 900,
+   "long": 1
+  },
+  "number-wheels": {
+   "mix": [
+    {
+     "src": "cmbA",
+     "at": 0.8,
+     "dur": 1.7
+    },
+    {
+     "src": "blA",
+     "at": 2.05,
+     "dur": 0.3,
+     "off": 1.65,
+     "db": -3
+    }
+   ],
+   "lufs": -21
+  },
+  "phone-dial": {
+   "mix": [
+    {
+     "src": "phC",
+     "at": 25.42,
+     "dur": 0.35
+    },
+    {
+     "src": "phC",
+     "at": 7.5,
+     "dur": 1.9,
+     "off": 0.65
+    }
+   ],
+   "lufs": -23
+  },
+  "cribbage-peg": {
+   "mix": [
+    {
+     "src": "pegA",
+     "at": 5.8,
+     "dur": 0.3
+    },
+    {
+     "src": "pufA",
+     "at": 7.6,
+     "dur": 0.5,
+     "off": 0.7,
+     "db": -4,
+     "af": "highpass=f=600"
+    }
+   ],
+   "lufs": -22
+  },
+  "ford-water": {
+   "src": "crA",
+   "at": 7.0,
+   "dur": 4.4,
+   "in": 0.12,
+   "out": 0.9,
+   "hp": 90,
+   "lufs": -23,
+   "long": 1
+  },
+  "splice-snip": {
+   "mix": [
+    {
+     "src": "scB",
+     "at": 0.98,
+     "dur": 0.5
+    },
+    {
+     "src": "tpA",
+     "at": 11.5,
+     "dur": 0.7,
+     "off": 0.85,
+     "db": -3
+    }
+   ],
+   "lufs": -21
+  },
+  "rain-wall": {
+   "mix": [
+    {
+     "src": "rnA",
+     "at": 92,
+     "dur": 4.4,
+     "in": 0.12,
+     "out": 1.0
+    },
+    {
+     "src": "dpA",
+     "at": 2,
+     "dur": 3.6,
+     "off": 0.6,
+     "in": 0.3,
+     "out": 0.8,
+     "db": -4
+    }
+   ],
+   "lufs": -23,
+   "lead": 700
+  },
+  "dry-lightning": {
+   "mix": [
+    {
+     "src": "ltA",
+     "at": 1.93,
+     "dur": 5.0,
+     "out": 2.0
+    },
+    {
+     "src": "fiB",
+     "at": 4,
+     "dur": 2.6,
+     "off": 2.9,
+     "in": 0.8,
+     "out": 0.7,
+     "db": -11
+    }
+   ],
+   "lufs": -22,
+   "lead": 900
+  },
+  "plane-pass": {
+   "src": "plnA",
+   "at": 2.5,
+   "dur": 4.6,
+   "in": 0.7,
+   "out": 1.6,
+   "lufs": -20,
+   "lead": 700
+  }
+ },
+ "music": {
+  "act1": {
+   "src": "music-act1",
+   "gap": 30,
+   "lufs": -28
+  },
+  "act2": {
+   "src": "music-act2",
+   "gap": 28,
+   "lufs": -27
+  },
+  "act3": {
+   "src": "music-act3",
+   "gap": 22,
+   "lufs": -26
+  },
+  "vote": {
+   "src": "music-vote",
+   "gap": 2,
+   "lufs": -25
+  },
+  "reveal": {
+   "src": "music-reveal",
+   "gap": 1,
+   "lufs": -27
+  },
+  "motif": {
+   "src": "motif",
+   "lufs": -24
+  }
+ }
+}
