@@ -57,10 +57,10 @@ export function startGame(s, now) {
   s.log = [];
   s.players.forEach((p) => { p.score = 0; });
   const people = shuffle(ids.filter((id) => !P(s, id).bot));
-  const det = people.length <= 1 || s.settings.mode === 'detective';
+  const bots = ids.filter((id) => P(s, id).bot);
+  const det = s.settings.mode === 'detective' || ids.length <= 1;
   s.det = det;
   s.steps = steps(C, det);
-  const bots = ids.filter((id) => P(s, id).bot);
   const k = Math.max(1, Math.ceil(people.length / C.max));
   s.tables = Array.from({ length: k }, (_, i) => ({ id: i + 1, det, seats: Object.fromEntries(C.cast.map((c) => [c.id, null])), room: [], cards: {}, picks: {}, votes: {}, asked: {}, honest: {}, proofs: {}, prop: null, hints: {}, locks: {}, broke: {}, press: {}, log: [], n: 0, end: null }));
   people.forEach((id, i) => s.tables[i % k].room.push(id));
@@ -266,7 +266,7 @@ export function act(s, pid, m, now) {
     }
     case 'question': {
       const list = C.asks[m.r];
-      if (!list || t.seats[m.r] || !['search', 'talk'].includes(s.stage)) return 'not-now';
+      if (!list || (t.seats[m.r] && !P(s, t.seats[m.r])?.bot) || !['search', 'talk'].includes(s.stage)) return 'not-now';
       if (!(list[m.i] <= s.act)) return 'not-now';
       const k = `${m.r}-${m.i + 1}`;
       if (t.asked[k]) return null;
@@ -435,7 +435,7 @@ function bots(s, now) {
       }
       if (s.stage === 'vote' && !t.votes[id] && now - s.stageAt > 2500) {
         const g = guilty(C);
-        const sharp = C.proofs ? 0.2 + 0.5 * (C.proofs.filter((p) => t.proofs[p[0]]?.end === 'ok').length / C.proofs.length) : 0.5;
+        const sharp = 0.2 + 0.5 * (C.proofs ? C.proofs.filter((p) => t.proofs[p[0]]?.end === 'ok').length / C.proofs.length : Object.values(t.cards).filter((c) => c.shown).length / C.cards.length);
         t.votes[id] = Object.fromEntries(C.ask.map(([q, o]) => { const good = o.find((a) => right(C, q, a)); const pool = o.filter((a) => a !== r && a !== g); return [q, r === g ? (q === 'who' ? pool[Math.floor(Math.random() * pool.length)] : o[0]) : Math.random() < sharp ? good : (q === 'who' ? pool : o)[Math.floor(Math.random() * (q === 'who' ? pool : o).length)]]; }));
         done = true;
       }

@@ -39,6 +39,7 @@ function game(id, people, bots, { leave = 0, late = 0, timer = 'off', quiet = 0,
   for (let i = 1; i <= bots; i++) R.addPlayer(s, { id: 'bx' + i, name: 'Bot ' + i, emoji: 'a1', color: '#fff', bot: true });
   const err = R.startGame(s, now);
   ok(err == null, 'start ' + err);
+  ok(!!s.det === (mode === 'detective' || people + bots < 2), 'bots without parts');
   const seen = [], t0 = now;
   let guard = 0, last = '';
   while (s.phase === 'play' && guard++ < 60000) {
@@ -99,7 +100,7 @@ function game(id, people, bots, { leave = 0, late = 0, timer = 'off', quiet = 0,
 }
 const only = process.argv[3]; for (const c of LIBRARY.filter((q) => !only || only.split(',').includes(q.id))) {
   const r = [];
-  for (let k = 0; k < 3 * N; k++) for (const n of [1, 2, 3, 5, 6, 7, 13, 24, 40]) { r.push(game(c.id, n, n < 5 ? 5 - n : 0)); if (n < 14) r.push(game(c.id, n, 0, { mode: 'detective', late: n === 3 ? 1 : 0, leave: n === 5 ? 1 : 0 })); }
+  for (let k = 0; k < 3 * N; k++) for (const n of [1, 2, 3, 5, 6, 7, 13, 24, 40]) { r.push(game(c.id, n, n < 5 ? 5 - n : 0)); if (n === 1) { r.push(game(c.id, 1, 0)); r.push(game(c.id, 1, 1)); r.push(game(c.id, 1, 9)); } if (n < 14) r.push(game(c.id, n, 0, { mode: 'detective', late: n === 3 ? 1 : 0, leave: n === 5 ? 1 : 0 })); }
   for (let k = 0; k < 4 * N; k++) { r.push(game(c.id, 6, 0, { leave: 1 })); r.push(game(c.id, 5, 0, { late: 1 })); r.push(game(c.id, 4, 1, { timer: 'on', quiet: 1 })); }
   let bots = 0; const g = 30 * N; for (let k = 0; k < g; k++) bots += game(c.id, 2, 4).caught;
   console.log(c.id, 'games', r.length + g, 'spoken+forced minutes', Math.min(...r.map((x) => x.min)).toFixed(1), 'to', Math.max(...r.map((x) => x.min)).toFixed(1), 'two random people catch', Math.round(100 * bots / g) + '%');

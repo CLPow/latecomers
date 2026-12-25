@@ -30,6 +30,7 @@ const face = (r, cls = '') => `<span class="fc ${cls}">${img(cid(), `who-${r}`)}
 const myRole = () => app().priv.role;
 const N = () => lib().acts || 2;
 const v2 = () => !!lib().proofs;
+const askable = (r) => { const p = tbl().seats[r]; return !p || !!K.P(p)?.bot; };
 const inPlay = () => !!myRole() || (!!app().pub.det && !!tbl()?.room?.includes(K.me()));
 const members = (q) => (app().pub.det ? q.room || [] : Object.values(q.seats).filter(Boolean));
 const actData = (a) => need(cid(), 'act-' + a);
@@ -336,7 +337,7 @@ const HTML = {
   talk(pub, priv) {
     const list = (priv.log || []).map((e) => [e, entry(e)]).filter(([e, v]) => v && e.k !== 'line').slice(-9);
     const cards = (priv.cards || []).filter((c) => !tbl().shown.includes(c));
-    const open = Object.keys(lib().asks).filter((r) => !tbl().seats[r]);
+    const open = Object.keys(lib().asks).filter(askable);
     return `<div class="tk"><button class="feed" data-action="log" aria-label="${esc(t('logT'))}">${list.length ? list.map(([e, v]) => `<span class="fe ${v.own ? 'own' : ''}" data-e="${e.i}">${v.who ? face(v.who, 'xs') : `<i>${ic(v.icon || 'chat')}</i>`}<span>${esc(v.text)}</span></span>`).join('') : `<span class="fe0">${esc(t('feed0'))}</span>`}</button>
       ${cards.length ? `<div class="hand h${cards.length}">${cards.map((c) => chip(c)).join('')}</div>` : ''}${inPlay() ? `<div class="tk-a ${v2() ? 'two' : ''}">${v2() ? btn('press', t('press'), { icon: 'bolt', cls: 'hot' }) + (openLocks().length ? lockBtn() : '') : ''}${priv.role ? btn('claim', t('claim'), { icon: 'clock' }) : ''}${priv.role || members(tbl()).length > 1 ? btn('note', t('note'), { icon: 'pencil' }) : ''}${open.length ? btn('asks', t('ask', { name: cname(open[0]) }), { icon: 'question' }) : ''}</div>` : ''}</div>`;
   },
@@ -520,7 +521,7 @@ function fileHtml() {
 const opts = (k, list, cur) => `<div class="cl-o ${k === 'pl' ? 'cl-pl' : ''}">${list.map(([id, name]) => `<button data-action="cset" data-k="${k}" data-x="${id}" class="${cur === id ? 'on' : ''}">${k === 'who' ? face(id, 'xs') : ''}${esc(name)}</button>`).join('')}</div>`;
 const claimHtml = () => { const c = ui.claim; return `${K.sheetHead(t('claimT'))}<p class="muted sm">${esc(t('claimD'))}</p><h4>${esc(t('cWho'))}</h4>${opts('who', pack().cast.map((q) => [q.id, x(q.name)]), c.who)}<h4>${esc(t('cWhere'))}</h4>${opts('pl', pack().places.map((q) => [q.id, x(q.name)]), c.pl)}<h4>${esc(t('cWhen'))}</h4><div class="cl-t">${[-30, -5].map((d) => `<button data-action="ctime" data-d="${d}">−${-d}</button>`).join('')}<b>${esc(c.at)}</b>${[5, 30].map((d) => `<button data-action="ctime" data-d="${d}">+${d}</button>`).join('')}</div><div class="sh-actions">${btn('csay', t('say'), { cls: 'primary' })}</div>`; };
 const noteHtml = () => { const others = Object.entries(tbl().seats).filter(([, id]) => id && id !== K.me() && !K.P(id)?.bot); return `${K.sheetHead(t('note'))}<div class="cl-o"><button data-action="to" data-x="" class="${ui.to ? '' : 'on'}">${esc(t('toAll'))}</button>${others.map(([r, id]) => `<button data-action="to" data-x="${esc(id)}" class="${ui.to === id ? 'on' : ''}">${face(r, 'xs')}${esc(cname(r))}</button>`).join('')}</div><p class="muted sm">${esc(ui.to ? t('pmD') : t('claimD'))}</p><input id="vnote" class="pp-input" maxlength="140" autocomplete="off" placeholder="${esc(t('notePh'))}"><div class="sh-actions">${btn('nsend', t('send'), { cls: 'primary' })}</div>`; };
-const askHtml = () => { const q = tbl(); return `${K.sheetHead(t('askT'))}<p class="muted sm">${esc(t('askD'))}</p>${Object.entries(lib().asks).filter(([r]) => !q.seats[r]).map(([r, acts]) => `<div class="ak">${face(r)}<b>${esc(cname(r))}</b></div>${acts.map((a, i) => (a <= app().pub.act ? `<button class="aq ${q.asked.includes(`${r}-${i + 1}`) ? 'done' : ''}" data-action="asked" data-r="${r}" data-i="${i}" ${q.asked.includes(`${r}-${i + 1}`) ? 'disabled' : ''}>${esc(x(pack().ask[r][i].q))}</button>` : '')).join('')}`).join('')}`; };
+const askHtml = () => { const q = tbl(); return `${K.sheetHead(t('askT'))}<p class="muted sm">${esc(t('askD'))}</p>${Object.entries(lib().asks).filter(([r]) => askable(r)).map(([r, acts]) => `<div class="ak">${face(r)}<b>${esc(cname(r))}</b></div>${acts.map((a, i) => (a <= app().pub.act ? `<button class="aq ${q.asked.includes(`${r}-${i + 1}`) ? 'done' : ''}" data-action="asked" data-r="${r}" data-i="${i}" ${q.asked.includes(`${r}-${i + 1}`) ? 'disabled' : ''}>${esc(x(pack().ask[r][i].q))}</button>` : '')).join('')}`).join('')}`; };
 const soundHtml = () => `${K.sheetHead(t('snd'))}<div class="opt"><div class="opt-h">${esc(t('spk'))}<small>${esc(t('spk_d'))}</small></div><div class="opt-r"><button data-action="spk" class="${A.speakerOn() ? 'on' : ''}">${esc(t(A.speakerOn() ? 'on' : 'offS'))}</button></div></div><div class="pp-fxset"><label class="pp-vol"><span>${ic('house')}${esc(t('amb'))}</span><input id="vamb" type="range" min="0" max="100" step="5" value="${Math.round(A.ambience() * 100)}" style="--v:${Math.round(A.ambience() * 100)}%"><b>${Math.round(A.ambience() * 100)}</b></label>${soundRows()}</div>`;
 
 function events(evs, pub, { fresh } = {}) {
