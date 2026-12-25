@@ -1,4 +1,4 @@
-# Party Pit
+# The Latecomers
 
 Online party games for big groups, in one site: **https://clpow.github.io/party-pit/**
 

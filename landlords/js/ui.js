@@ -1104,7 +1104,7 @@ let calledTurn = -1;
 function callTurn(p) {
   const v = $('#viewport').getBoundingClientRect();
   edge('rgba(207, 161, 87, .5)');
-  J.word({ x: v.left + v.width / 2, y: v.top + v.height * (isPhone() ? 0.42 : 0.6) }, t('yourTurn'), { color: '#f0d49a', size: isPhone() ? 42 : 66, ms: 950, rise: 20 });
+  J.word({ x: v.left + v.width / 2, y: v.top + v.height * (isPhone() ? 0.42 : 0.6) }, t('yourTurn'), { color: '#f6e3b0', size: isPhone() ? 42 : 66, ms: 950, rise: 20 });
   const tk = tokens[p.id];
   if (tk) {
     J.wave(tk, { color: '#e6bd74', size: 120, width: 14 });
@@ -2948,7 +2948,7 @@ function renderResults(s, fresh = false) {
   if (fresh) {
     const mine = winners.some((w) => w.pid === H.me());
     if (mine) fx.sfx.fanfare(); else fx.sfx.set();
-    setTimeout(() => { J.wave($('#resBody .p1'), { color: '#e6bd74', size: 260, width: 26 }); J.burst($('#resBody .p1'), { n: isPhone() ? 30 : 64, kinds: ['coin', 'ember'], colors: ['#f0d49a', '#cfa157', '#8a6430'], speed: 15 }); J.fireworks(isPhone() ? 2 : 4); J.move($('#resBody .p1 .ll-av'), 'thud'); fx.sfx.land(); }, 1650);
+    setTimeout(() => { J.wave($('#resBody .p1'), { color: '#e6bd74', size: 260, width: 26 }); J.burst($('#resBody .p1'), { n: isPhone() ? 30 : 64, kinds: ['coin', 'ember'], colors: ['#f6e3b0', '#e2c684', '#8f7a48'], speed: 15 }); J.fireworks(isPhone() ? 2 : 4); J.move($('#resBody .p1 .ll-av'), 'thud'); fx.sfx.land(); }, 1650);
     if (!isLow()) {
       gsap.from('#resBody .sh-hero', { y: 30, scale: 0.8, opacity: 0, duration: 0.38, delay: 0.3, ease: 'power3.out', clearProps: 'transform,opacity' });
       gsap.from('#resBody .go-row', { x: 24, opacity: 0, stagger: 0.03, duration: 0.22, delay: 0.5, clearProps: 'transform,opacity' });

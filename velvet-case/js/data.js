@@ -17,4 +17,4 @@ export function need(id, name) {
   return null;
 }
 export const x = (a) => (!a ? '' : typeof a === 'string' ? a : getLang() === 'zh' ? a[2] || a[1] : a[0]);
-export const img = (id, name, cls = '') => `<img class="${cls}" src="${caseUrl(id, `art/${name}.svg`)}" alt="" draggable="false">`;
+export const img = (id, name, cls = '') => `<img class="${cls}" src="${caseUrl(id, `art/${name}.${name.startsWith('c-') ? 'svg' : 'webp'}`)}" alt="" draggable="false">`;

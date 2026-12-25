@@ -4,7 +4,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const K = { low: 0.3, med: 0.65, high: 1, ultra: 1.8 };
 const amount = () => (reduced.matches ? 0 : K[quality()] ?? 1);
 export const calmFx = () => reduced.matches || quality() === 'low';
-export const FOIL = ['#f0d49a', '#cfa157', '#8a6430', '#fff1d0'];
+export const FOIL = ['#f6e3b0', '#e2c684', '#8f7a48', '#fff1d0'];
 export const TOY = FOIL;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -192,7 +192,7 @@ export function smoke(at, { n = 10, color = '#6b5a48', size = 34, speed = 3.4, l
     push({ img: sprite('smoke', color), x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, drag: 0.93, g: rise, grow: 1.8, alpha: 0.42, size: size * (0.5 + Math.random() * 0.7), life: life * (0.7 + Math.random() * 0.6), delay });
   }
 }
-export function wave(at, { color = '#f0d49a', size = 150, width = 16, life = 30, delay = 0, squash = 1 } = {}) {
+export function wave(at, { color = '#f6e3b0', size = 150, width = 16, life = 30, delay = 0, squash = 1 } = {}) {
   if (reduced.matches || document.hidden) return;
   const p = pt(at);
   push({ wave: true, x: p.x, y: p.y, color, size, width, life, delay, squash });
@@ -258,7 +258,7 @@ export function move(el, kind = 'pop', { ms = 420, delay = 0 } = {}) {
   return el.animate(MOVES[kind], { duration: ms, delay, easing: 'cubic-bezier(.2,.8,.24,1)', fill: delay ? 'backwards' : 'none' });
 }
 
-export function word(at, text, { color = '#cfa157', size = 34, ms = 1200, rise = 54, delay = 0 } = {}) {
+export function word(at, text, { color = '#e2c684', size = 34, ms = 1200, rise = 54, delay = 0 } = {}) {
   if (document.hidden) return;
   const p = pt(at);
   const d = document.createElement('div');
@@ -281,7 +281,7 @@ export function word(at, text, { color = '#cfa157', size = 34, ms = 1200, rise =
 }
 
 let slamEl = null;
-export function slam(title, { sub = '', art: pic = '', color = '#cfa157', ms = 1400, rays = true, tone = '' } = {}) {
+export function slam(title, { sub = '', art: pic = '', color = '#e2c684', ms = 1400, rays = true, tone = '' } = {}) {
   slamEl?.remove();
   const d = document.createElement('div');
   slamEl = d;
@@ -302,7 +302,7 @@ export function slam(title, { sub = '', art: pic = '', color = '#cfa157', ms = 1
   const ts = d.querySelector('.jx-ts');
   if (sub) ts.textContent = sub; else ts.remove();
   mount().append(d);
-  if (!calmFx()) burst({ x: innerWidth / 2, y: innerHeight / 2 }, { n: 34, colors: [color, '#f0d49a'], kinds: ['ember'], speed: 12, size: 5, life: 90, gravity: -0.03 });
+  if (!calmFx()) burst({ x: innerWidth / 2, y: innerHeight / 2 }, { n: 34, colors: [color, '#f6e3b0'], kinds: ['ember'], speed: 12, size: 5, life: 90, gravity: -0.03 });
   return wait(ms).then(() => { d.classList.add('out'); return wait(reduced.matches ? 0 : 240); }).then(() => { d.remove(); if (slamEl === d) slamEl = null; });
 }
 export const clearSlam = () => { slamEl?.remove(); slamEl = null; };

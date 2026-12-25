@@ -70,7 +70,7 @@ function onClaim(T, e, snap) {
     wave(p, { color, size: big ? 280 : 160, width: big ? 26 : 14 });
     smoke(p, { n: big ? 22 : 10, size: big ? 70 : 40, speed: big ? 7 : 4 });
     sparks(p, { n: big ? 40 : 16, speed: big ? 21 : 12 });
-    burst(p, { n: big ? 20 : 8, colors: ['#ece0c4', '#0d4a35', '#8a6430'], kinds: ['shard'], speed: big ? 13 : 8, size: 8, gravity: 0.5 });
+    burst(p, { n: big ? 20 : 8, colors: ['#ece0c4', '#0d4a35', '#8f7a48'], kinds: ['shard'], speed: big ? 13 : 8, size: 8, gravity: 0.5 });
     shake(big ? 0.9 : 0.45);
     if (big) flash('#3a1d5e', 0.4, 300);
   };

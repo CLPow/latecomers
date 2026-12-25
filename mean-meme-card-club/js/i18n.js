@@ -5,7 +5,7 @@ const pl = (one, many) => ({ n }) => (String(n) === '1' ? one : many).replace('{
 const S = {
   gameName: ['毒舌卡牌', 'Mean Meme Card Club'],
   tagline: ['一道题，一手恶意，一个裁判。3 到 50 人，后果自负。', 'One prompt, a hand full of bad answers, one judge. For 3 to 50 people who will still be speaking tomorrow.'],
-  back: ['派对坑', 'Party Pit'],
+  back: ['夜来客', 'The Latecomers'],
   langBtn: ['EN', '中文'],
   yourName: ['你的名字', 'Your name'],
   namePh: ['写个名字', 'Something they’ll recognise'],

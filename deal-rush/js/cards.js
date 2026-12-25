@@ -7,8 +7,8 @@ export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&a
 
 const NOTE = { 1: '#85877c', 2: '#5a8a78', 3: '#a8703f', 4: '#7e7f3c', 5: '#48638c', 10: '#b98a34' };
 export const noteColor = (v) => NOTE[v] || NOTE[1];
-const ACT = { payday: '#7fae8c', house: '#d3a35c', debt: '#c26a3a', swipe: '#9a7bc4', swap: '#5fa9b0', takeover: '#c8362f', veto: '#7f9cc9', double: '#d8ab5e', sky: '#6fa3cf', term: '#9a93b8' };
-export const actColor = (k) => ACT[k] || '#cfa157';
+const ACT = { payday: '#7fae8c', house: '#d3a35c', debt: '#c26a3a', swipe: '#9a7bc4', swap: '#5fa9b0', takeover: '#c8362f', veto: '#7f9cc9', double: '#e2c684', sky: '#6fa3cf', term: '#9a93b8' };
+export const actColor = (k) => ACT[k] || '#e2c684';
 const LIGHT = new Set(['sa', 'ce', 'ap', 'ut']);
 export const gst = (g) => `--g:${G[g].color};--gi:${LIGHT.has(g) ? '#14100a' : '#fff4df'}`;
 
@@ -46,7 +46,7 @@ export function building(g, i = 0) {
   else if (g === 'ut') s = '<path class="bl w2" d="M20 42 13 76M44 42l7 34M27 44l-3 32M37 44l3 32M17 58h30M15 68h34"/><path class="bf" d="M12 24h40v12c0 8-9 12-20 12S12 44 12 36z"/><path class="bs" d="M38 24h14v12c0 7-7 11-16 12 2-4 2-12 2-24z"/><path class="bt" d="M10 24 32 9l22 15z"/><path class="bw" d="M32 27c4 5 6 7 6 10a6 6 0 0 1-12 0c0-3 2-5 6-10z"/><path class="bl" d="M10 24 32 9l22 15zM32 9V3M12 32h12M40 32h12"/>';
   else if (g === 'sky') s = steps([[30, 22, 4], [22, 20, 3], [14, 16, 2]], 2, 11);
   else if (g === 'term') s = `${tier(6, 52, 46, 24, 7, 3, 5)}<path class="bf" d="M6 52c10-14 36-14 46 0z"/><path class="bl" d="M6 52c10-14 36-14 46 0M20 43v9M29 41.5V52M38 43v9"/><path class="bw" d="m8 34 40-14c5-2 8 0 7 2s-4 3-7 4l-12 4-9 12-4 1 4-11-11 3-5 5-3 1 2-7z"/>`;
-  else if (g === 'any') s = `<g style="--g:#1f8f7a" transform="translate(-17 8) scale(.9)">${steps([[17, 34, 2], [11, 12, 1]], 1, 5)}</g><g style="--g:#b3202c" transform="translate(18 14) scale(.82)">${steps([[17, 30, 2], [11, 12, 1]], 3, 5)}</g><g style="--g:#cfa157">${steps([[20, 34, 3], [13, 22, 2]], 2, 12)}</g>`;
+  else if (g === 'any') s = `<g style="--g:#1f8f7a" transform="translate(-17 8) scale(.9)">${steps([[17, 34, 2], [11, 12, 1]], 1, 5)}</g><g style="--g:#b3202c" transform="translate(18 14) scale(.82)">${steps([[17, 30, 2], [11, 12, 1]], 3, 5)}</g><g style="--g:#e2c684">${steps([[20, 34, 3], [13, 22, 2]], 2, 12)}</g>`;
   else if (i % 4 === 0) s = steps([[36, 16, 5], [24, 14, 3]], 1, 6);
   else if (i % 4 === 1) s = steps([[30, 26, 4], [18, 18, 2]], 2, 7);
   else if (i % 4 === 2) s = steps([[28, 24, 4], [20, 20, 3], [11, 14, 1]], 4, 12);
@@ -64,7 +64,7 @@ const uri = (body, w = 200, h = 200) => `url("data:image/svg+xml,${encodeURIComp
   for (let k = 0; k < 6; k++) { net += `M0 ${k * 20}`; for (let x = 0; x <= 120; x += 4) net += `L${x} ${(k * 20 + 10 * Math.sin(x / 120 * Math.PI * 4 + k)).toFixed(1)}`; }
   st.setProperty('--wavy', uri(`<path d='${net}' fill='none' stroke='#1b1710' stroke-width='.6' opacity='.3'/>`, 120, 120));
   const back = [0, 1, 2, 3].map((i) => ring(66, 24, 8, 240, i * Math.PI / 2)).join('');
-  st.setProperty('--backart', uri(`<path d='${back}' fill='none' stroke='#cfa157' stroke-width='1' opacity='.75'/><circle cx='100' cy='100' r='96' fill='none' stroke='#cfa157'/><circle cx='100' cy='100' r='38' fill='none' stroke='#cfa157' stroke-width='1.4'/>`));
+  st.setProperty('--backart', uri(`<path d='${back}' fill='none' stroke='#e2c684' stroke-width='1' opacity='.75'/><circle cx='100' cy='100' r='96' fill='none' stroke='#e2c684'/><circle cx='100' cy='100' r='38' fill='none' stroke='#e2c684' stroke-width='1.4'/>`));
 }
 
 export function cardName(k) {
@@ -113,7 +113,7 @@ export function cardHtml(k, { id = null, cls = '', mini = false } = {}) {
   if (i.type === 'rent') {
     const [a, b] = i.any ? [] : i.gs.map((x) => G[x]);
     const bars = i.any ? `<div class="c-bars any" style="background:linear-gradient(90deg,${GROUPS.map((g, n) => `${g.color} ${(n * 100 / GROUPS.length).toFixed(1)}% ${((n + 1) * 100 / GROUPS.length).toFixed(1)}%`).join(',')})"></div>` : `<div class="c-bars"><i style="${gst(a.id)}">${esc(gName(a.id))}</i><i style="${gst(b.id)}">${esc(gName(b.id))}</i></div>`;
-    return card(`rent ${i.any ? 'any' : 'two'}`, '--g:#cfa157', `${bars}<div class="c-art">${rentArt}</div>${val}${txt(rule(t(i.any ? 'rentAnyd' : 'rentTwod')))}`);
+    return card(`rent ${i.any ? 'any' : 'two'}`, '--g:#e2c684', `${bars}<div class="c-art">${rentArt}</div>${val}${txt(rule(t(i.any ? 'rentAnyd' : 'rentTwod')))}`);
   }
   return card(`action act-${k}`, `--g:${actColor(k)}`, `<div class="c-art">${actIcon(k)}</div>${val}${txt(rule(actText(k)))}`);
 }

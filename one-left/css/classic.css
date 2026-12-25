@@ -1,0 +1,52 @@
+@font-face { font-family: "Oswald"; src: url("../../shared/fonts/oswald.woff2") format("woff2"); font-weight: 400 700; font-display: swap; }
+body:has(#table:not([hidden])) {
+  --tint: #1f9d62; --bg: #06281a; --paper: #0a3322; --paper-2: #0e402b; --paper-3: #145338; --kraft: #1c6b49; --felt: #14764a;
+  --ink: #fff; --ink-soft: #d3eadd; --ink-mute: #a3cbb6; --on-bg: #fff;
+  --brass: #ffd23e; --brass-hi: #ffe58a; --brass-lo: #b8952a; --rim: rgba(255, 255, 255, .2); --dash: rgba(255, 255, 255, .3); --line: 1px solid var(--rim);
+  --coral: #d92a1c; --on-accent: #fff; --on-brass: #fff; --foil: linear-gradient(var(--coral), var(--coral)); --panel: linear-gradient(#0a3322, #0a3322);
+  --title: "Figtree", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; --r-s: 7px; --r-m: 10px; --r-l: 14px;
+}
+body.side-dark:has(#table:not([hidden])) {
+  --bg: #140a20; --paper: #1c0f2d; --paper-2: #26153c; --paper-3: #35204f; --felt: #2a1645; --panel: linear-gradient(#1c0f2d, #1c0f2d); --ink-soft: #d9cdea; --ink-mute: #a898bf;
+}
+#table:not([hidden]) { background: radial-gradient(circle at 42% 42%, #1a8f5c, #0c5b3a 68%, #07402a); font-weight: 600; }
+body.side-dark #table:not([hidden]) { background: radial-gradient(circle at 42% 42%, #43246e, #25123f 68%, #150a26); }
+#table .plate, #table .ff-desk .plate { border: 0; background: none; box-shadow: none; }
+#table .plate::after { border-width: 3px; opacity: .55; border-radius: 24px; }
+.ff-desk #table .opps.ring + .table-mid .plate::after { border-radius: 50%; }
+#table .o-pill { background: #06281ae6; border-color: transparent; box-shadow: none; }
+body.side-dark #table .o-pill { background: #140a20e6; }
+#table .opp.turn .o-pill { border-color: #ffd23e; background: #06281a; box-shadow: 0 0 0 2px #ffd23e; }
+body.side-dark #table .opp.turn .o-pill { background: #140a20; }
+#table .o-pill::after { display: none; }
+
+.ocard { --bw: calc(var(--cw) * .06); --cr: calc(var(--cw) * .115); border-radius: var(--cr); background: linear-gradient(var(--cc), var(--cc)) content-box, #fff; padding: var(--bw); box-shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 calc(var(--cw) * .05) calc(var(--cw) * .1) rgba(0, 0, 0, .4); color: #fff; }
+.ocard.dark { background: linear-gradient(var(--cc), var(--cc)) content-box, #111015; }
+.ocard::before, .ocard.dark::before { inset: calc(var(--bw) - 1px); border: calc(var(--bw) * .55) solid #fff; border-radius: calc(var(--cr) * .72); }
+.ocard.dark::before { border-color: #111015; }
+.oc-face b { font-family: "Oswald", var(--display); font-size: calc(var(--cw) * .74); letter-spacing: -.01em; text-shadow: calc(var(--cw) * .026) calc(var(--cw) * .026) 0 rgba(0, 0, 0, .24); }
+.oc-face b.lg2 { font-size: calc(var(--cw) * .52); } .oc-face b.lg3 { font-size: calc(var(--cw) * .38); } .oc-face b.pic { font-size: calc(var(--cw) * .56); text-shadow: none; }
+.oc-face b.pic .eg { filter: drop-shadow(calc(var(--cw) * .02) calc(var(--cw) * .02) 0 rgba(0, 0, 0, .24)); stroke-width: 3.2; }
+.oc-c { font: 700 calc(var(--cw) * .19)/1 "Oswald", var(--display); }
+.oc-c b { font-weight: 700; }
+.oc-c.tl { top: calc(var(--cw) * .125); left: calc(var(--cw) * .14); } .oc-c.br { bottom: calc(var(--cw) * .125); right: calc(var(--cw) * .14); }
+.oc-c .mk, .ocard.dark .oc-c .mk { color: #fff; }
+.oc-sub { color: #fff; font-weight: 800; bottom: calc(var(--cw) * .19); }
+.ocard.w, body.side-dark .ocard.w { --q1: #e02b20; --q2: #1668c9; --q3: #1f9d4a; --q4: #f5b70a; }
+body.side-dark .ocard.w { --q1: #d6246e; --q2: #0e9a94; --q3: #e8701a; --q4: #6a3fc0; }
+.ocard.w::before { border: calc(var(--bw) * .55) solid #fff; border-width: calc(var(--bw) * .55); }
+.ocard.w::after { content: ""; position: absolute; z-index: 0; inset: 21% 13%; border-radius: 50%; rotate: 24deg; background: conic-gradient(var(--q2) 0 25%, var(--q3) 0 50%, var(--q4) 0 75%, var(--q1) 0); }
+.ocard.w .oc-face { z-index: 1; } .ocard.w .oc-face b, body.side-dark .ocard.w .oc-face b { color: #fff; text-shadow: 0 0 calc(var(--cw) * .05) #0008, calc(var(--cw) * .03) calc(var(--cw) * .03) 0 rgba(0, 0, 0, .5); }
+.oc-gem, body.side-dark .oc-gem { background: none; }
+.ocard.flex::after { left: var(--bw); right: var(--bw); bottom: var(--bw); border-top: calc(var(--bw) * .6) solid #fff; background: var(--fx); border-radius: 0 0 calc(var(--cr) * .6) calc(var(--cr) * .6); }
+.ocard.back, body.side-dark .ocard.back { --cc: #17181c; background: linear-gradient(var(--cc), var(--cc)) content-box, #fff; }
+.ocard.back::before, body.side-dark .ocard.back::before { background: none; border-color: #fff; }
+.ocard.back .ob-g, body.side-dark .ocard.back:not(.peek) .ob-g { width: auto; height: auto; border: 0; background: none; color: #e8372b; font: 700 calc(var(--cw) * .66)/1 "Oswald", var(--display); }
+.ocard.back.peek { background: linear-gradient(var(--cc), var(--cc)) content-box, #fff; } .ocard.back.peek .ob-g { color: #fff; }
+.ocard.slot { padding: 0; background: rgba(0, 0, 0, .16); box-shadow: none; border: 2px dashed rgba(255, 255, 255, .3); } .ocard.slot::before { display: none; }
+.deck .dstack .ocard, body.side-dark .deck .dstack .ocard { box-shadow: 0 2px 0 #c9ccd0, 0 3px 0 #fff, 0 5px 0 #c9ccd0, 0 6px 0 #fff, 0 8px 0 #c9ccd0, 0 18px 22px rgba(0, 0, 0, .5); }
+.disc .topc .ocard { box-shadow: 0 2px 3px rgba(0, 0, 0, .4), 0 12px 20px rgba(0, 0, 0, .42); }
+.o-fan i { border: 2px solid #fff; border-radius: 4px; background: #17181c; }
+#table .table-mid.nocolor .flow path:last-child { stroke: #fff; }
+.oc-flag { border-color: #fff; background: #17181c; color: #fff; }
+#table .sh-now.hot, #table #nowLine.hot { background: #ffd23e; border-color: #ffd23e; color: #1d2a22; }

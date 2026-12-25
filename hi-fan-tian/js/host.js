@@ -3,7 +3,7 @@ import * as X from './box.js';
 
 const SAVE_KEY = 'hft-host';
 const BOT_EMOJI = ['🐍', '🗝', '🦉', '🥃', '🗡', '🦂', '⚓', '🎩', '🦇', '♠', '🐉', '🌹'];
-const BOT_COLORS = ['#8a6430', '#3f7a4c', '#2f7280', '#a3322b', '#64508f', '#5d5a58'];
+const BOT_COLORS = ['#8f7a48', '#3f7a4c', '#2f7280', '#a3322b', '#64508f', '#5d5a58'];
 
 function ticker(fn) {
   try {

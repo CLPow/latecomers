@@ -103,6 +103,6 @@ export function backHtml(cls = '', k = null) {
   return `<div class="ocard back ${cls}"><span class="ob-g">1</span></div>`;
 }
 
-const LIT = { r: '#e5503f', y: '#edb549', g: '#3aa87c', b: '#5493dc', p: '#e24b86', t: '#35b0ab', o: '#f0813a', v: '#9170dd', w: '#e6bd74' };
+const LIT = { r: '#ff6a5c', y: '#ffd23e', g: '#5fdc8c', b: '#6fb1ff', p: '#ff6fa8', t: '#4fd8d0', o: '#ff9d52', v: '#b08cff', w: '#ffe58a' };
 export const colorHex = (c) => HEX[c] || '#cdb98c';
 export const litHex = (c) => LIT[c] || LIT.w;

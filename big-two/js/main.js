@@ -11,7 +11,7 @@ import * as R from './rules.js';
 import { RANKS, PRESETS, rulesOf, read, legal, why, key, rk, st, KINDS } from './combos.js';
 import { sfx, buzz } from './fx.js';
 
-const GOLD = '#f0d49a';
+const GOLD = '#f6e3b0';
 const ui = { view: null, hand: null, ev: {}, tid: '', sort: 'rank', hints: [], hi: -1, timers: [], plays: [], pileKey: '' };
 let K;
 const cardFace = (c) => face({ r: RANKS[rk(c)], s: st(c) });

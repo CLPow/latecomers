@@ -412,7 +412,7 @@ function refresh() {
 const STYLE = `
 [data-ppv] { position: relative; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 [data-ppv][hidden] { display: none !important; }
-[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: var(--line); background: var(--yellow, #d8ab5e); color: var(--on-brass, #1a1008); font: 700 10px/13px var(--display, system-ui, sans-serif); text-align: center; pointer-events: none; }
+[data-ppv] .ppv-n { position: absolute; top: -5px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; border: var(--line); background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); font: 700 10px/13px var(--display, system-ui, sans-serif); text-align: center; pointer-events: none; }
 [data-ppv].ppv-live .ppv-n { background: var(--green, #3f9a6c); }
 [data-ppv] .ppv-m { position: absolute; bottom: -4px; right: -4px; font-size: 10px; line-height: 1; pointer-events: none; }
 [data-ppv].ppv-live { box-shadow: inset 0 0 0 3px var(--green, #3f9a6c) !important; }
@@ -441,7 +441,7 @@ const STYLE = `
 .ppv-row i { font-style: normal; font-size: .75rem; font-weight: 700; color: #6cc496; }
 .ppv-row button, .ppv-close { border: 0; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); border-radius: 6px; padding: 7px 12px; min-height: 44px; font: 700 13px var(--display, system-ui, sans-serif); cursor: pointer; }
 .ppv-row button.x { background: var(--red, #c8362f); color: #fff; }
-.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: 15px; background: var(--yellow, #d8ab5e); color: var(--on-brass, #1a1008); box-shadow: var(--shadow); }
+.ppv-close { position: sticky; bottom: 0; margin-top: 10px; width: 100%; padding: 10px; font-size: 15px; background: var(--yellow, #e2c684); color: var(--on-brass, #1a1008); box-shadow: var(--shadow); }
 @media (prefers-reduced-motion: reduce) { .ppv-pill, .ppv-sheet { animation: none; } .ppv-pill i { animation-duration: 0s; } }
 `;
 

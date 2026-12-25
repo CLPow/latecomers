@@ -6,7 +6,7 @@ const CJK = "'Noto Serif SC','Songti SC','STSong','SimSun','Noto Sans SC','PingF
 const NUM = ['一', '二', '三', '四', '五', '六', '七', '八', '九'];
 
 const txt = (x, y, s, size, fill) => { const a = `text-anchor="middle" dominant-baseline="central" font-family="${CJK}" font-weight="900" font-size="${size}"`; return `<text x="${x}" y="${y + 0.9}" ${a} fill="#fffdf4">${s}</text><text x="${x}" y="${y}" ${a} fill="${fill}">${s}</text>`; };
-const idx = (n, fill) => `<text x="5.5" y="12" font-family="'Hanken Grotesk',Arial,sans-serif" font-weight="800" font-size="12.5" fill="${fill}">${n}</text>`;
+const idx = (n, fill) => `<text x="5.5" y="12" font-family="'Figtree',Arial,sans-serif" font-weight="800" font-size="12.5" fill="${fill}">${n}</text>`;
 const line = (d, c, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
 const fill = (d, c) => `<path d="${d}" fill="${c}"/>`;
 

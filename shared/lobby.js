@@ -10,20 +10,20 @@ import { isPhone, onFormFactor } from './ff.js';
 addStrings({
   zh: {
     pl_code: '房间号', pl_scan: '扫码加入', pl_copy: '复制链接', pl_copied: '链接已复制，发给朋友吧！', pl_share: '分享', pl_hide: '隐藏房号', pl_show: '显示房号',
-    pl_how: '朋友打开链接或扫码，或在 Party Pit 首页输入房号。', pl_need: '还差 {n} 人就能开始', pl_ready: '人齐了！{n} 位玩家', pl_readyHost: '准备好就点开始', pl_readyGuest: '等房主开始…',
+    pl_how: '朋友打开链接或扫码，或在夜来客首页输入房号。', pl_need: '还差 {n} 人就能开始', pl_ready: '人齐了！{n} 位玩家', pl_readyHost: '准备好就点开始', pl_readyGuest: '等房主开始…',
     pl_joined: '{name} 来了', pl_tab_room: '房间', pl_tab_chat: '聊天', pl_tab_setup: '玩法', pl_chat: '聊天', pl_players: '玩家', pl_qr_big: '点二维码放大',
   },
   en: {
     pl_code: 'Room code', pl_scan: 'Scan to join', pl_copy: 'Copy link', pl_copied: 'Link copied. Send it to your friends!', pl_share: 'Share', pl_hide: 'Hide code', pl_show: 'Show code',
-    pl_how: 'Friends open the link, scan the code, or type the room code on the Party Pit home page.', pl_need: '{n} more to start', pl_ready: 'Ready! {n} {n:player|players}', pl_readyHost: 'Start whenever you like', pl_readyGuest: 'Waiting for the host…',
+    pl_how: 'Friends open the link, scan the code, or type the room code on the Latecomers home page.', pl_need: '{n} more to start', pl_ready: 'Ready! {n} {n:player|players}', pl_readyHost: 'Start whenever you like', pl_readyGuest: 'Waiting for the host…',
     pl_joined: '{name} joined', pl_tab_room: 'Room', pl_tab_chat: 'Chat', pl_tab_setup: 'Setup', pl_chat: 'Chat', pl_players: 'Players', pl_qr_big: 'Tap the QR to enlarge',
   },
 });
 
 const THEMES = {
   meowltdown: { a: '#8fcf5c', b: '#0c1510' },
-  'deal-rush': { a: '#d8ab5e', b: '#17120a' },
-  mahjong: { a: '#d8ab5e', b: '#0d3a2b' },
+  'deal-rush': { a: '#e2c684', b: '#17120a' },
+  mahjong: { a: '#e2c684', b: '#0d3a2b' },
   landlords: { a: '#8fb0ea', b: '#0b1220' },
   'tunnel-traitors': { a: '#e0893c', b: '#1c130c' },
   'mean-meme-card-club': { a: '#d8483a', b: '#141012' },
@@ -34,7 +34,7 @@ const THEMES = {
   'cellar-list': { a: '#b9d58a', b: '#33451f' },
   'velvet-case': { a: '#e8b06a', b: '#5a1c28' },
   'wild-heart': { a: '#ff9db5', b: '#5a1840' },
-  'one-left': { a: '#d8ab5e', b: '#12503c' },
+  'one-left': { a: '#e2c684', b: '#12503c' },
   'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
 };
 
@@ -59,7 +59,7 @@ const CSS = `
 .pl-qr { width: 150px; height: 150px; padding: 6px; border: var(--line); border-radius: var(--r-s); background: #f3e8d3; cursor: zoom-in; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .pl-qr svg { width: 100%; height: 100%; display: block; }
 .pl-qr.hid svg { filter: blur(7px); }
-.pl-status { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: var(--line); border-radius: var(--r-m); background: rgba(16, 10, 7, .86); color: var(--ink); font-weight: 600; }
+.pl-status { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border: var(--line); border-radius: var(--r-m); background: color-mix(in srgb, var(--bg) 86%, transparent); color: var(--ink); font-weight: 600; }
 .pl-status.ok { border-color: var(--brass); color: var(--brass-hi); }
 .pl-status small { display: block; font-weight: 500; color: var(--ink-soft); font-size: 13px; }
 .pl-dots { display: flex; gap: 5px; flex-shrink: 0; }
@@ -116,9 +116,9 @@ const CSS = `
 .ff-phone .pl-room .pl-stage { order: -1; }
 .ff-phone .pl-room .sh-lobby { display: flex; flex-direction: column; gap: 12px; padding: 10px max(12px, var(--safe-r, 0px)) calc(150px + var(--safe-b, 0px)) max(12px, var(--safe-l, 0px)); }
 .ff-phone .pl-tabs { display: flex; position: sticky; top: calc(54px + var(--safe-t, 0px)); z-index: 38; gap: 6px; padding: 6px max(10px, var(--safe-r, 0px)) 6px max(10px, var(--safe-l, 0px)); background: linear-gradient(var(--bg) 70%, transparent); }
-.ff-phone .pl-tabs button { position: relative; flex: 1; min-height: 44px; border: var(--line); border-radius: var(--r-s); background: rgba(14, 9, 6, .88); font: 600 15px var(--display); color: var(--ink-soft); }
+.ff-phone .pl-tabs button { position: relative; flex: 1; min-height: 44px; border: var(--line); border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 88%, transparent); font: 600 15px var(--display); color: var(--ink-soft); }
 .pl-tl { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-.ff-phone .pl-tabs button.on { background: var(--foil); border-color: #e7c88c; color: var(--on-brass); }
+.ff-phone .pl-tabs button.on { background: var(--foil); border-color: var(--brass-hi); color: var(--on-brass); }
 .ff-phone .pl-tabs .pp-unread { position: absolute; top: -6px; right: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red); color: #fff; font: 700 11px/18px var(--display); border: 1px solid var(--bg); }
 .ff-phone .pl-room[data-tab="room"] .pl-setup, .ff-phone .pl-room[data-tab="room"] .pl-chatbox,
 .ff-phone .pl-room[data-tab="chat"] .pl-setup, .ff-phone .pl-room[data-tab="chat"] .pl-stage, .ff-phone .pl-room[data-tab="chat"] .pl-players,

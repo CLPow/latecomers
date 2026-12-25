@@ -60,6 +60,10 @@ ONES = 'zero one two three four five six seven eight nine ten eleven twelve thir
 TENS = 'zero ten twenty thirty forty fifty sixty seventy eighty ninety'.split()
 
 
+def two(n):
+    return ONES[n] if n < 20 else TENS[n // 10] + (ONES[n % 10] if n % 10 else '')
+
+
 def spell(m):
     n = int(m.group())
     if lang == 'zh':
@@ -73,7 +77,7 @@ def spell(m):
         return ONES[n]
     if n < 100:
         return TENS[n // 10] + (ONES[n % 10] if n % 10 else '')
-    return (ONES[n // 100] + 'hundred' + (ONES[n % 100] if n % 100 else '')) if n < 1000 else m.group()
+    return (ONES[n // 100] + 'hundred' + (two(n % 100) if n % 100 else '')) if n < 1000 else m.group()
 
 
 def norm(s):

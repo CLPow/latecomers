@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="zh-Hans">
+<html data-show="cellar-list" lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>暗窖 The Cellar List</title>
   <meta name="description" content="暗窖：2 到 40 人组队猜词。一个词、一个数字，找出你们的酒，别碰坏酒。The Cellar List: a team word game for 2 to 40 players. One word, one number, and one corked bottle to avoid.">
-  <meta name="theme-color" content="#0d0806">
+  <meta name="theme-color" content="#04100c">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -14,45 +14,45 @@
   <meta name="apple-mobile-web-app-title" content="暗窖">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@11..96,500..700&family=Hanken+Grotesk:wght@400..800&family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../shared/pp.css?v=my2g985d">
-  <link rel="stylesheet" href="../shared/shell.css?v=my2g985d">
-  <link rel="stylesheet" href="../shared/kit.css?v=my2g985d">
-  <link rel="stylesheet" href="../shared/formats.css?v=my2g985d">
-  <link rel="stylesheet" href="css/style.css?v=my2g985d">
-  <script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=my2g985d","./js/main.js":"./js/main.js?v=my2g985d","./js/rules.js":"./js/rules.js?v=my2g985d","./js/strings.js":"./js/strings.js?v=my2g985d","./js/words.js":"./js/words.js?v=my2g985d","../shared/audio.js":"../shared/audio.js?v=my2g985d","../shared/avatars.js":"../shared/avatars.js?v=my2g985d","../shared/cards.js":"../shared/cards.js?v=my2g985d","../shared/chat.js":"../shared/chat.js?v=my2g985d","../shared/cup.js":"../shared/cup.js?v=my2g985d","../shared/feedback.js":"../shared/feedback.js?v=my2g985d","../shared/ff.js":"../shared/ff.js?v=my2g985d","../shared/floor.js":"../shared/floor.js?v=my2g985d","../shared/formats.js":"../shared/formats.js?v=my2g985d","../shared/fxmenu.js":"../shared/fxmenu.js?v=my2g985d","../shared/hscroll.js":"../shared/hscroll.js?v=my2g985d","../shared/hurry.js":"../shared/hurry.js?v=my2g985d","../shared/i18n.js":"../shared/i18n.js?v=my2g985d","../shared/icons.js":"../shared/icons.js?v=my2g985d","../shared/juice.js":"../shared/juice.js?v=my2g985d","../shared/kit-host.js":"../shared/kit-host.js?v=my2g985d","../shared/kit-state.js":"../shared/kit-state.js?v=my2g985d","../shared/kit.js":"../shared/kit.js?v=my2g985d","../shared/lobby.js":"../shared/lobby.js?v=my2g985d","../shared/logos.js":"../shared/logos.js?v=my2g985d","../shared/net.js":"../shared/net.js?v=my2g985d","../shared/paper.js":"../shared/paper.js?v=my2g985d","../shared/peek.js":"../shared/peek.js?v=my2g985d","../shared/perf.js":"../shared/perf.js?v=my2g985d","../shared/pwa.js":"../shared/pwa.js?v=my2g985d","../shared/qr.js":"../shared/qr.js?v=my2g985d","../shared/relay.js":"../shared/relay.js?v=my2g985d","../shared/stage.js":"../shared/stage.js?v=my2g985d","../shared/tables.js":"../shared/tables.js?v=my2g985d","../shared/voice.js":"../shared/voice.js?v=my2g985d"}}</script>
-  <link rel="modulepreload" href="js/main.js?v=my2g985d">
-  <link rel="modulepreload" href="js/strings.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/i18n.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/kit.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/voice.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/audio.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/icons.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/fxmenu.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/paper.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/juice.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/perf.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/stage.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/feedback.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/relay.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/logos.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/net.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/chat.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/kit-host.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/avatars.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/pwa.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/hurry.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/lobby.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/qr.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/peek.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/ff.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/formats.js?v=my2g985d">
-  <link rel="modulepreload" href="js/rules.js?v=my2g985d">
-  <link rel="modulepreload" href="../shared/kit-state.js?v=my2g985d">
-  <link rel="modulepreload" href="js/words.js?v=my2g985d">
-  <link rel="modulepreload" href="js/fx.js?v=my2g985d">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../shared/pp.css?v=my2shv7m">
+  <link rel="stylesheet" href="../shared/shell.css?v=my2shv7m">
+  <link rel="stylesheet" href="../shared/kit.css?v=my2shv7m">
+  <link rel="stylesheet" href="../shared/formats.css?v=my2shv7m">
+  <link rel="stylesheet" href="css/style.css?v=my2shv7m">
+  <script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=my2shv7m","./js/main.js":"./js/main.js?v=my2shv7m","./js/rules.js":"./js/rules.js?v=my2shv7m","./js/strings.js":"./js/strings.js?v=my2shv7m","./js/words.js":"./js/words.js?v=my2shv7m","../shared/audio.js":"../shared/audio.js?v=my2shv7m","../shared/avatars.js":"../shared/avatars.js?v=my2shv7m","../shared/cards.js":"../shared/cards.js?v=my2shv7m","../shared/chat.js":"../shared/chat.js?v=my2shv7m","../shared/cup.js":"../shared/cup.js?v=my2shv7m","../shared/feedback.js":"../shared/feedback.js?v=my2shv7m","../shared/ff.js":"../shared/ff.js?v=my2shv7m","../shared/floor.js":"../shared/floor.js?v=my2shv7m","../shared/formats.js":"../shared/formats.js?v=my2shv7m","../shared/fxmenu.js":"../shared/fxmenu.js?v=my2shv7m","../shared/hscroll.js":"../shared/hscroll.js?v=my2shv7m","../shared/hurry.js":"../shared/hurry.js?v=my2shv7m","../shared/i18n.js":"../shared/i18n.js?v=my2shv7m","../shared/icons.js":"../shared/icons.js?v=my2shv7m","../shared/juice.js":"../shared/juice.js?v=my2shv7m","../shared/kit-host.js":"../shared/kit-host.js?v=my2shv7m","../shared/kit-state.js":"../shared/kit-state.js?v=my2shv7m","../shared/kit.js":"../shared/kit.js?v=my2shv7m","../shared/lobby.js":"../shared/lobby.js?v=my2shv7m","../shared/logos.js":"../shared/logos.js?v=my2shv7m","../shared/net.js":"../shared/net.js?v=my2shv7m","../shared/paper.js":"../shared/paper.js?v=my2shv7m","../shared/peek.js":"../shared/peek.js?v=my2shv7m","../shared/perf.js":"../shared/perf.js?v=my2shv7m","../shared/pwa.js":"../shared/pwa.js?v=my2shv7m","../shared/qr.js":"../shared/qr.js?v=my2shv7m","../shared/relay.js":"../shared/relay.js?v=my2shv7m","../shared/stage.js":"../shared/stage.js?v=my2shv7m","../shared/tables.js":"../shared/tables.js?v=my2shv7m","../shared/voice.js":"../shared/voice.js?v=my2shv7m"}}</script>
+  <link rel="modulepreload" href="js/main.js?v=my2shv7m">
+  <link rel="modulepreload" href="js/strings.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/i18n.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/kit.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/voice.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/audio.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/icons.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/fxmenu.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/paper.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/juice.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/perf.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/stage.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/feedback.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/relay.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/logos.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/net.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/chat.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/kit-host.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/avatars.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/pwa.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/hurry.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/lobby.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/qr.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/peek.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/ff.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/formats.js?v=my2shv7m">
+  <link rel="modulepreload" href="js/rules.js?v=my2shv7m">
+  <link rel="modulepreload" href="../shared/kit-state.js?v=my2shv7m">
+  <link rel="modulepreload" href="js/words.js?v=my2shv7m">
+  <link rel="modulepreload" href="js/fx.js?v=my2shv7m">
 </head>
 <body class="pp">
-  <script type="module" src="js/main.js?v=my2g985d"></script>
+  <script type="module" src="js/main.js?v=my2shv7m"></script>
 </body>
 </html>

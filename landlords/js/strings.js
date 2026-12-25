@@ -249,11 +249,11 @@ export function trLog(text0, s) {
 
 addStrings({
   zh: {
-    docTitle: '大地主 Landlords', gameName: '大地主', back: '◀ 派对坑', tagline: '买下城市，盖起高楼，收到对手一无所有。2–32 人。',
+    docTitle: '大地主 Landlords', gameName: '大地主', back: '◀ 夜来客', tagline: '买下城市，盖起高楼，收到对手一无所有。',
     blurb: '整座城市都有标价。买下它，盖高它，然后等别人走进来。',
     yourName: '名字', namePh: '例如：夜行人', randomName: '随机名字', pickToken: '选你的徽记', create: '开房间', join: '加入',
     resume: '回去', forget: '忘掉它', resumeTxt: '上次的房间 {code}', install: '📲 安装到主屏幕', howToPlay: '怎么玩', credits: '鸣谢与隐私',
-    creditsTxt: '大地主是 Party Pit 派对坑的原创游戏，玩法灵感来自经典的地产棋盘游戏，但名字、美术和卡牌都是原创的。',
+    creditsTxt: '大地主是夜来客的原创游戏，玩法灵感来自经典的地产棋盘游戏，但名字、美术和卡牌都是原创的。',
     privacyTxt: '本站会记录你的 IP 和玩家名字，用来统计使用情况，以及让作者向玩家收集反馈。',
     thisGame: '这一局', factPlayers: '👥 2–32 人', factTime: '⏱ 30–60 分钟', factVoice: '🎙️ 内置语音', howTitle: '怎么玩', how1t: '召集人马', how1: '取个名字，开房间，把链接发给你想榨干的人。',
     how2t: '掷骰子', how2: '走到无主的城市就能买。你不买，就会有人买。',
@@ -322,11 +322,11 @@ addStrings({
     relayDrop: '服务器连接断了，正在重连…', reconnected: '重新连上了', connLost: '连接断了，正在重连…', spectateNow: '已经开局了，你在观战。', roomFull: '房间满了（最多 32 人）。',
   },
   en: {
-    docTitle: 'Landlords 大地主', gameName: 'Landlords', back: '◀ Party Pit', tagline: 'Buy the city. Build it higher. Bleed everyone else dry. 2–32 players.',
+    docTitle: 'Landlords 大地主', gameName: 'Landlords', back: '◀ The Latecomers', tagline: 'Buy the city. Build it higher. Bleed everyone else dry.',
     blurb: 'Every city has a price. Buy it, build on it, and wait for someone to walk in.',
     yourName: 'Your name', namePh: 'e.g. Night Broker', randomName: 'Random name', pickToken: 'Pick your crest', create: 'Create room', join: 'Join',
     resume: 'Rejoin', forget: 'Forget it', resumeTxt: 'Your last room {code}', install: '📲 Install as an app', howToPlay: 'How to play', credits: 'Credits & privacy',
-    creditsTxt: 'Landlords is an original Party Pit game inspired by classic property-trading board games. All names, art and cards are original.',
+    creditsTxt: 'Landlords is an original Latecomers game inspired by classic property-trading board games. All names, art and cards are original.',
     privacyTxt: 'This site records your IP address and play name for usage statistics and so the creator can ask players for feedback.',
     thisGame: 'This game', factPlayers: '👥 2–32 players', factTime: '⏱ 30–60 min', factVoice: '🎙️ Built-in voice', howTitle: 'How to play', how1t: 'Gather them', how1: 'Take a name, create a room, send the link to people you would like to ruin.',
     how2t: 'Roll', how2: 'Land on an unowned city and buy it. If you pass, someone else will take it.',

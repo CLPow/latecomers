@@ -152,7 +152,7 @@ const BODY = 'M110 74c-19 0-29 14-29 33 0 13 4 21 10 27-3 11-20 15-40 23-25 10-3
 const HAT = 'M66 100q-1 7 8 8h72q9-1 8-8-1-5-12-6-1-27-32-27T78 94q-11 1-12 6z';
 const LOOK = {
   digger: ['#ffb45e', '#6b3410', '#1a0c04'], amber: ['#ffb45e', '#7a3c0c', '#1a0c04'], cobalt: ['#8fc0f2', '#1c4476', '#050b16'], traitor: ['#ff4a34', '#5e0b08', '#0c0202'],
-  foreman: ['#f0d49a', '#6a4a1c', '#130c05'], fence: ['#b8a6c8', '#3c2c4c', '#0a070e'], geologist: ['#a8ecec', '#1d5560', '#041013'],
+  foreman: ['#f6e3b0', '#6a4a1c', '#130c05'], fence: ['#b8a6c8', '#3c2c4c', '#0a070e'], geologist: ['#a8ecec', '#1d5560', '#041013'],
 };
 export function roleScene(role) {
   const [hot, mid, dark] = LOOK[role] || LOOK.digger;

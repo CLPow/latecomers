@@ -1,7 +1,7 @@
 import { addStrings } from '../../shared/i18n.js';
 
 const zh = {
-  back: '派对坑',
+  back: '夜来客',
   gameName: '喵爆实验室',
   buildTitle: '挑一双眼睛', randCat: '随机', randName: '随机名字', codeLabel: '房间号', mvLeft: '往左移', mvRight: '往右移',
   tagline: '轮流从反应堆抽牌。有一张会要你的命。活到最后的那只猫，才算赢。',
@@ -178,7 +178,7 @@ const zh = {
 };
 
 const en = {
-  back: 'Party Pit',
+  back: 'The Latecomers',
   gameName: 'Meow-ltdown',
   buildTitle: 'Choose your eyes', randCat: 'Random', randName: 'Random name', codeLabel: 'Room code', mvLeft: 'Move left', mvRight: 'Move right',
   tagline: 'Take turns drawing from the reactor. One card kills you. The last cat with its eyes open wins.',

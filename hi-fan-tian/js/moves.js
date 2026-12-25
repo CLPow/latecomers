@@ -8,7 +8,7 @@ import { sfx } from './fx.js';
 
 export { slam, word, move, burst, wave, setMood, setHeat };
 
-const GOLD = '#d8ab5e';
+const GOLD = '#e2c684';
 const RED = '#c8362f';
 const GREEN = '#5fa683';
 const BONE = '#f0e4cb';
@@ -259,7 +259,7 @@ function truth(p, g, c) {
     const tr = g.card.kind === 'truth';
     sfx('flip');
     move(card, 'flip', { ms: 620 });
-    later(() => { burst(card, { n: 22, colors: [tr ? '#f0d49a' : '#c8362f', GOLD], kinds: ['ember'], speed: 9, gravity: -0.02, life: 80 }); }, 300);
+    later(() => { burst(card, { n: 22, colors: [tr ? '#f6e3b0' : '#c8362f', GOLD], kinds: ['ember'], speed: 9, gravity: -0.02, life: 80 }); }, 300);
   } else if (fresh && g.phase === 'ask') { sfx('flip'); word(q('.spot-card'), t(g.kind === 'truth' ? 'td_truthK' : 'td_dareK'), { color: g.kind === 'truth' ? BONE : RED, size: 60 }); }
   if (p && !fresh && g.phase === 'judge') added(p.judged, g.judged).forEach((id) => { sfx('ballot'); tickSeat(id, GOLD); });
   if (g.phase === 'verdict' && fresh) {
@@ -334,7 +334,7 @@ function wolf(p, g, c) {
   const log = p ? g.log.slice(p.log.length) : [];
   for (const e of log) {
     if (e.k === 'shot') { sfx('shot'); const m = face(e.by) || at; flash('#fff2cf', 0.45, 120); sparks(m, { n: 26, color: '#ffc45a', speed: 17 }); boom(m, { color: '#ffb84a', power: 0.55 }); zap(m, face(e.id) || at, { color: '#fff0c8', width: 3 }); veil('#000', [{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 1, offset: 0.5 }, { opacity: 0 }], 2000, 130); later(() => { sfx('death'); knockout(e.id, RED); }, 1450); }
-    if (e.k === 'badge') { sfx('star'); if (e.id) fly(`<span class="fly-power">${ic('star', 'fill')}</span>`, face(p.badgeFrom) || at, face(e.id) || at, { flip: 360, dur: 620, trail: GOLD, onLand: (z) => burst(z, { n: 20, kinds: ['ember', 'coin'], colors: [GOLD, BONE] }) }); else burst(at, { n: 24, kinds: ['shard'], colors: [GOLD, '#8a6430'] }); }
+    if (e.k === 'badge') { sfx('star'); if (e.id) fly(`<span class="fly-power">${ic('star', 'fill')}</span>`, face(p.badgeFrom) || at, face(e.id) || at, { flip: 360, dur: 620, trail: GOLD, onLand: (z) => burst(z, { n: 20, kinds: ['ember', 'coin'], colors: [GOLD, BONE] }) }); else burst(at, { n: 24, kinds: ['shard'], colors: [GOLD, '#8f7a48'] }); }
   }
   if (g.phase === 'boom' && fresh) { sfx('boom'); boom(face(g.exploded) || at, { color: RED, power: 1.2 }); }
 }

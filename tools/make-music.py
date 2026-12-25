@@ -1,4 +1,4 @@
-"""Compose and render Party Pit's music loops.
+"""Compose and render The Latecomers's music loops.
 
 Usage: python tools/make-music.py <fluidsynth.exe> <soundfont.sf2> <work-dir> [game ... | stingers]
 Writes <game>/audio/bed.mp3 (always playing) and hot.mp3 (tension layer, same length) plus music.json.

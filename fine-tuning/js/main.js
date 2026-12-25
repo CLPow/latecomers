@@ -9,7 +9,7 @@ import { SCALES, HOTS } from './scales.js';
 import { Dial } from './dial.js';
 import { sfx, buzz } from './fx.js';
 
-const GOLD = '#f0d49a';
+const GOLD = '#f6e3b0';
 const GREEN = '#6dff9d';
 const ui = { v: 50, moved: false, who: null, key: '', step: 0, timers: [], draft: {}, seenStatic: -1, turn: -1 };
 let dial = null;

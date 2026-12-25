@@ -7,31 +7,45 @@ export { P, setConnected };
 export const MAX_PLAYERS = MAX;
 export const TIMERS = ['off', 'on'];
 export const SOUND = ['apart', 'together'];
-const MIN = { read: 4, search: 3, talk: 8, vote: 2, cast: 1.5 };
-const TOLD = ['found', 'shown', 'claim', 'note', 'told', 'whisper', 'asked', 'surfaced', 'line', 'counted'];
+export const MODES = ['parts', 'detective'];
+export const TRIES = 3;
+export const PRESSES = 4;
+const MIN = { read: 4, search: 3, talk: 8, prove: 6, vote: 3, cast: 1.5 };
+const TOLD = ['found', 'shown', 'claim', 'note', 'told', 'whisper', 'asked', 'surfaced', 'line', 'counted', 'proved', 'failed', 'wrong', 'opened', 'broke', 'pressed'];
 
 export const byId = (id) => LIBRARY.find((c) => c.id === id) || LIBRARY[0];
-export const minPlayers = () => 2;
+export const minPlayers = () => 1;
 export const cantStart = (settings, n) => (n < minPlayers() ? { n: minPlayers() - n } : null);
-export const newGame = (hostId) => newState(hostId, { case: 'us-lastpour', timer: 'off', sound: 'apart' });
+export const newGame = (hostId) => newState(hostId, { case: 'us-lastpour', timer: 'off', sound: 'apart', mode: 'parts' });
 export function addPlayer(s, p) { return join(s, p, { late: true }); }
 export function sanitizeSettings(st, patch) {
   if ('case' in patch && LIBRARY.some((c) => c.id === patch.case)) st.case = patch.case;
   st.timer = oneOf(patch.timer ?? st.timer, TIMERS, 'off');
+  st.mode = oneOf(patch.mode ?? st.mode, MODES, 'parts');
   st.sound = oneOf(patch.sound ?? st.sound, SOUND, 'apart');
 }
 
 const caseOf = (s) => byId(s.settings.case);
-export const tableOf = (s, pid) => s.tables?.find((t) => Object.values(t.seats).includes(pid)) || null;
+export const tableOf = (s, pid) => s.tables?.find((t) => (t.det ? t.room : Object.values(t.seats)).includes(pid)) || null;
 export const roleOf = (t, pid) => Object.keys(t.seats).find((r) => t.seats[r] === pid) || null;
-const pids = (t) => Object.values(t.seats).filter(Boolean);
+const pids = (t) => (t.det ? t.room : Object.values(t.seats).filter(Boolean));
+const last = (C) => C.acts || 2;
+const loose = (C, a) => C.cards.filter(([, , x, from]) => x <= a && !from);
 const human = (s, id) => { const p = P(s, id); return !!p && !p.bot && here(p); };
-const say = (t, s, k, d = {}) => { t.n++; t.log.push({ n: t.n, st: s.step, k, ...d }); if (t.log.length > 400) t.log.splice(0, 100); };
+const say = (t, s, k, d = {}) => { t.n++; t.log.push({ n: t.n, st: s.step, k, ...d }); if (t.log.length > 900) t.log.splice(0, 200); };
 
-export function steps(C) {
-  const sc = (id) => ({ k: 'scene', id, act: C.scenes.find((x) => x.id === id).act });
-  const act = (a) => C.scenes.filter((x) => x.act === a).map((x) => sc(x.id));
-  return [{ k: 'cast', act: 0 }, ...act(0), { k: 'read', act: 1 }, ...act(1), { k: 'search', act: 1 }, { k: 'talk', act: 1 }, ...act(2), { k: 'read', act: 2 }, { k: 'search', act: 2 }, { k: 'talk', act: 2 }, ...act(3), { k: 'vote', act: 3 }, { k: 'count', act: 3 }, { k: 'end', act: 4 }, { k: 'replay', act: 4 }];
+export function steps(C, det) {
+  const N = last(C);
+  const act = (a) => C.scenes.filter((x) => x.act === a).map((x) => ({ k: 'scene', id: x.id, act: a }));
+  const out = [{ k: 'cast', act: 0 }, ...act(0), { k: 'read', act: 1 }];
+  for (let a = 1; a <= N; a++) {
+    out.push(...act(a));
+    if (a > 1) out.push({ k: 'read', act: a });
+    out.push({ k: 'search', act: a }, { k: 'talk', act: a });
+    if (C.proofs?.some((p) => p[1] === a)) out.push({ k: 'prove', act: a });
+  }
+  out.push(...act(N + 1), { k: 'vote', act: N + 1 }, { k: 'count', act: N + 1 }, { k: 'end', act: N + 2 }, { k: 'replay', act: N + 2 });
+  return det ? out.filter((x) => x.k !== 'cast' && x.k !== 'read') : out;
 }
 
 export function startGame(s, now) {
@@ -42,13 +56,15 @@ export function startGame(s, now) {
   s.round++;
   s.log = [];
   s.players.forEach((p) => { p.score = 0; });
-  s.steps = steps(C);
   const people = shuffle(ids.filter((id) => !P(s, id).bot));
+  const det = people.length <= 1 || s.settings.mode === 'detective';
+  s.det = det;
+  s.steps = steps(C, det);
   const bots = ids.filter((id) => P(s, id).bot);
   const k = Math.max(1, Math.ceil(people.length / C.max));
-  s.tables = Array.from({ length: k }, (_, i) => ({ id: i + 1, seats: Object.fromEntries(C.cast.map((c) => [c.id, null])), room: [], cards: {}, picks: {}, votes: {}, asked: {}, honest: {}, log: [], n: 0, end: null }));
+  s.tables = Array.from({ length: k }, (_, i) => ({ id: i + 1, det, seats: Object.fromEntries(C.cast.map((c) => [c.id, null])), room: [], cards: {}, picks: {}, votes: {}, asked: {}, honest: {}, proofs: {}, prop: null, hints: {}, locks: {}, broke: {}, press: {}, log: [], n: 0, end: null }));
   people.forEach((id, i) => s.tables[i % k].room.push(id));
-  for (const t of s.tables) while (bots.length && t.room.length < C.max) t.room.push(bots.pop());
+  if (!det) for (const t of s.tables) while (bots.length && t.room.length < C.max) t.room.push(bots.pop());
   for (const id of bots) drop(s, id);
   s.paused = false;
   enter(s, 0, now);
@@ -77,9 +93,10 @@ function enter(s, i, now) {
   s.dur = 0;
   s.deadline = 0;
   const C = caseOf(s);
-  if (i === 1) for (const t of s.tables) fillSeats(s, t);
-  if (st.k === 'search') for (const t of s.tables) { const left = C.cards.filter(([id, , a]) => a <= st.act && !t.cards[id]).length; const n = pids(t).length; pids(t).forEach((id) => { t.picks[id] = Math.max(2, Math.ceil(left / Math.max(1, n))); }); }
-  if (st.k === 'talk') for (const t of s.tables) for (const r of Object.keys(t.seats)) if (P(s, t.seats[r])?.bot) t.tellAt = { ...(t.tellAt || {}), [`${r}${st.act}`]: now + 3000 + Math.random() * 14000 };
+  if (s.steps[i - 1]?.k === 'cast') for (const t of s.tables) fillSeats(s, t);
+  if (st.k === 'search') for (const t of s.tables) { const left = loose(C, st.act).filter(([id]) => !t.cards[id]).length; const n = pids(t).filter((id) => P(s, id)?.bot || human(s, id)).length; pids(t).forEach((id) => { t.picks[id] = Math.max(2, Math.ceil(left / Math.max(1, n))); }); }
+  if (st.k === 'talk') for (const t of s.tables) for (const r of Object.keys(t.seats)) if (t.det || P(s, t.seats[r])?.bot) t.tellAt = { ...(t.tellAt || {}), [`${r}${st.act}`]: now + 3000 + Math.random() * 14000 };
+  if (st.k === 'prove') for (const t of s.tables) openProofs(s, t, C, st.act);
   if (st.k === 'scene' && C.surface[st.act] && C.scenes.find((x) => x.act === st.act).id === st.id) for (const t of s.tables) surface(s, t, C.surface[st.act]);
   if (st.k === 'count') { s.dur = 9000; s.deadline = now + 9000; s.tables.forEach((t) => count(s, t)); }
   if (['scene', 'end', 'replay'].includes(st.k)) { s.line = 0; s.lineAt = now + (st.k === 'scene' ? 900 : 1600); s.dur = 0; logLine(s); }
@@ -111,28 +128,77 @@ function surface(s, t, ids) {
   for (const c of fresh) t.cards[c] = { by: t.cards[c]?.by || null, shown: true };
   if (fresh.length) say(t, s, 'surfaced', { c: fresh });
 }
+function openProofs(s, t, C, a) {
+  for (const k of C.locks) if (k[2] === a && !t.locks[k[0]]) { t.locks[k[0]] = 'late'; give(t, k[6]); say(t, s, 'opened', { lk: k[0], late: 1 }); }
+  surface(s, t, loose(C, a).map(([id]) => id));
+  t.prop = null;
+}
+const give = (t, ids) => { for (const c of ids || []) t.cards[c] = { by: t.cards[c]?.by || null, shown: true }; };
+export const theory = (a, cards) => `${a}:${[...cards].sort().join()}`;
+const proofsOf = (C, a) => (C.proofs || []).filter((p) => p[1] === a);
+const openProof = (C, t, a) => proofsOf(C, a).filter((p) => !t.proofs[p[0]]?.end);
+const crew = (s, t) => pids(t).filter((id) => human(s, id));
+function endProof(s, t, p, end, now) {
+  const x = (t.proofs[p[0]] ||= { n: 0 });
+  x.end = end;
+  if (end === 'ok') give(t, p[6]);
+  say(t, s, end === 'ok' ? 'proved' : 'failed', { p: p[0], ...(t.prop?.p === p[0] ? { by: t.prop.by } : {}) });
+  t.prop = null;
+  t.provedAt = now;
+}
+function settle(s, t, C, now) {
+  const q = t.prop;
+  if (!q) return;
+  const need = Math.floor(crew(s, t).length / 2) + 1;
+  if (q.no.length >= Math.max(1, crew(s, t).length - need + 1)) { t.prop = null; return; }
+  if (q.yes.length < need) return;
+  const p = C.proofs.find((x) => x[0] === q.p);
+  if (!q.x) { endProof(s, t, p, 'out', now); return; }
+  if (p[5].includes(mark(C.id, p[0], theory(q.x, q.cards)))) { endProof(s, t, p, 'ok', now); return; }
+  const v = (t.proofs[p[0]] ||= { n: 0 });
+  v.n++;
+  say(t, s, 'wrong', { p: p[0], half: mark(C.id, p[0], q.x) === p[4] ? 1 : 0, left: TRIES - v.n, by: q.by });
+  if (v.n >= TRIES) endProof(s, t, p, 'out', now); else t.prop = null;
+}
 const right = (C, q, a) => { const x = C.ask.find((y) => y[0] === q); return !!x && mark(C.id, q, a) === x[2]; };
 const guilty = (C) => C.ask[0][1].find((a) => right(C, 'who', a));
+function electorate(s, t, bad) {
+  const good = (id) => t.votes[id] && t.seats[bad] !== id;
+  const real = pids(t).filter((id) => good(id) && !P(s, id)?.bot);
+  return real.length ? real : pids(t).filter(good);
+}
 function count(s, t) {
   const C = caseOf(s);
   const bad = guilty(C);
   const tally = {};
-  for (const v of Object.values(t.votes)) if (v.who) tally[v.who] = (tally[v.who] || 0) + 1;
+  const who = electorate(s, t, bad);
+  for (const id of who) { const v = t.votes[id].who; tally[v] = (tally[v] || 0) + 1; }
   const top = Math.max(0, ...Object.values(tally));
   const first = Object.keys(tally).filter((x) => tally[x] === top);
   t.tally = tally;
   t.end = top && first.length === 1 && first[0] === bad ? 'caught' : 'missed';
   say(t, s, 'counted', { tally });
-  for (const [r, id] of Object.entries(t.seats)) {
+  for (const id of pids(t)) {
     const p = P(s, id); if (!p) continue;
     const v = t.votes[id] || {};
-    p.score = r === bad ? (t.end === 'missed' ? 5 : 0) : (right(C, 'who', v.who) ? 3 : 0) + (right(C, 'how', v.how) ? 1 : 0) + (right(C, 'why', v.why) ? 1 : 0);
+    p.score = t.seats[bad] === id ? (t.end === 'missed' ? C.ask.length + 2 : 0) : C.ask.reduce((n, [q]) => n + (right(C, q, v[q]) ? (q === 'who' ? 3 : 1) : 0), 0);
   }
+  if (C.proofs) t.grade = grade(t, C, who);
+}
+function grade(t, C, who) {
+  const got = [0, 0];
+  const add = (n, of) => { got[0] += n; got[1] += of; };
+  for (const p of C.proofs) { const x = t.proofs[p[0]]; add(x?.end === 'ok' ? Math.max(1, 3 - x.n - (t.hints[p[0]] ? 1 : 0)) : 0, 3); }
+  for (const k of C.locks) add(t.locks[k[0]] === 'open' ? (t.hints[k[0]] ? 1 : 2) : 0, 2);
+  add(Object.keys(t.broke).length, Object.keys(C.breaks).length ? new Set(Object.values(C.breaks).map((b) => b[0])).size : 0);
+  for (const [q] of C.ask) add(who.length ? (who.filter((id) => right(C, q, t.votes[id][q])).length / who.length) * 3 : 0, 3);
+  const pc = Math.round((100 * got[0]) / got[1]);
+  return { pc, g: t.end !== 'caught' ? (pc >= 60 ? 'C' : 'D') : pc >= 92 ? 'S' : pc >= 78 ? 'A' : pc >= 58 ? 'B' : 'C', proofs: C.proofs.filter((p) => t.proofs[p[0]]?.end === 'ok').length, broke: Object.keys(t.broke).length, locks: C.locks.filter((k) => t.locks[k[0]] === 'open').length };
 }
 
 export function waiting(s) {
-  if (!['cast', 'read', 'search', 'talk', 'vote'].includes(s.stage)) return [];
-  const done = (t, id) => (s.stage === 'vote' ? !!t.votes[id] : s.ready[id]);
+  if (!['cast', 'read', 'search', 'talk', 'prove', 'vote'].includes(s.stage)) return [];
+  const done = (t, id) => (s.stage === 'prove' ? !openProof(caseOf(s), t, s.act).length || t.prop?.yes.includes(id) : s.stage === 'vote' ? !!t.votes[id] : s.ready[id]);
   return s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id) && !done(t, id)));
 }
 const people = (s) => s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id)));
@@ -172,8 +238,8 @@ export function act(s, pid, m, now) {
       const c = find(s, t, C, m.at);
       if (!c) return 'empty';
       t.picks[pid]--;
-      t.cards[c] = { by: pid, shown: false };
-      say(t, s, 'found', { c, by: pid, at: m.at });
+      t.cards[c] = { by: pid, shown: !!t.det };
+      say(t, s, t.det ? 'shown' : 'found', { c, by: pid, at: m.at });
       if (!t.picks[pid] || !left(s, t, C)) s.ready[pid] = 1;
       return null;
     }
@@ -208,6 +274,52 @@ export function act(s, pid, m, now) {
       say(t, s, 'asked', { by: pid, r: m.r, q: m.i + 1 });
       return null;
     }
+    case 'press': {
+      if (!C.breaks || !['search', 'talk', 'prove'].includes(s.stage)) return 'not-now';
+      if (!t.cards[m.c]?.shown || !t.log.some((e) => e.k === 'line' && e.id === m.l)) return 'not-now';
+      const b = C.breaks[mark(C.id, m.l, m.c)];
+      if (b && t.broke[b[0]]) return null;
+      if (b && b[1] <= s.act) { t.broke[b[0]] = 1; give(t, b[2]); say(t, s, 'broke', { b: b[0], l: m.l, c: m.c, by: pid }); return null; }
+      if ((t.press[s.act] || 0) >= PRESSES) return 'no-press';
+      if (!b) t.press[s.act] = (t.press[s.act] || 0) + 1;
+      say(t, s, 'pressed', { l: m.l, c: m.c, by: pid });
+      return null;
+    }
+    case 'unlock': {
+      const k = C.locks?.find((x) => x[0] === m.k);
+      if (!k || k[2] > s.act || t.locks[m.k] || !['search', 'talk'].includes(s.stage)) return 'not-now';
+      if (now < (t.lockAt || 0)) return 'slow';
+      if (mark(C.id, k[0], String(m.v || '').slice(0, 60)) !== k[5]) { t.lockAt = now + 1500; return 'wrong-code'; }
+      t.locks[k[0]] = 'open';
+      give(t, k[6]);
+      say(t, s, 'opened', { lk: k[0], by: pid });
+      return null;
+    }
+    case 'hint': {
+      const p = C.proofs?.find((x) => x[0] === m.id && x[1] === s.act && s.stage === 'prove') || C.locks?.find((x) => x[0] === m.id && x[2] <= s.act);
+      if (!p || t.hints[m.id]) return 'not-now';
+      t.hints[m.id] = 1;
+      return null;
+    }
+    case 'propose': {
+      if (s.stage !== 'prove') return 'not-now';
+      const p = openProof(C, t, s.act).find((x) => x[0] === m.p);
+      if (!p) return 'not-now';
+      if (t.prop && t.prop.by !== pid && human(s, t.prop.by)) return 'busy';
+      const cards = [...new Set([].concat(m.cards || []))];
+      if (m.x && (!p[2].includes(m.x) || cards.length !== p[3] || !cards.every((c) => t.cards[c]?.shown))) return 'incomplete';
+      t.prop = { p: p[0], x: m.x || null, cards: m.x ? cards : [], by: pid, yes: [pid], no: [] };
+      settle(s, t, C, now);
+      return null;
+    }
+    case 'second': {
+      if (s.stage !== 'prove' || !t.prop) return 'not-now';
+      if (t.prop.by === pid) { if (!m.v) t.prop = null; return null; }
+      for (const k of ['yes', 'no']) t.prop[k] = t.prop[k].filter((x) => x !== pid);
+      t.prop[m.v ? 'yes' : 'no'].push(pid);
+      settle(s, t, C, now);
+      return null;
+    }
     case 'vote': {
       if (s.stage !== 'vote') return 'not-now';
       const v = {};
@@ -226,15 +338,15 @@ export function act(s, pid, m, now) {
 }
 const lineCount0 = (s) => ['scene', 'end', 'replay'].includes(s.stage);
 function rest(s) { if (s.stage === 'replay') return; const n = lineCount(s); while (s.line + 1 < n) { s.line++; logLine(s); } }
-const left = (s, t, C) => C.cards.filter(([id, , a]) => a <= s.act && !t.cards[id]).length;
-function find(s, t, C, at) { const a = C.cards.filter(([id, p, x]) => p === at && x <= s.act && !t.cards[id]); return a.length ? a[Math.floor(Math.random() * a.length)][0] : null; }
+const left = (s, t, C) => loose(C, s.act).filter(([id]) => !t.cards[id]).length;
+function find(s, t, C, at) { const a = loose(C, s.act).filter(([id, p]) => p === at && !t.cards[id]); return a.length ? a[Math.floor(Math.random() * a.length)][0] : null; }
 function take(s, pid, m, now) {
   if (tableOf(s, pid) || s.stage === 'cast') return 'not-now';
   const t = s.tables.find((x) => x.id === m.tb);
-  if (!t || !(m.r in t.seats)) return 'not-now';
+  if (!t || t.det || !(m.r in t.seats)) return 'not-now';
   const old = t.seats[m.r];
   if (old && !P(s, old)?.bot) return 'taken';
-  if (!old && !['read', 'search', 'talk'].includes(s.stage)) return 'not-now';
+  if (!old && !['read', 'search', 'talk', 'prove'].includes(s.stage)) return 'not-now';
   move(t, old, pid, m.r);
   if (old) drop(s, old);
   t.picks[pid] ??= s.stage === 'search' ? 2 : 0;
@@ -253,12 +365,14 @@ export function removePlayer(s, id, now) {
   const r = t && roleOf(t, id);
   const wasOut = !t && s.tables?.find((x) => x.room.includes(id));
   if (wasOut) wasOut.room = wasOut.room.filter((x) => x !== id);
+  if (t?.prop) { t.prop = t.prop.by === id ? null : { ...t.prop, yes: t.prop.yes.filter((x) => x !== id), no: t.prop.no.filter((x) => x !== id) }; }
+  if (t?.det) t.room = t.room.filter((x) => x !== id);
   if (r && s.stage === 'cast') { t.seats[r] = null; t.room = t.room.filter((x) => x !== id); drop(s, id); return; }
   if (r) { const b = houseBot(s, P(s, id)); b.house = true; move(t, id, b.id, r); if (s.stage === 'talk') t.tellAt = { ...(t.tellAt || {}), [`${r}${s.act}`]: now + 4000 }; }
   drop(s, id);
 }
 
-export function hurry(s, now) { if (lineCount0(s)) return 'not-now'; return hurryUp(s, now, s.stage === 'talk' || s.stage === 'read' ? 60000 : 30000); }
+export function hurry(s, now) { if (lineCount0(s)) return 'not-now'; return hurryUp(s, now, ['talk', 'read', 'prove'].includes(s.stage) ? 60000 : 30000); }
 export function backToLobby(s) { s.phase = 'lobby'; s.tables = null; s.stage = ''; s.deadline = 0; s.log = []; s.players.filter((p) => p.house).forEach((p) => drop(s, p.id)); s.players.forEach((p) => { p.score = 0; }); }
 export function resumed(s, now) { if (s.phase !== 'play') return; if (s.lineAt) s.lineAt = now + 600; }
 
@@ -273,6 +387,16 @@ export function tick(s, now) {
     return true;
   }
   let changed = bots(s, now);
+  if (s.det) for (const p of s.players) if (!p.bot && here(p) && !tableOf(s, p.id)) { const t = [...s.tables].sort((a, b) => a.room.length - b.room.length)[0]; t.room.push(p.id); t.picks[p.id] = 0; s.turnId++; changed = true; }
+  if (s.stage === 'prove') {
+    const C = caseOf(s);
+    for (const t of s.tables) {
+      if (t.prop) { const was = t.prop; settle(s, t, C, now); if (t.prop !== was) changed = true; }
+      if ((s.deadline && now >= s.deadline) || (!crew(s, t).length && now - s.stageAt > 6000)) for (const p of openProof(C, t, s.act)) { endProof(s, t, p, 'out', now); changed = true; }
+    }
+    if (s.tables.every((t) => !openProof(C, t, s.act).length)) { if (now - Math.max(...s.tables.map((t) => t.provedAt || 0)) < 7500) return changed; next(s, now); return true; }
+    return changed;
+  }
   if (s.deadline && now >= s.deadline) { next(s, now); return true; }
   if (s.stage !== 'count') {
     if (s.stage === 'search') for (const t of s.tables) if (!left(s, t, caseOf(s))) pids(t).forEach((id) => { if (t.picks[id] || !s.ready[id]) { t.picks[id] = 0; s.ready[id] = 1; changed = true; } });
@@ -288,12 +412,16 @@ function bots(s, now) {
   let done = false;
   for (const t of s.tables) {
     if (s.stage === 'cast') continue;
+    if (t.det) {
+      if (s.stage === 'talk') for (const r of Object.keys(t.seats)) { const k = `${r}${s.act}`; if (t.tellAt?.[k] && now >= t.tellAt[k]) { delete t.tellAt[k]; say(t, s, 'told', { by: null, r, act: s.act }); done = true; } }
+      continue;
+    }
     for (const [r, id] of Object.entries(t.seats)) {
       const p = P(s, id);
       if (!p?.bot) continue;
       if (s.stage === 'search' && t.picks[id] > 0 && now >= (p.at || 0)) {
         if (!p.at || p.at < s.stageAt) { p.at = now + 1500 + Math.random() * 4000; continue; }
-        const open = C.places.map(([x]) => x).filter((x) => C.cards.some(([c, a, n]) => a === x && n <= s.act && !t.cards[c]));
+        const open = C.places.map(([x]) => x).filter((x) => loose(C, s.act).some(([c, a]) => a === x && !t.cards[c]));
         p.at = now + 3000 + Math.random() * 5000;
         if (!open.length) { t.picks[id] = 0; continue; }
         act(s, id, { a: 'search', at: open[Math.floor(Math.random() * open.length)] }, now);
@@ -307,7 +435,8 @@ function bots(s, now) {
       }
       if (s.stage === 'vote' && !t.votes[id] && now - s.stageAt > 2500) {
         const g = guilty(C);
-        t.votes[id] = Object.fromEntries(C.ask.map(([q, o]) => { const good = o.find((a) => right(C, q, a)); const pool = o.filter((a) => a !== r && a !== g); return [q, r === g ? (q === 'who' ? pool[Math.floor(Math.random() * pool.length)] : o[0]) : Math.random() < 0.5 ? good : (q === 'who' ? pool : o)[Math.floor(Math.random() * (q === 'who' ? pool : o).length)]]; }));
+        const sharp = C.proofs ? 0.2 + 0.5 * (C.proofs.filter((p) => t.proofs[p[0]]?.end === 'ok').length / C.proofs.length) : 0.5;
+        t.votes[id] = Object.fromEntries(C.ask.map(([q, o]) => { const good = o.find((a) => right(C, q, a)); const pool = o.filter((a) => a !== r && a !== g); return [q, r === g ? (q === 'who' ? pool[Math.floor(Math.random() * pool.length)] : o[0]) : Math.random() < sharp ? good : (q === 'who' ? pool : o)[Math.floor(Math.random() * (q === 'who' ? pool : o).length)]]; }));
         done = true;
       }
     }
@@ -320,9 +449,9 @@ export function publicView(s, now) {
   const b = publicBase(s, now);
   if (!s.tables) return b;
   const over = s.phase === 'over';
-  return { ...b, step: s.step, steps: s.steps.length, act: s.act, ref: s.ref, line: s.line, paused: s.paused || undefined, ready: s.ready, skips: Object.keys(s.skip).length,
-    tables: s.tables.map((t) => ({ id: t.id, seats: t.seats, room: s.stage === 'cast' ? t.room : undefined, n: t.n, end: ['end', 'replay'].includes(s.stage) || over ? t.end : undefined, tally: ['count', 'end', 'replay'].includes(s.stage) || over ? t.tally : undefined, votes: ['count', 'end', 'replay'].includes(s.stage) || over ? t.votes : undefined, voted: s.stage === 'vote' ? Object.keys(t.votes) : undefined,
-      honest: t.honest, asked: Object.keys(t.asked), shown: Object.keys(t.cards).filter((c) => t.cards[c].shown), open: s.stage === 'search' ? Object.fromEntries(caseOf(s).places.map(([p]) => [p, caseOf(s).cards.filter(([c, at, a]) => at === p && a <= s.act && !t.cards[c]).length])) : undefined,
+  return { ...b, step: s.step, steps: s.steps.length, act: s.act, ref: s.ref, line: s.line, paused: s.paused || undefined, ready: s.ready, skips: Object.keys(s.skip).length, det: s.det || undefined,
+    tables: s.tables.map((t) => ({ id: t.id, seats: t.seats, room: s.stage === 'cast' || t.det ? t.room : undefined, proofs: t.proofs, prop: t.prop || undefined, hints: Object.keys(t.hints), locks: t.locks, broke: Object.keys(t.broke), press: PRESSES - (t.press[s.act] || 0), grade: ['end', 'replay'].includes(s.stage) || over ? t.grade : undefined, n: t.n, end: ['end', 'replay'].includes(s.stage) || over ? t.end : undefined, tally: ['count', 'end', 'replay'].includes(s.stage) || over ? t.tally : undefined, votes: ['count', 'end', 'replay'].includes(s.stage) || over ? t.votes : undefined, voted: s.stage === 'vote' ? Object.keys(t.votes) : undefined,
+      honest: t.honest, asked: Object.keys(t.asked), shown: Object.keys(t.cards).filter((c) => t.cards[c].shown), open: s.stage === 'search' ? Object.fromEntries(caseOf(s).places.map(([p]) => [p, loose(caseOf(s), s.act).filter(([c, at]) => at === p && !t.cards[c]).length])) : undefined,
       hold: Object.fromEntries(pids(t).map((id) => [id, Object.values(t.cards).filter((c) => c.by === id && !c.shown).length])) })) };
 }
 export function privateView(s, pid) {
@@ -331,6 +460,6 @@ export function privateView(s, pid) {
   const mine = tableOf(s, pid) === t;
   const role = mine && s.stage !== 'cast' ? roleOf(t, pid) : null;
   const list = t.log.filter((e) => seen(e, mine ? pid : null)).map(({ n, ...e }, i) => ({ i, ...e }));
-  return { tb: t.id, role, picks: mine ? t.picks[pid] || 0 : 0, cards: mine ? Object.keys(t.cards).filter((c) => t.cards[c].by === pid) : [], log: list, vote: mine ? t.votes[pid] : undefined, free: !mine && s.stage !== 'cast' ? s.tables.flatMap((x) => Object.entries(x.seats).filter(([, id]) => !id || P(s, id)?.bot).map(([r]) => [x.id, r])) : undefined };
+  return { tb: t.id, role, picks: mine ? t.picks[pid] || 0 : 0, cards: mine ? Object.keys(t.cards).filter((c) => t.cards[c].by === pid) : [], log: list, vote: mine ? t.votes[pid] : undefined, free: !mine && !s.det && s.stage !== 'cast' ? s.tables.flatMap((x) => Object.entries(x.seats).filter(([, id]) => !id || P(s, id)?.bot).map(([r]) => [x.id, r])) : undefined };
 }
 export { waitingRoom, TOLD };

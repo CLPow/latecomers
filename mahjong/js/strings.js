@@ -104,7 +104,7 @@ export const RULES = { zh: ruleZh, en: ruleEn };
 
 addStrings({
   zh: {
-    gameName: '麻将', docTitle: '麻将 · Party Pit', tagline: '深夜牌局。马来西亚、港式、台湾十六张，一桌十桌都坐得下。', back: '← Party Pit',
+    gameName: '麻将', docTitle: '麻将 · 夜来客', tagline: '深夜牌局。马来西亚、港式、台湾十六张，一桌十桌都坐得下。', back: '← 夜来客',
     yourName: '你的名字', namePh: '输入名字', randName: '随机名字', avatar: '换头像', pickToken: '选个头像', pickColor: '选个颜色',
     create: '开个房间', join: '加入', codePh: '房间码', resumeTxt: '继续你的房间', resume: '继续', forget: '不用', install: '安装到手机', rules: '规则', credits: '鸣谢', tvLink: '电视当桌面',
     howTitle: '怎么打', how1: '开房，叫人', how1d: '最多 40 人，自动分桌。', how2: '摸一张，打一张', how2d: '点一下抬起，再点一下打出。', how3: '吃碰杠', how3d: '能抢的牌会弹出按钮，4 秒内决定。', how4: '胡', how4d: '番数逐个亮出来，输家照付。',
@@ -149,7 +149,7 @@ addStrings({
     err_not_now: '现在不能这样做', 'err_not-now': '现在不能这样做', 'err_bad-tile': '这张牌不能打', 'err_no-win': '还不能胡', 'err_bad-claim': '这个不能抢', 'err_no-tiles': '牌墙没牌了', 'err_bad-kong': '不能杠', 'err_no-table': '你不在牌桌上', 'err_need-more': '人数不够',
   },
   en: {
-    gameName: 'Mahjong', docTitle: 'Mahjong · Party Pit', tagline: 'A late table that never closes. Malaysian, Hong Kong and Taiwan 16-tile; one table or ten.', back: '← Party Pit',
+    gameName: 'Mahjong', docTitle: 'Mahjong · The Latecomers', tagline: 'A late table that never closes. Malaysian, Hong Kong and Taiwan 16-tile; one table or ten.', back: '← The Latecomers',
     yourName: 'Your name', namePh: 'Type your name', randName: 'Random name', avatar: 'Change avatar', pickToken: 'Pick an avatar', pickColor: 'Pick a colour',
     create: 'Create room', join: 'Join', codePh: 'Room code', resumeTxt: 'Resume your room', resume: 'Resume', forget: 'Discard', install: 'Install on your phone', rules: 'Rules', credits: 'Credits', tvLink: 'Use a TV as the table',
     howTitle: 'How to play', how1: 'Open a room', how1d: 'Up to 40 people; tables are set for you.', how2: 'Draw one, throw one', how2d: 'Tap to lift a tile, tap again to throw it.', how3: 'Chow, pung, kong', how3d: 'Claimable discards bring up buttons. You have 4 s.', how4: 'Mahjong', how4d: 'Fan are counted one by one. Then the losers pay.',

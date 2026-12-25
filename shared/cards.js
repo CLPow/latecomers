@@ -10,7 +10,7 @@ const JOKER = '<svg class="jk" viewBox="0 0 100 100" aria-hidden="true"><path d=
 
 export function face({ r, s, joker = 0, mark = '' }) {
   if (joker) return `<span class="cf jo j${joker}"><i class="ix"><b>${joker === 2 ? '★' : '☆'}</b></i>${JOKER}<i class="ix br"><b>${joker === 2 ? '★' : '☆'}</b></i></span>`;
-  return `<span class="cf c${s === 0 || s === 2 ? 'r' : 'k'} ${mark}"><i class="ix"><b>${r}</b>${suitSvg(s)}</i>${'JQK'.includes(r) ? `<span class="crt">${r}${suitSvg(s)}</span>` : suitSvg(s, 'big')}<i class="ix br"><b>${r}</b>${suitSvg(s)}</i></span>`;
+  return `<span class="cf ${s === 0 || s === 2 ? 'cr' : ''} ${mark}"><i class="ix"><b>${r}</b>${suitSvg(s)}</i>${'JQK'.includes(r) ? `<span class="crt">${r}${suitSvg(s)}</span>` : suitSvg(s, 'big')}<i class="ix br"><b>${r}</b>${suitSvg(s)}</i></span>`;
 }
 export const cardBack = '<span class="cb"></span>';
 

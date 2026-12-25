@@ -199,9 +199,9 @@ export const callWord = (dos) => (dos ? t('callTwo') : t('callOne'));
 
 const zh = {
   logTitle: '牌局记录', chatTitle: '聊天', seatTaken: '这个座位已经有人在用了。',
-  gameName: '最后一张', docTitle: '最后一张 One Left! · Party Pit', tagline: '先出完手牌的人赢，其他人陪着难受。17 种玩法，官方规则或老规矩。',
+  gameName: '最后一张', docTitle: '最后一张 One Left! · 夜来客', tagline: '先出完手牌的人赢，其他人陪着难受。17 种玩法，官方规则或老规矩。',
   callOne: '最后一张', callTwo: '剩两张',
-  back: '派对坑', yourName: '你的名字', namePh: '输入名字', randName: '随机名字', avatar: '换头像', pickToken: '选头像', pickColor: '选颜色',
+  back: '夜来客', yourName: '你的名字', namePh: '输入名字', randName: '随机名字', avatar: '换头像', pickToken: '选头像', pickColor: '选颜色',
   create: '开房间', codePh: 'ABCDE', join: '加入', resumeTxt: '你刚才在当房主：', resume: '回到房间', forget: '不要了', install: '装到手机', rules: '规则', credits: '说明',
   factPlayers: '2–40 人', factEditions: '{n} 种玩法', factVoice: '内置语音和聊天',
   howTitle: '怎么玩', how1: '对颜色或数字', how1d: '出一张同色或同数字的牌，出不了就摸牌。',
@@ -264,7 +264,7 @@ const zh = {
   yes: '离开', no: '留下', react: '表情', chatPh: '说点什么…', send: '发送', close: '关闭', cancel: '取消', copyLink: '复制链接', share: '分享', copied: '链接已复制',
   inviteMsg: '来玩最后一张！房间号', joining: '正在加入 {code}…', joined: '加入成功', spectate: '游戏进行中，你先观战，下局发牌给你。', kicked: '房主把你移出房间了。', hiccup: '网络卡了一下，重新连接中…',
   notFound: '找不到房间 {code}', cantConnect: '连不上房间', cantReach: '连不上服务器', codeLen: '房间码是 5 位', needName: '先输入名字',
-  creditsBody: '最后一张是 Party Pit 的原创游戏，玩法来自经典的出牌游戏家族，名字、牌面和美术都是我们自己做的，不代表任何品牌。我们只记录匿名的游玩次数。',
+  creditsBody: '最后一张是夜来客的原创游戏，玩法来自经典的出牌游戏家族，名字、牌面和美术都是我们自己做的，不代表任何品牌。我们只记录匿名的游玩次数。',
   err_not_now: '现在不能这样做', err_illegal: '这张出不了', err_need_color: '要先选颜色', err_need_target: '要先选一个人', err_need_targets: '要选两个人', err_need_claim: '要说这张是什么牌',
   err_no_card: '你没有这张牌', err_not_your_turn: '还没轮到你', err_only_drawn: '摸牌后只能出刚摸的那张', err_bad_combo: '这几张不能一起出', err_already: '这回合已经摸过了', err_draw_first: '先摸牌', err_too_late: '晚了一步',
   err_need_two: '至少要出 2 张', err_need_number: '要选数字', err_bad: '操作不对', err_pick: '要选 {n} 张',
@@ -284,9 +284,9 @@ const zh = {
 
 const en = {
   logTitle: 'Game log', chatTitle: 'Chat', seatTaken: 'That seat is already taken.',
-  gameName: 'One Left!', docTitle: 'One Left! · Party Pit', tagline: 'First to empty their hand wins. Everyone else pays. 17 editions, official or house rules.',
+  gameName: 'One Left!', docTitle: 'One Left! · The Latecomers', tagline: 'First to empty their hand wins. Everyone else pays. 17 editions, official or house rules.',
   callOne: 'One left', callTwo: 'Two left',
-  back: 'Party Pit', yourName: 'Your name', namePh: 'Enter a name', randName: 'Random name', avatar: 'Change avatar', pickToken: 'Pick an avatar', pickColor: 'Pick a colour',
+  back: 'The Latecomers', yourName: 'Your name', namePh: 'Enter a name', randName: 'Random name', avatar: 'Change avatar', pickToken: 'Pick an avatar', pickColor: 'Pick a colour',
   create: 'Create room', codePh: 'ABCDE', join: 'Join', resumeTxt: 'You were hosting room', resume: 'Back to room', forget: 'Forget it', install: 'Install the app', rules: 'Rules', credits: 'About',
   factPlayers: '2–40 players', factEditions: '{n} editions', factVoice: 'Voice and chat built in',
   howTitle: 'How to play', how1: 'Match colour or number', how1d: 'Play a card of the same colour or number. If you cannot, draw.',
@@ -349,7 +349,7 @@ const en = {
   yes: 'Leave', no: 'Stay', react: 'React', chatPh: 'Say something…', send: 'Send', close: 'Close', cancel: 'Cancel', copyLink: 'Copy link', share: 'Share', copied: 'Link copied',
   inviteMsg: 'Come play One Left! Room', joining: 'Joining {code}…', joined: 'Joined', spectate: 'A game is running, so you are watching. You will be dealt in next game.', kicked: 'The host removed you from the room.', hiccup: 'Connection hiccup, reconnecting…',
   notFound: 'Room {code} not found', cantConnect: "Couldn't connect to the room", cantReach: "Couldn't reach the server", codeLen: 'Room codes have 5 characters', needName: 'Enter a name first',
-  creditsBody: 'One Left! is an original Party Pit game. It plays like the classic shedding-card family; the name, cards and art are our own and do not stand for any brand. We only count anonymous plays.',
+  creditsBody: 'One Left! is an original Latecomers game. It plays like the classic shedding-card family; the name, cards and art are our own and do not stand for any brand. We only count anonymous plays.',
   err_not_now: "You can't do that right now", err_illegal: "That card can't be played", err_need_color: 'Pick a colour first', err_need_target: 'Pick a player first', err_need_targets: 'Pick two players', err_need_claim: 'Say what the card is',
   err_no_card: "You don't have that card", err_not_your_turn: "It's not your turn", err_only_drawn: 'After drawing you can only play that card', err_bad_combo: "Those cards can't go together", err_already: 'You already drew this turn', err_draw_first: 'Draw first', err_too_late: 'Too late',
   err_need_two: 'Play at least 2 cards', err_need_number: 'Pick a number', err_bad: "That didn't work", err_pick: 'Pick {n}',

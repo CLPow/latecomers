@@ -1897,7 +1897,7 @@ function showResults() {
   sfx.win();
   J.slam(mine ? t('res_you') : t('res_win', { name: dispName(w) }), { art: w ? catSvg(w.avatar) : '', color: '#8fcf5c', ms: 1200 });
   J.win();
-  setTimeout(() => { if (app.pub?.phase === 'over') J.burst($('#results .p1 .fig'), { n: 40, colors: ['#e6bd74', '#f0d49a'], kinds: ['leaf', 'ember'], speed: 14 }); }, 1900);
+  setTimeout(() => { if (app.pub?.phase === 'over') J.burst($('#results .p1 .fig'), { n: 40, colors: ['#e6bd74', '#f6e3b0'], kinds: ['leaf', 'ember'], speed: 14 }); }, 1900);
   if (mine) setTimeout(() => { if (app.pub?.phase === 'over') J.fireworks(5); }, 2500);
 }
 

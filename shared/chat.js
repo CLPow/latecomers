@@ -40,20 +40,20 @@ const CSS = `
 .pp-chat-feed { flex: 1 1 auto; min-height: 60px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding: 2px 2px 4px; overscroll-behavior: contain; }
 .pp-chat-empty { margin: auto; color: var(--ink-mute, #9a8769); font-size: 13px; text-align: center; padding: 12px; }
 .pp-chat-msg { display: flex; gap: 6px; align-items: baseline; font-size: 14px; line-height: 1.35; animation: ppChatIn .22s ease-out both; overflow-wrap: anywhere; }
-.pp-chat-msg b { flex-shrink: 0; font: 700 13px var(--display, system-ui, sans-serif); color: var(--cc, var(--accent, #cfa157)); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp-chat-msg b { flex-shrink: 0; font: 700 13px var(--display, system-ui, sans-serif); color: var(--cc, var(--accent, #e2c684)); max-width: 40%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pp-chat-msg.me b { color: var(--ink-soft, #c6b596); }
 .pp-chat-msg.emo span { font-size: 22px; line-height: 1; }
 .pp-chat-form { display: flex; gap: 6px; }
 .pp-chat-form input { flex: 1; min-width: 0; height: 44px; border: 1px solid var(--rim); border-radius: 6px; padding: 0 12px; background: var(--paper-3, #2d2018); color: var(--ink, #f3e8d3); outline: 0; font: 600 15px var(--body, system-ui, sans-serif); }
-.pp-chat-form input:focus { border-color: var(--accent, #cfa157); }
-.pp-chat-form button { height: 44px; padding: 0 16px; border: 0; border-radius: 6px; box-shadow: var(--gloss), var(--shadow-s); background: var(--accent, #cfa157); color: var(--on-accent, #fff); font: 700 14px var(--display, system-ui, sans-serif); cursor: pointer; }
+.pp-chat-form input:focus { border-color: var(--accent, #e2c684); }
+.pp-chat-form button { height: 44px; padding: 0 16px; border: 0; border-radius: 6px; box-shadow: var(--gloss), var(--shadow-s); background: var(--accent, #e2c684); color: var(--on-accent, #fff); font: 700 14px var(--display, system-ui, sans-serif); cursor: pointer; }
 .pp-chat-emo { display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); gap: 4px; }
 .pp-chat-emo button { width: auto; min-width: 0; height: 40px; border: 0; border-radius: 6px; background: var(--paper-3, #2d2018); font-size: 18px; line-height: 1; padding: 0; cursor: pointer; transition: transform .12s; }
 .pp-chat-emo button:active { transform: scale(.88); }
 @keyframes ppChatIn { from { opacity: 0; transform: translateY(6px); } }
 .pp-float-emo { position: fixed; z-index: 70; pointer-events: none; font-size: 34px; line-height: 1; animation: ppFloatEmo 1.9s cubic-bezier(.2,.7,.3,1) forwards; filter: drop-shadow(0 3px 2px rgba(0,0,0,.25)); }
 @keyframes ppFloatEmo { 0% { transform: translate(-50%, 0) scale(.4); opacity: 0; } 15% { transform: translate(-50%, -18px) scale(1.15); opacity: 1; } 100% { transform: translate(-50%, -110px) scale(1); opacity: 0; } }
-.pp-bubble { position: fixed; z-index: 70; pointer-events: none; max-width: 200px; padding: 5px 10px; border: var(--line); border-radius: 6px; background: #1e150f; color: #f3e8d3; font: 700 13px/1.3 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-s); transform: translate(-50%, -100%); animation: ppBubble 3.4s ease forwards; overflow-wrap: anywhere; }
+.pp-bubble { position: fixed; z-index: 70; pointer-events: none; max-width: 200px; padding: 5px 10px; border: var(--line); border-radius: 6px; background: var(--paper); color: #f3e8d3; font: 700 13px/1.3 var(--body, system-ui, sans-serif); box-shadow: var(--shadow-s); transform: translate(-50%, -100%); animation: ppBubble 3.4s ease forwards; overflow-wrap: anywhere; }
 @keyframes ppBubble { 0% { opacity: 0; margin-top: 8px; } 8%, 85% { opacity: 1; margin-top: 0; } 100% { opacity: 0; } }
 [data-ppchat] { position: relative; }
 [data-ppchat] .pp-unread { position: absolute; top: -5px; right: -5px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--red, #c8362f); color: #fff; font: 700 11px/18px var(--display, system-ui, sans-serif); text-align: center; border: 2px solid var(--paper, #17100b); }

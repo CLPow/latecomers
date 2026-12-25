@@ -50,7 +50,7 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get('Origin') || '';
-    if (url.pathname === '/') return new Response('Party Pit relay is running.');
+    if (url.pathname === '/') return new Response('The Latecomers relay is running.');
 
     if (url.pathname === '/whichgame') {
       if (request.method === 'OPTIONS') return cors(origin, new Response(null, { status: 204 }));

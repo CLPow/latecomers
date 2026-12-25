@@ -170,4 +170,12 @@ def goldhill():
     write('motif', fade(play('e', t, G, reverb=90)[:int((end + 1.4) * SR)], b=1.4))
 
 
-{'us-lastpour': lastpour, 'tw-goldhill': goldhill}[case]()
+own = HERE / 'cases' / f'{case}.music.py'
+if own.exists():
+    spec = importlib.util.spec_from_file_location('own', own)
+    tune = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tune)
+    kit = type('Kit', (), dict(play=staticmethod(play), write=staticmethod(write), fade=staticmethod(fade), eq=staticmethod(eq), np=np, SR=SR, Track=mm.Track))
+    tune.compose(kit)
+else:
+    {'us-lastpour': lastpour, 'tw-goldhill': goldhill}[case]()

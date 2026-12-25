@@ -8,7 +8,7 @@ import * as R from './rules.js';
 import { load } from './bank/index.js';
 import { sfx, buzz } from './fx.js';
 
-const GOLD = '#f0d49a';
+const GOLD = '#f6e3b0';
 const ui = { key: '', v: null, step: 0, timers: [], off: [], opened: -1 };
 let K;
 const MODE_IC = { classic: 'trophy', teams: 'flag', quick: 'bolt', survivor: 'heart' };

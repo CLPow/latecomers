@@ -525,7 +525,7 @@ function hurryCheck() {
 let cardAt = 0;
 const TONES = { night: ['#c8362f', 2700], dawn: ['#9fb0b4', 2500], danger: ['#c8362f', 1500] };
 function titleCard({ icon, title, sub, tone }) {
-  const [color, ms] = TONES[tone] || [VIEWS[app.pub.game].glow || '#cfa157', 1350];
+  const [color, ms] = TONES[tone] || [VIEWS[app.pub.game].glow || '#e2c684', 1350];
   cardAt = Date.now() + ms - 1200;
   mv.slam(title || '', { sub, art: icon, color, ms, tone: tone || '', rays: tone !== 'night' && tone !== 'dawn' });
 }
@@ -545,7 +545,7 @@ function turnLayer(V, c) {
   const nextMe = !app.display && tn.next === app.me.key;
   strip.hidden = false;
   strip.className = 'turn-strip' + (mine ? ' mine' : nextMe ? ' soon' : '');
-  strip.style.setProperty('--tc', p?.color || '#cfa157');
+  strip.style.setProperty('--tc', p?.color || '#e2c684');
   patch(strip, mine
     ? `<b>${esc(t('turnYou'))}</b><span>${esc(tn.what || '')}</span>`
     : `<span class="tw">${avatar(p)}<b>${esc(t('turnOf', { name: p?.name || '?' }))}</b></span>${tn.next ? `<span class="tn">${nextMe ? esc(t('turnNextYou')) : esc(t('turnNext', { name: P(tn.next)?.name || '?' }))}</span>` : ''}`);
@@ -561,7 +561,7 @@ function splash(tn) {
   const phys = app.pub.mode === 'offline' || (app.pub.mode === 'hybrid' && myWhere() === 'here');
   buzz(phys ? [140, 70, 140, 70, 260] : [90, 50, 90]);
   sfx('turn');
-  mv.slam(t('turnYou'), { sub: phys ? t('turnShow') : tn.what || '', art: `<span class="slam-av" style="--c:${esc(me?.color || '#8f2a24')}">${avSvg(me?.emoji)}</span>`, color: VIEWS[app.pub.game].glow || '#cfa157', ms: phys ? 1300 : 850 });
+  mv.slam(t('turnYou'), { sub: phys ? t('turnShow') : tn.what || '', art: `<span class="slam-av" style="--c:${esc(me?.color || '#8f2a24')}">${avSvg(me?.emoji)}</span>`, color: VIEWS[app.pub.game].glow || '#e2c684', ms: phys ? 1300 : 850 });
 }
 
 const MODE_IC = { online: 'globe', offline: 'house', hybrid: 'swap' };

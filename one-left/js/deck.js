@@ -1,6 +1,6 @@
 export const LIGHT = ['r', 'y', 'g', 'b'];
 export const DARK = ['p', 't', 'o', 'v'];
-export const HEX = { r: '#8e1f23', y: '#a57519', g: '#17694c', b: '#1b4a82', p: '#8f1d4c', t: '#0d5f62', o: '#a3470f', v: '#4a2a7d', w: '#101013' };
+export const HEX = { r: '#e02b20', y: '#f2ae00', g: '#1f9d4a', b: '#1668c9', p: '#d6246e', t: '#0e9a94', o: '#e8701a', v: '#6a3fc0', w: '#17181c' };
 
 export const SYM = {
   skip: { t: 'act', pts: 20, ic: '⊘' },

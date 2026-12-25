@@ -12,7 +12,7 @@ import { RANKS, legal, options, why, think, rk, st, val, wild, joker, TIER } fro
 import { createFan, cardFace } from './hand.js';
 import { sfx, buzz } from './fx.js';
 
-const GOLD = '#f0d49a';
+const GOLD = '#f6e3b0';
 const TC = ['#e2574f', '#5b9be0'];
 const ui = { view: null, hand: null, ev: {}, plays: [], hints: [], hi: -1, timers: [], pileKey: '', tk: '', dealKey: '', quiet: false };
 let K;

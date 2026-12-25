@@ -73,12 +73,12 @@ function wheel(g, c) {
   const ids = g.ids;
   const n = ids.length || 1;
   const seg = 360 / n;
-  const stops = ids.map((id, i) => `${i === ids.length - 1 && n % 4 === 1 && n > 1 ? '#4a3a1e' : WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * seg}deg ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg, #cfa157 ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg ${(i + 1) * seg}deg`).join(',');
+  const stops = ids.map((id, i) => `${i === ids.length - 1 && n % 4 === 1 && n > 1 ? '#4a3a1e' : WHEEL_COLORS[i % WHEEL_COLORS.length]} ${i * seg}deg ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg, #e2c684 ${(i + 1) * seg - (n > 1 ? 0.5 : 0)}deg ${(i + 1) * seg}deg`).join(',');
   const labels = n <= 16 ? ids.map((id, i) => {
     const a = ((i + 0.5) * seg * Math.PI) / 180;
     const x = 50 + 36 * Math.sin(a);
     const y = 50 - 36 * Math.cos(a);
-    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);width:${n > 10 ? 9 : 14}%;color:#f0d49a">${avSvg(c.P(id)?.emoji).replace('av-g', 'wl-av')}</span>`;
+    return `<span style="position:absolute;left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;transform:translate(-50%,-50%) rotate(${((i + 0.5) * seg).toFixed(1)}deg);width:${n > 10 ? 9 : 14}%;color:#f6e3b0">${avSvg(c.P(id)?.emoji).replace('av-g', 'wl-av')}</span>`;
   }).join('') : '';
   return `<div class="wheel-wrap"><div class="wheel-ptr"></div><div class="wheel" id="wheel" style="background:conic-gradient(${stops});position:relative">${labels}</div><div class="wheel-hub"></div></div>`;
 }

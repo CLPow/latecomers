@@ -1,4 +1,4 @@
-// Usage: node tools/make-case-art.mjs
+// Usage: node tools/make-case-art.mjs [case]   (clue pictures only; people, places and covers are painted, see ART.md)
 import { mkdirSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -7,40 +7,6 @@ const svg = (w, h, body, extra = '') => `<svg xmlns="http://www.w3.org/2000/svg"
 let seed = 7;
 const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
-
-const HAIR = {
-  bob: ['M33 62C28 30 46 18 62 18S94 30 88 64C90 74 84 80 80 80L79 52C66 52 52 46 47 38C45 46 42 50 41 56L41 80C35 80 31 74 33 62Z', ''],
-  finger: ['M35 58C29 32 46 17 62 17S92 32 87 58C90 66 86 74 81 72C84 64 78 60 80 52C70 50 60 44 52 34C50 42 42 44 42 54C44 62 38 64 41 72C35 74 32 66 35 58Z', ''],
-  bun: ['M37 54C34 32 48 21 60 21S87 32 84 54C80 44 74 38 60 38S41 44 37 54Z', '<circle cx="60" cy="16" r="10"/>'],
-  short: ['M37 54C33 32 46 22 61 22S88 31 84 55C81 48 80 44 76 40C66 42 52 40 45 38C41 43 40 48 37 54Z', ''],
-  slick: ['M37 52C35 31 48 23 62 23S86 32 84 52C82 43 76 36 66 34C54 33 42 38 37 52Z', ''],
-  grey: ['M37 58C31 44 38 26 60 25S90 44 83 58C82 48 78 44 74 42C66 46 54 46 46 42C41 45 39 50 37 58Z', ''],
-  bald: ['M36 60C33 54 34 48 37 46L39 60ZM84 60C87 54 86 48 83 46L81 60Z', ''],
-  long: ['M34 62C28 30 46 18 60 18S92 30 86 62C88 84 92 92 90 100L78 100L79 56C68 50 60 42 56 34C52 44 44 50 41 56L42 100L30 100C28 92 33 82 34 62Z', ''],
-  pony: ['M36 56C32 32 46 20 60 20S88 32 84 56C80 46 74 42 62 41S42 46 36 56Z', '<path d="M80 34C98 36 98 66 90 86C88 70 90 52 80 46Z"/>'],
-};
-const HAT = {
-  fedora: '<path d="M22 43C40 35 80 35 98 43C84 50 36 50 22 43Z"/><path d="M38 40C38 20 46 13 60 17S82 20 82 40C70 44 50 44 38 40Z"/><path d="M38 34C50 38 70 38 82 34L82 40C70 44 50 44 38 40Z" fill="#0008"/>',
-  flat: '<path d="M31 40C32 22 50 15 66 18S92 30 90 40C76 36 48 36 31 40Z"/><path d="M29 42C40 35 58 35 66 39C54 40 40 44 31 47Z" fill-opacity=".8"/>',
-  police: '<path d="M30 30C40 14 80 14 92 30L86 40H36Z"/><path d="M36 38H86V44H36Z" fill="#0009"/><path d="M34 45C46 40 74 40 88 45C76 52 46 52 34 45Z" fill="#14161c"/><circle cx="61" cy="30" r="5" fill="#e0b660"/>',
-  cloche: '<path d="M33 52C30 26 44 14 61 14S92 26 89 52C76 42 48 42 33 52Z"/><path d="M34 46C48 37 76 37 89 46L89 52C76 42 48 42 33 52Z" fill="#0007"/><circle cx="82" cy="42" r="6" fill="#d8a45a"/>',
-  scarf: '<path d="M32 56C28 30 44 17 60 17S92 30 88 56C80 40 70 36 60 36S40 40 32 56Z"/><path d="M34 52C32 80 42 94 60 100L40 104C30 90 28 70 34 52Z"/>',
-  towel: '<path d="M36 44C38 34 48 29 60 29S82 34 84 44C72 39 48 39 36 44Z" fill="#e8ddc4"/>',
-};
-function face(id, s, ac) {
-  const skin = s.skin || '#d9a57c'; const dark = '#0007';
-  const [h, h2] = HAIR[s.hair];
-  const age = s.age ? '<path d="M46 70q3 6 1 10M74 70q-3 6-1 10M50 47h8M63 46h8" stroke="#0005" fill="none"/>' : '';
-  const g = s.glasses ? '<g fill="#fff2" stroke="#1a120c" stroke-width="2"><circle cx="51" cy="59" r="7.500"/><circle cx="70" cy="59" r="7.500"/><path d="M58.500 58h4"/></g>' : '';
-  const beard = s.beard ? `<path d="${s.beard === 'full' ? 'M40 66C42 92 52 97 61 97S79 92 81 66C76 76 70 74 61 74S46 76 40 66Z' : 'M50 73C54 69 58 70 60 71.500C62 70 66 69 71 73C66 76 63 75 60 74.500C57 75 54 76 50 73Z'}" fill="${s.hairC}"/>` : '';
-  const lip = s.lip ? `<path d="M54 80q6-4 13 0q-6 5-13 0Z" fill="${s.lip}"/>` : '<path d="M54 80q7 3 13 0" stroke="#3a1a12" stroke-width="2" fill="none" stroke-linecap="round"/>';
-  return svg(120, 120, `<defs><radialGradient id="b" cx=".28" cy=".25" r="1"><stop offset="0" stop-color="${ac}"/><stop offset=".45" stop-color="${s.bg || '#3a2a1c'}"/><stop offset="1" stop-color="#0b0806"/></radialGradient><clipPath id="f"><path id="p" d="M40 52C40 34 48 28 61 28S82 34 82 52C82 74 74 92 61 92S40 74 40 52Z"/></clipPath><linearGradient id="r" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".3" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
-    <rect width="120" height="120" fill="url(#b)"/>${s.back ? `<path d="${HAIR[s.back][0]}" fill="${s.hairC}"/>` : ''}<g fill="${s.hairC}">${h2}</g>
-    <path d="M50 84h22v18H50Z" fill="${skin}"/><path d="M50 88c8 8 14 8 22 0v10H50Z" fill="#0005"/><path d="M14 122C16 102 36 98 49 95L61 106L73 95C86 98 104 102 106 122Z" fill="${s.coat}"/><path d="M14 122C16 102 36 98 49 95L53 99C40 104 24 106 20 122Z" fill="#fff" fill-opacity=".14"/>${s.collar || ''}
-    <use href="#p" fill="${skin}"/><g clip-path="url(#f)"><path d="M61 20H90V100H58C66 88 60 78 65 72C60 66 66 58 63 52Z" fill="${dark}" fill-opacity=".42"/></g>
-    <path d="M46 52q5-3.500 10-.5M65 51.500q5-3 10 .5" stroke="${s.hairC === '#d9d4c8' ? '#8b8578' : s.hairC}" stroke-width="2.600" fill="none" stroke-linecap="round"/><g fill="#1a100b"><ellipse cx="51.500" cy="58.500" rx="2.700" ry="${s.sly ? 1.600 : 2.500}"/><ellipse cx="70" cy="58.500" rx="2.700" ry="${s.sly ? 1.600 : 2.500}"/></g><path d="M61 58q-3 10-1 12q2 1.500 4 0" stroke="#0006" stroke-width="1.800" fill="none"/>${lip}${age}${beard}${g}
-    <path d="${h}" fill="${s.hairC}"/><path d="${h}" fill="url(#r)"/><g fill="${s.hatC || '#222'}">${s.hat ? HAT[s.hat] : ''}</g>${s.extra || ''}<circle cx="60" cy="60" r="59" fill="none" stroke="#0008" stroke-width="3"/>`);
-}
 
 const fall = (n, kind) => `<g class="f">${rep(n, (i) => { const px = Math.round(rnd() * 800); const d = (kind === 'snow' ? 6 + rnd() * 6 : 0.55 + rnd() * 0.4).toFixed(2); return kind === 'snow' ? `<circle cx="${px}" cy="-10" r="${(1.5 + rnd() * 2.5).toFixed(1)}" style="animation:sn ${d}s linear -${(rnd() * 12).toFixed(1)}s infinite"/>` : `<path d="M${px} -60l-9 52" style="animation:ra ${d}s linear -${(rnd() * 2).toFixed(2)}s infinite"/>`; })}</g>`;
 const CSS = '<style>@keyframes sn{to{transform:translate(-60px,830px)}}@keyframes ra{to{transform:translate(-150px,900px)}}@keyframes fl{0%,100%{opacity:.92}7%{opacity:.7}9%{opacity:.95}52%{opacity:1}54%{opacity:.8}57%{opacity:.97}}@keyframes sp{to{transform:rotate(360deg)}}@keyframes dr{0%{transform:translateY(0);opacity:0}12%{opacity:1}90%{transform:translateY(300px);opacity:1}100%{transform:translateY(306px);opacity:0}}@keyframes sm{0%{transform:translateY(0) scaleX(1);opacity:0}30%{opacity:.4}100%{transform:translateY(-150px) scaleX(2);opacity:0}}.l{animation:fl 7s infinite}.sm{animation:sm 6s ease-out infinite;transform-box:fill-box;transform-origin:50% 100%}.f circle{fill:#fff;opacity:.75}.f path{stroke:#cfe4ea;stroke-width:1.500;opacity:.38;fill:none}@media(prefers-reduced-motion:reduce){*{animation:none!important}}</style>';
@@ -112,17 +78,16 @@ const OBJ = {
   money: `<g transform="rotate(-8 50 50)"><rect x="12" y="34" width="70" height="36" rx="3" fill="#6f9a7c"/><circle cx="47" cy="52" r="11" fill="#cfe0c8"/></g><g transform="rotate(8 50 50)"><rect x="18" y="26" width="70" height="36" rx="3" fill="#8ab394" stroke="#4b6a55" stroke-width="2"/><circle cx="53" cy="44" r="11" fill="#e4efdd"/></g>`,
   envelope: `<rect x="12" y="26" width="76" height="52" fill="#d9c08a"/><path d="M12 26l38 30 38-30" fill="none" stroke="#9a7c44" stroke-width="4"/><path d="M58 14l26 10-4 8-26-10Z" fill="${G.s}"/>`,
 };
-const clue = (name, ac) => svg(100, 100, `<defs><radialGradient id="g" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="${ac}" stop-opacity=".5"/><stop offset="1" stop-color="#140d09"/></radialGradient></defs><rect width="100" height="100" fill="#140d09"/><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="90" rx="34" ry="5" fill="#0007"/><g transform="translate(9 7) scale(.82)">${OBJ[name]}</g>`);
+const kit = { G, svg, rep, rnd, fall, CSS, cone, lamp, smoke, scene, bottles, boards, bricks, drip, shelf, paper, lines, PLACES, OBJ };
+const clue = (body, ac) => svg(100, 100, `<defs><radialGradient id="g" cx=".5" cy=".4" r=".75"><stop offset="0" stop-color="${ac}" stop-opacity=".5"/><stop offset="1" stop-color="#140d09"/></radialGradient></defs><rect width="100" height="100" fill="#140d09"/><rect width="100" height="100" fill="url(#g)"/><ellipse cx="50" cy="90" rx="34" ry="5" fill="#0007"/><g transform="translate(9 7) scale(.82)">${body}</g>`);
 
-for (const f of readdirSync(join(HERE, 'cases')).filter((n) => /\.art\.mjs$/.test(n)).sort()) {
+for (const f of readdirSync(join(HERE, 'cases')).filter((n) => /\.art\.mjs$/.test(n) && (!process.argv[2] || process.argv.slice(2).some((q) => n === `${q}.art.mjs`))).sort()) {
   const a = (await import(pathToFileURL(join(HERE, 'cases', f)).href)).default;
   const dir = join(HERE, '..', 'velvet-case', 'cases', a.id, 'art');
   mkdirSync(dir, { recursive: true });
   const put = (n, s) => writeFileSync(join(dir, n + '.svg'), s);
   seed = 7;
-  for (const [id, s] of Object.entries(a.who)) put('who-' + id, face(id, s, a.accent));
-  for (const p of a.places) put('p-' + p, PLACES[p]());
-  for (const [c, o] of Object.entries(a.clues)) { if (!OBJ[o]) throw new Error(o); put('c-' + c, clue(o, a.accent)); }
-  put('cover', a.cover({ PLACES, svg, fall, CSS, cone, rep, drip }));
+  const own = { objects: {}, ...(a.draw ? a.draw(kit) : {}) };
+  for (const [c, o] of Object.entries(a.clues)) { const b = own.objects[o] || OBJ[o]; if (!b) throw new Error(`${a.id} clue ${o}`); put('c-' + c, clue(typeof b === 'function' ? b() : b, a.accent)); }
   console.log(a.id, readdirSync(dir).length, 'pictures');
 }

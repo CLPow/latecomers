@@ -796,7 +796,7 @@ function timerTick() {
 }
 setInterval(timerTick, 500);
 
-const GOLD = ['#e6bd74', '#cfa157', '#f0d49a'];
+const GOLD = ['#e6bd74', '#e2c684', '#f6e3b0'];
 const RED = '#e2564a';
 const WARM = '#f7e6c4';
 const COLD = '#b9c8e6';
@@ -850,7 +850,7 @@ function boltLock(el) {
     { transform: 'scale(1) rotate(0)', opacity: 1, offset: 0.8 },
     { transform: 'scale(.9)', opacity: 0 },
   ], { duration: 1050, easing: 'cubic-bezier(.6,0,.9,.5)', fill: 'both' }).onfinish = () => d.remove();
-  setTimeout(() => { sparks(d, { n: 20, color: '#ffc56a', speed: 11 }); wave(d, { color: '#f0d49a', size: 120, width: 12, life: 24 }); }, 210);
+  setTimeout(() => { sparks(d, { n: 20, color: '#ffc56a', speed: 11 }); wave(d, { color: '#f6e3b0', size: 120, width: 12, life: 24 }); }, 210);
 }
 function slashes(at) {
   if (calmFx() || !at) return;
@@ -928,7 +928,7 @@ function landCity(pid, g, k, power = 1) {
   const c = G[g].color;
   smoke(el, { n: 8, size: 26, speed: 3.4, color: '#5a5048' });
   sparks(el, { n: 10 * power, color: '#ffcf86', speed: 8 * power });
-  burst(el, { n: 8 * power, kinds: ['ember'], colors: [c, '#f0d49a'], speed: 5 * power, size: 9, life: 40 });
+  burst(el, { n: 8 * power, kinds: ['ember'], colors: [c, '#f6e3b0'], speed: 5 * power, size: 9, life: 40 });
   wave(el, { color: c, size: 80 * power, width: 10, life: 24, squash: 0.45 });
   move(el, 'thud');
 }
@@ -963,7 +963,7 @@ function setRise(pid, g, n) {
 }
 
 function dealOut() {
-  say(t('tc_start'), { sub: t('tc_startSub', { n: goal() }), art: `<div class="row3">${['ea', 'me', 'oc'].map((g, i) => `<span style="--g:${G[g].color}">${building(g, i)}</span>`).join('')}</div>`, color: '#cfa157', ms: 1050 });
+  say(t('tc_start'), { sub: t('tc_startSub', { n: goal() }), art: `<div class="row3">${['ea', 'me', 'oc'].map((g, i) => `<span style="--g:${G[g].color}">${building(g, i)}</span>`).join('')}</div>`, color: '#e2c684', ms: 1050 });
   sfx.deal();
   const deck = rectOf($('#deckCard'));
   $$('#opps .oboard').slice(0, 10).forEach((el, i) => {
@@ -1027,7 +1027,7 @@ function vetoSlam(e) {
     move(el, 'thud');
     wave(el, { color: WARM, size: 230, width: 26 });
     sparks(el, { n: 30, color: '#ffc56a', speed: 18 });
-    burst(el, { n: 14, kinds: ['shard'], colors: ['#8b9097', '#5b6068', '#cfa157'], speed: 11, size: 12, gravity: 0.5 });
+    burst(el, { n: 14, kinds: ['shard'], colors: ['#8b9097', '#5b6068', '#e2c684'], speed: 11, size: 12, gravity: 0.5 });
     fly(cardHtml(card), at, discEl(), { spin: 200, dur: 620, arc: 120, scale: 0.8 });
   };
   fly(cardHtml(card), foe, el, { dur: 340, arc: 30, scale: 1.15, spin: 12, onLand: hitShield });
@@ -1053,7 +1053,7 @@ function payStream(e) {
   let hits = 0;
   stream(from, to, { n: Math.min(24, 4 + e.amount * 2), size: 15 + Math.min(6, e.amount / 2), dur: 640, gap: 42, onHit: (i, last) => {
     const to = bankEl(e.to) || seatEl(e.to);
-    if (hits++ % 4 === 0) { move(to, 'pop', { ms: 200 }); sparks(to, { n: 5, color: '#f0d49a', speed: 7 }); }
+    if (hits++ % 4 === 0) { move(to, 'pop', { ms: 200 }); sparks(to, { n: 5, color: '#f6e3b0', speed: 7 }); }
     if (!last) return;
     sfx.coin();
     move(to, 'thud');
@@ -1228,7 +1228,7 @@ function playEvents(evs, cam) {
       }
       case 'move': run(() => { const el = spotEl(e.pid, e.g, e.card); move(el, 'flip'); wave(el, { color: G[e.g].color, size: 90, width: 10 }); ui('pop'); }); break;
       case 'upsdrop':
-        run(() => { const el = groupEl(e.pid, e.g) || boardEl(e.pid); sfx.slam(); smoke(el, { n: 14, size: 40, color: '#4a443d' }); burst(el, { n: 18, kinds: ['shard'], colors: ['#8a6430', '#5b6470', '#f7e6c4'], speed: 8 }); move(el, 'hit'); });
+        run(() => { const el = groupEl(e.pid, e.g) || boardEl(e.pid); sfx.slam(); smoke(el, { n: 14, size: 40, color: '#4a443d' }); burst(el, { n: 18, kinds: ['shard'], colors: ['#8f7a48', '#5b6470', '#f7e6c4'], speed: 8 }); move(el, 'hit'); });
         break;
       case 'discard':
         run(() => { for (let i = 0; i < Math.min(4, e.n); i++) fly(cardBack(), seatEl(e.pid), discEl(), { delay: i * 80, dur: 380, spin: 30, scale: 0.8, onLand: () => { if (!i) { move(discEl(), 'thud'); sfx.deal(); } } }); });
