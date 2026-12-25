@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -57,7 +58,7 @@ function loadMe() {
   if (!key) { key = rid(); store('s', 'ol-key', key); }
   let tok = store('s', 'ol-tok');
   if (!tok) { tok = rid() + rid(); store('s', 'ol-tok', tok); }
-  return { key, tok, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
+  return { key, tok, name: getNick() || saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
 }
 
 const app = {
@@ -402,8 +403,6 @@ function onPub(pub) {
   if (starting) {
     app.inGame = true;
     app.lastN = -1;
-    const mine = P(me());
-    if (mine && !mine.spectator) hit('game', { room: pub.code, players: pub.order.filter((id) => !P(id)?.bot).length, ed: pub.ed });
   }
   if (prev && prev.round !== pub.round) { app.lastN = -1; app.resultsFor = 0; app.sel = []; }
   if (app.modal && ['custom', 'invite', 'editions'].includes(modalTag())) closeModal();

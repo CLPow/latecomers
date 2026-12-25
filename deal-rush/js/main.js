@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -59,7 +60,7 @@ function loadMe() {
   return {
     key,
     tok,
-    name: saved.name || '',
+    name: getNick() || saved.name || '',
     emoji: saved.emoji ? avId(saved.emoji) : newAvatar(),
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
   };
@@ -367,8 +368,6 @@ function onPub(pub) {
   const starting = !app.inGame;
   if (starting) {
     app.inGame = true;
-    const me = P(app.me.key);
-    if (me && !me.spectator) hit('game', { room: pub.code, players: pub.order.filter((id) => !P(id)?.bot).length });
   }
   if (app.modal && ['custom', 'invite'].includes(modalTag())) closeModal();
   show('table');

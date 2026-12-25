@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice, isInCall, leaveCall } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -53,7 +54,7 @@ function loadMe() {
   if (!key) { key = rid(); store('s', 'mj-key', key); }
   let tok = store('s', 'mj-tok');
   if (!tok) { tok = rid() + rid(); store('s', 'mj-tok', tok); }
-  return { key, tok, name: saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
+  return { key, tok, name: getNick() || saved.name || '', emoji: saved.emoji ? avId(saved.emoji) : newAvatar(), color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)], where: saved.where || 'here' };
 }
 app.me = loadMe();
 app.prefs = { win: false, pass: false, hint: true, ...(store('l', 'mj-prefs') || {}) };
@@ -359,8 +360,6 @@ function onPub(pub) {
   if (!app.inGame) {
     app.inGame = true;
     app.lastLn = -1;
-    const me = P(app.me.key);
-    if (me && !me.spectator) hit('game', { room: pub.code, players: pub.players.filter((p) => !p.bot && !p.spectator).length });
     app.rushBeat = '';
     app.rushHad = null;
   }

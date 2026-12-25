@@ -1,9 +1,11 @@
 import './shared/keys.js';
 import { RELAY_BASE as RELAY_URL } from './shared/relay.js';
+import { GAMES as LIST } from './shared/games.js';
 
-const GAMES = [['', 'All games'], ['fine-tuning', 'Fine Tuning'], ['know-it-all', 'Know-It-All Night'], ['black-ledger', 'Black Ledger'], ['loaded-favours', 'Loaded Favours'], ['big-two', 'Deuce Parlour'], ['red-eye', 'Red-Eye Rally'], ['cellar-list', 'The Cellar List'], ['wild-heart', 'Wild Heart Club'], ['velvet-case', 'The Velvet Case'], ['landlords', 'Landlords'], ['mean-meme-card-club', 'Mean Meme Card Club'], ['tunnel-traitors', 'Tunnel Traitors'], ['meowltdown', 'Meow-ltdown'], ['deal-rush', 'Deal Rush'], ['hi-fan-tian', '嗨翻天 Hi Fan Tian'], ['mahjong', '麻将 Mahjong'], ['one-left', '最后一张 One Left!']];
+const GAMES = [['', 'All games'], ...LIST.map((g) => [g.id, g.name])];
+const COLOR = Object.fromEntries(LIST.map((g) => [g.id, g.color]));
 const GNAME = { ...Object.fromEntries(GAMES.slice(1)), hub: 'Hub' };
-const chips = (list) => String(list || '').split(',').filter(Boolean).map((g) => `<span class="gchip ${esc(g)}">${esc(GNAME[g] || g)}</span>`).join('');
+const chips = (list) => String(list || '').split(',').filter(Boolean).map((g) => `<span class="gchip ${esc(g)}"${COLOR[g] ? ` style="background:${COLOR[g]}"` : ''}>${esc(GNAME[g] || g)}</span>`).join('');
 let game = '';
 
 const $ = (s) => document.querySelector(s);
@@ -24,9 +26,18 @@ function browser(ua) {
   return `${br}${os ? ' · ' + os : ''}`;
 }
 
-const KIND = { host: ['host', 'Hosted a room'], join: ['join', 'Joined a room'], game: ['game', 'Played a game'] };
+const KIND = { host: ['host', 'Hosted a room'], join: ['join', 'Joined a room'], game: ['game', 'Played a game'], start: ['game', 'Game started'], finish: ['game', 'Game finished'] };
+const pct = (a, b) => (b ? `${Math.round((a / b) * 100)}%` : '<span class="muted">-</span>');
 
 const VIEWS = {
+  health: {
+    sub: 'Whole games, counted once each by the host, for the last 90 days. Counting began with the 17-game release, so older games are not here.',
+    list: () => (data.health || []).map((h) => ({ ...h, name: GNAME[h.game] || h.game, done: h.starts ? h.finishes / h.starts : 0, again: h.rooms ? h.replays / h.rooms : 0, back: h.joins ? h.rejoins / h.joins : 0, spare: h.joins ? h.backups / h.joins : 0 })),
+    cols: [['name', 'Game'], ['starts', 'Started'], ['done', 'Finished'], ['avg_players', 'People per game'], ['rooms', 'Rooms'], ['again', 'Rooms that played again'], ['back', 'Reconnects per join'], ['spare', 'Backup connection per join']],
+    search: (v) => [v.name],
+    row: (v) => `<td>${chips(v.game)}</td><td class="num"><b>${v.starts}</b></td><td class="num">${pct(Math.min(v.finishes, v.starts), v.starts)}</td><td class="num">${v.avg_players ? v.avg_players.toFixed(1) : '-'}</td><td class="num">${v.rooms}</td><td class="num">${pct(v.replays, v.rooms)}</td><td class="num">${pct(v.rejoins, v.joins)}</td><td class="num">${pct(v.backups, v.joins)}</td>`,
+    sort: { key: 'starts', asc: false },
+  },
   feedback: {
     sub: 'What players sent through the Feedback tab, newest first.',
     list: () => data.feedback || [],
@@ -130,8 +141,8 @@ function render() {
   const td = data.days.find((d) => d.day === today) || zero;
   const yd = data.days.find((d) => d.day === yday) || zero;
   const tiles = [
-    ['Named players', t.names, true], ['Games played', t.games, true], ['Rooms hosted', t.hosts], ['Room joins', t.joins],
-    ['Unique IPs', t.unique_ips], ['Total visits', t.visits], ['Players today', td.unique_names, false, yd.unique_names], ['Games today', td.games, false, yd.games],
+    ['Named players', t.names, true], ['Games started', (data.health || []).reduce((a, h) => a + h.starts, 0), true], ['Seats played', t.games], ['Rooms hosted', t.hosts], ['Room joins', t.joins],
+    ['Unique IPs', t.unique_ips], ['Total visits', t.visits], ['Players today', td.unique_names, false, yd.unique_names], ['Seats today', td.games, false, yd.games],
   ];
   $('#tiles').innerHTML = tiles.map(([k, v, hl, was]) => `<div class="tile${hl ? ' hl' : ''}"><div class="k">${k}</div><div class="v">${Number(v || 0).toLocaleString()}</div>${was === undefined ? '' : `<div class="was">yesterday ${Number(was || 0).toLocaleString()}</div>`}</div>`).join('');
   $('#updated').textContent = 'Updated ' + new Date(data.generated).toLocaleTimeString();
@@ -144,7 +155,7 @@ function render() {
   }
   const max = Math.max(1, ...days.map((d) => d.visits));
   const md = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
-  $('#chart').innerHTML = days.map((d, i) => `<div class="bar${i === 59 ? ' today' : ''}" style="height:${(d.visits / max) * 100}%" data-tip="${md(d.day)}${i === 59 ? ' (so far)' : ''}: ${d.visits} visits, ${d.unique_names} players, ${d.games} games, ${d.hosts} hosted, ${d.joins} joins"></div>`).join('');
+  $('#chart').innerHTML = days.map((d, i) => `<div class="bar${i === 59 ? ' today' : ''}" style="height:${(d.visits / max) * 100}%" data-tip="${md(d.day)}${i === 59 ? ' (so far)' : ''}: ${d.visits} visits, ${d.unique_names} players, ${d.games} seats, ${d.hosts} hosted, ${d.joins} joins"></div>`).join('');
   $('#axis').innerHTML = `<span>${md(days[0].day)}</span><span>${md(days[29].day)}</span><span>Today</span>`;
   $('#chartMax').textContent = `peak ${max.toLocaleString()} visits/day`;
   renderView();

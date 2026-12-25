@@ -21,12 +21,6 @@ function hit(kind, extra = {}) {
   } catch { /* offline */ }
 }
 
-let gameHit = false;
-function reportGame(name) {
-  if (gameHit || !app.state || app.state.phase !== 'playing' || !app.me) return;
-  gameHit = true;
-  hit('game', { name, room: app.code, players: app.state.players.length });
-}
 if (params.has('debug')) window.__ll = app;
 
 function clientKey() {
@@ -84,7 +78,7 @@ function saveHost(force) {
   const now = Date.now();
   if (left || app.role !== 'host' || !app.state || (!force && now - saveAt < 1500)) return;
   saveAt = now;
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: app.code, s: app.state, keys: app.keys, me: app.me, seq, at: now })); } catch { /* quota */ }
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify({ code: app.code, s: app.state, keys: app.keys, me: app.me, hk: clientKey(), seq, at: now })); } catch { /* quota */ }
 }
 
 const markTab = (role, code) => { try { sessionStorage.setItem(TAB_KEY, `${role}:${code}`); } catch { /* storage unavailable */ } };
@@ -236,8 +230,7 @@ function host({ name, emoji }, saved = null) {
       app.hostPid = p.id;
       app.myName = p.name;
       markTab('host', code);
-      if (saved) gameHit = app.state.phase === 'playing';
-      else hit('host', { name: p.name, room: code });
+      if (!saved) hit('host', { name: p.name, room: code });
       history.replaceState(null, '', `?room=${code}`);
       const bots = saved ? 0 : Math.min(MAX_PLAYERS - 1, Number(params.get('bots')) || 0);
       for (let i = 0; i < bots; i++) addBot();
@@ -372,7 +365,6 @@ function join({ code, name, emoji }) {
           app.offset = msg.now - Date.now();
           app.state = msg.s;
           if (app.role) ui.pushUpdate(msg.s, msg.ev || []);
-          reportGame((P(msg.s, app.me) || {}).name || name);
           break;
         }
         case 'chat': ui.addChat(msg.pid, msg.text); break;
@@ -469,7 +461,6 @@ ui.initUI({
     }));
     app.state = s;
     lastLogSent = 0;
-    gameHit = false;
     commit([]);
     const waiting = Object.keys(app.conns).filter((id) => !app.conns[id] || !P(s, app.conns[id]));
     waiting.forEach((id) => app.net.send(id, { t: 'rejoin' }));
@@ -496,7 +487,6 @@ ui.initUI({
       return;
     }
     commit(ev);
-    reportGame(app.myName);
   },
 });
 

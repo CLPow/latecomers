@@ -4,6 +4,9 @@ import { RELAY_URL, RELAY_BASE } from './relay.js';
 import { note } from './paper.js';
 import { getLang } from './i18n.js';
 import { bindChat, unbindChat, handleChat, validChat, cleanChat } from './chat.js';
+import { VER, checkPeer } from './version.js';
+import { SealedLink, canSeal } from './seal.js';
+import { setNick } from './nick.js';
 export { RELAY_URL, RELAY_BASE };
 const RELAY = RELAY_BASE;
 const BROKERS = [
@@ -16,6 +19,9 @@ const PREFER_WAIT_MS = 1500;
 const SILENT_MS = 15000;
 const WAKE_MS = 5000;
 const BEAT_MS = 10000;
+const SNAP_MS = 8000;
+const SNAP_MAX = 900 * 1024;
+const AWAY_MS = 12000;
 let PREFIX = '';
 let GAME = '';
 let CID = '';
@@ -25,6 +31,68 @@ export function configureNet({ game, prefix, cid }) {
   PREFIX = prefix;
   CID = cid;
 }
+const zh = () => getLang() === 'zh';
+const storeName = () => PREFIX.split('/')[0];
+const saveKey = () => storeName() + '-host';
+const q0 = new URLSearchParams(location.search);
+
+export function hit(kind, extra = {}) {
+  if (q0.has('nohit') || !GAME) return;
+  try { fetch(RELAY + '/hit', { method: 'POST', body: JSON.stringify({ game: GAME, kind, wd: navigator.webdriver ? 1 : 0, ...extra }), keepalive: true, mode: 'cors' }).catch(() => {}); } catch { /* offline */ }
+}
+
+function rounds(onChange) {
+  let phase = '';
+  return (msg) => {
+    const s = msg.pub || msg.s;
+    if (msg.t !== 'state' || !s?.phase) return;
+    const now = s.phase === 'lobby' ? 'lobby' : /^(over|done)$/.test(s.phase) ? 'over' : 'play';
+    if (phase && now !== phase && now !== 'lobby') onChange(now === 'play' ? 'start' : 'finish', s);
+    phase = now;
+  };
+}
+
+let moving = false;
+addEventListener('beforeunload', (e) => { if (moving) e.stopImmediatePropagation(); }, true);
+function moveTo(code, save) {
+  if (moving) return;
+  moving = true;
+  addEventListener('pagehide', () => {
+    try { if (save) localStorage.setItem(saveKey(), save); else localStorage.removeItem(saveKey()); } catch { /* storage unavailable */ }
+  });
+  const u = new URL(location.href);
+  if (code) u.searchParams.set('room', code); else u.searchParams.delete('room');
+  setTimeout(() => { if (u.href === location.href) location.reload(); else location.replace(u); }, 60);
+}
+const session = (k, v) => { try { sessionStorage.setItem(k, v); } catch { /* storage unavailable */ } };
+function stepDown(code) {
+  session(storeName() + '-seat', JSON.stringify({ code }));
+  session('landlords-tab', 'guest:' + code);
+  moveTo(code, '');
+}
+function takeOver(raw, me) {
+  const s = JSON.parse(raw);
+  if (s.keys) {
+    if (!s.keys[me.key]) return false;
+    if (s.hk) s.keys[s.hk] = s.me;
+    s.me = s.keys[me.key];
+    session('landlords-tab', 'host:' + s.code);
+  } else {
+    if (s.me?.key && s.me.tok) s.toks = [...(s.toks || []).filter(([k]) => k !== s.me.key), [s.me.key, s.me.tok]];
+    s.me = { key: me.key, tok: me.tok };
+  }
+  s.at = Date.now();
+  const save = JSON.stringify(s);
+  localStorage.setItem(saveKey(), save);
+  moveTo(s.code, save);
+  return true;
+}
+function showBackup(on) {
+  if (document.body.classList.contains('lc-backup') === on) return;
+  document.body.classList.toggle('lc-backup', on);
+  if (on) note(zh() ? '正在使用备用线路，可能会慢一点。' : 'On the backup connection. It may be a little slower.', 3600);
+}
+
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const PING_MS = 5000;
 const DEAD_MS = 30000;
@@ -109,10 +177,11 @@ class RelayLink {
     ws.onopen = () => { this.connected = true; this.tries = 0; this.beatAt = 0; this.emit('connect'); };
     ws.onmessage = (e) => {
       if (this.beatAt || e.data === 'hb') this.beatAt = Date.now();
+      this.heardAt = Date.now();
       if (e.data !== 'hb') this.emit('message', 'relay/up', e.data);
     };
     ws.onclose = (e) => {
-      if (e.code === 4000 && this.role === 'host' && !this.closed) { this.end(true); this.emit('replaced'); return; }
+      if ((e.code === 4000 || e.code === 4001) && this.role === 'host' && !this.closed) { this.end(true); this.emit('replaced', e.code === 4001); return; }
       if (!this.connected) loadMqtt(true);
       const was = this.connected;
       this.connected = false;
@@ -130,6 +199,16 @@ class RelayLink {
 
   subscribe(topics, opts, cb) {
     if (cb) cb(null);
+  }
+
+  tell(obj) {
+    if (!this.connected) return;
+    try { this.ws.send(JSON.stringify(obj)); } catch { /* socket closing */ }
+  }
+
+  probe() {
+    if (!this.connected) return;
+    try { this.ws.send('hb'); } catch { /* socket closing */ }
   }
 
   publish(topic, payload) {
@@ -156,6 +235,7 @@ class RelayLink {
 }
 
 const MQTT_SRC = 'https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js';
+const MQTT_SRI = 'sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W';
 let mqttWait = null;
 function loadMqtt(now = false) {
   if (window.mqtt) return Promise.resolve(window.mqtt);
@@ -165,6 +245,8 @@ function loadMqtt(now = false) {
         const sc = document.createElement('script');
         sc.src = MQTT_SRC;
         sc.async = true;
+        sc.crossOrigin = 'anonymous';
+        sc.integrity = MQTT_SRI;
         sc.onload = () => resolve(window.mqtt || null);
         sc.onerror = () => { mqttWait = null; resolve(null); };
         document.head.appendChild(sc);
@@ -209,9 +291,11 @@ class LazyMqtt {
 
 function connect(url, opts) {
   if (url.startsWith('relay:')) return new RelayLink(url.slice(6), opts);
-  if (window.mqtt) return window.mqtt.connect(url, { connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 30, clean: true, ...opts });
-  return new LazyMqtt(url, opts);
+  const raw = window.mqtt ? window.mqtt.connect(url, { connectTimeout: 8000, reconnectPeriod: 3000, keepalive: 30, clean: true, clientId: opts.clientId }) : new LazyMqtt(url, { clientId: opts.clientId });
+  return new SealedLink(raw, { ...opts, game: GAME });
 }
+
+const USABLE = () => (canSeal() ? BROKERS : BROKERS.filter((u) => u.startsWith('relay:')));
 
 export function createHost(code, h) {
   const base = PREFIX + code;
@@ -220,6 +304,7 @@ export function createHost(code, h) {
   const heard = new Map();
   let ready = false;
   let gone = false;
+  const startedAt = Date.now();
   const chatOwner = new Map();
   const chatAt = new Map();
 
@@ -229,7 +314,7 @@ export function createHost(code, h) {
     for (const c of targets) if (c && c.connected) c.publish(`${base}/to/${cid}`, payload, { qos: 0 });
   };
 
-  const clients = BROKERS.map((url, i) => {
+  const clients = USABLE().map((url, i) => {
     const c = connect(url, { clientId: `${CID}-host-${i}-${randomId()}`, role: 'host', code });
     c.upAt = 0;
     c.on('connect', () => {
@@ -254,7 +339,8 @@ export function createHost(code, h) {
       const known = seen.has(cid);
       seen.set(cid, Date.now());
       if (env.ping) {
-        send(cid, { t: known ? 'pong' : 'rejoin' });
+        checkPeer(env.v);
+        send(cid, known ? { t: 'pong', v: VER } : { t: 'rejoin' });
         return;
       }
       if (!env.m) return;
@@ -285,7 +371,14 @@ export function createHost(code, h) {
       }
       h.onData(cid, env.m, c instanceof RelayLink);
     });
-    if (c instanceof RelayLink) c.on('replaced', () => { destroy(); h.onReplaced?.(); });
+    if (c instanceof RelayLink) c.on('replaced', (moved) => {
+      destroy(true);
+      if (moved) { h.onMoved?.(); note(zh() ? '你离开时，牌局交给了别的玩家。正在回到房间…' : 'Someone took over while you were away. Taking you back in…', 4000); stepDown(code); return; }
+      if (h.onReplaced) { h.onReplaced(); return; }
+      let save = null;
+      try { save = localStorage.getItem(saveKey()); } catch { /* storage unavailable */ }
+      moveTo(null, save);
+    });
     return c;
   });
 
@@ -303,12 +396,37 @@ export function createHost(code, h) {
     const used = new Set(route.values());
     for (const c of clients) if (c.connected && used.has(c)) c.publish(base + '/down', payload, { qos: 0 });
   });
+  const relayLink = clients.find((c) => c instanceof RelayLink);
+  let snapSent = '';
+  let snapAt = 0;
+  const snapshot = () => {
+    if (gone || moving || !relayLink?.connected || !route.size) return;
+    snapAt = Date.now();
+    dispatchEvent(new Event('pagehide'));
+    let raw = null;
+    try { raw = localStorage.getItem(saveKey()); } catch { /* storage unavailable */ }
+    if (!raw || raw === snapSent || raw.length > SNAP_MAX || JSON.parse(raw).code !== code) return;
+    snapSent = raw;
+    relayLink.tell({ snap: raw });
+  };
+  const onHide = () => { if (document.hidden) snapshot(); };
+  document.addEventListener('visibilitychange', onHide);
+  relayLink?.on('connect', () => { snapSent = ''; });
+  const count = rounds((kind, s) => {
+    const list = s.players || [];
+    const own = list.find((p) => (s.hostId ? p.id === s.hostId : !p.bot));
+    hit(kind, { room: code, players: list.filter((p) => !p.bot && !p.spectator).length });
+    if (kind === 'start' && own && !own.spectator) hit('game', { room: code, name: own.name });
+    if (own) setNick(own.name);
+  });
   let sweptAt = Date.now();
   const unwake = onWake(() => clients.forEach((c) => c.wake?.()));
   const sweep = setInterval(() => {
     const now = Date.now();
     if (now - sweptAt > 12000) for (const cid of seen.keys()) seen.set(cid, now);
     sweptAt = now;
+    if (now - snapAt > SNAP_MS) snapshot();
+    if (relayLink) showBackup(ready && !relayLink.connected && now - startedAt > 8000);
     for (const [cid, at] of seen) {
       const via = route.get(cid);
       if (via && (!via.connected || now - via.upAt < DEAD_MS)) continue;
@@ -319,9 +437,12 @@ export function createHost(code, h) {
     }
   }, 3000);
 
-  function destroy() {
+  function destroy(keep) {
     if (gone) return;
     gone = true;
+    if (!keep) relayLink?.tell({ snap: null });
+    document.removeEventListener('visibilitychange', onHide);
+    document.body.classList.remove('lc-backup');
     unbindVoice();
     unbindChat();
     unwake();
@@ -339,11 +460,12 @@ export function createHost(code, h) {
       for (const c of clients) if (c.connected && used.has(c) && !(c instanceof RelayLink)) c.publish(base + '/down', payload, { qos: 0 });
     },
     broadcast(msg) {
+      count(msg);
       const payload = JSON.stringify(msg);
       const used = new Set(route.values());
       for (const c of clients) if (c.connected && used.has(c)) c.publish(base + '/down', payload, { qos: 0 });
     },
-    destroy,
+    destroy: () => destroy(),
   };
 }
 
@@ -368,6 +490,11 @@ export function joinHost(code, h) {
   let everWelcomed = false;
   let lastHeard = 0;
   let refused = false;
+  let shut = false;
+  let me = null;
+  let seat = false;
+  let lostAt = 0;
+  let told = 0;
   let epoch = 0;
   const seqs = new Map();
   const steady = (msg) => {
@@ -382,13 +509,17 @@ export function joinHost(code, h) {
     q.top = Math.max(q.top, seq);
     return q.shift ? { ...msg, seq } : msg;
   };
+  const count = rounds((kind) => { if (kind === 'start' && seat) hit('game', { room: code, name: me?.name }); });
   const deliver = (msg) => {
-    if (msg.t === 'welcome') epoch++;
+    count(msg);
+    if (msg.t === 'welcome') { epoch++; seat = 'you' in msg ? !!msg.you : !msg.spectator && !msg.display; }
     h.onData(steady(msg));
   };
 
   const publish = (c, obj) => { if (c.connected) c.publish(base + '/up', JSON.stringify({ cid, ...obj }), { qos: 0 }); };
   const up = (obj) => {
+    if (obj.ping) obj = { ...obj, v: VER };
+    if (obj.m?.t === 'join' && obj.m.key) { me = { key: obj.m.key, tok: obj.m.tok, name: obj.m.name }; setNick(obj.m.name); }
     if (client) publish(client, obj);
     else live.forEach((c) => publish(c, obj));
   };
@@ -402,7 +533,7 @@ export function joinHost(code, h) {
   };
 
   const fail = (type) => {
-    if (destroyed || client) return;
+    if (destroyed || client || shut) return;
     if (everWelcomed) {
       bad.clear();
       setTimeout(() => { if (!destroyed && !client) start(); }, 3000);
@@ -415,6 +546,11 @@ export function joinHost(code, h) {
 
   const choose = (c) => {
     client = c;
+    const viaRelay = c instanceof RelayLink;
+    if (everWelcomed) hit('rejoin', { room: code });
+    if (!viaRelay) hit('backup', { room: code });
+    showBackup(!viaRelay);
+    lostAt = 0;
     everWelcomed = true;
     lastHeard = Date.now();
     clearTimers();
@@ -422,6 +558,27 @@ export function joinHost(code, h) {
     live = new Set([c]);
     publish(c, { ping: 1 });
   };
+
+  function closed() {
+    if (shut || !everWelcomed) return;
+    shut = true;
+    note(zh() ? '房主关闭了这个房间。' : 'The host closed this room.', 6000);
+  }
+  function handOver(raw) {
+    if (destroyed || shut || !me || typeof raw !== 'string') return;
+    try {
+      if (!takeOver(raw, me)) return;
+      destroyed = true;
+      note(zh() ? '房主不在，现在由你来主持。' : 'The host is gone. You are hosting now.', 4000);
+    } catch { /* unusable snapshot */ }
+  }
+  function claim() {
+    if (client || shut || !lostAt || !seat || !me || document.hidden || Date.now() - lostAt < AWAY_MS) return;
+    const link = candidates.find((c) => c instanceof RelayLink && c.connected);
+    if (!link) return;
+    if (!told) { told = 1; note(zh() ? '房主好像不在。再等一会儿，牌局会交给其他玩家继续。' : 'The host seems to be away. In a moment the game moves to another player.', 5000); }
+    link.tell({ claim: hostKey() });
+  }
 
   function start() {
     const g = ++gen;
@@ -431,10 +588,11 @@ export function joinHost(code, h) {
     live = new Set();
     pending = new Map();
     welcomes = new Map();
-    let idxs = BROKERS.map((_, i) => i).filter((i) => !((bad.get(i) || 0) > Date.now()));
+    const all = BROKERS.map((_, i) => i).filter((i) => USABLE().includes(BROKERS[i]));
+    let idxs = all.filter((i) => !((bad.get(i) || 0) > Date.now()));
     if (!idxs.length) {
       bad.clear();
-      idxs = BROKERS.map((_, i) => i);
+      idxs = all;
     }
     candidates = idxs.map((i) => {
       const c = connect(BROKERS[i], {
@@ -463,7 +621,10 @@ export function joinHost(code, h) {
         if (g !== gen) return;
         const msg = parse(payload);
         if (!msg) return;
+        if (c instanceof RelayLink && msg.t === 'takeover') { handOver(msg.snap); return; }
+        if (c instanceof RelayLink && msg.t === 'closed') { closed(); return; }
         if (!client) {
+          if (msg.t === 'rejoin') { h.onOpen(); return; }
           if (msg.t !== 'welcome') {
             if ((msg.t === 'taken' || msg.t === 'kicked') && !refused) { refused = true; h.onData(msg); return; }
             if (msg.t === 'state' && (!pending.has(c) || (msg.seq ?? 0) >= (pending.get(c).seq ?? 0))) pending.set(c, msg);
@@ -485,7 +646,7 @@ export function joinHost(code, h) {
         }
         if (c !== client) return;
         lastHeard = Date.now();
-        if (msg.t === 'pong') return;
+        if (msg.t === 'pong') { checkPeer(msg.v); return; }
         if (msg.t === 'vo') { if (validVoice(msg)) handleVoice(msg); return; }
         if (msg.t === 'ch') { if (validChat(msg)) handleChat(msg); return; }
         deliver(msg);
@@ -508,8 +669,9 @@ export function joinHost(code, h) {
   bindVoice(sendVoice);
   bindChat((m) => up({ m }));
   const failover = () => {
-    if (destroyed || !client) return;
-    bad.set(client.idx, Date.now() + 60000);
+    if (destroyed || !client || shut) return;
+    if (!(client instanceof RelayLink) || !client.connected || Date.now() - (client.heardAt || 0) > SILENT_MS) bad.set(client.idx, Date.now() + 60000);
+    lostAt = Date.now();
     h.onClose();
     start();
   };
@@ -522,7 +684,8 @@ export function joinHost(code, h) {
     const at = lastHeard = Date.now();
     up({ ping: 1 });
     wakeTimer = setTimeout(() => {
-      if (destroyed || !client || lastHeard !== at) return;
+      if (destroyed || !client || shut || lastHeard !== at) return;
+      lostAt = Date.now();
       h.onClose();
       start();
     }, WAKE_MS);
@@ -531,7 +694,10 @@ export function joinHost(code, h) {
   const watchdog = setInterval(() => {
     const late = Date.now() - tickAt > 12000;
     tickAt = Date.now();
+    claim();
+    if (client) { told = 0; if (client instanceof RelayLink && !shut && Date.now() - lastHeard > PING_MS * 1.5) client.probe(); }
     if (late) wake();
+    else if (shut) return;
     else if (!destroyed && client && Date.now() - lastHeard > SILENT_MS) failover();
   }, 3000);
 
@@ -549,6 +715,7 @@ export function joinHost(code, h) {
     failover,
     destroy() {
       destroyed = true;
+      document.body.classList.remove('lc-backup');
       unbindVoice();
       unbindChat();
       clearTimers();

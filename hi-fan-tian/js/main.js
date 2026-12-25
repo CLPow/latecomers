@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice, isInCall, leaveCall, joinCall } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -53,7 +54,7 @@ function loadMe() {
   return {
     key,
     tok,
-    name: saved.name || '',
+    name: getNick() || saved.name || '',
     emoji: saved.emoji || EMOJI[Math.floor(Math.random() * EMOJI.length)],
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
     where: saved.where || 'away',

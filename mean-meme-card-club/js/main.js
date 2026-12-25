@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -64,7 +65,7 @@ function loadMe() {
   return {
     key,
     tok,
-    name: saved.name || '',
+    name: getNick() || saved.name || '',
     avatar: saved.avatar || AVATARS[Math.floor(Math.random() * AVATARS.length)],
     color: COLORS.includes(saved.color) ? saved.color : COLORS[Math.floor(Math.random() * COLORS.length)],
   };
@@ -401,7 +402,6 @@ function onPub(pub) {
   if (pub.phase === 'lobby') app.inGame = false;
   else if (!app.inGame) {
     app.inGame = true;
-    hit('game', { room: pub.code, players: pub.players.filter((x) => !x.bot).length });
   }
   if (pub.phase === 'lobby') {
     J.clearSlam();
@@ -1032,7 +1032,7 @@ function renderHand() {
   });
   let bar = '';
   if (can) {
-    const pick = p.black.pick;
+    const pick = p.black?.pick || 1;
     const ready = app.sel.length === pick;
     bar = ready
       ? `<button class="lc-btn primary" data-action="play">${ic('up')}${esc(t(pick > 1 ? 'playThese' : 'playThis'))}</button><button class="lc-btn ghost" data-action="clearsel">${esc(t('undo'))}</button>`

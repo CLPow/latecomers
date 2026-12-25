@@ -1,7 +1,10 @@
 import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname, posix } from 'node:path';
 
-export const GAMES = ['landlords', 'mean-meme-card-club', 'tunnel-traitors', 'meowltdown', 'deal-rush', 'hi-fan-tian', 'mahjong', 'one-left', 'fine-tuning', 'know-it-all', 'big-two', 'loaded-favours', 'black-ledger', 'red-eye', 'cellar-list', 'wild-heart', 'velvet-case'];
+import { GAME_IDS as GAMES } from '../shared/games.js';
+import { checkGames } from './check-games.js';
+
+checkGames();
 const v = Date.now().toString(36);
 const shared = readdirSync('shared').filter((f) => f.endsWith('.js'));
 

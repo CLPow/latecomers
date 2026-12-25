@@ -1,11 +1,17 @@
 import { DurableObject } from 'cloudflare:workers';
+import { GAME_IDS as GAMES } from '../../shared/games.js';
 
 const ALLOWED_ORIGINS = [/^https:\/\/clpow\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const MAX_MESSAGE = 256 * 1024;
 const KEEP_DAYS = 90;
-const HITS_PER_MINUTE = 20;
-const KINDS = ['visit', 'host', 'join', 'game'];
-const GAMES = ['landlords', 'mean-meme-card-club', 'tunnel-traitors', 'meowltdown', 'deal-rush', 'hi-fan-tian', 'mahjong', 'one-left', 'fine-tuning', 'know-it-all', 'big-two', 'loaded-favours', 'black-ledger', 'red-eye', 'cellar-list', 'wild-heart', 'velvet-case'];
+const HITS_PER_MINUTE = 150;
+const KINDS = ['visit', 'host', 'join', 'game', 'start', 'finish', 'rejoin', 'backup'];
+const QUIET = ['start', 'finish', 'rejoin', 'backup'];
+const MAX_SNAP = 1000 * 1024;
+const GONE_MS = 25000;
+const STALE_MS = 35000;
+const GRANT_MS = 20000;
+const WAIT_MS = 15 * 60000;
 const MAX_SOCKETS = 64;
 const VOICE_PER_SEC = 60;
 const MSGS_PER_SEC = 120;
@@ -180,6 +186,10 @@ export class Stats extends DurableObject {
   async hit({ game, ip, kind, name, room, players, country, city, ua }) {
     const now = Date.now();
     if (this.limited(ip, now)) return;
+    if (QUIET.includes(kind)) {
+      this.sql.exec('INSERT INTO events (ts, game, ip, kind, name, room, players) VALUES (?, ?, ?, ?, NULL, ?, ?)', now, game, ip, kind, room || null, players || null);
+      return;
+    }
     const col = kind === 'host' ? 'hosts' : kind === 'join' ? 'joins' : kind === 'game' ? 'games' : 'visits';
     this.sql.exec(
       `INSERT INTO visitors (game, ip, first_seen, last_seen, country, city, last_ua, last_name)
@@ -248,13 +258,20 @@ export class Stats extends DurableObject {
        FROM events WHERE ts >= ? ${ef} GROUP BY day ORDER BY day`,
       since, ...g,
     ).toArray();
-    const recent = this.sql.exec(`SELECT ts, game, ip, kind, name, room, players FROM events WHERE kind != 'visit' ${ef} ORDER BY ts DESC LIMIT 200`, ...g).toArray();
+    const recent = this.sql.exec(`SELECT ts, game, ip, kind, name, room, players FROM events WHERE kind NOT IN ('visit', 'rejoin', 'backup') ${ef} ORDER BY ts DESC LIMIT 200`, ...g).toArray();
     const totals = this.sql.exec(`SELECT COUNT(*) AS unique_ips, COALESCE(SUM(visits), 0) AS visits, COALESCE(SUM(hosts), 0) AS hosts,
       COALESCE(SUM(joins), 0) AS joins, COALESCE(SUM(games), 0) AS games, (SELECT COUNT(DISTINCT name) FROM ${N}) AS names FROM ${V}`, ...g, ...g).one();
     const byGame = this.sql.exec(`SELECT game, COUNT(DISTINCT ip) AS unique_ips, SUM(visits) AS visits, SUM(hosts) AS hosts, SUM(joins) AS joins, SUM(games) AS games
       FROM visitors GROUP BY game`).toArray();
     const feedback = this.sql.exec(`SELECT ts, game, ip, name, contact, rating, text, country, city, ua FROM feedback ${game ? 'WHERE game = ?' : ''} ORDER BY ts DESC LIMIT 500`, ...g).toArray();
-    return { generated: Date.now(), game: game || 'all', totals, byGame, days, visitors, players, recent, feedback };
+    const health = this.sql.exec(`WITH r AS (SELECT game, room, date(ts / 1000, 'unixepoch') AS day, SUM(kind = 'start') AS starts, SUM(kind = 'finish') AS finishes
+        FROM events WHERE kind IN ('start', 'finish') AND room IS NOT NULL GROUP BY game, room)
+      SELECT e.game, SUM(e.kind = 'start') AS starts, SUM(e.kind = 'finish') AS finishes, AVG(CASE WHEN e.kind = 'start' THEN e.players END) AS avg_players,
+        SUM(e.kind = 'rejoin') AS rejoins, SUM(e.kind = 'backup') AS backups,
+        SUM(e.kind = 'join' AND e.ts >= (SELECT MIN(ts) FROM events WHERE kind = 'start')) AS joins,
+        (SELECT COUNT(*) FROM r WHERE r.game = e.game AND starts > 0) AS rooms, (SELECT COUNT(*) FROM r WHERE r.game = e.game AND starts > 1) AS replays
+      FROM events e ${game ? 'WHERE e.game = ?' : ''} GROUP BY e.game HAVING starts > 0 OR rejoins > 0 OR backups > 0 ORDER BY starts DESC`, ...g).toArray();
+    return { health, generated: Date.now(), game: game || 'all', totals, byGame, days, visitors, players, recent, feedback };
   }
 }
 
@@ -296,20 +313,57 @@ export class Room extends DurableObject {
     return this.ctx.getWebSockets('host');
   }
 
+  async awayFor() {
+    const list = this.hosts().filter((s) => s.readyState === 1);
+    if (!list.length) return Date.now() - (await this.ctx.storage.get('gone') || 0);
+    const last = Math.max(this.hostAt || 0, ...list.map((s) => Math.max(this.ctx.getWebSocketAutoResponseTimestamp(s)?.getTime() || 0, s.deserializeAttachment()?.at || 0)));
+    return Date.now() - last;
+  }
+
+  async waiting() {
+    const snap = await this.ctx.storage.get('snap');
+    return !!snap && Date.now() - (await this.ctx.storage.get('gone') || snap.at) < WAIT_MS;
+  }
+
+  async keep(snap) {
+    if (typeof snap === 'string') { if (snap.length <= MAX_SNAP) await this.ctx.storage.put('snap', { d: snap, at: Date.now() }); return; }
+    await this.ctx.storage.delete('snap');
+    const out = JSON.stringify({ t: 'closed' });
+    for (const s of this.ctx.getWebSockets()) if (this.ctx.getTags(s)[0] !== 'host') this.trySend(s, out);
+  }
+
+  async claim(ws, key) {
+    if (!/^[a-z0-9]{16,40}$/i.test(key)) return;
+    if (await this.awayFor() < (this.hosts().some((s) => s.readyState === 1) ? STALE_MS : GONE_MS)) return;
+    const snap = await this.ctx.storage.get('snap');
+    const grant = await this.ctx.storage.get('grant');
+    if (!snap || (grant && grant.key !== key && Date.now() - grant.at < GRANT_MS)) return;
+    await this.ctx.storage.put({ grant: { key, at: Date.now() }, owner: { key, at: Date.now() } });
+    this.trySend(ws, JSON.stringify({ t: 'takeover', snap: snap.d }));
+  }
+
   async fetch(request) {
     const url = new URL(request.url);
     const role = url.searchParams.get('role');
     const cid = (url.searchParams.get('cid') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
     if (role !== 'host' && role !== 'client') return new Response('Unknown role', { status: 400 });
-    if (role === 'host' && !await this.owns((url.searchParams.get('hk') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40))) return new Response('This room has another host', { status: 409 });
-    if (role === 'client' && (!cid || this.hosts().length === 0)) return new Response('Room not found', { status: 404 });
+    const key = (url.searchParams.get('hk') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
+    if (role === 'host' && !await this.owns(key)) {
+      const [there, here] = Object.values(new WebSocketPair());
+      here.accept();
+      here.close(4001, 'This room has another host');
+      return new Response(null, { status: 101, webSocket: there });
+    }
+    if (role === 'client' && (!cid || (this.hosts().length === 0 && !await this.waiting()))) return new Response('Room not found', { status: 404 });
     if (role === 'client' && this.ctx.getWebSockets('c:' + cid).length === 0 && this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response('Room is full', { status: 429 });
     const [client, server] = Object.values(new WebSocketPair());
     if (role === 'host') {
       for (const old of this.hosts()) {
-        try { old.close(4000, 'Replaced by a new host connection'); } catch { /* already closed */ }
+        try { old.close(old.deserializeAttachment()?.key === key ? 4000 : 4001, 'Replaced by a new host connection'); } catch { /* already closed */ }
       }
       this.ctx.acceptWebSocket(server, ['host']);
+      server.serializeAttachment({ key, at: Date.now() });
+      await this.ctx.storage.delete(['gone', 'grant']);
     } else {
       for (const old of this.ctx.getWebSockets('c:' + cid)) {
         try { old.close(4000, 'Replaced'); } catch { /* already closed */ }
@@ -319,13 +373,17 @@ export class Room extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
 
-  webSocketMessage(ws, data) {
-    if (typeof data !== 'string' || data.length > MAX_MESSAGE) return;
+  async webSocketMessage(ws, data) {
+    if (typeof data !== 'string') return;
     const tag = this.ctx.getTags(ws)[0];
+    if (data.length > (tag === 'host' ? MAX_SNAP * 2 : MAX_MESSAGE)) return;
     if (tag === 'host') {
+      this.hostAt = Date.now();
       let msg;
       try { msg = JSON.parse(data); } catch { return; }
       if (!msg || typeof msg !== 'object') return;
+      if ('snap' in msg) { await this.keep(msg.snap); return; }
+      if (data.length > MAX_MESSAGE) return;
       if (typeof msg.to === 'string' && typeof msg.d === 'string') {
         for (const s of this.ctx.getWebSockets('c:' + msg.to)) this.trySend(s, msg.d);
       } else if (typeof msg.b === 'string') {
@@ -360,6 +418,7 @@ export class Room extends DurableObject {
       }
       return;
     }
+    if (typeof env.claim === 'string') { await this.claim(ws, env.claim); return; }
     if (env.quiet) {
       ws.serializeAttachment({ ...(ws.deserializeAttachment() || {}), quiet: true });
       return;
@@ -380,7 +439,8 @@ export class Room extends DurableObject {
 
   gone(ws) {
     const tag = this.ctx.getTags(ws)[0];
-    if (!tag || tag === 'host') return;
+    if (tag === 'host') { if (!this.hosts().some((s) => s !== ws && s.readyState === 1)) this.ctx.waitUntil(this.ctx.storage.put('gone', Date.now())); return; }
+    if (!tag) return;
     if (ws.deserializeAttachment()?.quiet) return;
     const cid = tag.slice(2);
     if (this.ctx.getWebSockets(tag).some((s) => s !== ws && s.readyState === 1)) return;

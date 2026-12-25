@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initFeedback } from '../../shared/feedback.js';
 import { initHurry } from '../../shared/hurry.js';
 import { openPeek, bindPeek } from '../../shared/peek.js';
@@ -65,7 +66,7 @@ function loadMe() {
   return {
     key,
     tok,
-    name: saved.name || '',
+    name: getNick() || saved.name || '',
     avatar: saved.avatar || catAt(Math.floor(Math.random() * COATS * LOOKS)),
     color: COLORS.includes(saved.color) ? saved.color : COLORS[OLD_COLORS.indexOf(saved.color)] || COLORS[Math.floor(Math.random() * COLORS.length)],
   };
@@ -425,7 +426,6 @@ function onPub(pub) {
   }
   if (!app.inGame) {
     app.inGame = true;
-    if (P(app.me.key) && !P(app.me.key).spectator) hit('game', { room: pub.code, players: pub.players.filter((x) => !x.bot && !x.spectator).length });
   }
   show('table');
   keepAwake(pub.phase !== 'over');

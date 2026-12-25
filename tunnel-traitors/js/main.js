@@ -1,3 +1,4 @@
+import { getNick } from '../../shared/nick.js';
 import { initVoice, playClip } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -59,7 +60,7 @@ function loadMe() {
   if (!tok) { tok = rid() + rid(); store('s', 'tt-tok', tok); }
   return {
     key, tok,
-    name: saved.name || '',
+    name: getNick() || saved.name || '',
     avatar: saved.avatar || newAvatar(),
     color: saved.color || COLORS[Math.floor(Math.random() * COLORS.length)],
   };
@@ -400,11 +401,6 @@ function onPub(raw) {
     show('lobby');
     renderLobby();
     return;
-  }
-  if (app.gameHit !== pub.roundId && pub.round === 1 && !app.inGame) {
-    app.inGame = true;
-    app.gameHit = pub.roundId;
-    hit('game', { room: pub.code, players: pub.players.filter((x) => !x.bot && !x.spectator).length });
   }
   app.inGame = true;
   const firstView = !prev || prev.phase === 'lobby';

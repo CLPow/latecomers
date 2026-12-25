@@ -62,7 +62,6 @@
     .chip.host { background: rgba(207,161,87,.18); color: var(--gold); }
     .chip.join { background: rgba(127,168,216,.18); color: var(--blue); }
     .gchip { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: .76rem; font-weight: 700; margin: 1px 2px 1px 0; color: #fff; }
-    .gchip.fine-tuning { background: #1f7a4a; } .gchip.know-it-all { background: #26345c; } .gchip.velvet-case { background: #6a2230; } .gchip.black-ledger { background: #2b3166; } .gchip.loaded-favours { background: #55581f; } .gchip.big-two { background: #6d1a27; } .gchip.red-eye { background: #1c2f63; } .gchip.cellar-list { background: #33451f; } .gchip.wild-heart { background: #5a1840; } .gchip.landlords { background: #1b3a6b; } .gchip.mean-meme-card-club { background: #b5281f; } .gchip.tunnel-traitors { background: #a85a1c; } .gchip.meowltdown { background: #3f7a34; } .gchip.deal-rush { background: #b07f24; } .gchip.hi-fan-tian { background: #7c1218; } .gchip.mahjong { background: #17694c; } .gchip.one-left { background: #8e1f23; }
     .chip.game { background: rgba(108,196,150,.16); color: var(--green); }
     .mono { font-family: ui-monospace, Consolas, monospace; font-size: .85rem; }
     .login { max-width: 420px; margin: 12vh auto; }
@@ -102,10 +101,11 @@
     }
     #tip { position: fixed; pointer-events: none; background: #000; color: #fff; font-size: .8rem; padding: 4px 8px; border-radius: 6px; display: none; z-index: 5; }
   </style>
-  <script type="importmap">{"imports":{"./shared/audio.js":"./shared/audio.js?v=my30wcvs","./shared/avatars.js":"./shared/avatars.js?v=my30wcvs","./shared/cards.js":"./shared/cards.js?v=my30wcvs","./shared/chat.js":"./shared/chat.js?v=my30wcvs","./shared/cup.js":"./shared/cup.js?v=my30wcvs","./shared/feedback.js":"./shared/feedback.js?v=my30wcvs","./shared/ff.js":"./shared/ff.js?v=my30wcvs","./shared/floor.js":"./shared/floor.js?v=my30wcvs","./shared/formats.js":"./shared/formats.js?v=my30wcvs","./shared/fxmenu.js":"./shared/fxmenu.js?v=my30wcvs","./shared/hscroll.js":"./shared/hscroll.js?v=my30wcvs","./shared/hurry.js":"./shared/hurry.js?v=my30wcvs","./shared/i18n.js":"./shared/i18n.js?v=my30wcvs","./shared/icons.js":"./shared/icons.js?v=my30wcvs","./shared/juice.js":"./shared/juice.js?v=my30wcvs","./shared/keys.js":"./shared/keys.js?v=my30wcvs","./shared/kit-host.js":"./shared/kit-host.js?v=my30wcvs","./shared/kit-state.js":"./shared/kit-state.js?v=my30wcvs","./shared/kit.js":"./shared/kit.js?v=my30wcvs","./shared/leave.js":"./shared/leave.js?v=my30wcvs","./shared/lobby.js":"./shared/lobby.js?v=my30wcvs","./shared/logos.js":"./shared/logos.js?v=my30wcvs","./shared/net.js":"./shared/net.js?v=my30wcvs","./shared/paper.js":"./shared/paper.js?v=my30wcvs","./shared/peek.js":"./shared/peek.js?v=my30wcvs","./shared/perf.js":"./shared/perf.js?v=my30wcvs","./shared/pwa.js":"./shared/pwa.js?v=my30wcvs","./shared/qr.js":"./shared/qr.js?v=my30wcvs","./shared/relay.js":"./shared/relay.js?v=my30wcvs","./shared/stage.js":"./shared/stage.js?v=my30wcvs","./shared/tables.js":"./shared/tables.js?v=my30wcvs","./shared/voice.js":"./shared/voice.js?v=my30wcvs"}}</script>
-  <link rel="modulepreload" href="stats.js?v=my30wcvs">
-  <link rel="modulepreload" href="shared/keys.js?v=my30wcvs">
-  <link rel="modulepreload" href="shared/relay.js?v=my30wcvs">
+  <script type="importmap">{"imports":{"./shared/audio.js":"./shared/audio.js?v=my31pu07","./shared/avatars.js":"./shared/avatars.js?v=my31pu07","./shared/cards.js":"./shared/cards.js?v=my31pu07","./shared/chat.js":"./shared/chat.js?v=my31pu07","./shared/cup.js":"./shared/cup.js?v=my31pu07","./shared/feedback.js":"./shared/feedback.js?v=my31pu07","./shared/ff.js":"./shared/ff.js?v=my31pu07","./shared/floor.js":"./shared/floor.js?v=my31pu07","./shared/formats.js":"./shared/formats.js?v=my31pu07","./shared/fxmenu.js":"./shared/fxmenu.js?v=my31pu07","./shared/games.js":"./shared/games.js?v=my31pu07","./shared/hscroll.js":"./shared/hscroll.js?v=my31pu07","./shared/hurry.js":"./shared/hurry.js?v=my31pu07","./shared/i18n.js":"./shared/i18n.js?v=my31pu07","./shared/icons.js":"./shared/icons.js?v=my31pu07","./shared/juice.js":"./shared/juice.js?v=my31pu07","./shared/keys.js":"./shared/keys.js?v=my31pu07","./shared/kit-host.js":"./shared/kit-host.js?v=my31pu07","./shared/kit-state.js":"./shared/kit-state.js?v=my31pu07","./shared/kit.js":"./shared/kit.js?v=my31pu07","./shared/leave.js":"./shared/leave.js?v=my31pu07","./shared/lobby.js":"./shared/lobby.js?v=my31pu07","./shared/logos.js":"./shared/logos.js?v=my31pu07","./shared/net.js":"./shared/net.js?v=my31pu07","./shared/nick.js":"./shared/nick.js?v=my31pu07","./shared/paper.js":"./shared/paper.js?v=my31pu07","./shared/peek.js":"./shared/peek.js?v=my31pu07","./shared/perf.js":"./shared/perf.js?v=my31pu07","./shared/pwa.js":"./shared/pwa.js?v=my31pu07","./shared/qr.js":"./shared/qr.js?v=my31pu07","./shared/relay.js":"./shared/relay.js?v=my31pu07","./shared/seal.js":"./shared/seal.js?v=my31pu07","./shared/stage.js":"./shared/stage.js?v=my31pu07","./shared/tables.js":"./shared/tables.js?v=my31pu07","./shared/version.js":"./shared/version.js?v=my31pu07","./shared/voice.js":"./shared/voice.js?v=my31pu07"}}</script>
+  <link rel="modulepreload" href="stats.js?v=my31pu07">
+  <link rel="modulepreload" href="shared/keys.js?v=my31pu07">
+  <link rel="modulepreload" href="shared/relay.js?v=my31pu07">
+  <link rel="modulepreload" href="shared/games.js?v=my31pu07">
 </head>
 <body>
   <div class="wrap">
@@ -130,7 +130,7 @@
       <div class="panel"><h2>Activity per day</h2><p class="sub">Visits per day, last 60 days · <span id="chartMax"></span></p><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
       <div class="panel">
         <div class="tabs" id="tabs">
-          <button class="tab on" data-view="players">👤 Players</button>
+          <button class="tab" data-view="health">Game health</button><button class="tab on" data-view="players">👤 Players</button>
           <button class="tab" data-view="ips">🌐 IP addresses</button>
           <button class="tab" data-view="recent">🕒 Recent activity</button>
           <button class="tab" data-view="feedback">💬 Feedback <span id="fbCount"></span></button>
@@ -142,6 +142,6 @@
     </div>
   </div>
   <div id="tip"></div>
-  <script type="module" src="stats.js?v=my30wcvs"></script>
+  <script type="module" src="stats.js?v=my31pu07"></script>
 </body>
 </html>

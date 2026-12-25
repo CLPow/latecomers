@@ -1,0 +1,20 @@
+export const GAMES = [
+  { id: 'fine-tuning', name: 'Fine Tuning', color: '#1f7a4a' },
+  { id: 'know-it-all', name: 'Know-It-All Night', color: '#26345c' },
+  { id: 'black-ledger', name: 'Black Ledger', color: '#2b3166' },
+  { id: 'loaded-favours', name: 'Loaded Favours', color: '#55581f' },
+  { id: 'big-two', name: 'Deuce Parlour', color: '#6d1a27' },
+  { id: 'red-eye', name: 'Red-Eye Rally', color: '#1c2f63' },
+  { id: 'cellar-list', name: 'The Cellar List', color: '#33451f' },
+  { id: 'wild-heart', name: 'Wild Heart Club', color: '#5a1840' },
+  { id: 'velvet-case', name: 'The Velvet Case', color: '#6a2230' },
+  { id: 'landlords', name: 'Landlords', color: '#1b3a6b' },
+  { id: 'mean-meme-card-club', name: 'Mean Meme Card Club', color: '#b5281f' },
+  { id: 'tunnel-traitors', name: 'Tunnel Traitors', color: '#a85a1c' },
+  { id: 'meowltdown', name: 'Meow-ltdown', color: '#3f7a34' },
+  { id: 'deal-rush', name: 'Deal Rush', color: '#1c7a86' },
+  { id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' },
+  { id: 'mahjong', name: '麻将 Mahjong', color: '#17694c' },
+  { id: 'one-left', name: '最后一张 One Left!', color: '#8e1f23' },
+];
+export const GAME_IDS = GAMES.map((g) => g.id);

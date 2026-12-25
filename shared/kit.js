@@ -1,4 +1,5 @@
 import { initVoice } from './voice.js';
+import { getNick } from './nick.js';
 import { initToy, fxSettings } from './fxmenu.js';
 import { setExit, exitRows, askLeave } from './leave.js';
 import { initFeedback } from './feedback.js';
@@ -109,7 +110,7 @@ export function createGame(G) {
     if (!key) { key = rid(); session.set(`${k}-key`, key); }
     let tok = session.get(`${k}-tok`);
     if (!tok) { tok = rid() + rid(); session.set(`${k}-tok`, tok); }
-    return { key, tok, name: s.name || '', emoji: s.emoji ? avId(s.emoji) : newAvatar(), color: COLORS.includes(s.color) ? s.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
+    return { key, tok, name: getNick() || s.name || '', emoji: s.emoji ? avId(s.emoji) : newAvatar(), color: COLORS.includes(s.color) ? s.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
   }
 
   const app = { me: loadMe(), role: null, code: null, pub: null, priv: {}, seq: -1, host: null, client: null, welcomed: false, lastN: -1, inGame: false, recvAt: 0, modal: null, codeShown: true, lines: [], resultsFor: 0 };
@@ -300,8 +301,6 @@ export function createGame(G) {
     }
     const fresh = !app.inGame || !prev || (prev.phase === 'over' && pub.phase === 'play');
     if (fresh) {
-      const mine = P(me());
-      if (!app.inGame && mine && !mine.spectator) track('game', { room: pub.code, players: seated().filter((p) => !p.bot).length, ed: pub.settings.mode || '' });
       app.inGame = true;
       app.resultsFor = 0;
       app.lastN = -1;

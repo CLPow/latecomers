@@ -1,3 +1,4 @@
+import { getNick, setNick } from '../../shared/nick.js';
 import { SPACES, GROUPS, FORTUNE, TREASURY, JAIL, PARKING, START, JAIL_FINE, PASS_START } from './board.js';
 import {
   P, calcRent, buildError, sellError, mortgageError, unmortgageError, unmortgageCost, netWorth, MAX_PLAYERS, ownable,
@@ -233,7 +234,7 @@ function buildHome() {
   putAv($('#meAv'), chosenEmoji, '#3066bd');
   $('#meAv').onclick = openTokenPicker;
   const nameIn = $('#nameIn');
-  nameIn.value = load('name') || '';
+  nameIn.value = getNick() || load('name') || '';
   $('#randName').onclick = () => { paper('pop'); nameIn.value = randomName(); };
   const codeIn = $('#codeIn');
   const q = new URLSearchParams(location.search).get('room');
@@ -248,6 +249,7 @@ function buildHome() {
     let name = nameIn.value.trim();
     if (!name) { name = randomName(); nameIn.value = name; }
     save('name', name);
+    setNick(name);
     save('emoji', chosenEmoji);
     fn(name, chosenEmoji);
   };
