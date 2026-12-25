@@ -187,6 +187,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
         if ('judgeSecs' in p) st.judgeSecs = num(p.judgeSecs, 0, 600, st.judgeSecs);
         if ('blanks' in p) st.blanks = num(p.blanks, 0, 200, st.blanks);
         if ('swaps' in p) st.swaps = !!p.swaps;
+        if ('crude' in p) st.crude = !!p.crude;
         if ('rando' in p) R.setRando(s, !!p.rando);
         break;
       }
@@ -238,7 +239,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       onToast('Could not download the card packs. Starting with the club originals instead.', 'bad');
       s.settings.packs = ['s'];
     }
-    lib = buildLibrary(ds, s.settings.packs);
+    lib = buildLibrary(ds, s.settings.packs, s.settings.crude);
     const seats = s.players.filter((p) => p.on && !p.spectator).length;
     const need = seats * (s.settings.hand + 3);
     if (lib.black.length < 3 || lib.white.length + s.settings.blanks < need) {
@@ -331,7 +332,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
   if (resume && s.deck) {
     needDataset(s.settings.packs).catch(() => null).then((ds) => {
       if (destroyed) return;
-      lib = buildLibrary(ds, s.settings.packs);
+      lib = buildLibrary(ds, s.settings.packs, s.settings.crude);
       libReady = true;
       if (`${lib.white.length}/${lib.black.length}/${s.settings.packs.join(',')}` !== libSig) {
         R.backToLobby(s);

@@ -24,13 +24,14 @@ The interface is available in English, 简体中文 and 繁體中文 (switch on 
 - Blank cards: players write their own answer
 - Rando the Bot plays a random card every round
 - Swap your whole hand for 1 point
+- Crude cards: off by default; adds slurs, sex and the harshest jokes
 
 ## Card packs
 
 The host can mix any packs:
 
 - **Club Starter Deck:** original cards that ship with the game and work offline.
-- **中文原创 (Chinese originals, 18 packs, 493 prompts, 1,415 answers):** 国剧上头包, 网络热梗包, 二次元动漫包, 过年亲戚包, 打工人职场包, 校园青春包, 恋爱相亲包, 吃货日常包, 游戏电竞包, 追星饭圈包, 短视频直播包, 网购剁手包, 减肥健身包, 萌宠铲屎官包, 出游旅行包, 四大名著包, 武侠修仙包 and 深夜emo包.
+- **中文原创 (Chinese originals, 40 packs, 1,021 prompts, 2,295 answers):** 国剧上头包, 网络热梗包, 二次元动漫包, 过年亲戚包, 打工人职场包, 校园青春包, 恋爱相亲包, 吃货日常包, 游戏电竞包, 追星饭圈包, 短视频直播包, 网购剁手包, 减肥健身包, 萌宠铲屎官包, 出游旅行包, 四大名著包, 武侠修仙包, 深夜emo包, plus 22 newer ones on news, history, myths, ghosts, AI, exams, renting, parents, weddings, childhood, mahjong, drivers, regional food and more.
 - **Anime, manga & manhwa:** Anime & Manga Hits (Japan), Manhwa Mania (Korea) and Manhua & Donghua (China), original jokes about today's most popular series. Text only, no character artwork.
 - **Classic packs:** the base set, every official expansion, themed packs, promo and holiday packs, and community packs (205 packs, about 22,000 answers). They are downloaded at runtime from the open [JSON Against Humanity](https://github.com/crhallberg/json-against-humanity) dataset. That card text was written by Cards Against Humanity LLC and released under [CC BY-NC-SA 2.0](https://creativecommons.org/licenses/by-nc-sa/2.0/). This project is non-commercial and is not affiliated with or endorsed by Cards Against Humanity LLC.
 

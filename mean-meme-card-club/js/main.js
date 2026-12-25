@@ -671,7 +671,7 @@ function renderLobby() {
   setHtml($('#presetPanel'), `<div class="sh-head"><h2>${esc(t('roomStyle'))}</h2>${isHost() ? `<button class="lc-btn small ghost" data-action="rules">${ic('question')}${esc(t('howTo'))}</button>` : `<span class="sh-count">${esc(t('hostOnly'))}</span>`}</div>
     <div class="sh-presets">${PRESETS.map((pr) => `<button class="sh-pre ${cur === pr.id ? 'on' : ''} ${ro}" data-preset="${pr.id}"><span class="ic">${ic(pr.icon)}</span><b>${esc(t('pre_' + pr.id))}</b><small>${esc(t('pre_' + pr.id + '_d'))}</small></button>`).join('')}
       <button class="sh-pre custom ${cur === 'custom' ? 'on' : ''}" data-action="custom"><span class="ic">${ic('gear')}</span><b>${esc(t('pre_custom'))}</b><small>${esc(t(cur === 'custom' ? 'pre_custom_on' : 'pre_custom_d'))}</small></button></div>
-    <div class="sh-chips">${[['rando', 'robot', s.rando, t('chipRando')], ['blanks', 'pencil', s.blanks, t('chipBlanks') + (s.blanks ? ` ×${s.blanks}` : '')], ['swaps', 'swap', s.swaps, t('chipSwaps')]].map(([k, i, on, l]) => `<button class="lc-chip ${on ? 'on' : ''} ${ro}" data-chip="${k}">${ic(i)}${esc(l)}</button>`).join('')}</div>`);
+    <div class="sh-chips">${[['rando', 'robot', s.rando, t('chipRando')], ['blanks', 'pencil', s.blanks, t('chipBlanks') + (s.blanks ? ` ×${s.blanks}` : '')], ['swaps', 'swap', s.swaps, t('chipSwaps')], ['crude', 'fire', s.crude, t('chipCrude')]].map(([k, i, on, l]) => `<button class="lc-chip ${on ? 'on' : ''} ${ro}" data-chip="${k}">${ic(i)}${esc(l)}</button>`).join('')}</div>`);
   const chips = p.packNames.map((nm) => `<span>${esc(packName(nm))}</span>`).join('') + (p.packCount > p.packNames.length ? `<span>${esc(t('morePacks', { n: p.packCount - p.packNames.length }))}</span>` : '');
   setHtml($('#deckPanel'), `<div class="deckrow">${mark()}<div><h3>${esc(t('deck'))} · ${esc(t('deckPacks', { n: p.packCount }))}</h3><div class="packchips">${chips}</div>
     ${isHost() ? `<button class="lc-btn small" data-action="packs">${ic('cards')}${esc(t('choosePacks'))}</button>` : ''}${p.mixed ? `<p class="warn">${esc(t('mixedWarn'))}</p>` : ''}</div></div>`);
@@ -720,6 +720,7 @@ function setRows() {
     { k: 'blanks', fmt: (v) => (v || t('none')) },
     { k: 'rando', tog: true },
     { k: 'swaps', tog: true },
+    { k: 'crude', tog: true },
   ];
   const html = rows.map((r) => {
     const lk = r.l || 's_' + r.k;

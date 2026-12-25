@@ -55,4 +55,14 @@ play(50, 'starter', { goal: 30, hand: 12 });
   tick(s, rnd, 31000);
   if (s.round !== round + 1 || !s.note) throw new Error('an absent judge should skip the round with a note');
 }
+for (const crude of [false, true]) {
+  const lib = buildLibrary(dataset, presetPacks(cat, 'zh'), crude);
+  console.log('zh', crude ? 'crude' : 'default', lib.white.length, lib.black.length);
+}
+for (const n of [3, 20, 50]) play(n, 'zh', { goal: 5 });
+if (dataset) {
+  const slur = /nigg|faggot|retard|bestial|auschwitz/i;
+  const off = buildLibrary(dataset, cat.packs.map((p) => p.id));
+  if ([...off.white, ...off.black.map((b) => b.text)].some((x) => slur.test(x))) throw new Error('crude cards in the default deck');
+}
 console.log('ok');

@@ -1,4 +1,5 @@
-import { ORIGINAL_PACKS, PACK_BY_ID } from './packs.js';
+import { ORIGINAL_PACKS, CRUDE_PACKS, PACK_BY_ID } from './packs.js';
+import { isCrude } from './crude.js';
 
 export const DATASET_URL = 'https://cdn.jsdelivr.net/gh/crhallberg/json-against-humanity@latest/cah-all-compact.json';
 
@@ -55,7 +56,8 @@ export function packLangs(packIds) {
   return [...new Set(packIds.map((id) => PACK_BY_ID[id]?.lang || 'en'))];
 }
 
-export function buildLibrary(dataset, packIds) {
+export function buildLibrary(dataset, packIds, crude = false) {
+  const ok = (x) => crude || !isCrude(x);
   const white = [];
   const black = [];
   const seenW = new Set();
@@ -76,9 +78,10 @@ export function buildLibrary(dataset, packIds) {
     if (!dataset) continue;
     const p = dataset.packs[Number(id.slice(1))];
     if (!p) continue;
-    p.white.forEach((i) => addW(dataset.white[i]));
-    p.black.forEach((i) => { const b = dataset.black[i]; if (b.pick <= 3) addB(b.text, b.pick); });
+    p.white.forEach((i) => { if (ok(dataset.white[i])) addW(dataset.white[i]); });
+    p.black.forEach((i) => { const b = dataset.black[i]; if (b.pick <= 3 && ok(b.text)) addB(b.text, b.pick); });
   }
+  if (crude) for (const p of CRUDE_PACKS) if (packIds.some((id) => PACK_BY_ID[id]?.lang === p.lang)) { p.white.forEach(addW); p.black.forEach((x) => addB(x, blanks(x))); }
   return { white, black };
 }
 

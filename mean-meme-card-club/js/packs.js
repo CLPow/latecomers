@@ -1,4 +1,5 @@
 import { ZH_MORE } from './packs-zh.js';
+import { ZH_NEW } from './packs-zh2.js';
 
 const BASE_PACKS = [
   {
@@ -823,6 +824,8 @@ const BASE_PACKS = [
   },
 ];
 
-export const ORIGINAL_PACKS = [...BASE_PACKS, ...ZH_MORE];
+const OWN = [...BASE_PACKS, ...ZH_NEW, ...ZH_MORE];
+export const ORIGINAL_PACKS = OWN.filter((p) => !p.crude);
+export const CRUDE_PACKS = OWN.filter((p) => p.crude);
 
 export const PACK_BY_ID = Object.fromEntries(ORIGINAL_PACKS.map((p) => [p.id, p]));

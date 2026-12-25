@@ -10,6 +10,7 @@ export const DEFAULTS = {
   rando: false,
   blanks: 0,
   swaps: true,
+  crude: false,
   nextSecs: 7,
 };
 
