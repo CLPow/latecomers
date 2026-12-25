@@ -1,12 +1,16 @@
 import { TRACK, HOME, TURN_IN, base, idx, tint, xy } from './board.js';
 
-export const COLORS = ['#d8493c', '#e5a93a', '#2fa57c', '#4f8fe0'];
-const DARK = ['#6b1a17', '#6d4a10', '#0f4a38', '#1b3a70'];
-const MARK = [
+export const COLORS = ['#d8493c', '#e5a93a', '#2fa57c', '#4f8fe0', '#a46be0', '#ef86b6', '#9bc93d', '#e9ddc4'];
+export const DARK = ['#6b1a17', '#6d4a10', '#0f4a38', '#1b3a70', '#47226f', '#7a2650', '#3f5a0e', '#5c5240'];
+export const MARK = [
   '<circle r=".2"/><path d="M0-.38V-.28M0 .28V.38M-.38 0H-.28M.28 0H.38M-.27-.27L-.2-.2M.2 .2L.27 .27M.27-.27L.2-.2M-.2 .2L-.27 .27" stroke-width=".07"/>',
   '<path d="M.12-.34A.34 .34 0 1 0 .3 .2A.28 .28 0 1 1 .12-.34Z"/>',
   '<path d="M0-.37L.1-.12L.37-.1L.16 .07L.23 .34L0 .19L-.23 .34L-.16 .07L-.37-.1L-.1-.12Z"/>',
   '<path d="M0-.38L.28 0L0 .38L-.28 0Z"/>',
+  '<path d="M0-.36L.35 .28H-.35Z"/>',
+  '<path d="M0 .36C-.5 0-.3-.34 0-.12C.3-.34 .5 0 0 .36Z"/>',
+  '<path d="M-.12-.36H.12V-.12H.36V.12H.12V.36H-.12V.12H-.36V-.12H-.12Z"/>',
+  '<path d="M-.3-.3H.3V.3H-.3Z"/>',
 ];
 export const mark = (c, cls = '') => `<svg class="mk ${cls}" viewBox="-.45 -.45 .9 .9" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="0">${MARK[c]}</svg>`;
 export const spin = ([r, c], k) => { for (let i = 0; i < k; i++) [r, c] = [c, 14 - r]; return [r, c]; };

@@ -8,6 +8,8 @@ import * as R from './rules.js';
 import { HOME, PRESETS, rulesOf } from './board.js';
 import { COLORS, mark, spot, boardSvg, planeSvg, pip, dieHtml, FACE } from './draw.js';
 import { sfx, buzz } from './fx.js';
+import { formatRow, champText, fansHtml } from '../../shared/formats.js';
+import { initRush, resetRush, rushRender, rushEvents, rushBar, standings, who } from './rushview.js';
 
 const PW = 1.62;
 const ui = { view: null, ev: {}, boardKey: '', timers: [], run: 0, hold: new Set(), flying: false, rolling: 0, die: '' };
@@ -28,32 +30,36 @@ const game = {
   facts: () => [['people', t('f_players')], ['clock', t('f_mins')], ['mic', t('f_voice')]],
   how: () => [[`<span class="hd">${pip(6)}</span>`, t('h1'), t('h1b')], [`<span class="hm" style="color:${COLORS[2]}">${mark(2)}</span>`, t('h2'), t('h2b')], [`<span class="h2p">${icoPlane(3)}${icoPlane(0)}</span>`, t('h3'), t('h3b')], [ic('house'), t('h4'), t('h4b')]],
   setup: (s, host) => `<h2>${esc(t('style'))}</h2><div class="modes rep ${host ? '' : 'ro'}">${R.PRESET_IDS.map((m) => `<button data-set="preset" data-v='"${m}"' class="${s.preset === m ? 'on' : ''}" aria-pressed="${s.preset === m}"><b>${esc(t('p_' + m))}</b><small>${esc(t(`p_${m}_d`))}</small></button>`).join('')}</div>${summary(s)}${game.settings(s, host)}`,
-  settings: (s, host) => `${group(t('seating'), seg('seating', ['boards', 'crews'], s.seating, (v) => t(v), host), t('seating_d'))}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}
+  settings: (s, host) => `${formatRow(R.SEATING, s.seating, host)}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}
     ${s.preset === 'ludo' ? '' : group(t('weather'), seg('weather', [true, false], s.weather, (v) => t(v ? 'on' : 'offS'), host), t('weather_d'))}${group(t('help'), seg('help', [true, false], s.help, (v) => t(v ? 'on' : 'offS'), host), t('help_d'))}`,
-  rulesHtml: (s = { preset: 'redeye' }) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].filter((i) => i !== 2 || PRESETS[s.preset].jump).map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(i === 4 && !PRESETS[s.preset].bounce ? 'h4l' : `h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + s.preset))}</h3>${summary(s)}${s.preset === 'ludo' ? '' : `<h3>${esc(t('weather'))}</h3><p>${esc(t('wNext'))}</p><ul>${['tailwind', 'fog', 'clear', 'priority', 'calm'].map((w) => `<li><b>${esc(t('w_' + w))}.</b> ${esc(t(`w_${w}_d`))}</li>`).join('')}</ul>`}<h3>${esc(t('dice'))}</h3><p>${esc(t('diceB'))}</p>`,
-  clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
-  logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
+  rulesHtml: (s = { preset: 'redeye' }) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].filter((i) => i !== 2 || PRESETS[s.preset].jump).map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(i === 4 && !PRESETS[s.preset].bounce ? 'h4l' : `h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + s.preset))}</h3>${summary(s)}${s.preset === 'ludo' ? '' : `<h3>${esc(t('weather'))}</h3><p>${esc(t('wNext'))}</p><ul>${['tailwind', 'fog', 'clear', 'priority', 'calm'].map((w) => `<li><b>${esc(t('w_' + w))}.</b> ${esc(t(`w_${w}_d`))}</li>`).join('')}</ul>`}<h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t('ru_r' + i))}</li>`).join('')}</ul><h3>${esc(t('dice'))}</h3><p>${esc(t('diceB'))}</p>`,
+  formats: () => ({ list: R.SEATING, text: { all: 'ru_d' } }),
+  clock: () => { const T = K.app.pub?.all || table(); return T?.left ? T : null; },
+  waitKey: (pub) => (pub.all ? pub.all.tid : pub.tables?.map((x) => x.tid).join()),
+  logOf: (pub) => (pub.phase === 'play' ? pub.all?.log || table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
-  hideTimer: () => ['anim', 'done'].includes(table()?.stage),
-  tick: () => { if (table()?.pid === K.me()) sfx.tick(); },
-  reset: () => { stopAll(); Object.assign(ui, { view: null, ev: {}, boardKey: '', die: '', rolling: 0 }); $('#game').innerHTML = ''; },
+  hideTimer: () => ['anim', 'done', 'fly'].includes((K.app.pub?.all || table())?.stage),
+  tick: () => { if (K.app.pub?.wait?.includes(K.me())) sfx.tick(); },
+  reset: () => { stopAll(); resetRush(); Object.assign(ui, { view: null, ev: {}, boardKey: '', die: '', rolling: 0 }); $('#game').innerHTML = ''; },
   describe(e) {
     const name = e.pid && K.nm(e.pid);
     if (e.k === 'roll') return t(e.free ? 'l_free' : 'l_roll', { name, v: e.v });
     if (e.k === 'move') return t('l_move', { name, what: what(e.legs, e.from) });
+    if (e.k === 'go') return t(e.hits ? 'ru_lh' : 'ru_l', { n: e.lap, m: e.n, h: e.hits });
     if (e.k === 'weather') return t('l_weather', { w: t('w_' + e.w) });
     return ['stay', 'three', 'win', 'sit', 'sub', 'board'].includes(e.k) ? t('l_' + e.k, { name }) : '';
   },
   render, events, results,
   actions: {
-    roll: () => { K.act('roll', { tid: table().tid }); buzz(14); },
-    move: (b) => { K.act('move', { j: Number(b.dataset.j), tid: table().tid }); buzz(14); },
+    roll: () => { K.act('roll', { tid: (K.app.pub.all || table()).tid }); buzz(14); },
+    move: (b) => { K.act('move', K.app.pub.all ? { i: Number(b.dataset.i), tid: K.app.pub.all.tid } : { j: Number(b.dataset.j), tid: table().tid }); buzz(14); },
+    standings, who: (_, e) => who(e),
     dice: () => diceSheet(), weather: () => wxSheet(), tables: () => tablesSheet(),
     view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); stopAll(); ui.boardKey = ''; ui.die = ''; if (K.app.pub) render(K.app.pub, K.app.priv, { redraw: true }); },
   },
 };
 K = createGame(game);
+initRush(K);
 
 const later = (ms, fn) => ui.timers.push(setTimeout(fn, ms));
 function stopAll() { ui.timers.forEach(clearTimeout); ui.timers = []; ui.run++; ui.hold.clear(); ui.flying = false; document.body.classList.remove('redeye'); }
@@ -75,7 +81,8 @@ function what(legs, from) {
 }
 
 function build() {
-  if ($('.re')) return;
+  if ($('.re:not(.ru)')) return;
+  $('#game')._h = null;
   $('#game').innerHTML = `<div class="re"><div class="re-top"></div><div class="re-crews"></div><div class="re-mid"><div class="re-board" data-shake><div class="re-svg"></div><div class="re-plates"></div><div class="re-planes"></div></div></div><div class="re-bar"><button class="re-die" data-action="roll" aria-label="${esc(t('roll'))}">${dieHtml()}</button><div class="re-act"></div></div></div>`;
 }
 const planeEl = (k, j) => $(`.p[data-k="${k}"][data-i="${j}"]`);
@@ -117,7 +124,7 @@ const crewsHtml = (T) => T.crews.map((c, k) => { const p = K.P(T.turn === k ? T.
 function topHtml(T, pub) {
   const w = T.weather || 'none';
   const wx = pub.settings.weather && pub.settings.preset !== 'ludo';
-  return `${wx ? `<button class="modc wx ${T.weather ? 'on' : ''}" data-action="weather">${ic(WX[w])}${esc(t('w_' + w))}</button>` : `<button class="modc" data-action="rules">${esc(t('p_' + pub.settings.preset))}</button>`}<button class="modc rec" data-action="dice" aria-label="${esc(t('dice'))}">${T.recent.length ? T.recent.slice(-4).map(pip).join('') : ic('dice')}</button>${pub.tables.length > 1 ? `<button class="modc" data-action="tables">${ic('people')}${esc(t('tables'))}</button>` : ''}`;
+  return `${wx ? `<button class="modc wx ${T.weather ? 'on' : ''}" data-action="weather">${ic(WX[w])}${esc(t('w_' + w))}</button>` : `<button class="modc" data-action="rules">${esc(t('p_' + pub.settings.preset))}</button>`}<button class="modc rec" data-action="dice" aria-label="${esc(t('dice'))}">${T.recent.length ? T.recent.slice(-4).map(pip).join('') : ic('dice')}</button>${pub.cup ? `<button class="modc" data-action="tree">${ic('trophy')}${esc(t('cu_tree'))}</button>` : ''}${pub.tables.length > 1 ? `<button class="modc" data-action="tables">${ic('people')}${esc(t('tables'))}</button>` : ''}`;
 }
 function bar(T = table(), pub = K.app.pub) {
   const el = $('.re-act');
@@ -169,10 +176,11 @@ function setDie(v, roll) {
 
 function render(pub, _, { redraw, fresh } = {}) {
   if (pub.phase !== 'play') return;
+  if (pub.all) { rushRender(pub, { redraw, fresh }, WX); return; }
   build();
   const T = table();
   if (!T) return;
-  $('#phaseTitle').textContent = pub.tables.length > 1 ? t('boardN', { n: T.id }) : t('p_' + pub.settings.preset);
+  $('#phaseTitle').textContent = pub.cup && pub.tables.length < 2 ? t('cu_final') : pub.tables.length > 1 ? t('boardN', { n: T.id }) : t('p_' + pub.settings.preset);
   $('#phaseSub').textContent = crewIx(T) >= 0 ? t('pct', { n: T.pct[crewIx(T)] }) : t('watching', { n: T.id });
   const r = rules(T);
   const bk = [T.id, viewOf(T), T.colors, r.fly, r.jump, T.planes.map((x) => x.length)].join('|');
@@ -196,6 +204,7 @@ function render(pub, _, { redraw, fresh } = {}) {
 
 function events(_, pub, { fresh, prev }) {
   if (pub.phase !== 'play') return;
+  if (pub.all) { if (fresh) setMood('play'); rushEvents(pub, { fresh, prev }); return; }
   const T = table();
   if (!T) return;
   const old = ui.ev[T.id];
@@ -331,7 +340,7 @@ function diceSheet() {
   const T = table();
   K.modal(`${K.sheetHead(t('dice'))}<p class="dn">${esc(t('diceB'))}</p><div class="dr"><b>${esc(t('diceRecent'))}</b>${T.recent.map(pip).join('')}</div><div class="dt">${T.crews.map((c, k) => { const m = Math.max(1, ...T.dice[k]); return `<div style="--c:${COLORS[T.colors[k]]}"><h4>${mark(T.colors[k])}${esc(K.nm(c[0]))}<small>${esc(t('diceTotal', { n: T.dice[k].reduce((a, b) => a + b, 0) }))}</small></h4><div class="dh">${T.dice[k].map((n, i) => `<span><i style="height:${(n / m) * 34}px"></i>${pip(i + 1)}<b>${n}</b></span>`).join('')}</div></div>`; }).join('')}</div>`, { tag: 'dice', wide: true });
 }
-function wxSheet() { const w = table().weather || 'none'; K.modal(`${K.sheetHead(t('w_' + w))}<p class="dn">${esc(t(`w_${w}_d`))}</p><p class="dn">${esc(t('wNext'))}</p>`, { tag: 'wx' }); }
+function wxSheet() { const all = K.app.pub.all; const w = (all || table()).weather || 'none'; K.modal(`${K.sheetHead(t('w_' + w))}<p class="dn">${esc(t(all ? `ru_${w}_d` : `w_${w}_d`))}</p><p class="dn">${esc(t(K.app.pub.all ? 'ru_wNext' : 'wNext'))}</p>`, { tag: 'wx' }); }
 function tablesSheet() {
   const pub = K.app.pub;
   K.modal(`${K.sheetHead(t('tables'))}<div class="tbs">${pub.tables.map((T) => `<button data-action="view" data-t="${T.id}" class="${T === table() ? 'on' : ''}"><span class="tn"><b>${esc(t('boardN', { n: T.id }))}</b></span><span class="ta">${T.crews.map((c, k) => `<span>${K.av(K.P(c[0]), 'xs')}<em style="color:${COLORS[T.colors[k]]}">${T.pct[k]}</em></span>`).join('')}</span></button>`).join('')}</div>`, { tag: 'tables', wide: true });
@@ -343,9 +352,9 @@ function results(pub, { fresh }) {
   const list = K.ranked();
   const tb = pub.result.tables;
   const w = tb[0]?.res?.win;
-  const head = tb.length > 1 ? t('overMany', { n: tb.length }) : tb[0]?.crews[w]?.length > 1 ? t('overC', { c: t('c' + tb[0].colors[w]) }) : t('overT', { name: K.rawName(list[0]) });
+  const head = pub.cup ? champText(K, pub.cup) : pub.result.all ? t('overT', { name: K.rawName(list[0]) }) : tb.length > 1 ? t('overMany', { n: tb.length }) : tb[0]?.crews[w]?.length > 1 ? t('overC', { c: t('c' + tb[0].colors[w]) }) : t('overT', { name: K.rawName(list[0]) });
   const aw = Object.entries(pub.result.awards).filter(([, a]) => a && K.P(a.id)).map(([k, a]) => `<div class="aw">${K.av(K.P(a.id), 'xs')}<div><b>${esc(t('aw_' + k))}</b><small>${esc(K.nm(a.id))} · ${esc(t(`aw_${k}_d`, { n: a.n }))}</small></div></div>`).join('');
-  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div><p class="dn">${esc(t('scoreNote'))}</p></div>`);
+  setHtml($('#results'), `<div class="res-side">${K.podium(list)}<div class="sh-hero"><h2>${esc(head)}</h2></div>${K.againBtns()}</div><div class="scroll">${aw ? `<div class="aws">${aw}</div>` : ''}<div class="pp-card">${K.boardHtml(list)}</div>${pub.cup ? `${fansHtml(K, pub.result.fans)}<button class="pp-btn ghost wide" data-action="tree">${esc(t('cu_tree'))}</button>` : ''}<p class="dn">${esc(t(pub.cup ? 'cu_note' : 'scoreNote'))}</p></div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);
@@ -355,6 +364,7 @@ function results(pub, { fresh }) {
 
 document.addEventListener('keydown', (e) => {
   if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.app.pub.all) { const q = $('.re-die:not(:disabled)') || (/^[1-4]$/.test(e.key) ? $$('.ops button')[e.key - 1] : null); if (q && (/^[1-4 ]$/.test(e.key) || e.key === 'Enter') && !document.activeElement?.closest('button:not(.re-board)')) { e.preventDefault(); q.click(); } return; }
   const T = table();
   if (T?.pid !== K.me()) return;
   let b = null;

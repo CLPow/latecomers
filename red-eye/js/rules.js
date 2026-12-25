@@ -1,17 +1,20 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
 import { split, say, stage, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupLeave, cupBack, cupFans, cupHurry, cupView } from '../../shared/cup.js';
+import { allStart, allTick, allAct, allJoin, allLeave, allHurry, allView, allPriv, allWait } from './rush.js';
 import { PRESETS, WEATHER, HOME, TURN_IN, idx, rulesOf, route, travel, isSafe } from './board.js';
 
 export { P };
 export const MAX_PLAYERS = MAX;
 export const PRESET_IDS = Object.keys(PRESETS);
 export const TIMERS = [0, 10, 20, 30];
+export const SEATING = [...FORMATS, 'crews'];
 const AWAY = 7000;
 
 export const newGame = (hostId) => newState(hostId, { preset: 'redeye', seating: 'boards', timer: 0, weather: true, help: true }, { tables: [] });
 export function sanitizeSettings(s, p) {
   if ('preset' in p) { s.preset = oneOf(p.preset, PRESET_IDS, s.preset); s.weather = PRESETS[s.preset].weather; }
-  if ('seating' in p) s.seating = oneOf(p.seating, ['boards', 'crews'], s.seating);
+  if ('seating' in p) s.seating = oneOf(p.seating, SEATING, s.seating);
   if ('timer' in p) s.timer = oneOf(p.timer, TIMERS, s.timer);
   for (const k of ['weather', 'help']) if (k in p) s[k] = !!p[k];
   if (s.preset === 'ludo') s.weather = false;
@@ -19,7 +22,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => 2;
 export const cantStart = (st, n) => (n < 2 ? { n: 2 - n } : null);
 export const setConnected = conn;
-export const resumed = resumeTables;
+export const resumed = (s, now) => { resumeTables(s, now); if (s.all) { s.all.at = now; if (s.all.deadline) s.all.deadline = now + Math.max(8000, s.all.dur || 0); } if (s.stage === 'bracket') s.cup.at = now + 9000; };
 export const tableOf = (s, pid) => s.tables?.find((t) => t.crews.some((c) => c.includes(pid))) || null;
 export const captain = (s, t) => { const c = t.crews[t.turn]; const k = t.cap[t.turn] % c.length; for (let i = 0; i < c.length; i++) { const id = c[(k + i) % c.length]; if (!gone(s, id)) return id; } return c[k]; };
 
@@ -27,8 +30,10 @@ export function addPlayer(s, p, opt) {
   const known = !!P(s, p.id);
   const q = add(s, p, opt);
   if (known || q.spectator || s.phase !== 'play') return q;
+  if (s.all) { allJoin(s, q); return q; }
+  if (s.cup && (s.cup.round > 1 || s.stage === 'bracket')) return q;
   const open = s.tables.filter((t) => t.stage !== 'done');
-  if (s.settings.seating === 'crews' && open[0]) {
+  if (s.format === 'crews' && open[0]) {
     const t = open[0];
     const i = t.crews.map((c, k) => [c.length, k]).sort((a, b) => a[0] - b[0])[0][1];
     t.crews[i].push(q.id);
@@ -46,6 +51,8 @@ export function addPlayer(s, p, opt) {
   return q;
 }
 export function removePlayer(s, id, now) {
+  if (s.phase === 'play' && s.all) { allLeave(s, id, now); drop(s, id); return; }
+  if (s.phase === 'play' && s.stage === 'bracket') { cupLeave(s, id); drop(s, id); return; }
   const t = s.phase === 'play' && tableOf(s, id);
   const p = P(s, id);
   if (t && p) {
@@ -55,7 +62,7 @@ export function removePlayer(s, id, now) {
     if (t.pid === id && s.tables.includes(t)) { t.pid = captain(s, t); t.tid++; t.botAt = now + 900; }
   }
   drop(s, id);
-  if (s.phase === 'play' && s.tables.every((x) => x.stage === 'done')) finish(s, now);
+  if (s.phase === 'play' && s.tables.every((x) => x.stage === 'done')) settle(s, now);
 }
 
 export function startGame(s, now) {
@@ -67,9 +74,19 @@ export function startGame(s, now) {
   s.round++;
   s.log = [];
   s.result = null;
+  s.format = formatOf(s);
+  s.cup = null;
+  s.all = null;
+  s.tables = [];
+  if (s.format === 'all') { allStart(s, now); return null; }
+  if (s.format === 'cup') cupStart(s);
   const ids = shuffle(seated(s).filter((p) => !p.bot).map((p) => p.id)).concat(shuffle(seated(s).filter((p) => p.bot).map((p) => p.id)));
   let groups;
-  if (s.settings.seating === 'crews' && ids.length > 4) { const g = [[], [], [], []]; ids.forEach((id, i) => g[i % 4].push(id)); groups = [g]; } else groups = split(ids).map((t) => shuffle(t).map((id) => [id]));
+  if (s.format === 'crews') { const g = [[], [], [], []]; ids.forEach((id, i) => g[i % 4].push(id)); groups = [g]; } else groups = split(ids).map((t) => shuffle(t).map((id) => [id]));
+  deal(s, groups, now);
+  return null;
+}
+function deal(s, groups, now) {
   const n = PRESETS[s.settings.preset].planes;
   s.tables = groups.map((crews, i) => ({
     id: i + 1, crews, colors: { 2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3] }[crews.length], planes: crews.map(() => Array(n).fill(-1)), cap: crews.map(() => 0), miss: crews.map(() => 0),
@@ -78,12 +95,13 @@ export function startGame(s, now) {
   setStage(s, 'tables', now);
   log(s, 'start', { n: s.tables.length });
   s.tables.forEach((t) => { say(t, 'board'); toRoll(s, t, now, 1800); });
-  return null;
 }
 export function backToLobby(s) {
   s.phase = 'lobby';
   s.log = [];
   s.tables = [];
+  s.cup = null;
+  s.all = null;
   s.players.forEach((p) => { p.spectator = false; });
 }
 
@@ -170,23 +188,32 @@ function next(s, t, now) {
 function endBoard(s, t, now) {
   const order = t.crews.map((_, k) => k).sort((a, b) => progress(t, b) - progress(t, a));
   t.res = { win: t.turn, order, pct: t.crews.map((_, k) => Math.round(progress(t, k) * 100)) };
-  t.crews.forEach((c, k) => c.forEach((id) => { const p = P(s, id); if (p) p.score = k === t.turn ? 100 : Math.min(99, t.res.pct[k]); }));
+  t.crews.forEach((c, k) => c.forEach((id) => { const p = P(s, id); if (p) p.score = (s.cup ? (s.cup.round - 1) * 100 : 0) + (k === t.turn ? 100 : Math.min(99, t.res.pct[k])); }));
   say(t, 'win', { pid: t.pid, me: t.turn });
   log(s, 'board', { t: t.id, pid: t.crews[t.turn][0] });
   stage(t, 'done', now);
   if (s.tables.every((x) => x.stage === 'done')) { s.endAt = now + 4600; }
 }
+function settle(s, now) {
+  s.endAt = 0;
+  if (s.cup) { s.tables.forEach((t) => t.crews.forEach((c, k) => { const a = (s.cup.sum ||= {})[c[0]] ||= [0, 0, 0]; a[0] += t.hits[k]; a[1] += t.far[k]; a[2] += t.dice[k][5]; })); }
+  if (s.cup && cupClose(s, now, s.tables.map((t) => ({ ids: t.crews.flat(), win: t.crews[t.res.win] })))) { log(s, 'cup', { r: s.cup.round }); return; }
+  finish(s, now);
+}
 function finish(s, now) {
   s.phase = 'over';
   setStage(s, 'over', now);
-  const all = s.tables.flatMap((t) => t.crews.map((c, k) => ({ id: c[0], hits: t.hits[k], far: t.far[k], six: t.dice[k][5], sent: 0 }))).filter((x) => P(s, x.id));
-  seated(s).filter((p) => p.score === 100).forEach((p) => { p.wins++; });
+  const all = s.cup ? Object.entries(s.cup.sum).filter(([id]) => P(s, id)).map(([id, a]) => ({ id, hits: a[0], far: a[1], six: a[2] })) : s.tables.flatMap((t) => t.crews.map((c, k) => ({ id: c[0], hits: t.hits[k], far: t.far[k], six: t.dice[k][5], sent: 0 }))).filter((x) => P(s, x.id));
+  seated(s).filter((p) => (s.cup ? s.cup.champ.includes(p.id) : p.score === 100)).forEach((p) => { p.wins++; });
   const best = (k, min) => { const x = all.slice().sort((a, b) => b[k] - a[k])[0]; return x && x[k] >= min ? { id: x.id, n: x[k] } : null; };
-  s.result = { awards: { ace: best('hits', 1), far: best('far', 1), six: best('six', 2) }, tables: s.tables.map((t) => ({ id: t.id, crews: t.crews, colors: t.colors, res: t.res })) };
+  s.result = { awards: { ace: best('hits', 1), far: best('far', 1), six: best('six', 2) }, fans: s.cup ? cupFans(s) : undefined, tables: s.tables.map((t) => ({ id: t.id, crews: t.crews, colors: t.colors, res: t.res })) };
   s.endAt = 0;
 }
 
 export function act(s, pid, m, now) {
+  if (s.phase === 'play' && m.a === 'back' && s.cup) return cupBack(s, pid, m.id);
+  if (s.phase === 'play' && s.all) return allAct(s, pid, m, now);
+  if (s.stage === 'bracket') return 'not-now';
   const t = tableOf(s, pid);
   if (!t || s.phase !== 'play') return 'not-now';
   if (m.tid != null && m.tid !== t.tid) return 'stale';
@@ -209,7 +236,9 @@ export function pickMove(s, t) {
 }
 export function tick(s, now) {
   if (s.phase !== 'play') return false;
-  if (s.endAt && now >= s.endAt) { finish(s, now); return true; }
+  if (s.all) return allTick(s, now);
+  if (s.stage === 'bracket') { if (now < s.cup.at) return false; deal(s, cupOpen(s).map((g) => g.map((id) => [id])), now); return true; }
+  if (s.endAt && now >= s.endAt) { settle(s, now); return true; }
   let hit = false;
   for (const t of s.tables) {
     const late = (t.deadline && now >= t.deadline) || (gone(s, t.pid) && now - t.at > AWAY);
@@ -219,13 +248,19 @@ export function tick(s, now) {
 }
 export function hurry(s, now) {
   if (s.phase !== 'play') return 'not-now';
+  if (s.all) { allHurry(s, now); return null; }
+  if (s.stage === 'bracket') { cupHurry(s, now); return null; }
   for (const t of s.tables) if (['roll', 'move'].includes(t.stage) && (!t.deadline || t.deadline - now > 10000)) { t.dur = 10000; t.deadline = now + 10000; }
   return null;
 }
 export function publicView(s, now) {
   const v = publicBase(s, now);
   if (s.phase === 'lobby') return v;
+  v.format = s.format;
+  v.cup = cupView(s, now);
   if (s.phase === 'over') return { ...v, result: s.result };
+  if (s.all) { v.all = allView(s, now); v.wait = allWait(s); return v; }
+  if (s.stage === 'bracket') { v.wait = []; return v; }
   v.tables = s.tables.map((t) => ({
     id: t.id, crews: t.crews, colors: t.colors, planes: t.planes, turn: t.turn, pid: t.pid, stage: t.stage, tid: t.tid, roll: t.roll, opts: t.stage === 'move' ? t.opts : [], weather: t.weather, dice: t.dice, recent: t.recent, hits: t.hits,
     pct: t.crews.map((_, k) => Math.round(progress(t, k) * 100)), res: t.res, log: (t.log || []).slice(-6), ...tableClock(t, now),
@@ -233,4 +268,4 @@ export function publicView(s, now) {
   v.wait = s.tables.filter((t) => ['roll', 'move'].includes(t.stage)).map((t) => t.pid);
   return v;
 }
-export const privateView = () => ({});
+export const privateView = (s, pid) => (s.phase === 'play' && s.all ? allPriv(s, pid) : {});

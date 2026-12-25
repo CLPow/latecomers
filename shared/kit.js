@@ -16,6 +16,7 @@ import { initLobby } from './lobby.js';
 import { onFormFactor } from './ff.js';
 import { mountChat } from './chat.js';
 import { qrSvg } from './qr.js';
+import { chooserHtml, betweenHtml, treeHtml } from './formats.js';
 
 addStrings({
   zh: {
@@ -311,11 +312,19 @@ export function createGame(G) {
     if (pub.log.length) app.lastN = pub.log[pub.log.length - 1].n;
     $('#game').hidden = pub.phase !== 'play';
     $('#results').hidden = pub.phase !== 'over';
-    G.render(pub, app.priv, { fresh, prev });
+    const gap = pub.phase === 'play' && pub.stage === 'bracket';
+    if (gap) between(pub, prev); else G.render(pub, app.priv, { fresh: fresh || prev?.stage === 'bracket', prev });
     const lines = (G.logOf?.(pub) || pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9);
     setHtml($('#logSlot'), lines.map((x) => `<p>${esc(x)}</p>`).join(''));
-    if (evs.length || fresh || G.logOf) G.events?.(evs, pub, { fresh, prev });
+    if (!gap && (evs.length || fresh || G.logOf)) G.events?.(evs, pub, { fresh: fresh || prev?.stage === 'bracket', prev });
     if (pub.phase === 'over' && app.resultsFor !== pub.round) { app.resultsFor = pub.round; if (modalTag() !== 'menu') closeModal(); G.results(pub, { fresh }); }
+  }
+
+  function between(pub, prev) {
+    if (prev?.stage !== 'bracket') { G.reset?.(); closeModal(); $('#game')._h = null; if (pub.cup.next.flat().includes(me())) ui('success'); else ui('pop'); }
+    $('#phaseTitle').textContent = t('fm_cup');
+    $('#phaseSub').textContent = pub.cup.next.length === 1 ? t('cu_final') : t('cu_round', { n: pub.cup.round });
+    if (setHtml($('#game'), betweenHtml(kit, pub))) { const b = $('.cu-b i'); b.style.animationDuration = '11000ms'; b.style.animationDelay = `${pub.cup.left - 11000}ms`; }
   }
 
   let lobbyRef = null;
@@ -402,15 +411,23 @@ export function createGame(G) {
     addbot: () => { hostAct('bots', { n: 1 }); ui('pop'); },
     add5: () => { hostAct('bots', { n: 5 }); ui('pop'); },
     nobots: () => { hostAct('nobots'); ui('tap'); },
-    start: () => { hostAct('start'); },
+    start: () => {
+      const f = G.formats?.(app.pub.settings);
+      if (f && isHost() && seated().length > 4) modal(chooserHtml(kit, f.list, app.pub.settings.seating, f), { tag: 'format', wide: true });
+      else hostAct('start');
+    },
+    cupgo: () => { hostAct('hurry'); },
+    tree: () => { if (app.pub?.cup) modal(treeHtml(kit, app.pub), { tag: 'tree', wide: true }); },
     tolobby: () => { closeModal(); hostAct('lobby'); },
   };
 
   document.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-action], [data-emoji], [data-col], [data-kick], [data-set]');
+    const b = e.target.closest('[data-action], [data-emoji], [data-col], [data-kick], [data-set], [data-format], [data-back]');
     if (!b) return;
     if (b.dataset.emoji) { app.me.emoji = b.dataset.emoji; saveMe(); renderHome(); ui('tap'); return; }
     if (b.dataset.col) { app.me.color = b.dataset.col; saveMe(); renderHome(); ui('tap'); return; }
+    if (b.dataset.format) { if (!isHost()) return; closeModal(); hostAct('settings', { patch: { seating: b.dataset.format } }); hostAct('start'); return; }
+    if (b.dataset.back) { act('back', { id: b.dataset.back }); ui('tap'); return; }
     if (b.dataset.kick) { hostAct('kick', { pid: b.dataset.kick }); if (modalTag() === 'menu') closeModal(); return; }
     if (b.dataset.set) {
       if (!isHost() || app.pub?.phase !== 'lobby') return;
@@ -452,7 +469,7 @@ export function createGame(G) {
     if (!app.pub) return;
     if (app.pub.phase === 'lobby') renderLobby();
     else {
-      G.render(app.pub, app.priv, { redraw: true });
+      if (app.pub.stage === 'bracket') between(app.pub, app.pub); else G.render(app.pub, app.priv, { redraw: true });
       setHtml($('#logSlot'), (G.logOf?.(app.pub) || app.pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9).map((x) => `<p>${esc(x)}</p>`).join(''));
       if (app.pub.phase === 'over') G.results(app.pub, { fresh: true });
     }
@@ -462,8 +479,8 @@ export function createGame(G) {
     redraw();
     ({ menu: openMenu, rules: openRules, board: openBoard, settings: openSettings, invite: openInvite, credits: openCredits }[tag])?.();
   });
-  onFormFactor(() => { if (app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv, { redraw: true }); });
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv, { redraw: true }); });
+  onFormFactor(() => { if (app.pub && app.pub.phase !== 'lobby' && app.pub.stage !== 'bracket') G.render(app.pub, app.priv, { redraw: true }); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && app.pub && app.pub.phase !== 'lobby' && app.pub.stage !== 'bracket') G.render(app.pub, app.priv, { redraw: true }); });
 
   function crew(el, { sort = () => 0, cls = () => '', badge = () => '', sub = (p) => p.score } = {}) {
     const cap = el.clientWidth ? Math.max(4, Math.floor((el.clientWidth - 40) / 46)) : 8;

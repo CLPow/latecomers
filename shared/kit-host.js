@@ -98,7 +98,7 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
   function hostAct(m) {
     let err = null;
     switch (m.a) {
-      case 'settings': if (s.phase !== 'lobby') return 'not-now'; R.sanitizeSettings(s.settings, m.patch || {}); break;
+      case 'settings': if (s.phase === 'play') return 'not-now'; R.sanitizeSettings(s.settings, m.patch || {}); break;
       case 'start': if (s.phase === 'play') return null; err = R.startGame(s, Date.now()); if (err) onToast(err); break;
       case 'kick': {
         if (m.pid === me.key) return null;

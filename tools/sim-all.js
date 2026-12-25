@@ -14,6 +14,7 @@ const runs = [
   ['know-it-all', ['4']],
   ['big-two', ['2']],
   ['red-eye', ['1']],
+  ['red-eye', ['2'], 'rush'],
   ['cellar-list', ['2']],
   ['wild-heart', ['1']],
   ['velvet-case', ['1']],
@@ -21,15 +22,15 @@ const runs = [
 const only = process.argv.slice(2);
 const queue = runs.filter(([g]) => !only.length || only.includes(g));
 let bad = 0;
-const run = ([g, args]) => new Promise((done) => {
+const run = ([g, args, file = 'sim']) => new Promise((done) => {
   const t = Date.now();
   let out = '';
-  const c = spawn(process.execPath, ['tests/sim.js', ...args], { cwd: g });
+  const c = spawn(process.execPath, [`tests/${file}.js`, ...args], { cwd: g });
   c.stdout.on('data', (d) => { out += d; });
   c.stderr.on('data', (d) => { out += d; });
   c.on('close', (code) => {
     if (code !== 0) bad++;
-    console.log(`\n=== ${g} ${code === 0 ? 'ok' : 'FAILED'} ${((Date.now() - t) / 1000).toFixed(1)}s\n${out.trimEnd()}`);
+    console.log(`\n=== ${g} ${file} ${code === 0 ? 'ok' : 'FAILED'} ${((Date.now() - t) / 1000).toFixed(1)}s\n${out.trimEnd()}`);
     done();
   });
 });
