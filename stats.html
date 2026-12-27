@@ -99,13 +99,23 @@
       td.ua { max-width: none; }
       td.mono { word-break: break-all; }
     }
+    .use { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 28px; }
+    .use .top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .use b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+    .use .track { height: 14px; margin: 6px 0; border-radius: 7px; background: #04100c; border: 1px solid var(--line); overflow: hidden; }
+    .use .track i { display: block; height: 100%; min-width: 3px; background: var(--green); }
+    .use .warn .track i { background: var(--gold); } .use .full .track i { background: var(--red); }
+    .use .warn b { color: var(--gold); } .use .full b { color: var(--red); }
+    .use small { color: var(--muted); font-size: .82rem; }
+    #useDays { height: 64px; margin-top: 16px; }
+    @media (max-width: 700px) { .use { grid-template-columns: 1fr; } }
     #tip { position: fixed; pointer-events: none; background: #000; color: #fff; font-size: .8rem; padding: 4px 8px; border-radius: 6px; display: none; z-index: 5; }
   </style>
-  <script type="importmap">{"imports":{"./shared/audio.js":"./shared/audio.js?v=my5xn2u5","./shared/avatars.js":"./shared/avatars.js?v=my5xn2u5","./shared/cards.js":"./shared/cards.js?v=my5xn2u5","./shared/chat.js":"./shared/chat.js?v=my5xn2u5","./shared/cup.js":"./shared/cup.js?v=my5xn2u5","./shared/feedback.js":"./shared/feedback.js?v=my5xn2u5","./shared/ff.js":"./shared/ff.js?v=my5xn2u5","./shared/floor.js":"./shared/floor.js?v=my5xn2u5","./shared/formats.js":"./shared/formats.js?v=my5xn2u5","./shared/fxmenu.js":"./shared/fxmenu.js?v=my5xn2u5","./shared/games.js":"./shared/games.js?v=my5xn2u5","./shared/hscroll.js":"./shared/hscroll.js?v=my5xn2u5","./shared/hurry.js":"./shared/hurry.js?v=my5xn2u5","./shared/i18n.js":"./shared/i18n.js?v=my5xn2u5","./shared/icons.js":"./shared/icons.js?v=my5xn2u5","./shared/juice.js":"./shared/juice.js?v=my5xn2u5","./shared/keys.js":"./shared/keys.js?v=my5xn2u5","./shared/kit-host.js":"./shared/kit-host.js?v=my5xn2u5","./shared/kit-state.js":"./shared/kit-state.js?v=my5xn2u5","./shared/kit.js":"./shared/kit.js?v=my5xn2u5","./shared/leave.js":"./shared/leave.js?v=my5xn2u5","./shared/lobby.js":"./shared/lobby.js?v=my5xn2u5","./shared/logos.js":"./shared/logos.js?v=my5xn2u5","./shared/manners.js":"./shared/manners.js?v=my5xn2u5","./shared/net.js":"./shared/net.js?v=my5xn2u5","./shared/nick.js":"./shared/nick.js?v=my5xn2u5","./shared/paper.js":"./shared/paper.js?v=my5xn2u5","./shared/peek.js":"./shared/peek.js?v=my5xn2u5","./shared/perf.js":"./shared/perf.js?v=my5xn2u5","./shared/pwa.js":"./shared/pwa.js?v=my5xn2u5","./shared/qr.js":"./shared/qr.js?v=my5xn2u5","./shared/relay.js":"./shared/relay.js?v=my5xn2u5","./shared/seal.js":"./shared/seal.js?v=my5xn2u5","./shared/stage.js":"./shared/stage.js?v=my5xn2u5","./shared/tables.js":"./shared/tables.js?v=my5xn2u5","./shared/version.js":"./shared/version.js?v=my5xn2u5","./shared/voice.js":"./shared/voice.js?v=my5xn2u5"}}</script>
-  <link rel="modulepreload" href="stats.js?v=my5xn2u5">
-  <link rel="modulepreload" href="shared/keys.js?v=my5xn2u5">
-  <link rel="modulepreload" href="shared/relay.js?v=my5xn2u5">
-  <link rel="modulepreload" href="shared/games.js?v=my5xn2u5">
+  <script type="importmap">{"imports":{"./shared/audio.js":"./shared/audio.js?v=my5yahzw","./shared/avatars.js":"./shared/avatars.js?v=my5yahzw","./shared/cards.js":"./shared/cards.js?v=my5yahzw","./shared/chat.js":"./shared/chat.js?v=my5yahzw","./shared/cup.js":"./shared/cup.js?v=my5yahzw","./shared/feedback.js":"./shared/feedback.js?v=my5yahzw","./shared/ff.js":"./shared/ff.js?v=my5yahzw","./shared/floor.js":"./shared/floor.js?v=my5yahzw","./shared/formats.js":"./shared/formats.js?v=my5yahzw","./shared/fxmenu.js":"./shared/fxmenu.js?v=my5yahzw","./shared/games.js":"./shared/games.js?v=my5yahzw","./shared/hscroll.js":"./shared/hscroll.js?v=my5yahzw","./shared/hurry.js":"./shared/hurry.js?v=my5yahzw","./shared/i18n.js":"./shared/i18n.js?v=my5yahzw","./shared/icons.js":"./shared/icons.js?v=my5yahzw","./shared/juice.js":"./shared/juice.js?v=my5yahzw","./shared/keys.js":"./shared/keys.js?v=my5yahzw","./shared/kit-host.js":"./shared/kit-host.js?v=my5yahzw","./shared/kit-state.js":"./shared/kit-state.js?v=my5yahzw","./shared/kit.js":"./shared/kit.js?v=my5yahzw","./shared/leave.js":"./shared/leave.js?v=my5yahzw","./shared/lobby.js":"./shared/lobby.js?v=my5yahzw","./shared/logos.js":"./shared/logos.js?v=my5yahzw","./shared/manners.js":"./shared/manners.js?v=my5yahzw","./shared/net.js":"./shared/net.js?v=my5yahzw","./shared/nick.js":"./shared/nick.js?v=my5yahzw","./shared/paper.js":"./shared/paper.js?v=my5yahzw","./shared/peek.js":"./shared/peek.js?v=my5yahzw","./shared/perf.js":"./shared/perf.js?v=my5yahzw","./shared/pwa.js":"./shared/pwa.js?v=my5yahzw","./shared/qr.js":"./shared/qr.js?v=my5yahzw","./shared/relay.js":"./shared/relay.js?v=my5yahzw","./shared/seal.js":"./shared/seal.js?v=my5yahzw","./shared/stage.js":"./shared/stage.js?v=my5yahzw","./shared/tables.js":"./shared/tables.js?v=my5yahzw","./shared/version.js":"./shared/version.js?v=my5yahzw","./shared/voice.js":"./shared/voice.js?v=my5yahzw"}}</script>
+  <link rel="modulepreload" href="stats.js?v=my5yahzw">
+  <link rel="modulepreload" href="shared/keys.js?v=my5yahzw">
+  <link rel="modulepreload" href="shared/relay.js?v=my5yahzw">
+  <link rel="modulepreload" href="shared/games.js?v=my5yahzw">
 </head>
 <body>
   <div class="wrap">
@@ -127,6 +137,7 @@
       </header>
       <div class="tabs" id="games"></div>
       <div class="tiles" id="tiles"></div>
+      <div class="panel" id="usePanel" hidden><h2>Server use today</h2><p class="sub" id="useSub"></p><div class="use" id="use"></div><div class="chart" id="useDays"></div><div class="axis" id="useAxis"></div></div>
       <div class="panel"><h2>Activity per day</h2><p class="sub">Visits per day, last 60 days · <span id="chartMax"></span></p><div class="chart" id="chart"></div><div class="axis" id="axis"></div></div>
       <div class="panel">
         <div class="tabs" id="tabs">
@@ -142,6 +153,6 @@
     </div>
   </div>
   <div id="tip"></div>
-  <script type="module" src="stats.js?v=my5xn2u5"></script>
+  <script type="module" src="stats.js?v=my5yahzw"></script>
 </body>
 </html>

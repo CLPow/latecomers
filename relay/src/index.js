@@ -20,6 +20,12 @@ const BYTES_PER_SEC = 1024 * 1024;
 const MAX_BODY = 8000;
 const OWNER_MS = 3 * 3600 * 1000;
 const HOUR = 3600 * 1000;
+const IDLE_MS = 10000;
+const SAVE_MS = 30000;
+const SEND_MS = 5 * 60000;
+const BEAT_MS = 3000;
+const LIMITS = { hours: 13000 / 0.128 / 3600, requests: 100000 };
+const utcDay = (t) => new Date(t).toISOString().slice(0, 10);
 const BOT_UA = /bot|crawl|spider|slurp|headless|preview|facebookexternalhit|embedly|whatsapp|telegram|discord|slack|curl|wget|python|node-fetch|undici|axios|go-http|java\/|lighthouse|pagespeed|phantom|puppeteer|playwright|selenium/i;
 
 const allowed = (origin) => ALLOWED_ORIGINS.some((re) => re.test(origin || ''));
@@ -151,13 +157,36 @@ export class Stats extends DurableObject {
     this.sql.exec('CREATE TABLE IF NOT EXISTS events (ts INTEGER NOT NULL, game TEXT NOT NULL, ip TEXT NOT NULL, kind TEXT NOT NULL, name TEXT, room TEXT, players INTEGER)');
     this.sql.exec('CREATE INDEX IF NOT EXISTS events_ts ON events (ts)');
     this.sql.exec('CREATE TABLE IF NOT EXISTS feedback (ts INTEGER NOT NULL, game TEXT NOT NULL, ip TEXT NOT NULL, name TEXT, contact TEXT, rating INTEGER, text TEXT NOT NULL, country TEXT, city TEXT, ua TEXT)');
+    this.sql.exec('CREATE TABLE IF NOT EXISTS usage (day TEXT NOT NULL, game TEXT NOT NULL, ms REAL NOT NULL DEFAULT 0, requests REAL NOT NULL DEFAULT 0, PRIMARY KEY (day, game))');
     this.fbRecent = new Map();
+    this.busyAt = 0;
     ctx.blockConcurrencyWhile(async () => {
       if (await ctx.storage.getAlarm() === null) await ctx.storage.setAlarm(Date.now() + 24 * HOUR);
     });
   }
 
+  spend(day, game, ms, requests) {
+    this.sql.exec('INSERT INTO usage (day, game, ms, requests) VALUES (?, ?, ?, ?) ON CONFLICT(day, game) DO UPDATE SET ms = ms + excluded.ms, requests = requests + excluded.requests', day, game, ms, requests);
+  }
+
+  busy() {
+    const now = Date.now();
+    this.spend(utcDay(now), 'stats', Math.min(IDLE_MS, now - this.busyAt), 1);
+    this.busyAt = now;
+  }
+
+  async use(u) {
+    this.busy();
+    this.spend(u.day, u.game, u.ms, u.joins + (u.msgs + u.beats) / 20);
+  }
+
+  usage() {
+    const days = this.sql.exec('SELECT day, SUM(ms) / 3600000 AS hours, SUM(requests) AS requests FROM usage WHERE day >= ? GROUP BY day ORDER BY day', utcDay(Date.now() - 13 * 86400000)).toArray();
+    return { limits: LIMITS, today: utcDay(Date.now()), days };
+  }
+
   async alarm() {
+    this.busy();
     this.prune();
     await this.ctx.storage.setAlarm(Date.now() + 24 * HOUR);
   }
@@ -168,6 +197,7 @@ export class Stats extends DurableObject {
     this.sql.exec('DELETE FROM visitors WHERE last_seen < ?', cut);
     this.sql.exec('DELETE FROM names WHERE last_seen < ?', cut);
     this.sql.exec('DELETE FROM feedback WHERE ts < ?', cut);
+    this.sql.exec('DELETE FROM usage WHERE day < ?', utcDay(cut));
   }
 
   limited(ip, now) {
@@ -180,11 +210,13 @@ export class Stats extends DurableObject {
   }
 
   async gameFor(code) {
+    this.busy();
     const row = this.sql.exec("SELECT game FROM events WHERE kind = 'host' AND room = ? AND ts > ? ORDER BY ts DESC LIMIT 1", code, Date.now() - 12 * 3600 * 1000).toArray()[0];
     return row ? row.game : null;
   }
 
   async hit({ game, ip, kind, name, room, players, country, city, ua }) {
+    this.busy();
     const now = Date.now();
     if (this.limited(ip, now)) return;
     if (QUIET.includes(kind)) {
@@ -212,6 +244,7 @@ export class Stats extends DurableObject {
   }
 
   async feedback({ game, ip, name, contact, rating, text, country, city, ua }) {
+    this.busy();
     const now = Date.now();
     const list = (this.fbRecent.get(ip) || []).filter((t) => now - t < 3600000);
     if (list.length >= 6) return false;
@@ -231,6 +264,7 @@ export class Stats extends DurableObject {
   }
 
   async report(game) {
+    this.busy();
     const f = game ? 'WHERE game = ?' : '';
     const g = game ? [game] : [];
     const V = `(SELECT ip, SUM(visits) AS visits, SUM(hosts) AS hosts, SUM(joins) AS joins, SUM(games) AS games,
@@ -272,7 +306,7 @@ export class Stats extends DurableObject {
         SUM(e.kind = 'join' AND e.ts >= (SELECT MIN(ts) FROM events WHERE kind = 'start')) AS joins,
         (SELECT COUNT(*) FROM r WHERE r.game = e.game AND starts > 0) AS rooms, (SELECT COUNT(*) FROM r WHERE r.game = e.game AND starts > 1) AS replays
       FROM events e ${game ? 'WHERE e.game = ?' : ''} GROUP BY e.game HAVING starts > 0 OR rejoins > 0 OR backups > 0 ORDER BY starts DESC`, ...g).toArray();
-    return { health, generated: Date.now(), game: game || 'all', totals, byGame, days, visitors, players, recent, feedback };
+    return { usage: this.usage(), health, generated: Date.now(), game: game || 'all', totals, byGame, days, visitors, players, recent, feedback };
   }
 }
 
@@ -281,6 +315,38 @@ export class Room extends DurableObject {
     super(ctx, env);
     this.rates = new WeakMap();
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('hb', 'hb'));
+    this.busyAt = 0;
+    ctx.blockConcurrencyWhile(async () => { this.used = await ctx.storage.get('used') || this.blank(); });
+  }
+
+  blank(game = '') {
+    const now = Date.now();
+    return { game, day: utcDay(now), ms: 0, msgs: 0, beats: 0, joins: 0, from: now, savedAt: now };
+  }
+
+  meter(what) {
+    const now = Date.now();
+    const u = this.used;
+    u.ms += Math.min(IDLE_MS, now - this.busyAt);
+    this.busyAt = now;
+    if (what && what !== 'closed') u[what]++;
+    const last = what === 'closed';
+    if (!last && now - u.savedAt < SAVE_MS) return;
+    u.beats += (this.ctx.getWebSockets().length * (now - u.savedAt)) / BEAT_MS;
+    u.savedAt = now;
+    this.ctx.waitUntil(last || now - u.from > SEND_MS || u.day !== utcDay(now) ? this.sendUse() : this.ctx.storage.put('used', u));
+  }
+
+  async sendUse() {
+    const u = this.used;
+    if (!u.game) return;
+    this.used = this.blank(u.game);
+    try {
+      await this.env.STATS.get(this.env.STATS.idFromName('global')).use(u);
+    } catch {
+      for (const k of ['ms', 'msgs', 'beats', 'joins']) this.used[k] += u[k];
+    }
+    await this.ctx.storage.put('used', this.used);
   }
 
   async owns(key) {
@@ -294,10 +360,11 @@ export class Room extends DurableObject {
   }
 
   async alarm() {
+    this.meter();
     const owner = await this.ctx.storage.get('owner');
     if (!owner) return;
     if (this.hosts().length) await this.ctx.storage.put('owner', { ...owner, at: Date.now() });
-    else if (Date.now() - owner.at > OWNER_MS) { await this.ctx.storage.deleteAll(); return; }
+    else if (Date.now() - owner.at > OWNER_MS) { await this.sendUse(); await this.ctx.storage.deleteAll(); return; }
     await this.ctx.storage.setAlarm(Date.now() + HOUR);
   }
 
@@ -346,6 +413,8 @@ export class Room extends DurableObject {
 
   async fetch(request) {
     const url = new URL(request.url);
+    this.used.game = url.pathname.split('/')[2];
+    this.meter('joins');
     const role = url.searchParams.get('role');
     const cid = (url.searchParams.get('cid') || '').replace(/[^a-z0-9]/gi, '').slice(0, 40);
     if (role !== 'host' && role !== 'client') return new Response('Unknown role', { status: 400 });
@@ -376,6 +445,7 @@ export class Room extends DurableObject {
   }
 
   async webSocketMessage(ws, data) {
+    this.meter('msgs');
     if (typeof data !== 'string') return;
     const tag = this.ctx.getTags(ws)[0];
     if (data.length > (tag === 'host' ? MAX_SNAP * 2 : MAX_MESSAGE)) return;
@@ -440,6 +510,8 @@ export class Room extends DurableObject {
   }
 
   gone(ws) {
+    if (this.ctx.getWebSockets().some((s) => s !== ws && s.readyState === 1)) this.meter();
+    else this.meter('closed');
     const tag = this.ctx.getTags(ws)[0];
     if (tag === 'host') { if (!this.hosts().some((s) => s !== ws && s.readyState === 1)) this.ctx.waitUntil(this.ctx.storage.put('gone', Date.now())); return; }
     if (!tag) return;

@@ -156,9 +156,34 @@ function render() {
   const max = Math.max(1, ...days.map((d) => d.visits));
   const md = (d) => new Date(d + 'T00:00:00Z').toLocaleDateString(undefined, { day: 'numeric', month: 'short', timeZone: 'UTC' });
   $('#chart').innerHTML = days.map((d, i) => `<div class="bar${i === 59 ? ' today' : ''}" style="height:${(d.visits / max) * 100}%" data-tip="${md(d.day)}${i === 59 ? ' (so far)' : ''}: ${d.visits} visits, ${d.unique_names} players, ${d.games} seats, ${d.hosts} hosted, ${d.joins} joins"></div>`).join('');
+  renderUse(md);
   $('#axis').innerHTML = `<span>${md(days[0].day)}</span><span>${md(days[29].day)}</span><span>Today</span>`;
   $('#chartMax').textContent = `peak ${max.toLocaleString()} visits/day`;
   renderView();
+}
+
+function renderUse(md) {
+  const u = data.usage;
+  $('#usePanel').hidden = !u;
+  if (!u) return;
+  const none = { hours: 0, requests: 0 };
+  const now = u.days.find((d) => d.day === u.today) || none;
+  const share = (d) => Math.max(d.hours / u.limits.hours, d.requests / u.limits.requests);
+  const reset = new Date(Date.parse(u.today + 'T00:00:00Z') + 86400000).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const worst = share(now);
+  const say = worst >= 1 ? 'Over the free allowance. Rooms may fail until it resets.' : worst >= 0.9 ? 'Almost used up. New rooms may soon fail.' : worst >= 0.7 ? 'Getting close to the free allowance.' : 'Plenty left.';
+  $('#useSub').textContent = `${say} Resets at ${reset}. Estimated from the free Cloudflare plan, updated about every 5 minutes.`;
+  const meter = (label, n, max, show, left) => {
+    const p = n / max;
+    return `<div class="${p >= 0.9 ? 'full' : p >= 0.7 ? 'warn' : ''}"><div class="top"><span>${label}</span><b>${p > 0 && p < 0.01 ? '<1' : Math.floor(p * 100)}%</b></div><div class="track" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.min(100, Math.floor(p * 100))}"><i style="width:${Math.min(100, p * 100)}%"></i></div><small>${show(n).split(' ')[0]} of ${show(max)} used · ${n >= max ? 'nothing left' : left(max - n)}</small></div>`;
+  };
+  const hrs = (n) => `${n.toFixed(1)} room-hours`;
+  const num = (n) => Math.round(n).toLocaleString();
+  $('#use').innerHTML = meter('Room time', now.hours, u.limits.hours, hrs, (l) => `enough for 10 rooms for ${(l / 10).toFixed(1)} h more`) + meter('Requests (moves and voice)', now.requests, u.limits.requests, num, (l) => `${num(l)} left`);
+  const days = Array.from({ length: 14 }, (_, i) => new Date(Date.parse(u.today + 'T00:00:00Z') - (13 - i) * 86400000).toISOString().slice(0, 10)).map((day) => u.days.find((d) => d.day === day) || { day, ...none });
+  const top = Math.max(0.05, ...days.map(share));
+  $('#useDays').innerHTML = days.map((d) => `<div class="bar${d.day === u.today ? ' today' : ''}" style="height:${(share(d) / top) * 100}%" data-tip="${md(d.day)}: ${hrs(d.hours)}, ${num(d.requests)} requests, ${Math.round(share(d) * 100)}% of the allowance"></div>`).join('');
+  $('#useAxis').innerHTML = `<span>${md(days[0].day)}</span><span>busiest day ${Math.round(Math.max(...days.map(share)) * 100)}% of the allowance</span><span>Today</span>`;
 }
 
 function renderView() {
@@ -258,8 +283,10 @@ const showTip = (e) => {
   tip.style.display = t ? 'block' : 'none';
   if (t) { tip.textContent = t; tip.style.left = Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + 'px'; tip.style.top = e.clientY - 34 + 'px'; }
 };
-$('#chart').addEventListener('pointermove', showTip);
-$('#chart').addEventListener('pointerdown', showTip);
-$('#chart').addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+for (const c of [$('#chart'), $('#useDays')]) {
+  c.addEventListener('pointermove', showTip);
+  c.addEventListener('pointerdown', showTip);
+  c.addEventListener('pointerleave', () => { tip.style.display = 'none'; });
+}
 load();
 setInterval(() => { if (data && document.visibilityState === 'visible') load(); }, 60000);
