@@ -113,6 +113,7 @@ export function backToLobby(s) {
 const cur = (s) => s.qs[s.i];
 const isWager = (s) => s.settings.mode === 'classic' && cur(s).r === 2;
 const alive = (s) => seated(s).filter((p) => p.lives > 0);
+const botStake = (s, p) => { s.stake[p.id] = cap(p, STAKES[1 + Math.floor(Math.random() * 3)]); };
 const people = (s) => active(s).filter((p) => !p.bot);
 
 function next(s, now) {
@@ -123,7 +124,7 @@ function next(s, now) {
   s.ready = {};
   s.show = null;
   setStage(s, 'cat', now, isWager(s) ? (s.settings.timer ? 20000 : 0) : s.i === 0 || cur(s).r !== s.qs[s.i - 1].r ? 6500 : 3600);
-  if (isWager(s)) for (const p of active(s)) if (p.bot) s.stake[p.id] = cap(p, STAKES[1 + Math.floor(Math.random() * 3)]);
+  if (isWager(s)) for (const p of active(s)) if (p.bot) botStake(s, p);
 }
 const cap = (p, n) => (n <= 50 ? n : Math.min(n, Math.max(50, p.score)));
 
@@ -293,6 +294,7 @@ export function tick(s, now) {
   if (s.phase !== 'play') return false;
   const gone = (id) => { const p = P(s, id); return !p || (!p.bot && !p.on); };
   if (s.stage === 'cat') {
+    if (isWager(s)) for (const id of waiting(s)) { const p = P(s, id); if (p?.bot) botStake(s, p); }
     if (isWager(s) ? !waiting(s).length && now - s.stageAt > 2600 || (s.deadline && now >= s.deadline) : now >= s.deadline) { ask(s, now); return true; }
     return false;
   }

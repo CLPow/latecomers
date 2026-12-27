@@ -246,6 +246,7 @@ function beginJoin(code) {
         if (!app.welcomed) { toast(t('joined')); hit('join', { room: code }); }
         app.welcomed = true;
         app.seq = -1;
+        app.answered = null;
         if (m.spectator) toast(t('spectate'));
       } else if (m.t === 'state') {
         if (m.seq < app.seq && m.seq > 2) return;

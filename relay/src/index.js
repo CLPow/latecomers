@@ -8,7 +8,8 @@ const HITS_PER_MINUTE = 150;
 const KINDS = ['visit', 'host', 'join', 'game', 'start', 'finish', 'rejoin', 'backup'];
 const QUIET = ['start', 'finish', 'rejoin', 'backup'];
 const MAX_SNAP = 1000 * 1024;
-const GONE_MS = 25000;
+const GONE_MS = 18000;
+const QUICK_MS = 15000;
 const STALE_MS = 35000;
 const GRANT_MS = 20000;
 const WAIT_MS = 15 * 60000;
@@ -334,7 +335,8 @@ export class Room extends DurableObject {
 
   async claim(ws, key) {
     if (!/^[a-z0-9]{16,40}$/i.test(key)) return;
-    if (await this.awayFor() < (this.hosts().some((s) => s.readyState === 1) ? STALE_MS : GONE_MS)) return;
+    const up = this.hosts().filter((s) => s.readyState === 1);
+    if (await this.awayFor() < (!up.length ? GONE_MS : up.every((s) => s.deserializeAttachment()?.quick) ? QUICK_MS : STALE_MS)) return;
     const snap = await this.ctx.storage.get('snap');
     const grant = await this.ctx.storage.get('grant');
     if (!snap || (grant && grant.key !== key && Date.now() - grant.at < GRANT_MS)) return;
@@ -362,7 +364,7 @@ export class Room extends DurableObject {
         try { old.close(old.deserializeAttachment()?.key === key ? 4000 : 4001, 'Replaced by a new host connection'); } catch { /* already closed */ }
       }
       this.ctx.acceptWebSocket(server, ['host']);
-      server.serializeAttachment({ key, at: Date.now() });
+      server.serializeAttachment({ key, at: Date.now(), quick: url.searchParams.get('beat') === '3' });
       await this.ctx.storage.delete(['gone', 'grant']);
     } else {
       for (const old of this.ctx.getWebSockets('c:' + cid)) {

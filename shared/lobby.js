@@ -95,7 +95,7 @@ const CSS = `
 .ff-desk .pl-room .pl-players { grid-area: players; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
 .ff-desk .pl-room .pl-players > .lc-card, .ff-desk .pl-room .pl-players.lc-card { flex: 1; min-height: 0; overflow-y: auto; }
 .ff-desk .pl-room .pl-players .sh-seats { max-height: none; }
-.ff-desk .pl-room .pl-players .sh-head { position: sticky; top: -14px; z-index: 3; margin: -14px -14px 10px; padding: 14px 14px 8px; background: var(--paper-2); border-radius: var(--r-m) var(--r-m) 0 0; }
+.ff-desk .pl-room .pl-bar { position: sticky; top: -14px; z-index: 3; margin: -14px -14px 10px; padding: 14px 14px 8px; background: var(--paper-2); border-radius: var(--r-m) var(--r-m) 0 0; }
 .ff-desk .pl-room .pl-stage { grid-area: stage; overflow-y: auto; padding: 2px 4px 4px 2px; }
 .ff-desk .pl-room .pl-setup { grid-area: setup; min-height: 0; overflow-y: auto; padding: 2px 4px 6px 2px; }
 .ff-desk .pl-room .pl-chatbox { grid-area: chat; }
@@ -118,6 +118,11 @@ const CSS = `
 .ff-phone .pl-room:not([hidden]) { padding-bottom: 0; }
 .ff-phone .pl-room .pl-stage { order: -1; }
 .ff-phone .pl-room .sh-lobby { display: flex; flex-direction: column; gap: 12px; padding: 10px max(12px, var(--safe-r, 0px)) calc(150px + var(--safe-b, 0px)) max(12px, var(--safe-l, 0px)); }
+.pl-room .pl-bar .sh-head { margin-bottom: 0; }
+.pl-room .pl-bots { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+.pl-room .pl-bots[hidden], .pl-room .pl-bots:has(> [hidden]:only-child) { display: none; }
+.pl-room .pl-bots > * { flex: 1 1 auto; width: auto; min-height: 44px; }
+.ff-phone .pl-room .pl-bar { position: sticky; top: calc(110px + var(--safe-t, 0px)); z-index: 5; margin-bottom: 10px; padding: 6px 0; background: var(--paper-2); }
 .ff-phone .pl-tabs { display: flex; position: sticky; top: calc(54px + var(--safe-t, 0px)); z-index: 38; gap: 6px; padding: 6px max(10px, var(--safe-r, 0px)) 6px max(10px, var(--safe-l, 0px)); background: linear-gradient(var(--bg) 70%, transparent); }
 .ff-phone .pl-tabs button { position: relative; flex: 1; min-height: 44px; border: var(--line); border-radius: var(--r-s); background: color-mix(in srgb, var(--bg) 88%, transparent); font: 600 calc(15px * var(--tx)) var(--display); color: var(--ink-soft); }
 .pl-tl { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
@@ -194,6 +199,17 @@ export function initLobby(o) {
   const players = kids[0];
   const setup = kids[1];
   players.classList.add('pl-players');
+  const head = players.querySelector('.sh-head');
+  const adder = players.querySelector('[data-action="addbot"], #addBotBtn');
+  if (head && adder) {
+    const bar = document.createElement('div');
+    bar.className = 'pl-bar';
+    head.before(bar);
+    let row = adder.closest('.lob-btns, .lobby-btns, .ll-lob-btns');
+    if (!row) { row = document.createElement('div'); row.append(adder); }
+    row.classList.add('pl-bots');
+    bar.append(head, row);
+  }
   setup.classList.add('pl-setup');
 
   const stage = document.createElement('div');
