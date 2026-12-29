@@ -14,8 +14,14 @@ export const GAMES = [
   { id: 'tunnel-traitors', name: 'Tunnel Traitors', color: '#a85a1c' },
   { id: 'meowltdown', name: 'Meow-ltdown', color: '#3f7a34' },
   { id: 'deal-rush', name: 'Deal Rush', color: '#1c7a86' },
-  { id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' },
+  { id: 'undercover', name: '谁是卧底 Undercover', color: '#7a1f22' },
+  { id: 'draw-and-guess', name: '你画我猜 Draw & Guess', color: '#1f4c7a' },
+  { id: 'number-bomb', name: '数字炸弹 Number Bomb', color: '#a8480f' },
+  { id: 'truth-or-dare', name: '真心话大冒险 Truth or Dare', color: '#7a2150' },
+  { id: 'mind-meld', name: '心有灵犀 Mind Meld', color: '#4b2f8a' },
+  { id: 'werewolf', name: '狼人杀 Werewolf', color: '#6e1418' },
   { id: 'mahjong', name: '麻将 Mahjong', color: '#17694c' },
   { id: 'one-left', name: '最后一张 One Left!', color: '#8e1f23' },
 ];
 export const GAME_IDS = GAMES.map((g) => g.id);
+export const PAST = [{ id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' }];

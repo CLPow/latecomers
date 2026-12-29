@@ -9,7 +9,12 @@ Online party games for big groups, in one site: **https://clpow.github.io/lateco
 | Tunnel Traitors | 3–32 | `/tunnel-traitors/` |
 | Meow-ltdown | 2–40 | `/meowltdown/` |
 | Landlords: Deal Rush | 2–32 | `/deal-rush/` |
-| 嗨翻天 Hi Fan Tian (party box: 谁是卧底, 你画我猜, 数字炸弹, 真心话大冒险, 心有灵犀, 狼人杀) | 2–40 | `/hi-fan-tian/` |
+| 谁是卧底 Undercover | 3–40 | `/undercover/` |
+| 你画我猜 Draw & Guess | 2–40 | `/draw-and-guess/` |
+| 数字炸弹 Number Bomb | 2–40 | `/number-bomb/` |
+| 真心话大冒险 Truth or Dare | 2–40 | `/truth-or-dare/` |
+| 心有灵犀 Mind Meld | 3–40 | `/mind-meld/` |
+| 狼人杀 Werewolf | 6–40 | `/werewolf/` |
 | 麻将 Mahjong (Malaysian, Hong Kong, Taiwan 16-tile; multi-table rooms; 全场同摸 Room Rush) | 2–40 | `/mahjong/` |
 | 最后一张 One Left! (17 editions: Classic, Flip Side, Merciless, Launcher, All Wild, Flex, Doubles, Spin, Dare, Teams, Party, Downpour, Kart Rush, Rule Maker, Liar's, Mini, Showdown; Official or House rules) | 2–40 | `/one-left/` |
 | Fine Tuning (one dial, one clue) | 2–40 | `/fine-tuning/` |
@@ -29,6 +34,7 @@ Static site with no build step. Every game runs host-authoritative in the host's
 
 - `index.html`, `hub.js`, `hub.css`: the hub page
 - `shared/`: networking, install/PWA and logo code used by every game
+- `shared/party/`: the engine behind Undercover, Draw & Guess, Number Bomb, Truth or Dare, Mind Meld and Werewolf
 - `stats.html`, `stats.js`: one admin dashboard, filterable by game
 - `relay/`: the `latecomers-relay` Worker (`cd relay && npx wrangler@4 deploy`)
 - `tools/`: version stamp, icon renderer, logo preview

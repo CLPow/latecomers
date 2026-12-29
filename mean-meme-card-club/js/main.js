@@ -1205,7 +1205,7 @@ function openMenu() {
   });
 }
 
-setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot && !p.rando), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null, endBody: t('endD') }));
+setExit(() => ({ rename: app.pub && !app.display ? (n) => { app.me.name = n; closeSheet(); app.host?.act({ a: 'rename', name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot && !p.rando), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null, endBody: t('endD') }));
 
 let hurryUi = null;
 function hurryLoop() {

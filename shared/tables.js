@@ -37,6 +37,24 @@ export function houseBot(s, like) {
   s.players.push(b);
   return b;
 }
+export function become(root, players, bot, id) {
+  const mine = players.find((p) => p.id === id);
+  const v = JSON.parse(JSON.stringify(root).replaceAll(`"${bot}"`, `"${id}"`));
+  for (const k of Object.keys(root)) delete root[k];
+  Object.assign(root, v);
+  const at = root.players.findIndex((p) => p.id === id);
+  const { name, emoji, avatar, color, where } = mine;
+  Object.assign(root.players[at], { name, emoji, avatar, color, where, bot: false, on: true, offAt: 0, spectator: false, house: undefined, fill: undefined });
+  root.players = root.players.filter((p, i) => p.id !== id || i === at);
+  return root.players.find((p) => p.id === id);
+}
+export function takeBot(s, id, alive) {
+  if (!s.tables?.length || tableOf(s, id)) return null;
+  const bots = s.tables.filter((t) => t.stage !== 'done').flatMap((t) => (alive ? alive(t) : t.seats)).filter((x) => P(s, x)?.bot);
+  if (!bots.length) return null;
+  const people = (x) => s.tables.find((t) => t.seats.includes(x)).seats.filter((y) => !P(s, y)?.bot).length;
+  return become(s, s.players, bots.sort((a, b) => people(b) - people(a))[0], id);
+}
 export function resumeTables(s, now) { for (const t of s.tables || []) { t.at = now; if (t.deadline) t.deadline = now + Math.max(8000, t.dur || 0); } }
 export const tableClock = (t, now) => ({ left: t.deadline ? Math.max(0, t.deadline - now) : 0, dur: t.dur });
 export const gone = (s, id) => { const p = P(s, id); return !p || (!p.bot && !p.on); };

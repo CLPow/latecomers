@@ -246,6 +246,7 @@ body.side-dark .ocard.back:not(.peek) .ob-g { background: #120304; border-color:
 .opp.turn .o-pill { border-color: var(--brass-hi); background: linear-gradient(180deg, #5a401f, var(--paper-2)); scale: 1.06; }
 body.side-dark .opp.turn .o-pill { background: linear-gradient(180deg, #5d1512, #2b0808); }
 .opp.turn .o-pill::after { transform: none; }
+.o-body small.near, .opp.turn .o-body small.near { color: #ff8d80; }
 .opp.turn .o-body small { color: var(--brass-hi); }
 .opp.uno .o-pill, .me-chip.uno { border-color: #e4584c; box-shadow: 0 0 0 1px #e4584c, var(--shadow); }
 .opp.off { opacity: .6; }

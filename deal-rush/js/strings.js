@@ -244,6 +244,7 @@ const zh = {
   discHint: '最多留 {max} 张，挑 {n} 张丢掉。',
   discGo: '丢掉',
 
+  l_enter: '{a} 中途加入，拿到了手牌',
   l_place: '{a} 把 {c} 放进{g}',
   l_bank: '{a} 往金库存了 {m}M',
   l_rentAll: '{a} 收{g}的租：每人 {m}M',
@@ -538,6 +539,7 @@ const en = {
   discHint: 'Keep {max}. Pick {n} to discard.',
   discGo: 'Discard',
 
+  l_enter: '{a} joined and got a hand of cards',
   l_place: '{a} put {c} in {g}',
   l_bank: '{a} put {m}M in the vault',
   l_rentAll: '{a} called in {g} rent: {m}M each',

@@ -24,6 +24,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => 2;
 export const cantStart = (st, n) => (n < 2 ? { n: 2 - n } : null);
 export const setConnected = conn;
+export const TAKES_BOTS = true;
 export const addPlayer = add;
 export function removePlayer(s, id, now) {
   if (s.phase === 'play' && s.stage === 'bracket') { cupLeave(s, id); drop(s, id); return; }

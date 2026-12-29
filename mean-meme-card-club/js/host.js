@@ -193,6 +193,12 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       }
       case 'start':
         return startGame();
+      case 'rename': {
+        const p = s.players.find((x) => x.id === me.key);
+        const n = String(m.name || '').trim().slice(0, 20);
+        if (p && n) p.name = me.name = n;
+        break;
+      }
       case 'kick': {
         const cid = cidOf.get(m.pid);
         kicked.add(m.pid);

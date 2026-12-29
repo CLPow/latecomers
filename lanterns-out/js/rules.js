@@ -23,6 +23,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => MIN;
 export const cantStart = (st, n) => (n < MIN ? { n: MIN - n } : null);
 export const setConnected = conn;
+export const TAKES_BOTS = true;
 export const addPlayer = add;
 export const alive = (t) => t.seats.filter((id) => !t.dead[id]);
 export const seems = (t, id) => (t.role[id] === 'fogbound' ? t.fake[id] : t.role[id]);

@@ -348,6 +348,7 @@ function describe(e) {
     case 'caught': return t('l_caught', { a, b: nm(e.by), n: ed().launcher ? 2 : app.pub.settings.rules.penalty || 2 });
     case 'challenge': return t(e.guilty ? 'l_chalGuilty' : 'l_chalClean', { a, b: nm(e.by) });
     case 'mercy': return t('l_mercy', { a, n: e.num });
+    case 'enter': return t('l_enter', { a, n: e.num });
     case 'out': return t('l_out', { a });
     case 'win': return e.pid ? t('l_win', { a: nm(e.pid), n: e.pts }) : t('l_end');
     case 'again': return t('l_again', { a });
@@ -478,6 +479,7 @@ function renderLobby() {
   const chips = [
     [t('chip_stack', { v: choiceName('stack', r.stack) }), r.stack !== 'off'],
     ...(e.dos || e.liars ? [] : [[t('rk_multi'), r.multi]]), [t('rk_sevenO'), r.sevenO],
+    ...(r.limit ? [[t('chip_limit', { n: r.limit }), true]] : []),
     [st.timer ? t('chipTimer', { s: st.turnSecs }) : t('chipNoTimer'), st.timer],
     [st.scoring ? t('chipScore', { n: st.target }) : t('chipOneRound'), st.scoring],
     [t('chipDecks', { n: decksFor(st.ed, Math.max(2, n), st.opt) }), false],
@@ -564,6 +566,7 @@ function customRows() {
     ${tog('wd4Any', r.wd4Any, t('rd_wd4Any'))}
     ${tog('noFinishAction', r.noFinishAction, t('rd_noFinishAction'))}
     ${seg('penalty', RULE_CHOICES.penalty, r.penalty)}
+    ${seg('limit', RULE_CHOICES.limit, r.limit || 0)}
     ${tog('mercy', r.mercy, t('rd_mercy'))}
     ${e.teams || e.dos ? '' : tog('untilEnd', r.untilEnd, t('rd_untilEnd'))}
     ${e.teams || e.dos ? '' : tog('lastStanding', r.lastStanding, t('rd_lastStanding'))}
@@ -608,7 +611,7 @@ function oppHtml(p, pub) {
     pub.stack && pub.stack.to === p.id && pub.phase === 'play' ? `<b class="o-tag hitme">+${amtOf(pub.stack)}</b>` : '',
   ].join('');
   return `<button class="opp vt ${turn ? 'turn' : ''} ${p.on || p.bot ? '' : 'off'} ${p.dead ? 'dead' : ''} ${p.fin ? 'finx' : ''} ${uno ? 'uno' : ''}" data-pid="${esc(p.id)}" style="--n:${Math.min(n, 9)}">
-    <span class="o-pill">${av(p, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(p))}</b><small>${esc(t('nCards', { n }))}</small></span></span>
+    <span class="o-pill">${av(p, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(p))}</b><small${near(n) ? ' class="near"' : ''}>${esc(held(n))}</small></span></span>
     <span class="o-fan">${bars.join('')}</span>
     <span class="o-badges">${badges}</span>
     ${uno ? `<span class="o-one ${pub.uno.called ? 'safe' : ''}">${esc(callWord(ed().dos))}</span>` : ''}
@@ -894,6 +897,9 @@ function renderHand() {
   }
 }
 
+const near = (n) => !!app.pub.outAt && n > 0 && app.pub.outAt - n <= 3;
+const held = (n) => (near(n) ? `${n} / ${app.pub.outAt - 1}` : t('nCards', { n }));
+
 function renderDock() {
   const pub = app.pub;
   if (!pub || pub.phase === 'lobby') return;
@@ -943,7 +949,10 @@ function renderDock() {
   setHtml($('#dockTools'), desk ? '' : tools.join(''));
   setHtml($('#dockBtns'), [...btns, ...(desk ? tools : [])].join(''));
   const self = P(m);
-  setHtml($('#dockInfo'), self ? `<span class="me-chip vt ${pub.uno?.pid === m ? 'uno' : ''}" data-pid="${esc(m)}">${av(self, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(self))}</b><small>${esc(t('nCards', { n: hn }))}</small></span>${self.team != null ? `<b class="o-tag team t${self.team % 8}">${String.fromCharCode(65 + self.team)}</b>` : ''}${self.power != null ? `<b class="o-tag pow ${self.power ? 'on' : ''}">${ic('bolt')}</b>` : ''}</span>${app.priv.peek ? `<button class="lc-btn ghost small" data-action="peek">${ic('eye')}${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</button>` : ''}` : '');
+  const close = !!self && !self.dead && pub.phase === 'play' && near(hn);
+  if (close && app.nearN !== hn) toast(t('nearLimit', { n: pub.outAt - hn }));
+  app.nearN = close ? hn : 0;
+  setHtml($('#dockInfo'), self ? `<span class="me-chip vt ${pub.uno?.pid === m ? 'uno' : ''}" data-pid="${esc(m)}">${av(self, 'sm')}<span class="o-body"><b class="nm">${esc(rawName(self))}</b><small${near(hn) ? ' class="near"' : ''}>${esc(held(hn))}</small></span>${self.team != null ? `<b class="o-tag team t${self.team % 8}">${String.fromCharCode(65 + self.team)}</b>` : ''}${self.power != null ? `<b class="o-tag pow ${self.power ? 'on' : ''}">${ic('bolt')}</b>` : ''}</span>${app.priv.peek ? `<button class="lc-btn ghost small" data-action="peek">${ic('eye')}${esc(t('peekHand', { a: nm(app.priv.peek.of) }))}</button>` : ''}` : '');
 }
 
 const mateOf = (pid) => { const o = app.pub.order; const n = o.length; return o[(o.indexOf(pid) + n / 2) % n]; };
@@ -1284,7 +1293,7 @@ function playEvents(evs) {
           boom(el, { color: '#8e1f23', power: 0.8 });
           smoke(el, { n: 30, color: '#141010', size: 90, speed: 5, life: 110, rise: -0.09 });
           burst(el, { n: 30, kinds: ['card', 'shard'], colors: ['#1a1512', '#3a0e0b', '#0e3324'], speed: 12, life: 90, gravity: 0.4 });
-          say(t('tc_mercy', { a: nm(e.pid) }), { sub: t('tc_mercySub', { n: e.num }), art: ic('skull'), color: RED, ms: 1400, tone: 'kill' });
+          say(t('tc_mercy', { a: nm(e.pid) }), { sub: e.cap ? t('overSub', { n: e.num, m: e.cap }) : t('tc_mercySub', { n: e.num }), art: ic('skull'), color: RED, ms: 1400, tone: 'kill' });
           if (e.pid === m) buzz([200, 80, 300]);
         });
         break;
@@ -1799,7 +1808,7 @@ function openMenu() {
     <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${exitRows()}`, { tag: 'menu' });
 }
 
-setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host?.act({ a: 'lobby' }); } : null }));
+setExit(() => ({ rename: app.pub && !app.display ? (n) => { app.me.name = n; closeModal(); app.host?.act({ a: 'rename', name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host?.act({ a: 'lobby' }); } : null }));
 
 function reactMenu() {
   const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '😈', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="lc-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="lc-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });

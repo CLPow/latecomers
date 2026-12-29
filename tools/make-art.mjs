@@ -8,13 +8,13 @@ import { pathToFileURL } from 'node:url';
 
 const run = promisify(execFile);
 const { chromium } = await import(pathToFileURL(join(process.env.MODULES, 'playwright', 'index.mjs')).href);
-const GAMES = ['hub', 'one-left', 'fine-tuning', 'know-it-all', 'big-two', 'loaded-favours', 'lanterns-out', 'black-ledger', 'red-eye', 'cellar-list', 'wild-heart', 'velvet-case', 'deal-rush', 'landlords', 'tunnel-traitors', 'meowltdown', 'mean-meme-card-club', 'hi-fan-tian', 'mahjong'];
+const GAMES = ['hub', 'undercover', 'draw-and-guess', 'number-bomb', 'truth-or-dare', 'mind-meld', 'werewolf', 'one-left', 'fine-tuning', 'know-it-all', 'big-two', 'loaded-favours', 'lanterns-out', 'black-ledger', 'red-eye', 'cellar-list', 'wild-heart', 'velvet-case', 'deal-rush', 'landlords', 'tunnel-traitors', 'meowltdown', 'mean-meme-card-club', 'mahjong'];
 const SPP = Number(process.env.SPP) || 320;
 const SHOTS = [['hero', 900, 900, 700], ['wide', 1920, 1080, 1920], ['tall', 1080, 1944, 1080], ['icon', 768, 768, 0], ['mask', 768, 768, 0]];
 const NIGHT = [['night-wide', 1920, 1080, 1920], ['night-tall', 1080, 1944, 1080]];
 const TEX = ['felt', 'wood', 'rosewood', 'marble', 'steel', 'rock'].map((k) => [`tex-${k}`, k === 'felt' ? 200 : 512, k === 'felt' ? 200 : 512, k === 'felt' ? 200 : 512]);
 const ICONS = { icon: [['favicon-64', 64], ['icon-192', 192], ['icon-512', 512], ['apple-touch-icon', 180], ['logo', 512]], mask: [['icon-maskable-512', 512]] };
-const all = [...GAMES.flatMap((g) => SHOTS.map((s) => [g, ...s])), ...NIGHT.map((s) => ['hi-fan-tian', ...s]), ...TEX.map((s) => ['tex', ...s])];
+const all = [...GAMES.flatMap((g) => SHOTS.map((s) => [g, ...s])), ...NIGHT.map((s) => ['werewolf', ...s]), ...TEX.map((s) => ['tex', ...s])];
 const want = process.argv.slice(2);
 const jobs = want.length ? all.filter(([g, k]) => want.includes(g) || want.includes(`${g}:${k}`)) : all;
 const TYPES = { '.js': 'text/javascript', '.html': 'text/html' };

@@ -59,9 +59,28 @@ export function addPlayer(s, { id, name, avatar, color, bot = false }) {
   const full = seated(s).length >= MAX_PLAYERS;
   p = { id, name, avatar, color, bot, on: true, wins: 0, out: false, place: 0, spectator: s.phase !== 'lobby' || full, joinedAt: Date.now() };
   s.players.push(p);
+  if (s.phase === 'play' && !bot && !full) enter(s, p);
   return p;
 }
 
+function enter(s, p, rng = Math.random) {
+  const alive = s.order.filter((id) => !P(s, id)?.out);
+  const plain = s.deck.filter((c) => c.k !== 'meltdown' && c.k !== 'critical' && c.k !== 'coolant');
+  const n = Math.max(3, Math.min(s.settings.hand, Math.round(alive.reduce((a, id) => a + (s.hands[id]?.length || 0), 0) / Math.max(1, alive.length))));
+  if (alive.length < 2 || s.stage === 'end' || plain.length < n + alive.length) return;
+  const hand = shuffle(plain, rng).slice(0, n - 1);
+  const top = s.deck.slice(-2);
+  const got = hand.filter((c) => !top.includes(c));
+  s.deck = s.deck.filter((c) => !got.includes(c));
+  let next = Math.max(s.nextId || 0, ...s.deck.map((c) => c.i), ...s.discard.map((c) => c.i), ...Object.values(s.hands).flat().map((c) => c.i)) + 1;
+  s.hands[p.id] = [{ i: next++, k: 'coolant' }, ...got];
+  s.deck.splice(Math.floor(rng() * Math.max(1, s.deck.length - 2)), 0, { i: next++, k: 'meltdown' });
+  s.nextId = next;
+  s.deckVer++;
+  s.order.push(p.id);
+  p.spectator = false;
+  ev(s, 'enter', { pid: p.id });
+}
 export function removePlayer(s, id, now = Date.now()) {
   const p = P(s, id);
   if (!p) return;

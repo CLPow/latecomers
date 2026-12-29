@@ -7,6 +7,7 @@ import { checkGames } from './check-games.js';
 checkGames();
 const v = Date.now().toString(36);
 const shared = readdirSync('shared').filter((f) => f.endsWith('.js'));
+const party = readdirSync('shared/party').filter((f) => f.endsWith('.js')).map((f) => `party/${f}`);
 
 const IMPORT_RE = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\s*['"]([^'"]+)['"]/g;
 
@@ -45,7 +46,7 @@ for (const g of GAMES) {
   const own = readdirSync(join(g, 'js'), { recursive: true }).filter((f) => f.endsWith('.js')).map((f) => f.replaceAll('\\', '/'));
   const map = Object.fromEntries([
     ...own.map((f) => [`./js/${f}`, `./js/${f}?v=${v}`]),
-    ...shared.map((f) => [`../shared/${f}`, `../shared/${f}?v=${v}`]),
+    ...[...shared, ...(graph(g, 'js/main.js').some((f) => f.includes('shared/party/')) ? party : [])].map((f) => [`../shared/${f}`, `../shared/${f}?v=${v}`]),
   ]);
   stampPage(join(g, 'index.html'), map, 'js/main.js');
   const swp = join(g, 'sw.js');

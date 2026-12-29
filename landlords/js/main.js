@@ -148,6 +148,15 @@ function addBot() {
   addPlayer(s, { name, emoji: newAvatar(s.players.map((p) => p.emoji)), bot: true });
 }
 
+function nameOf(s, p, name) {
+  const base = String(name || '').trim().slice(0, 16);
+  if (!base || base === p.name) return p.name;
+  let nm = base;
+  let k = 2;
+  while (s.players.some((x) => x !== p && x.name === nm)) nm = `${base} ${k++}`;
+  return nm;
+}
+
 function handleHostMsg(id, msg) {
   const s = app.state;
   if (!msg || typeof msg !== 'object') return;
@@ -159,14 +168,16 @@ function handleHostMsg(id, msg) {
       if (p) {
         const back = !p.connected;
         p.connected = true;
+        if (msg.name && String(msg.name).trim() !== p.name.replace(/ \d+$/, '')) p.name = nameOf(s, p, msg.name);
         if (back && s.phase === 'playing' && s.players[s.turn].id === p.id && !s.settings.turnSeconds && s.stage !== 'auction' && s.hurried !== s.turnId) s.turnEnds = 0;
-      } else if (s.phase === 'lobby') {
+      } else if (s.phase === 'lobby' || s.phase === 'playing') {
         if (s.players.length >= MAX_PLAYERS) {
           app.net.send(id, { t: 'welcome', you: null, full: true }, true);
           return;
         }
         p = addPlayer(s, { name: msg.name, emoji: String(msg.emoji || '💎').slice(0, 8) });
         app.keys[key] = p.id;
+        if (s.phase === 'playing') p.cash = s.settings.startCash;
       }
       app.conns[id] = p ? p.id : null;
       app.net.send(id, { t: 'welcome', you: p ? p.id : null, host: app.hostPid, code: app.code }, true);
@@ -437,6 +448,12 @@ ui.initUI({
     if (o.packs) o.packs = pick(o.packs, PACKS.map((p) => p.id));
     if (o.house) o.house = pick(o.house, HOUSE_RULES.map((h) => h.id));
     for (const k of ['startCash', 'turnSeconds', 'mode', 'minutes', 'rounds', 'packs', 'house']) if (k in o) st[k] = o[k];
+    commit([]);
+  },
+  rename(name) {
+    if (app.role !== 'host') return;
+    const p = P(app.state, app.me);
+    p.name = app.myName = nameOf(app.state, p, name);
     commit([]);
   },
   addBot() {

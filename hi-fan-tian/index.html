@@ -1,173 +1,37 @@
 <!doctype html>
-<html data-show="hi-fan-tian" lang="zh-Hans">
+<html data-show="hub" lang="zh-Hans">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>嗨翻天 Hi Fan Tian</title>
-  <meta name="description" content="嗨翻天 Hi Fan Tian：一个房间玩一整晚的派对游戏合集。谁是卧底、你画我猜、数字炸弹、真心话大冒险、心有灵犀、狼人杀。线上、线下、混合都能玩，3 到 40 人。">
-  <meta name="theme-color" content="#160405">
+  <meta name="description" content="嗨翻天的六个游戏现在各自独立。Every Hi Fan Tian game now has its own page.">
+  <meta name="theme-color" content="#061a14">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
-  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <meta name="mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-title" content="嗨翻天">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-  <link rel="stylesheet" href="../shared/lc.css?v=my5yahzw">
-  <link rel="stylesheet" href="../shared/shell.css?v=my5yahzw">
-  <link rel="stylesheet" href="css/style.css?v=my5yahzw">
-  <script type="importmap">{"imports":{"./js/art.js":"./js/art.js?v=my5yahzw","./js/box.js":"./js/box.js?v=my5yahzw","./js/content-draw.js":"./js/content-draw.js?v=my5yahzw","./js/content-meld.js":"./js/content-meld.js?v=my5yahzw","./js/content-truthdare.js":"./js/content-truthdare.js?v=my5yahzw","./js/content-undercover.js":"./js/content-undercover.js?v=my5yahzw","./js/core.js":"./js/core.js?v=my5yahzw","./js/fx.js":"./js/fx.js?v=my5yahzw","./js/g-bomb.js":"./js/g-bomb.js?v=my5yahzw","./js/g-draw.js":"./js/g-draw.js?v=my5yahzw","./js/g-meld.js":"./js/g-meld.js?v=my5yahzw","./js/g-mini.js":"./js/g-mini.js?v=my5yahzw","./js/g-truth.js":"./js/g-truth.js?v=my5yahzw","./js/g-undercover.js":"./js/g-undercover.js?v=my5yahzw","./js/g-wolf.js":"./js/g-wolf.js?v=my5yahzw","./js/host.js":"./js/host.js?v=my5yahzw","./js/i18n.js":"./js/i18n.js?v=my5yahzw","./js/main.js":"./js/main.js?v=my5yahzw","./js/moves.js":"./js/moves.js?v=my5yahzw","./js/narrator.js":"./js/narrator.js?v=my5yahzw","./js/net.js":"./js/net.js?v=my5yahzw","./js/pass.js":"./js/pass.js?v=my5yahzw","./js/pwa.js":"./js/pwa.js?v=my5yahzw","./js/ui.js":"./js/ui.js?v=my5yahzw","./js/v-bomb.js":"./js/v-bomb.js?v=my5yahzw","./js/v-draw.js":"./js/v-draw.js?v=my5yahzw","./js/v-meld.js":"./js/v-meld.js?v=my5yahzw","./js/v-mini.js":"./js/v-mini.js?v=my5yahzw","./js/v-truth.js":"./js/v-truth.js?v=my5yahzw","./js/v-undercover.js":"./js/v-undercover.js?v=my5yahzw","./js/v-wolf.js":"./js/v-wolf.js?v=my5yahzw","../shared/audio.js":"../shared/audio.js?v=my5yahzw","../shared/avatars.js":"../shared/avatars.js?v=my5yahzw","../shared/cards.js":"../shared/cards.js?v=my5yahzw","../shared/chat.js":"../shared/chat.js?v=my5yahzw","../shared/cup.js":"../shared/cup.js?v=my5yahzw","../shared/feedback.js":"../shared/feedback.js?v=my5yahzw","../shared/ff.js":"../shared/ff.js?v=my5yahzw","../shared/floor.js":"../shared/floor.js?v=my5yahzw","../shared/formats.js":"../shared/formats.js?v=my5yahzw","../shared/fxmenu.js":"../shared/fxmenu.js?v=my5yahzw","../shared/games.js":"../shared/games.js?v=my5yahzw","../shared/hscroll.js":"../shared/hscroll.js?v=my5yahzw","../shared/hurry.js":"../shared/hurry.js?v=my5yahzw","../shared/i18n.js":"../shared/i18n.js?v=my5yahzw","../shared/icons.js":"../shared/icons.js?v=my5yahzw","../shared/juice.js":"../shared/juice.js?v=my5yahzw","../shared/keys.js":"../shared/keys.js?v=my5yahzw","../shared/kit-host.js":"../shared/kit-host.js?v=my5yahzw","../shared/kit-state.js":"../shared/kit-state.js?v=my5yahzw","../shared/kit.js":"../shared/kit.js?v=my5yahzw","../shared/leave.js":"../shared/leave.js?v=my5yahzw","../shared/lobby.js":"../shared/lobby.js?v=my5yahzw","../shared/logos.js":"../shared/logos.js?v=my5yahzw","../shared/manners.js":"../shared/manners.js?v=my5yahzw","../shared/net.js":"../shared/net.js?v=my5yahzw","../shared/nick.js":"../shared/nick.js?v=my5yahzw","../shared/paper.js":"../shared/paper.js?v=my5yahzw","../shared/peek.js":"../shared/peek.js?v=my5yahzw","../shared/perf.js":"../shared/perf.js?v=my5yahzw","../shared/pwa.js":"../shared/pwa.js?v=my5yahzw","../shared/qr.js":"../shared/qr.js?v=my5yahzw","../shared/relay.js":"../shared/relay.js?v=my5yahzw","../shared/seal.js":"../shared/seal.js?v=my5yahzw","../shared/stage.js":"../shared/stage.js?v=my5yahzw","../shared/tables.js":"../shared/tables.js?v=my5yahzw","../shared/version.js":"../shared/version.js?v=my5yahzw","../shared/voice.js":"../shared/voice.js?v=my5yahzw"}}</script>
-  <link rel="modulepreload" href="js/main.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/nick.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/voice.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/i18n.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/keys.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/audio.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/icons.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/leave.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/paper.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/juice.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/perf.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/fxmenu.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/stage.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/manners.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/peek.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/feedback.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/relay.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/logos.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/net.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/net.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/chat.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/version.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/seal.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/host.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/box.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/core.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/hurry.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-undercover.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/content-undercover.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-bomb.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-truth.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/content-truthdare.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-mini.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-draw.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/content-draw.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-meld.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/content-meld.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/g-wolf.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/pwa.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/pwa.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/i18n.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/ui.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/avatars.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/moves.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/art.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/fx.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-undercover.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/ff.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-draw.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-bomb.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-truth.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-mini.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-meld.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/v-wolf.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/pass.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/lobby.js?v=my5yahzw">
-  <link rel="modulepreload" href="../shared/qr.js?v=my5yahzw">
-  <link rel="modulepreload" href="js/narrator.js?v=my5yahzw">
+  <link rel="stylesheet" href="../shared/lc.css">
+  <style>
+    body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--ink); }
+    main { max-width: 1080px; margin: 0 auto; padding: 24px 18px 40px; }
+    h1 { font: 600 calc(38px * var(--tx-l))/1.1 var(--title); margin: 18px 0 8px; color: var(--brass-hi); }
+    p { font-size: calc(16px * var(--tx)); line-height: 1.5; margin: 0 0 22px; }
+    .six { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 18px; }
+    .poster { color: inherit; text-decoration: none; }
+    .poster img { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; display: block; border: 1px solid var(--rim); border-radius: 6px; }
+    .poster b { display: block; margin-top: 8px; font: 600 calc(18px * var(--tx)) var(--display); }
+    .home { display: inline-flex; min-height: 44px; align-items: center; color: var(--ink); }
+    html:not([lang="en"]) [lang="en"], html[lang="en"] [lang="zh"] { display: none; }
+  </style>
+  <script>
+    try { if ((localStorage.getItem('lc-lang') || navigator.language || '').startsWith('en')) document.documentElement.lang = 'en'; } catch (e) {}
+    navigator.serviceWorker?.getRegistration('./').then((r) => r?.update()).catch(() => {});
+  </script>
 </head>
-<body class="pp">
-  <section id="home" class="screen">
-    <div class="home-top"><a class="back" href="../" data-i18n="back" data-ic="play"></a><button class="langbtn" data-action="lang"></button></div>
-    <div class="home-grid">
-      <div class="home-hero">
-        <div id="heroLogo" class="hero-logo" role="img" aria-label="嗨翻天 Hi Fan Tian"></div>
-        <h1 data-i18n="gameName"></h1>
-        <p class="hh-tag" data-i18n="tagline"></p>
-        <div id="homeGames" class="hh-games"></div>
-      </div>
-      <div class="panel home-card">
-        <div class="me-row">
-          <button class="me-av" id="meAv" data-action="avatar" data-i18n-title="pickAvatar"></button>
-          <div class="me-name">
-            <label class="lbl" for="nameIn" data-i18n="yourName"></label>
-            <div class="name-row"><input id="nameIn" maxlength="14" autocomplete="nickname"><button class="iconbtn dice-btn" data-action="randname" data-i18n-title="randName">🎲</button></div>
-          </div>
-        </div>
-        <div id="avPick" class="av-pick" hidden></div>
-        <button class="btn big hot wide" data-action="create" data-i18n="create" data-ic="spark"></button>
-        <div class="join-row"><input id="codeIn" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="ABCDE"><button class="btn big cool" data-action="join" data-i18n="join"></button></div>
-        <div class="home-more">
-          <button class="btn ghost" data-action="pass" data-i18n="passPlay" data-ic="phone"></button>
-          <button class="btn ghost" data-action="display" data-i18n="bigScreen" data-ic="expand"></button>
-        </div>
-        <div id="resumeBox" class="resume" hidden><span data-i18n="resumeTxt"></span> <b id="resumeCode"></b> <button class="btn small hot" data-action="resume" data-i18n="resume"></button> <button class="btn small ghost" data-action="forget" data-i18n="forget"></button></div>
-        <div id="installBox" class="install-box" hidden><button id="installBtn" class="btn ghost wide" data-i18n="install" data-ic="phone"></button><p id="installHint" class="install-hint" hidden></p></div>
-        <p class="fine"><button class="linkbtn" data-action="credits" data-i18n="credits"></button></p>
-      </div>
-      <div class="panel howto" id="howto"></div>
-    </div>
-  </section>
-
-  <section id="lobby" class="screen" hidden>
-    <header class="topbar sh-top">
-      <div class="brand"><span class="brand-zh" data-i18n="gameName"></span><button class="code-chip" data-action="togglecode" id="topCode"></button></div>
-      <div class="tb-right">
-        <button class="iconbtn" data-ppv hidden>🎙️</button>
-        <button class="iconbtn langbtn" data-action="lang"></button>
-        <button class="iconbtn" data-action="board" data-i18n-title="board">🏆</button>
-        <button class="iconbtn" data-action="menu" data-i18n-title="menu">☰</button>
-      </div>
-    </header>
-    <div class="lobby2 sh-lobby">
-      <div class="panel lc-card lob-players">
-        <div class="lobby-head sh-head"><h2 data-i18n="players"></h2><span id="lobbyCount" class="pill"></span></div>
-        <div id="lobbyPlayers" class="seatgrid sh-seats"></div>
-        <div class="lobby-btns host-only"><button class="btn small ghost" data-action="addbot" data-i18n="addBot" data-ic="robot"></button></div>
-      </div>
-      <div class="lob-main">
-        <div id="sceneBar" class="scene-bar"></div>
-        <div id="wherePanel" class="where-bar" hidden></div>
-        <div id="pickPanel" class="game-rail"></div>
-        <div id="setPanel" class="panel preset-panel"></div>
-      </div>
-    </div>
-    <div class="lobby-foot sh-foot">
-      <button class="btn big ghost foot-btn" data-action="invite"><b data-i18n="invite"></b></button>
-      <div class="foot-start sh-start">
-        <button class="btn big hot host-only" data-action="start" id="startBtn"></button>
-        <div id="startWhy" class="start-why"></div>
-        <div id="guestWait" class="guest-only start-why" data-i18n="waitHost"></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="table" class="screen" hidden>
-    <header class="topbar game-top sh-top">
-      <div class="phase-box">
-        <div id="phaseTitle" class="phase-title"></div>
-        <div id="phaseSub" class="phase-sub"></div>
-      </div>
-      <div class="tb-right">
-        <div id="timer" class="timer" hidden><i></i><b></b></div>
-        <button class="iconbtn" data-ppv hidden>🎙️</button>
-        <button class="iconbtn tb-chat" data-ppchat>💬</button>
-        <button class="iconbtn" data-action="board" data-i18n-title="board">🏆</button>
-        <button class="iconbtn" data-action="menu" data-i18n-title="menu">☰</button>
-      </div>
-    </header>
-    <div id="turnStrip" class="turn-strip" hidden></div>
-    <div id="stage" class="stage" data-shake></div>
-  </section>
-
-  <section id="pass" class="screen" hidden></section>
-
-  <div id="modal" class="modal" hidden><div id="modalCard" class="modal-card"></div></div>
-  <div id="toasts" class="toasts" aria-live="polite"></div>
-  <div id="turnGlow" class="turn-glow" aria-hidden="true"></div>
-
-  <script type="module" src="js/main.js?v=my5yahzw"></script>
+<body>
+  <main>
+    <a class="home" href="../"><span lang="zh">夜来客首页</span><span lang="en">The Latecomers home</span></a>
+    <h1><span lang="zh">六个游戏，各自独立了</span><span lang="en">Six games, each on its own</span></h1>
+    <p><span lang="zh">嗨翻天的每个游戏现在都有自己的房间和规则设置。选一个开始吧。</span><span lang="en">Every Hi Fan Tian game now has its own room and rules. Pick one to start.</span></p>
+    <div class="six"><a class="poster" href="../undercover/"><span class="p-art"><img src="../undercover/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">谁是卧底</span><span lang="en">Undercover</span></b></a><a class="poster" href="../draw-and-guess/"><span class="p-art"><img src="../draw-and-guess/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">你画我猜</span><span lang="en">Draw &amp; Guess</span></b></a><a class="poster" href="../number-bomb/"><span class="p-art"><img src="../number-bomb/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">数字炸弹</span><span lang="en">Number Bomb</span></b></a><a class="poster" href="../truth-or-dare/"><span class="p-art"><img src="../truth-or-dare/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">真心话大冒险</span><span lang="en">Truth or Dare</span></b></a><a class="poster" href="../mind-meld/"><span class="p-art"><img src="../mind-meld/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">心有灵犀</span><span lang="en">Mind Meld</span></b></a><a class="poster" href="../werewolf/"><span class="p-art"><img src="../werewolf/art/hero.webp" alt="" width="768" height="1024"></span><b><span lang="zh">狼人杀</span><span lang="en">Werewolf</span></b></a></div>
+  </main>
 </body>
 </html>

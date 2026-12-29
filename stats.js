@@ -1,6 +1,8 @@
 import './shared/keys.js';
 import { RELAY_BASE as RELAY_URL } from './shared/relay.js';
-import { GAMES as LIST } from './shared/games.js';
+import { GAMES as NOW, PAST } from './shared/games.js';
+
+const LIST = [...NOW, ...PAST];
 
 const GAMES = [['', 'All games'], ...LIST.map((g) => [g.id, g.name])];
 const COLOR = Object.fromEntries(LIST.map((g) => [g.id, g.color]));

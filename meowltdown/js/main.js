@@ -548,6 +548,7 @@ function logText(e) {
     case 'empty': return t('l_empty');
     case 'left': return t('l_left', { by });
     case 'win': return t('l_win', { by });
+    case 'enter': return t('l_enter', { a: nameOf(e.pid) });
     default: return '';
   }
 }
@@ -1967,7 +1968,7 @@ function openMenu() {
     </div>${exitRows()}`, { tag: 'menu' });
 }
 
-setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host.act({ a: 'lobby' }); } : null }));
+setExit(() => ({ rename: app.pub && !app.display ? (n) => { app.me.name = n; closeModal(); app.host?.act({ a: 'rename', name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host.act({ a: 'lobby' }); } : null }));
 
 function hostMenu() {
   const p = app.pub;

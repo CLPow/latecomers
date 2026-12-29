@@ -2649,6 +2649,7 @@ function openMenu() {
 
 let menuSheet = null;
 setExit(() => ({
+  rename: latest ? (n) => { menuSheet?.close(); H.rename(n); } : null,
   host: H.isHost(),
   others: latest?.players?.some((p) => p.id !== H.me?.() && !p.bot),
   leave: () => { save('last', ''); H.forget(); leaveTo(location.pathname); },

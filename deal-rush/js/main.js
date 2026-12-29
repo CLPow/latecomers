@@ -349,6 +349,7 @@ function describe(e) {
     case 'reshuffle': return t('l_reshuffle');
     case 'move': return t('l_move', { a: nm(e.pid), g: gName(e.g) });
     case 'upsdrop': return t('l_upsdrop', { a: nm(e.pid), g: gName(e.g) });
+    case 'enter': return t('l_enter', { a: nm(e.pid) });
     default: return null;
   }
 }
@@ -1475,7 +1476,7 @@ function openMenu() {
     <div class="sh-actions"><button class="lc-btn ghost" data-m="rules">${esc(t('rules'))}</button><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${exitRows()}`, { tag: 'menu' });
 }
 
-setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host?.act({ a: 'lobby' }); } : null }));
+setExit(() => ({ rename: app.pub && !app.display ? (n) => { app.me.name = n; closeModal(); app.host?.act({ a: 'rename', name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); app.host?.act({ a: 'lobby' }); } : null }));
 
 function reactMenu() {
   const card = modal(`<h2>${esc(t('react'))}</h2><div class="react-row">${['😂', '😱', '🤑', '😤', '🙏', '🔥', '👏', '💀'].map((e) => `<button class="sh-icon" data-react="${e}">${e}</button>`).join('')}</div><div class="sh-row"><input id="chatIn" class="lc-input grow" maxlength="140" placeholder="${esc(t('chatPh'))}"><button class="lc-btn primary" id="chatGo">${esc(t('send'))}</button></div>`, { tag: 'react' });

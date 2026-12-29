@@ -240,7 +240,7 @@ export function createGame(G) {
           if (!app.welcomed) { toast(t('k_joined')); track('join', { room: code }); }
           app.welcomed = true;
           app.seq = -1;
-          if (m.spectator) toast(t('k_spectate'));
+          if (m.spectator || m.wait) toast(t('k_spectate'));
         } else if (m.t === 'priv') { app.priv = m.v || {}; if (app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv); }
         else if (m.t === 'state') { if (m.seq < app.seq) return; app.seq = m.seq; onPub(m.pub); }
         else if (m.t === 'rejoin') join();
@@ -387,7 +387,7 @@ export function createGame(G) {
   const boardHtml = (list = ranked()) => `<div class="res-list">${list.map((p, i) => `<div class="res-row ${p.id === me() ? 'me' : ''} ${i === 0 ? 'win' : ''}"><span class="rk">${list.findIndex((x) => x.score === p.score) + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="sc">${p.score}</span></div>`).join('')}</div>`;
   const podium = (list = ranked()) => `<div class="lc-podium">${[1, 0, 2].map((i) => { const p = list[i]; return p ? `<div class="pd p${i + 1}">${i === 0 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${p.score}</div></div>` : ''; }).join('')}</div>`;
   const againBtns = () => `<div class="sh-actions">${isHost() ? `<button class="lc-btn big primary" data-action="start">${esc(t('k_again'))}</button><button class="lc-btn big ghost" data-action="tolobby">${esc(t('k_toLobby'))}</button>` : `<p class="muted">${esc(t('k_waitNext'))}</p>`}</div>`;
-  setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== me() && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); hostAct('lobby'); } : null }));
+  setExit(() => ({ rename: app.pub ? (n) => { app.me.name = n; closeModal(); hostAct('rename', { name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== me() && !p.bot), leave: () => { closeModal(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeModal(); hostAct('lobby'); } : null }));
   async function copyLink() { try { await navigator.clipboard.writeText(inviteUrl()); toast(t('k_copied')); } catch { toast(inviteUrl()); } }
 
   const ACTIONS = {

@@ -23,6 +23,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => MIN;
 export const cantStart = (st, n) => (n < MIN ? { n: MIN - n } : null);
 export const setConnected = conn;
+export const TAKES_BOTS = true;
 export const addPlayer = add;
 
 function rename(t, a, b) { const v = JSON.parse(JSON.stringify(t).replaceAll(`"${a}"`, `"${b}"`)); for (const k of Object.keys(t)) delete t[k]; Object.assign(t, v); }

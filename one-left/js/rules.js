@@ -2,6 +2,8 @@ import { parse, ED, OPT_DEFAULTS, OPT_CHOICES, presetRules, RULE_KEYS, RULE_CHOI
 
 export const MAX_PLAYERS = 40;
 export const MERCY_AT = 25;
+export const outAt = (R) => Math.min(R.mercy ? MERCY_AT : Infinity, R.limit ? R.limit + 1 : Infinity);
+const full = (s, pid) => s.hands[pid].length >= outAt(s.R);
 export const UNO_MS = 3000;
 export const LIAR_MS = 4500;
 export const BOT_MS = 650;
@@ -37,7 +39,22 @@ export function addPlayer(s, { id, name, emoji, color, bot }) {
   const spectator = s.phase !== 'lobby' || seated(s).length >= MAX_PLAYERS;
   p = { id, name, emoji: emoji || '🃏', color: color || '#8a5f16', bot: !!bot, on: true, spectator, wins: 0 };
   s.players.push(p);
+  if (s.phase === 'play' && !p.bot) enter(s, id);
   return p;
+}
+function enter(s, id, rng = Math.random) {
+  const left = liveIds(s);
+  if (edOf(s).teams || left.length < 2 || s.order.length >= MAX_PLAYERS || s.closing) return;
+  const avg = Math.round(left.reduce((n, x) => n + s.hands[x].length, 0) / left.length);
+  const n = Math.max(3, Math.min(10, avg, outAt(s.R) - 4));
+  if (s.deck.length + s.disc.length + s.aside.length < n + 8) return;
+  P(s, id).spectator = false;
+  s.order.push(id);
+  s.hands[id] = [];
+  s.power[id] = true;
+  s.coins[id] = { used: false };
+  give(s, id, n, rng, 'deal');
+  ev(s, 'enter', { pid: id, n });
 }
 
 export function setConnected(s, id, on) {
@@ -145,7 +162,7 @@ function give(s, pid, n, rng, src = '') {
     if (c == null) break;
     s.hands[pid].push(c);
     got.push(c);
-    if (s.R.mercy && s.hands[pid].length >= MERCY_AT) break;
+    if (full(s, pid)) break;
   }
   afterGain(s, pid, got.length, rng, src);
   return got;
@@ -154,8 +171,8 @@ function give(s, pid, n, rng, src = '') {
 function afterGain(s, pid, n, rng, src) {
   if (!n || src === 'deal') return;
   if (s.uno && s.uno.pid === pid) s.uno = null;
-  if (s.R.mercy && s.hands[pid].length >= MERCY_AT && !s.dead.includes(pid)) {
-    ev(s, 'mercy', { pid, n: s.hands[pid].length });
+  if (full(s, pid) && !s.dead.includes(pid)) {
+    ev(s, 'mercy', { pid, n: s.hands[pid].length, cap: outAt(s.R) < MERCY_AT ? s.R.limit : 0 });
     s.knocked = (s.knocked || 0) + 1;
     s.aside.push(...s.hands[pid]);
     s.hands[pid] = [];
@@ -185,7 +202,7 @@ function drawUntil(s, pid, color, rng, extra = 0) {
     s.hands[pid].push(c);
     n++;
     const f = fOf(s, c);
-    if (s.R.mercy && s.hands[pid].length >= MERCY_AT) break;
+    if (full(s, pid)) break;
     if (!f.wild && f.c === color) break;
   }
   afterGain(s, pid, n, rng, 'until');
@@ -220,6 +237,8 @@ function stage(s, name, pend, ms, now) {
 const turnMs = (s) => (s.settings.timer ? s.settings.turnSecs * 1000 : 0);
 
 function goTo(s, pid, now, rng = Math.random) {
+  if (s.phase !== 'play') return;
+  for (const x of liveIds(s)) if (s.phase === 'play' && full(s, x)) afterGain(s, x, 1, rng, 'link');
   if (s.phase !== 'play') return;
   if (s.passQ && s.passQ.length) {
     const need = {};
@@ -261,6 +280,10 @@ function roboEvent(s, rng) {
 }
 
 export function startGame(s, rng = Math.random, now = Date.now(), fresh = true) {
+  if (s.phase !== 'lobby') {
+    for (const p of s.players) if ((p.on || p.bot) && p.spectator && seated(s).length < MAX_PLAYERS) p.spectator = false;
+    if (ED[s.settings.ed].teams && seated(s).length % 2) s.players[s.players.length - 1].spectator = true;
+  }
   const ids = seated(s).map((p) => p.id);
   const ed = ED[s.settings.ed];
   if (ids.length < 2) return 'need-2';
@@ -776,7 +799,7 @@ function effect(s, pid, id, f, o, now, rng, prevColor, ids = [id]) {
       if (s.phase === 'play') go(nextOf(s, v));
       return;
     }
-    case 'wsudden': for (const x of liveIds(s)) { const need = 24 - s.hands[x].length; if (need > 0) give(s, x, need, rng); } ev(s, 'sudden', { pid }); if (s.phase === 'play') go(next()); return;
+    case 'wsudden': for (const x of liveIds(s)) { const need = Math.min(24, outAt(s.R) - 1) - s.hands[x].length; if (need > 0) give(s, x, need, rng); } ev(s, 'sudden', { pid }); if (s.phase === 'play') go(next()); return;
     case 'wallhit': for (const x of liveIds(s)) if (x !== pid) press(s, x, rng); go(next()); return;
     case 'whitfire': { const v = next(); stage(s, 'press', { pid: v, left: 99, mode: 'fire', next: nextOf(s, v) }, turnMs(s), now); s.turn = v; return; }
     case 'watk':
@@ -1076,7 +1099,7 @@ export function draw(s, pid, now = Date.now(), rng = Math.random) {
       if (c == null) break;
       s.hands[pid].push(c);
       n++;
-      if (s.R.mercy && s.hands[pid].length >= MERCY_AT) break;
+      if (full(s, pid)) break;
       if (legal(s, pid, c, autoOpts(s, pid, c))) { got = c; break; }
     }
     afterGain(s, pid, n, rng, 'draw');
@@ -1519,7 +1542,7 @@ export function actorOf(s) {
 function offDue(s) {
   const a = actorOf(s);
   const p = a && P(s, a);
-  return p && !p.bot && !p.on ? Math.max(p.offAt || 0, s.at || 0) + OFF_MS : 0;
+  return p && !p.bot && !p.on ? Math.max(p.offAt || 0, s.at || 0) + ((s.at || 0) - (p.offAt || 0) > 40000 ? 3000 : OFF_MS) : 0;
 }
 
 export function autoAct(s, now, rng) {
@@ -1607,7 +1630,7 @@ export function publicView(s, now = Date.now()) {
     if (s.stage === 'race') pend = { n: pd.n, rule: pd.rule, spin: pd.spin, by: pd.by, done: pd.taps.slice() };
   }
   return {
-    phase: s.phase, hostId: s.hostId, round: s.round, match: s.match || 0, stage: s.stage, turnId: s.turnId, turn: s.turn, dir: s.dir,
+    outAt: inPlay && Number.isFinite(outAt(s.R)) ? outAt(s.R) : 0, phase: s.phase, hostId: s.hostId, round: s.round, match: s.match || 0, stage: s.stage, turnId: s.turnId, turn: s.turn, dir: s.dir,
     ed: inPlay ? s.ed : s.settings.ed, side: s.side || 0, color: s.color ?? null,
     top: inPlay && s.disc?.length ? shownKey(s, topId(s)) : null,
     under: inPlay && s.disc?.length > 1 ? s.disc.slice(-4, -1).map((x) => shownKey(s, x)) : [],

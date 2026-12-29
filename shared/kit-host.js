@@ -1,5 +1,6 @@
 import { createHost } from './net.js';
 import { newAvatar } from './avatars.js';
+import { takeBot, tableOf } from './tables.js';
 
 const BOT_COLORS = ['#8e1f23', '#8a5f16', '#17694c', '#1b4a82', '#74193f', '#0d5f62', '#96400d', '#5b2a6e'];
 const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '♠');
@@ -100,6 +101,12 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
     switch (m.a) {
       case 'settings': if (s.phase === 'play') return 'not-now'; R.sanitizeSettings(s.settings, m.patch || {}); break;
       case 'start': if (s.phase === 'play') return null; err = R.startGame(s, Date.now()); if (err) onToast(err); break;
+      case 'rename': {
+        const p = s.players.find((x) => x.id === me.key);
+        const n = String(m.name || '').trim().slice(0, 20);
+        if (p && n) p.name = me.name = n;
+        break;
+      }
       case 'kick': {
         if (m.pid === me.key) return null;
         const cid = cidOf.get(m.pid);
@@ -151,8 +158,10 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
         if (prev && prev !== key) cidOf.delete(prev);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16' });
-        net.send(cid, { t: 'welcome', id: key, code, spectator: !!p.spectator });
+        const fresh = s.phase === 'play' && !R.P(s, key);
+        let p = R.addPlayer(s, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16' });
+        if (fresh && R.TAKES_BOTS && !p.spectator && s.stage !== 'bracket') p = takeBot(s, key, R.alive) || p;
+        net.send(cid, { t: 'welcome', id: key, code, spectator: !!p.spectator, wait: fresh && R.TAKES_BOTS && !tableOf(s, key) ? 1 : undefined });
         sendFull(cid, key);
         flush();
         return;

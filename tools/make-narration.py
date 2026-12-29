@@ -10,7 +10,7 @@ from pathlib import Path
 COSY = Path(os.environ.get('COSYVOICE_DIR', 'D:/TTS/CosyVoice'))
 WHISPER = os.environ.get('WHISPER_MODEL', 'D:/VideoEdit/models/large-v3.pt')
 HERE = Path(__file__).resolve().parent
-OUT = HERE.parent / 'hi-fan-tian' / 'audio'
+OUT = HERE.parent / 'werewolf' / 'audio'
 PROMPT = str(HERE / 'narration-prompt.wav')
 LINES = json.loads((HERE / 'narration-lines.json').read_text(encoding='utf8'))
 STYLE = {

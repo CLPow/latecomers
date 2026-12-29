@@ -172,6 +172,12 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         flush(true);
         return err;
       }
+      case 'rename': {
+        const p = S.players.find((x) => x.id === me.key);
+        const n = String(m.name || '').trim().slice(0, 20);
+        if (p && n) p.name = me.name = n;
+        break;
+      }
       case 'kick': {
         const cid = cidOf.get(m.pid);
         kicked.add(m.pid);
@@ -248,7 +254,8 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
         if (old && old !== cid) pidOf.delete(old);
         pidOf.set(cid, key);
         cidOf.set(key, cid);
-        const p = Room.addPlayer(S, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16', where: m.where === 'away' ? 'away' : 'here' });
+        let p = Room.addPlayer(S, { id: key, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: cleanEmoji(m.emoji), color: /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#8a5f16', where: m.where === 'away' ? 'away' : 'here' });
+        p = Room.sitForBot(S, key);
         net.send(cid, { t: 'welcome', id: key, code, spectator: p.spectator });
         sendFull(cid, key);
         return;

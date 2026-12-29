@@ -71,7 +71,12 @@
 [data-show="know-it-all"] { --tint: #3d5aa8; }
 [data-show="fine-tuning"] { --tint: #1f8f58; }
 [data-show="one-left"] { --tint: #b3262b; }
-[data-show="hi-fan-tian"] { --tint: #b8291f; }
+[data-show="undercover"] { --tint: #a82a2c; }
+[data-show="draw-and-guess"] { --tint: #2f6fb0; }
+[data-show="number-bomb"] { --tint: #cf6420; }
+[data-show="truth-or-dare"] { --tint: #ad3070; }
+[data-show="mind-meld"] { --tint: #6c48c4; }
+[data-show="werewolf"] { --tint: #a3222a; }
 [data-show="mahjong"] { --tint: #1f8f62; }
 [data-show="landlords"] { --tint: #2a66c2; }
 [data-show="meowltdown"] { --tint: #5f9a2e; }
@@ -251,9 +256,30 @@ body:has(.lc-sheet-back) .jx-slam, body:has(:not([hidden]) > .modal-card) .jx-sl
 .lc-vol input::-moz-range-track { height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--brass) var(--v), var(--paper-3) var(--v)); }
 .lc-vol input::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--brass); border: 0; }
 .lc-q { display: grid; gap: 8px; font: 600 calc(15px * var(--tx)) var(--display); }
-.lc-exit { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 22px; padding: 18px 0 4px; border-top: 1px solid var(--rim); }
+.lc-exit { position: sticky; bottom: -24px; z-index: 3; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 18px -24px -24px; padding: 12px 24px 16px; border-top: 1px solid var(--rim); background: var(--bg); }
+.modal-card .lc-exit { bottom: -20px; margin: 16px -20px -20px; padding: 12px 20px 16px; }
+.modal-card:has(.lc-exit) > .actions { position: static; margin: 16px 0 0; padding: 0; border: 0; background: none; }
+.pp .lc-exit .lc-btn[data-lcexit] { background: none; flex-direction: column; gap: 4px; min-width: 0; min-height: 58px; padding: 7px 4px; font: 600 calc(14px * var(--tx))/1.15 var(--display); text-align: center; white-space: normal; }
+.lc-exit .lc-btn .ic-s { font-size: 20px; margin: 0; }
 .pp .lc-exit .lc-btn, .pp .lv-go.lc-btn { min-height: 48px; background: none; border: 1px solid #d2564b; color: #ff9d90; box-shadow: none; }
-@media (hover: hover) { .pp .lc-exit .lc-btn:hover, .pp .lv-go.lc-btn:hover { background: #a92a22; color: #fff1e8; } }
+.pp .lc-exit .ex-name.lc-btn[data-lcexit] { border-color: var(--brass-lo); color: var(--ink); }
+@media (hover: hover) { .pp .lc-exit .lc-btn[data-lcexit]:not(.ex-name):hover, .pp .lv-go.lc-btn:hover { background: #a92a22; color: #fff1e8; } }
+@media (orientation: landscape) and (max-height: 540px) { .modal-card .lc-exit { bottom: -12px; margin: 10px -18px -12px; padding: 8px 18px 10px; } .pp .lc-exit .lc-btn { flex-direction: row; min-height: 46px; gap: 8px; } }
+.pp .lc-door { display: none; }
+.pp #lobby .lc-door, .ff-desk .pp .lc-door { display: grid; }
+.pp .lc-door { color: #ff9d90; }
+#lobby .brand-ic { display: none; }
+@media (max-width: 520px) { #lobby :is(.brand-nm, .brand-zh) { display: none; } }
+@media (max-width: 440px) { #lobby :is(.sh-tools, .tb-right) > :is([data-action="lang"], [data-act="lang"], [data-action="board"]) { display: none; } }
+.lc-back { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--brass); border-radius: var(--r-m); background: color-mix(in srgb, var(--brass) 12%, var(--bg)); color: var(--ink); text-align: left; }
+.lc-back .bk-ic { flex: none; font-size: 24px; line-height: 1; color: var(--brass-hi); }
+.lc-back .bk-t { flex: 1; min-width: 0; }
+.lc-back b { display: block; font: 600 calc(17px * var(--tx))/1.2 var(--display); }
+.lc-back small { display: block; margin-top: 2px; font-size: calc(14px * var(--tx)); color: var(--ink-soft); }
+.lc-back .lc-btn { min-height: 44px; padding: 0 16px; flex: none; }
+.lc-back .bk-x { flex: none; width: 44px; height: 44px; margin: 0 -8px 0 -6px; border: 0; background: none; color: var(--ink-soft); }
+.lc-who { display: grid; gap: 8px; width: 100%; }
+#hubBack { max-width: 480px; margin-top: 14px; }
 .lc-leave-back { z-index: 90; }
 .lc-leave { display: grid; justify-items: center; text-align: center; gap: 10px; }
 .lc-leave .lv-ic { font-size: 40px; line-height: 1; color: var(--coral); }

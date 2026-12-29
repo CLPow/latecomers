@@ -39,6 +39,7 @@ const LOG_KEEP = 60;
 const BOT_MS = 900;
 const QUIET_MS = 1100;
 const OFF_MS = 15000;
+const offFor = (s, p) => Math.max(p.offAt || 0, s.at || 0) + ((s.at || 0) - (p.offAt || 0) > 40000 ? 3000 : OFF_MS);
 const HURRY_MS = 20000;
 
 export function cardInfo(k) {
@@ -102,6 +103,15 @@ export function addPlayer(s, { id, name, emoji, color, bot }) {
   const spectator = s.phase !== 'lobby' || seated(s).length >= MAX_PLAYERS;
   p = { id, name, emoji: emoji || '💎', color: color || '#b98a34', bot: !!bot, on: true, spectator, wins: 0 };
   s.players.push(p);
+  if (s.phase === 'play' && !p.bot && s.order.length >= 2 && s.order.length < MAX_PLAYERS && s.deck.length + s.discard.length > 12) {
+    p.spectator = false;
+    s.order.push(id);
+    s.hands[id] = draw(s, 5);
+    s.bank[id] = [];
+    s.table[id] = [];
+    s.ups[id] = {};
+    ev(s, 'enter', { pid: id });
+  }
   return p;
 }
 
@@ -146,6 +156,7 @@ function upIds(s, pid) {
 }
 
 export function startGame(s, rng = Math.random, now = Date.now()) {
+  if (s.phase !== 'lobby') for (const p of s.players) if ((p.on || p.bot) && p.spectator && seated(s).length < MAX_PLAYERS) p.spectator = false;
   const ids = seated(s).map((p) => p.id);
   if (ids.length < 2) return 'need-2';
   s.phase = 'play';
@@ -653,11 +664,11 @@ function cardValueForKeep(s, id) {
 function offDue(s) {
   if (s.stage === 'pay') {
     const offs = offDebtors(s);
-    return offs.length ? Math.min(...offs.map((p) => Math.max(p.offAt || 0, s.at || 0))) + OFF_MS : 0;
+    return offs.length ? Math.min(...offs.map((p) => offFor(s, p))) : 0;
   }
   if (s.stage !== 'act' && s.stage !== 'discard') return 0;
   const p = P(s, s.turn);
-  return p && !p.bot && !p.on ? Math.max(p.offAt || 0, s.at || 0) + OFF_MS : 0;
+  return p && !p.bot && !p.on ? offFor(s, p) : 0;
 }
 const offDebtors = (s) => Object.keys(s.pending?.debts || {}).map((id) => P(s, id)).filter((p) => p && !p.bot && !p.on);
 

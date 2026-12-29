@@ -8,6 +8,7 @@ import './shared/ff.js';
 import { ic } from './shared/icons.js';
 import { initToy, fxSettings, floatTools } from './shared/fxmenu.js';
 import { initAudio } from './shared/audio.js';
+import { backCard } from './shared/seat.js';
 
 initAudio({ game: 'hub', keys: ['slam', 'woosh1'] });
 
@@ -23,7 +24,12 @@ export const GAMES = [
   { id: 'know-it-all', cat: 'party', name: { zh: '百晓之夜', en: 'Know-It-All Night' }, players: '1–40', mins: '10', tags: ['big', 'voice', 'quick'], color: '#26345c', isNew: true, mood: { zh: '你确定？', en: 'Are you sure?' }, desc: { zh: '四盏灯，只有一盏亮到最后。答题、猜数字、下注，还能押朋友答对。', en: 'Four lamps, and only one stays lit. Answer, guess numbers, bet, and back a friend to be right.' } },
   { id: 'fine-tuning', cat: 'party', name: { zh: '心有分寸', en: 'Fine Tuning' }, players: '2–40', mins: '12', tags: ['big', 'voice', 'quick'], color: '#1f7a4a', isNew: true, mood: { zh: '你懂我吗？', en: 'Read their mind' }, desc: { zh: '一个人看到靶心，只能给一句提示。所有人各自拧旋钮，然后一起揭晓谁最懂对方。', en: 'One player sees the target and gives a single clue. Everyone sets a dial in secret, then the cover opens.' } },
   { id: 'one-left', cat: 'cards', name: { zh: '最后一张', en: 'One Left!' }, players: '2–40', mins: '10–30', tags: ['big', 'voice', 'quick'], color: '#8e1f23', isNew: true, mood: { zh: '同色同数，出完就赢', en: 'Match it, lose the hand' }, desc: { zh: '17 种玩法：经典、翻面、无情、发射器、全万能……官方规则或者平时玩法（+2 叠加、同点数一起出）。', en: '17 editions: Classic, Flip Side, Merciless, Launcher, All Wild and more. Official rules or house rules (stacking, same-value combos).' } },
-  { id: 'hi-fan-tian', cat: 'party', name: { zh: '嗨翻天', en: 'Hi Fan Tian' }, players: '2–40', mins: '10–60', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#7c1218', isNew: true, mood: { zh: '六个热闹小游戏', en: 'Six loud games' }, desc: { zh: '一个房间玩一整晚：谁是卧底、你画我猜、数字炸弹、真心话大冒险、心有灵犀、狼人杀。', en: 'One room, a whole night: Undercover, Draw & Guess, Number Bomb, Truth or Dare, Mind Meld and Werewolf.' } },
+  { id: 'undercover', cat: 'bluff', name: { zh: '谁是卧底', en: 'Undercover' }, players: '3–40', mins: '10–20', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#7a1f22', isNew: true, mood: { zh: '有人拿的词不一样', en: 'Someone has a different word' }, desc: { zh: '每人一个词，只有卧底的不一样。轮流描述，投票抓人。线上、当面、一部手机传着玩都行。', en: 'Everyone gets a word, but the undercover’s is different. Describe it, then vote. Play online, in person or on one phone.' } },
+  { id: 'draw-and-guess', cat: 'party', name: { zh: '你画我猜', en: 'Draw & Guess' }, players: '2–40', mins: '10–20', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#1f4c7a', isNew: true, mood: { zh: '画得越烂越好笑', en: 'Bad drawings welcome' }, desc: { zh: '一个人画，其他人抢着猜。猜得越快，分越高。', en: 'One player draws and the rest race to guess. Faster guesses score more.' } },
+  { id: 'number-bomb', cat: 'party', name: { zh: '数字炸弹', en: 'Number Bomb' }, players: '2–40', mins: '5–10', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#a8480f', isNew: true, mood: { zh: '别踩中那个数字', en: 'Don’t say the number' }, desc: { zh: '轮流报数，范围越收越紧，谁踩中谁爆。一部手机也能玩。', en: 'Call a number and watch the range close in. Whoever hits it blows up. One phone is enough.' } },
+  { id: 'truth-or-dare', cat: 'party', name: { zh: '真心话大冒险', en: 'Truth or Dare' }, players: '2–40', mins: '10–30', tags: ['big', 'voice', 'zh', 'room'], color: '#7a2150', isNew: true, mood: { zh: '要么说，要么做', en: 'Say it, or do it' }, desc: { zh: '瓶子指到谁，谁就选：说真话，还是大冒险。题目可以自己出，也可以抽卡。', en: 'The bottle picks someone. They choose truth or dare. Write your own or draw a card.' } },
+  { id: 'mind-meld', cat: 'party', name: { zh: '心有灵犀', en: 'Mind Meld' }, players: '3–40', mins: '10–15', tags: ['big', 'voice', 'zh', 'room', 'quick'], color: '#4b2f8a', isNew: true, mood: { zh: '想到一块去', en: 'Think the same thing' }, desc: { zh: '同一道题，写下大家都会写的答案。撞得越多，分越高。', en: 'One prompt, and you want the answer everyone else will write. The more you match, the more you score.' } },
+  { id: 'werewolf', cat: 'bluff', name: { zh: '狼人杀', en: 'Werewolf' }, players: '6–40', mins: '20–60', tags: ['big', 'voice', 'zh', 'room'], color: '#6e1418', isNew: true, mood: { zh: '天黑请闭眼', en: 'Close your eyes' }, desc: { zh: '狼人夜里动手，好人白天投票。法官有语音，自动主持。', en: 'Wolves strike at night and the village votes by day. A voiced judge runs the whole game.' } },
   { id: 'mahjong', cat: 'board', name: { zh: '麻将', en: 'Mahjong' }, players: '2–40', mins: '15–60', tags: ['big', 'voice', 'zh', 'room'], color: '#17694c', isNew: true, mood: { zh: '经典麻将，三种打法', en: 'Three classic rule sets' }, desc: { zh: '马来西亚、港式、台湾十六张，房间人多就自动分桌；还有 40 人一起抢牌的全场同摸。', en: 'Malaysian, Hong Kong and Taiwan 16-tile. Big rooms split into tables, or everyone races in Room Rush.' } },
   { id: 'landlords', cat: 'board', name: { zh: '大地主', en: 'Landlords' }, players: '2–32', mins: '30–60', tags: ['big', 'voice'], color: '#1b3a6b', mood: { zh: '买下整条天际线', en: 'Own the skyline' }, desc: { zh: '掷骰子买下世界城市，盖摩天楼，让朋友破产。', en: 'Roll, buy world cities, build skyscrapers and bankrupt your friends.' } },
   { id: 'meowltdown', cat: 'cards', name: { zh: '喵爆实验室', en: 'Meow-ltdown' }, players: '2–40', mins: '10–20', tags: ['big', 'voice', 'quick'], color: '#3f7a34', mood: { zh: '别抽到熔毁', en: 'Don’t set it off' }, desc: { zh: '反应堆正在失控。轮流抽卡，谁抽到熔毁，谁就出局。', en: 'The reactor is failing. Take turns drawing until somebody pulls the Meltdown.' } },
@@ -256,3 +262,8 @@ initToy('hub', { root: '', ask: () => true });
 floatTools(document.getElementById('langBtn'), document.querySelector('.h-tools [data-act="settings"]'), openSettings);
 initFeedback({ game: 'hub', always: true });
 initPwa({ toast: (m) => note(m) });
+
+const showBack = () => backCard(document.getElementById('hubBack'), { name: (id) => L(GAMES.find((g) => g.id === id)?.name || '') });
+showBack();
+onLang(showBack);
+addEventListener('pageshow', (e) => { if (e.persisted) showBack(); });

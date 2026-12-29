@@ -105,7 +105,17 @@ export function addPlayer(s, info) {
   const full = seated(s).length >= MAX_SEATS;
   p = { id: info.id, name: info.name, avatar: info.avatar, color: info.color, bot: !!info.bot, on: true, spectator: full, gold: 0, tools: {}, shack: false, pick: 0, wait: s.phase !== 'lobby' };
   s.players.push(p);
+  if (s.phase === 'play' && !p.bot && !full) enter(s, p);
   return p;
+}
+function enter(s, p) {
+  const hs = handSize(s.order.length + 1, s.settings.hand);
+  if (s.order.length < 2 || s.deck.length < hs + s.order.length || !s.rolePool?.length) return;
+  p.wait = false;
+  s.roles[p.id] = s.rolePool.splice(Math.floor(Math.random() * s.rolePool.length), 1)[0];
+  s.hands[p.id] = s.deck.splice(0, hs);
+  s.order.push(p.id);
+  pushLog(s, { a: 'enter', pid: p.id });
 }
 
 export function removePlayer(s, id) {

@@ -23,6 +23,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => 1;
 export const cantStart = (st, n) => (n < 1 ? { n: 1 } : null);
 export const setConnected = conn;
+export const TAKES_BOTS = true;
 export const addPlayer = add;
 export const dealsOf = (st, cup) => ({ quick: 1, club: 3 }[st.mode] || (cup ? 3 : 0));
 const team = (t, id) => t.seats.indexOf(id) % 2;

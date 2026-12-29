@@ -25,6 +25,7 @@ export function sanitizeSettings(s, p) {
 export const minPlayers = () => 2;
 export const cantStart = (st, n) => (n < 2 ? { n: 2 - n } : null);
 export const setConnected = conn;
+export const TAKES_BOTS = true;
 export const addPlayer = add;
 export const alive = (t) => t.seats.filter((id) => t.cards[id] && live(t.cards[id]).length);
 const cur = (t) => t.seats[t.turn];

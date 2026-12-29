@@ -817,6 +817,7 @@ function logLine(e) {
     case 'pump': return t('l_pump', { who });
     case 'bats': return t('l_bats', { who, tgt });
     case 'round': return t('l_round', { r: e.round });
+    case 'enter': return t('l_enter', { a: nm(e.pid) });
     case 'end': return e.side === 'dig' ? t('l_endDig') : t('l_endTrt');
     default: return '';
   }
@@ -1740,7 +1741,7 @@ function menuHtml() {
     <div class="tt-acts"><button class="lc-btn primary" data-close>${esc(t('close'))}</button></div>${exitRows()}</div>`;
 }
 
-setExit(() => ({ host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null }));
+setExit(() => ({ rename: app.pub && !app.display ? (n) => { app.me.name = n; closeSheet(); app.host?.act({ a: 'rename', name: n }); } : null, host: isHost(), others: app.pub?.players.some((p) => p.id !== app.me.key && !p.bot), leave: () => { closeSheet(); leaveRoom(false); }, end: isHost() && app.pub && app.pub.phase !== 'lobby' ? () => { closeSheet(); app.host.act({ a: 'lobby' }); } : null }));
 
 function openMenu() {
   const s = openSheet(menuHtml(), { cls: 'tt-menusheet' });

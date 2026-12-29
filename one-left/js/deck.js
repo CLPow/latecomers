@@ -237,7 +237,7 @@ export const ED = Object.fromEntries(EDITIONS.map((e) => [e.id, e]));
 export const OPT_DEFAULTS = { swap: false, events: false, exp: false, gen: 'g3', temper: 'classic', mode: 'two', wheel: '2024', list: 'family' };
 export const OPT_CHOICES = { gen: ['g3', 'g2', 'g1'], temper: ['tame', 'classic', 'savage'], mode: ['two', 'row'], wheel: ['2024', '2005'], list: ['family', 'showoff', 'daredevil'] };
 
-const BASE = { stack: 'off', deflect: false, sevenO: false, multi: false, draw: 'one', force: false, drawPlay: false, challenge: true, wd4Any: false, noFinishAction: false, penalty: 2, mercy: false, untilEnd: false, lastStanding: false, robo: false };
+const BASE = { stack: 'off', deflect: false, sevenO: false, multi: false, draw: 'one', force: false, drawPlay: false, challenge: true, wd4Any: false, noFinishAction: false, penalty: 2, mercy: false, untilEnd: false, lastStanding: false, robo: false, limit: 0 };
 const OFFICIAL = {
   merciless: { stack: 'up', draw: 'match', force: true, mercy: true },
   launcher: { stack: 'any' },
@@ -245,18 +245,18 @@ const OFFICIAL = {
   allwild: { challenge: false },
 };
 const HOUSE = {
-  merciless: { stack: 'up', draw: 'match', force: true, mercy: true },
+  merciless: { stack: 'up', draw: 'match', force: true, mercy: true, limit: 0 },
   launcher: { stack: 'any' },
   dos: { stack: 'off', multi: false },
   allwild: { challenge: false, stack: 'up' },
   liars: { stack: 'up', multi: false },
 };
 export function presetRules(ed, preset) {
-  if (preset === 'house') return { ...BASE, stack: 'up', multi: true, ...(HOUSE[ed] || {}) };
+  if (preset === 'house') return { ...BASE, stack: 'up', multi: true, limit: 15, ...(HOUSE[ed] || {}) };
   return { ...BASE, ...(OFFICIAL[ed] || {}) };
 }
 export const RULE_KEYS = Object.keys(BASE);
-export const RULE_CHOICES = { stack: ['off', 'same', 'up', 'any'], draw: ['one', 'match'], penalty: [2, 4] };
+export const RULE_CHOICES = { stack: ['off', 'same', 'up', 'any'], draw: ['one', 'match'], penalty: [2, 4], limit: [0, 10, 15, 20, 25] };
 
 export function shuffle(a, rng = Math.random) {
   for (let i = a.length - 1; i > 0; i--) {

@@ -1,3 +1,4 @@
+import { takeBot } from '../../shared/tables.js';
 import { RS } from './hand.js';
 import * as R from './rules.js';
 import { botDiscardTurn, botClaim } from './bots.js';
@@ -28,6 +29,14 @@ export function addPlayer(S, p) {
     addRushPlayer(S.rush, p.id);
   }
   return ex;
+}
+export function sitForBot(S, id) {
+  const p = S.players.find((x) => x.id === id);
+  if (S.phase !== 'play' || S.mode === 'rush' || S.stage === 'bracket' || !p?.spectator) return p;
+  p.spectator = false;
+  const q = takeBot(S, id);
+  if (!q) p.spectator = true;
+  return q || p;
 }
 
 export function removePlayer(S, id) {

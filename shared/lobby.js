@@ -38,7 +38,12 @@ const THEMES = {
   'velvet-case': { a: '#e8b06a', b: '#5a1c28' },
   'wild-heart': { a: '#ff9db5', b: '#5a1840' },
   'one-left': { a: '#e2c684', b: '#12503c' },
-  'hi-fan-tian': { a: '#d8483a', b: '#2c0709' },
+  'undercover': { a: '#e8907a', b: '#3a0c0e' },
+  'draw-and-guess': { a: '#8fc0ef', b: '#0c2036' },
+  'number-bomb': { a: '#ffb066', b: '#321404' },
+  'truth-or-dare': { a: '#f0a0c8', b: '#2e0a1c' },
+  'mind-meld': { a: '#c0a8ff', b: '#170c30' },
+  'werewolf': { a: '#e88a80', b: '#1c0608' },
 };
 
 const CSS = `

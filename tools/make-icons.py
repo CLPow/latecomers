@@ -3,8 +3,9 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
 CROP = {
+    'undercover': (120, 148, 112), 'draw-and-guess': (112, 126, 150), 'number-bomb': (130, 104, 136), 'truth-or-dare': (122, 196, 170), 'mind-meld': (128, 122, 170), 'werewolf': (122, 190, 190),
     'black-ledger': (120, 142, 128), 'big-two': (128, 128, 136), 'cellar-list': (130, 168, 130), 'deal-rush': (122, 196, 168), 'fine-tuning': (122, 188, 128),
-    'lanterns-out': (94, 150, 128), 'hi-fan-tian': (124, 176, 190), 'know-it-all': (120, 128, 170), 'landlords': (120, 66, 124), 'loaded-favours': (118, 134, 178), 'mahjong': (120, 190, 190),
+    'lanterns-out': (94, 150, 128), 'know-it-all': (120, 128, 170), 'landlords': (120, 66, 124), 'loaded-favours': (118, 134, 178), 'mahjong': (120, 190, 190),
     'mean-meme-card-club': (130, 96, 116), 'meowltdown': (122, 98, 128), 'one-left': (130, 116, 150), 'red-eye': (128, 72, 140),
     'tunnel-traitors': (122, 146, 136), 'velvet-case': (108, 96, 132), 'wild-heart': (122, 134, 150),
 }

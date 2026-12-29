@@ -1,5 +1,7 @@
 import { DurableObject } from 'cloudflare:workers';
-import { GAME_IDS as GAMES } from '../../shared/games.js';
+import { GAME_IDS, PAST } from '../../shared/games.js';
+
+const GAMES = [...GAME_IDS, ...PAST.map((g) => g.id)];
 
 const ALLOWED_ORIGINS = [/^https:\/\/clpow\.github\.io$/, /^http:\/\/localhost(:\d+)?$/, /^http:\/\/127\.0\.0\.1(:\d+)?$/];
 const MAX_MESSAGE = 256 * 1024;
@@ -14,6 +16,8 @@ const STALE_MS = 35000;
 const GRANT_MS = 20000;
 const WAIT_MS = 15 * 60000;
 const MAX_SOCKETS = 64;
+const CROWDED = 40;
+const DEAD_MS = 60000;
 const VOICE_PER_SEC = 60;
 const MSGS_PER_SEC = 120;
 const BYTES_PER_SEC = 1024 * 1024;
@@ -73,6 +77,16 @@ export default {
       const stats = env.STATS.get(env.STATS.idFromName('global'));
       const game = await stats.gameFor(code);
       return cors(origin, Response.json({ game }, { headers: { 'Cache-Control': 'no-store' } }));
+    }
+
+    if (url.pathname === '/alive') {
+      if (request.method === 'OPTIONS') return cors(origin, new Response(null, { status: 204 }));
+      if (!allowed(origin)) return new Response('Forbidden origin', { status: 403 });
+      const game = url.searchParams.get('game');
+      const code = String(url.searchParams.get('code') || '');
+      if (!GAMES.includes(game) || !/^[A-Z0-9]{5}$/.test(code)) return cors(origin, Response.json({ alive: false }));
+      const alive = await env.ROOMS.get(env.ROOMS.idFromName(`${game}:${code}`)).alive();
+      return cors(origin, Response.json({ alive }, { headers: { 'Cache-Control': 'no-store' } }));
     }
 
     if (url.pathname === '/hit' || url.pathname === '/feedback' || url.pathname === '/stats' || url.pathname === '/stats/reset') {
@@ -393,8 +407,25 @@ export class Room extends DurableObject {
     return !!snap && Date.now() - (await this.ctx.storage.get('gone') || snap.at) < WAIT_MS;
   }
 
+  async alive() {
+    this.meter();
+    return this.hosts().some((s) => s.readyState === 1) || await this.waiting();
+  }
+
+  prune() {
+    for (const s of this.ctx.getWebSockets()) {
+      if (this.ctx.getTags(s)[0] === 'host') continue;
+      const at = this.ctx.getWebSocketAutoResponseTimestamp(s)?.getTime();
+      if (at && Date.now() - at > DEAD_MS) { try { s.close(4002, 'Silent'); } catch { /* already closed */ } }
+    }
+  }
+
   async keep(snap) {
-    if (typeof snap === 'string') { if (snap.length <= MAX_SNAP) await this.ctx.storage.put('snap', { d: snap, at: Date.now() }); return; }
+    if (typeof snap === 'string') {
+      if (snap.length > MAX_SNAP) return;
+      try { await this.ctx.storage.put('snap', { d: snap, at: Date.now() }); } catch { /* storage busy, the next snapshot follows in seconds */ }
+      return;
+    }
     await this.ctx.storage.delete('snap');
     const out = JSON.stringify({ t: 'closed' });
     for (const s of this.ctx.getWebSockets()) if (this.ctx.getTags(s)[0] !== 'host') this.trySend(s, out);
@@ -403,7 +434,8 @@ export class Room extends DurableObject {
   async claim(ws, key) {
     if (!/^[a-z0-9]{16,40}$/i.test(key)) return;
     const up = this.hosts().filter((s) => s.readyState === 1);
-    if (await this.awayFor() < (!up.length ? GONE_MS : up.every((s) => s.deserializeAttachment()?.quick) ? QUICK_MS : STALE_MS)) return;
+    const passed = await this.ctx.storage.get('handoff');
+    if (!passed && await this.awayFor() < (!up.length ? GONE_MS : up.every((s) => s.deserializeAttachment()?.quick) ? QUICK_MS : STALE_MS)) return;
     const snap = await this.ctx.storage.get('snap');
     const grant = await this.ctx.storage.get('grant');
     if (!snap || (grant && grant.key !== key && Date.now() - grant.at < GRANT_MS)) return;
@@ -426,6 +458,7 @@ export class Room extends DurableObject {
       return new Response(null, { status: 101, webSocket: there });
     }
     if (role === 'client' && (!cid || (this.hosts().length === 0 && !await this.waiting()))) return new Response('Room not found', { status: 404 });
+    if (this.ctx.getWebSockets().length > CROWDED) this.prune();
     if (role === 'client' && this.ctx.getWebSockets('c:' + cid).length === 0 && this.ctx.getWebSockets().length >= MAX_SOCKETS) return new Response('Room is full', { status: 429 });
     const [client, server] = Object.values(new WebSocketPair());
     if (role === 'host') {
@@ -434,7 +467,7 @@ export class Room extends DurableObject {
       }
       this.ctx.acceptWebSocket(server, ['host']);
       server.serializeAttachment({ key, at: Date.now(), quick: url.searchParams.get('beat') === '3' });
-      await this.ctx.storage.delete(['gone', 'grant']);
+      await this.ctx.storage.delete(['gone', 'grant', 'handoff']);
     } else {
       for (const old of this.ctx.getWebSockets('c:' + cid)) {
         try { old.close(4000, 'Replaced'); } catch { /* already closed */ }
@@ -455,6 +488,13 @@ export class Room extends DurableObject {
       try { msg = JSON.parse(data); } catch { return; }
       if (!msg || typeof msg !== 'object') return;
       if ('snap' in msg) { await this.keep(msg.snap); return; }
+      if (msg.handoff) {
+        if (!await this.ctx.storage.get('snap')) return;
+        await this.ctx.storage.put('handoff', true);
+        const out = JSON.stringify({ t: 'handoff' });
+        for (const s of this.ctx.getWebSockets()) if (this.ctx.getTags(s)[0] !== 'host') this.trySend(s, out);
+        return;
+      }
       if (data.length > MAX_MESSAGE) return;
       if (typeof msg.to === 'string' && typeof msg.d === 'string') {
         for (const s of this.ctx.getWebSockets('c:' + msg.to)) this.trySend(s, msg.d);
