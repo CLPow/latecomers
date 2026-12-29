@@ -49,7 +49,8 @@ const game = {
   },
   render, events, results,
   actions: {
-    team: (b) => { K.act('team', { tm: Number(b.dataset.t) }); sfx.ui('tap'); }, write: () => { K.act('write'); sfx.ui('tap'); }, begin: () => K.act('begin'),
+    team: (b) => { K.act('team', { tm: Number(b.dataset.t) }); sfx.ui('tap'); }, write: () => { K.act('write'); sfx.ui('tap'); }, begin: () => (K.pass.on ? K.hostAs('begin') : K.act('begin')),
+    shift: (b) => { const p = K.P(b.dataset.pid); K.app.host.as(p.id, { a: 'team', tm: 1 - p.team }); sfx.ui('tap'); }, pen: (b) => { K.app.host.as(b.dataset.pid, { a: 'write' }); sfx.ui('tap'); },
     card: (b) => tap(Number(b.dataset.i)),
     stop: () => { K.act('mark', { i: -1 }); sfx.mark(); },
     dec: () => { ui.dec = !ui.dec; sfx.ui('tap'); bar(); },
@@ -109,8 +110,8 @@ function seatHtml(pub) {
   const m = me();
   const co = pub.settings.mode === 'coop';
   const host = K.isHost();
-  const col = (k) => { const a = team(k); const big = a.length > 8; const mineT = m?.team === k; return `<section class="st t${k} ${mineT ? 'me' : ''}"><header>${sign(k)}<b>${esc(co ? t('m_coop') : T(k))}</b><em>${a.length}</em></header><div class="sm ${big ? 'big' : ''}">${a.sort((x, y) => y.wr - x.wr).map((p) => `<span class="${p.wr ? 'wr' : ''} ${p.id === K.me() ? 'you' : ''}">${K.av(p, 'xs')}${big && !p.wr ? '' : `<b>${esc(K.rawName(p))}</b>`}${p.wr ? ic('pencil') : ''}</span>`).join('')}</div>${m && !m.spectator ? (mineT ? `<button class="lc-btn ${m.wr ? 'on' : ''}" data-action="write">${ic(m.wr ? 'hand' : 'pencil')}${esc(t(m.wr ? 'unwrite' : 'write'))}</button>` : `<button class="lc-btn" data-action="team" data-t="${k}">${esc(t('join'))}</button>`) : ''}</section>`; };
-  return `<div class="seats ${co ? 'one' : ''}"><h2>${esc(t(co ? 'seatC' : 'seatT'))}</h2><div class="sts">${col(0)}${co ? '' : col(1)}</div><p>${esc(t('tw'))}</p>${host ? `<button class="lc-btn big primary" data-action="begin">${esc(t('begin'))}</button>` : `<p class="bw">${esc(t('beginWait'))}</p>`}</div>`;
+  const col = (k) => { const a = team(k); const big = a.length > 8; const mineT = m?.team === k; return `<section class="st t${k} ${mineT ? 'me' : ''}"><header>${sign(k)}<b>${esc(co ? t('m_coop') : T(k))}</b><em>${a.length}</em></header><div class="sm ${big ? 'big' : ''}">${a.sort((x, y) => y.wr - x.wr).map((p) => `<span class="${p.wr ? 'wr' : ''} ${p.id === K.me() && !K.pass.on ? 'you' : ''}" ${K.pass.on ? `data-action="shift" data-pid="${esc(p.id)}" role="button" tabindex="0"` : ''}>${K.av(p, 'xs')}${big && !p.wr ? '' : `<b>${esc(K.rawName(p))}</b>`}${K.pass.on ? `<button class="pn" data-action="pen" data-pid="${esc(p.id)}" aria-label="${esc(t('write'))}">${ic('pencil')}</button>` : p.wr ? ic('pencil') : ''}</span>`).join('')}</div>${m && !m.spectator && !K.pass.on ? (mineT ? `<button class="lc-btn ${m.wr ? 'on' : ''}" data-action="write">${ic(m.wr ? 'hand' : 'pencil')}${esc(t(m.wr ? 'unwrite' : 'write'))}</button>` : `<button class="lc-btn" data-action="team" data-t="${k}">${esc(t('join'))}</button>`) : ''}</section>`; };
+  return `<div class="seats ${co ? 'one' : ''}"><h2>${esc(t(co ? 'seatC' : 'seatT'))}</h2><div class="sts">${col(0)}${co ? '' : col(1)}</div><p>${esc(t(K.pass.on ? 'passSeat' : 'tw'))}</p>${host ? `<button class="lc-btn big primary" data-action="begin">${esc(t('begin'))}</button>` : `<p class="bw">${esc(t('beginWait'))}</p>`}</div>`;
 }
 function topHtml(pub) {
   const co = pub.settings.mode === 'coop';

@@ -1,4 +1,5 @@
 import { createHost } from './net.js';
+import { createLocal, SEAT_COLORS } from '../../shared/modes.js';
 import * as R from './rules.js';
 import { HURRY_MS } from '../../shared/hurry.js';
 
@@ -31,12 +32,15 @@ export function clearSavedHost() {
 
 const cleanAvatar = (a) => (/^\d{1,2}-\d{1,2}$/.test(String(a)) ? String(a) : '0-0');
 
-export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onError, onToast, onFx }) {
+export function startHost({ code, me, resume, local = false, bots = 0, onUpdate, onReady, onError, onToast, onFx }) {
   const s = resume ? resume.s : R.newGame(me.key);
   const pidOf = new Map();
   const cidOf = new Map();
   const lastPriv = new Map();
   const lastFx = new Map();
+  const screens = new Set();
+  let eye = me.key;
+  const mark = (p) => { if (screens.size) p.screens = screens.size; if (s.pass) p.pass = s.pass; return p; };
   const kicked = new Set(resume?.kicked || []);
   const tokOf = new Map(resume?.toks || []);
   let seq = resume ? (resume.seq || 0) + 1000 : 0;
@@ -52,7 +56,7 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     if (s.deadline) s.deadline += away;
     s.startedAt += away;
   }
-  if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) { p.on = false; p.offAt = Date.now(); }
+  if (resume && !local) for (const p of s.players) if (p.id !== me.key && !p.bot) { p.on = false; p.offAt = Date.now(); }
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length + 1;
     R.addPlayer(s, { id: 'bot' + Math.random().toString(36).slice(2, 8), name: 'Bot ' + n, avatar: `${n % 12}-${Math.floor(n / 12) % 4}`, color: ['#6b4a2c', '#38524a', '#3d4d5e', '#5a3a3a', '#4c4658'][n % 5], bot: true });
@@ -114,10 +118,11 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     queued = true;
     queueMicrotask(() => {
       queued = false;
+      if (local) s.settings.house.nohiss = true;
       if (destroyed) return;
       seq++;
       sentAt = Date.now();
-      const p = pub();
+      const p = mark(pub());
       net.broadcast({ t: 'state', seq, pub: p });
       for (const [pid, cid] of cidOf) {
         const v = privOf(pid);
@@ -127,13 +132,13 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
           net.send(cid, { t: 'hand', ...v });
         }
       }
-      onUpdate(p, privOf(me.key));
+      onUpdate(p, privOf(eye));
       save();
     });
   }
 
   function sendFull(cid, pid) {
-    net.send(cid, { t: 'state', seq, pub: pub() });
+    net.send(cid, { t: 'state', seq, pub: mark(pub()) });
     const v = privOf(pid);
     lastPriv.set(pid, JSON.stringify(v));
     net.send(cid, { t: 'hand', ...v });
@@ -205,7 +210,15 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
         if (p && n) p.name = me.name = n;
         break;
       }
+      case 'seat': {
+        if (!local || s.phase !== 'lobby') return 'not-now';
+        const id = 'seat' + Math.random().toString(36).slice(2, 10);
+        R.addPlayer(s, { id, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: `${(s.pass.length * 5) % 12}-${s.pass.length % 4}`, color: SEAT_COLORS[s.pass.length % SEAT_COLORS.length] });
+        s.pass.push(id);
+        break;
+      }
       case 'kick': {
+        if (s.pass) s.pass = s.pass.filter((id) => id !== m.pid);
         const cid = cidOf.get(m.pid);
         kicked.add(m.pid);
         if (cid) { net.send(cid, { t: 'kicked' }); pidOf.delete(cid); }
@@ -229,19 +242,20 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
         R.startGame(s);
         break;
       default:
-        return act(me.key, m);
+        return act(eye, m);
     }
     flush();
     return null;
   }
 
-  const net = createHost(code, {
+  const net = (local ? createLocal : createHost)(code, {
     onReady() {
       onReady(code);
       flush();
     },
     onError(e) { onError(e); },
     onClose(cid) {
+      if (screens.delete(cid)) { flush(); return; }
       const pid = pidOf.get(cid);
       pidOf.delete(cid);
       if (!pid || cidOf.get(pid) !== cid) return;
@@ -252,6 +266,14 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     },
     onData(cid, m, relayed) {
       if (!m || typeof m !== 'object') return;
+      if (m.t === 'screen') {
+        screens.add(cid);
+        net.send(cid, { t: 'welcome', id: '', code, screen: 1 });
+        sendFull(cid, '#screen');
+        flush();
+        return;
+      }
+      if (screens.has(cid)) return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
         if (!key || key === me.key || key in Object.prototype || R.P(s, key)?.bot) return;
@@ -302,7 +324,11 @@ export function startHost({ code, me, resume, bots = 0, onUpdate, onReady, onErr
     }
   });
 
+  if (local) s.pass ||= [me.key];
+
   return {
+    look(pid) { eye = pid; flush(); },
+    as: (pid, m) => act(pid, m),
     state: s,
     act: (m) => hostAct(m),
     react: (m) => fx(me.key, m),

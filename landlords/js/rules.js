@@ -709,7 +709,7 @@ function startAuction(s, ev, now) {
   const i = s.pending;
   s.pending = null;
   s.stage = 'auction';
-  s.auction = { sp: i, bid: 0, bidder: null, ends: now + 10000 };
+  s.auction = { sp: i, bid: 0, bidder: null, ends: now + (s.pass ? 30000 : 10000) };
   ev.push({ k: 'auction', sp: i });
   log(s, `${SPACES[i].name} goes up for auction!`);
 }
@@ -1019,7 +1019,7 @@ export function act(s, pid, a, ev, now = Date.now()) {
       need(amt <= p.cash, 'Not enough cash');
       s.auction.bid = amt;
       s.auction.bidder = pid;
-      s.auction.ends = Math.max(s.auction.ends, now + 5000);
+      s.auction.ends = Math.max(s.auction.ends, now + (s.pass ? 12000 : 5000));
       ev.push({ k: 'bid', pid, amt });
       break;
     }

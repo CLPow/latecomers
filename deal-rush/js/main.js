@@ -1,4 +1,5 @@
 import { getNick } from '../../shared/nick.js';
+import { roomModes } from '../../shared/modes.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -95,7 +96,7 @@ function closeModal() {
   app.modal = null;
 }
 const modalTag = () => app.modal?.tag || null;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.modal && !['pay', 'discard'].includes(modalTag())) closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.modal && !['pay', 'discard'].includes(modalTag()) && !(modes.on && modalTag()?.startsWith('react:'))) closeModal(); });
 
 function show(screen) {
   for (const id of ['home', 'lobby', 'table']) {
@@ -114,7 +115,7 @@ function rawName(p) {
   const m = p.bot && /^Bot (\d+)$/.exec(p.name || '');
   return m ? t('botName', { n: m[1] }) : p.name || '?';
 }
-const nm = (id) => (id === app.me.key ? t('you') : rawName(P(id)));
+const nm = (id) => (id === app.me.key && !modes.on ? t('you') : rawName(P(id)));
 const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#6d727b')}">${avSvg(p?.emoji)}</span>`;
 const goal = () => setsToWin(app.pub.phase === 'lobby' ? Math.max(2, seatedN()) : app.pub.order.length);
 const seatedN = () => app.pub.players.filter((x) => !x.spectator).length;
@@ -211,11 +212,21 @@ function resetView() {
   closeModal();
 }
 
-function beginHost(resume) {
+const modes = roomModes({
+  app,
+  table: '#table',
+  who: (p) => (p.stage === 'react' ? p.ask || [] : p.stage === 'pay' ? Object.keys(p.pending?.debts || {}) : [p.turn]),
+  swap: () => { app.seenHand = null; closeModal(); },
+  create: () => { if (needName()) beginHost(null, true); },
+  join: beginJoin,
+});
+
+function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
   if (resume) app.me.key = resume.me.key;
   store('s', 'dr-key', app.me.key);
   app.role = 'host';
+  modes.begin(pass || !!resume?.s?.pass);
   app.code = code;
   resetView();
   document.body.classList.add('is-host');
@@ -225,7 +236,8 @@ function beginHost(resume) {
     code,
     me: { ...app.me },
     resume,
-    onUpdate: (pub, mine) => { app.hand = mine.hand; onPub(pub); },
+    local: modes.on,
+    onUpdate: (pub, mine) => { const prev = app.pub; app.hand = mine.hand; onPub(pub); modes.seen(pub, prev); },
     onFx,
     onReady: () => {},
     onError: () => toast(t('cantReach')),
@@ -234,7 +246,8 @@ function beginHost(resume) {
   hit('host', { room: code });
 }
 
-function beginJoin(code) {
+function beginJoin(code, screen = false) {
+  modes.watch(screen, code);
   app.role = 'client';
   app.code = code;
   resetView();
@@ -242,7 +255,7 @@ function beginJoin(code) {
   document.body.classList.remove('is-host');
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
+  const join = () => app.client && app.client.send(modes.joinMsg({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color }));
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -281,6 +294,7 @@ function leaveRoom(silent) {
     app.client = null;
     setTimeout(() => c.destroy(), 150);
   }
+  modes.end();
   app.role = null;
   app.code = null;
   document.body.classList.remove('is-host', 'sh-my-turn');
@@ -1358,14 +1372,16 @@ function stagePrompts() {
       const who = nm(pd.by);
       const what = pd.a === 'rent' ? t('w_rent', { name: who, m: pd.amount }) : pd.a === 'charge' ? t('w_charge', { name: who, m: pd.amount }) : pd.a === 'swipe' ? t('w_swipe', { name: who, c: cardName(pd.take) }) : pd.a === 'swap' ? t('w_swap', { name: who, c: cardName(pd.take), g: cardName(pd.give) }) : t('w_takeover', { name: who, s: gName(pd.g) });
       const shown = pd.a === 'swipe' || pd.a === 'swap' ? cardHtml(pd.take) : pd.a === 'takeover' ? `<div class="row3" style="--g:${G[pd.g].color}">${building(pd.g, 1)}${building(pd.g, 2)}</div>` : pd.k ? cardHtml(pd.k) : `<span class="a-coin">${ic('coin')}</span>`;
-      const card = modal(`<div class="alert-head"><span class="alert-ic hot">${ic('target')}</span><h2>${esc(pd.chain[me] ? t('vetoedBack') : t('incoming'))}</h2></div><div class="alert-body">${shown}<p>${esc(what)}</p></div><div class="menu-opts">${vetoes ? `<button class="lc-btn primary wide big" data-veto>${ic('lock')}${esc(t('vetoIt', { n: vetoes }))}</button>` : `<p class="muted">${esc(t('noVeto'))}</p>`}<button class="lc-btn ghost wide" data-close>${esc(t('letIt'))}</button></div>`, { tag: key });
+      const card = modal(`<div class="alert-head"><span class="alert-ic hot">${ic('target')}</span><h2>${esc(pd.chain[me] ? t('vetoedBack') : t('incoming'))}</h2></div><div class="alert-body">${shown}<p>${esc(what)}</p></div><div class="menu-opts">${vetoes ? `<button class="lc-btn primary wide big" data-veto>${ic('lock')}${esc(t('vetoIt', { n: vetoes }))}</button>` : `<p class="muted">${esc(t('noVeto'))}</p>`}<button class="lc-btn ghost wide" data-close>${esc(t('letIt'))}</button></div>`, { tag: key, lock: modes.on });
+      card.querySelector('[data-close]').addEventListener('click', () => { if (modes.on) act('allow'); });
       card.querySelector('[data-veto]')?.addEventListener('click', () => { closeModal(); act('veto'); });
       sfx.aimed();
       buzz(vetoes ? [60, 40, 60] : 40);
       return;
     }
     if (counters.length && vetoes) {
-      const card = modal(`<div class="alert-head"><span class="alert-ic">${ic('shield')}</span><h2>${esc(t('vetoed'))}</h2></div><p>${esc(t('vetoedBy', { names: counters.map(nm).join(', ') }))}</p><div class="menu-opts">${counters.map((x) => `<button class="lc-btn primary wide" data-for="${esc(x)}">${ic('shield')}${esc(t('vetoFor', { name: nm(x) }))}</button>`).join('')}<button class="lc-btn ghost wide" data-close>${esc(t('accept'))}</button></div>`, { tag: key });
+      const card = modal(`<div class="alert-head"><span class="alert-ic">${ic('shield')}</span><h2>${esc(t('vetoed'))}</h2></div><p>${esc(t('vetoedBy', { names: counters.map(nm).join(', ') }))}</p><div class="menu-opts">${counters.map((x) => `<button class="lc-btn primary wide" data-for="${esc(x)}">${ic('shield')}${esc(t('vetoFor', { name: nm(x) }))}</button>`).join('')}<button class="lc-btn ghost wide" data-close>${esc(t('accept'))}</button></div>`, { tag: key, lock: modes.on });
+      card.querySelector('[data-close]')?.addEventListener('click', () => { if (modes.on) act('allow'); });
       card.querySelectorAll('[data-for]').forEach((b) => b.addEventListener('click', () => { closeModal(); act('veto', { for: b.dataset.for }); }));
       return;
     }
@@ -1590,7 +1606,8 @@ initPwa({ toast: (m) => toast(m) });
 hit('visit');
 const ownRoom = savedHost();
 const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-if (ownRoom && ownRoom.code === roomParam && ownRoom.me?.key === app.me.key) beginHost(ownRoom);
+if (modes.boot()) app.role = 'client';
+else if (ownRoom && ownRoom.code === roomParam && ownRoom.me?.key === app.me.key) beginHost(ownRoom);
 else if (roomParam && store('l', 'dr-me')?.name && !params.has('nojoin')) setTimeout(() => { if (!app.role) beginJoin(roomParam); }, 50);
 window.__dr = app;
 

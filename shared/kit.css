@@ -218,3 +218,5 @@ body.is-host .guest-only { display: none !important; }
 .modes + .opt { margin-top: 12px; }
 .pl-setup h2 + .modes { margin-top: 12px; }
 .ff-phone:not(.ff-land) .kt-results .sh-hero { padding-bottom: 6px; }
+#table { position: relative; }
+

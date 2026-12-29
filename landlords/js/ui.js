@@ -15,6 +15,7 @@ import {
 import { t, getLang, toggleLang, onLang, applyI18n } from '../../shared/i18n.js';
 import { sheet as openSheetRaw, ui as paper } from '../../shared/paper.js';
 import { logo } from '../../shared/logos.js';
+import { homeModes, passButton } from '../../shared/modes.js';
 import { initHurry } from '../../shared/hurry.js';
 import { rich } from '../../shared/perf.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
@@ -210,6 +211,7 @@ export function setHomeStatus(text, kind = '') {
 }
 
 export const toast = (msg, kind) => { deco(fx.toast(msg, kind)); };
+export const escName = (n) => esc(n);
 export const isBusy = () => busy || queue.length > 0;
 
 /* ---------- global ---------- */
@@ -255,6 +257,8 @@ function buildHome() {
     fn(name, chosenEmoji);
   };
   $('#createBtn').onclick = () => { paper('stamp'); go((name, emoji) => H.onCreate({ name, emoji })); };
+  homeModes({ onPass: () => { paper('stamp'); go((name, emoji) => H.onPass({ name, emoji })); }, onScreen: (code) => { fx.unlockAudio(); H.onJoin({ code, screen: true }); } });
+  passButton($('#addBotBtn'), () => H.addSeat());
   $('#joinBtn').onclick = () => go((name, emoji) => {
     const code = codeIn.value.trim();
     if (code.length !== 5) { fx.nudge(codeIn); codeIn.focus(); paper('error'); return; }
@@ -2212,12 +2216,12 @@ function renderMe(s) {
   const av = $('.me-avatar', bar);
   putAv(av, p.emoji, p.color);
   $('.me-name', bar).textContent = p.name + (p.bankrupt ? ` · ${t('bankruptTag')}` : '');
-  if (!$('.me-cash', bar).dataset.init) {
-    $('.me-cash', bar).dataset.init = '1';
+  if ($('.me-cash', bar).dataset.init !== p.id) {
+    $('.me-cash', bar).dataset.init = p.id;
     $('.me-cash', bar).textContent = money(p.cash);
   }
-  if (!mini.dataset.init) {
-    mini.dataset.init = '1';
+  if (mini.dataset.init !== p.id) {
+    mini.dataset.init = p.id;
     mini.innerHTML = `${avHtml(p, 'sm')}<span class="mm-cash">${money(p.cash)}</span>`;
   }
   $('.me-worth', bar).textContent = t('netWorth', { m: money(netWorth(s, p)) });

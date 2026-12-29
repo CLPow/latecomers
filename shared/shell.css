@@ -118,3 +118,24 @@ body.sh-my-turn .sh-turn-glow { opacity: 1; animation: shPulse 1.6s ease-in-out 
 .q-low .sh-now, .q-low .sh-hero { transform: none; }
 @media (max-width: 520px) { .sh-top .sh-brand span[data-t] { display: none; } }
 .sh-screen { overflow-x: clip; }
+
+.th-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .th-modes .lc-btn { min-height: 46px; } .th-modes .lc-btn[hidden] { display: none; } .th-modes .lc-btn[hidden] + .lc-btn { grid-column: 1 / -1; }
+.pass-only { display: none; } .is-pass .pass-only { display: inline-flex; } .is-pass :is(.pl-invite, .pl-chatbox, .tbl-chat, .tbl-chatbtn, [data-ppv], #topCode, [data-action=invite], .lc-vfab) { display: none !important; }
+.is-pass .pl-tabs button[data-pltab=chat] { display: none; }
+.kt-cover { position: absolute; inset: 0; z-index: 60; display: grid; place-items: center; padding: 20px; background: radial-gradient(circle at 50% 38%, color-mix(in srgb, var(--tint, #1f7a4a) 46%, #04100c), #04100c 72%); animation: kcIn .28s var(--ease-out); }
+@keyframes kcIn { from { opacity: 0; translate: 0 5%; } }
+.kc-in { display: grid; justify-items: center; gap: 14px; text-align: center; max-width: 520px; } .kc-in .lc-avatar { width: 96px; height: 96px; } .kc-in h2 { margin: 0; font-size: calc(clamp(32px, 9vw, 54px) * var(--tx-l)); color: var(--ivory); text-wrap: balance; } .kc-in p { display: flex; align-items: center; gap: 8px; margin: 0; font: 500 calc(17px * var(--tx)) var(--display); color: var(--ink-soft); } .kc-in .lc-btn { min-width: 230px; }
+.ff-phone.ff-land .kc-in { gap: 8px; } .ff-phone.ff-land .kc-in .lc-avatar { width: 60px; height: 60px; } .ff-phone.ff-land .kc-in h2 { font-size: calc(30px * var(--tx-l)); }
+.scr-join { display: none; }
+.is-screen .scr-join { display: flex; align-items: center; gap: 12px; margin: 0 auto; } .scr-join span { font: 600 calc(15px * var(--tx)) var(--display); color: var(--ink-soft); text-align: right; } .scr-join b { display: block; font: 400 calc(40px * var(--tx-l))/1 var(--title); letter-spacing: .12em; color: var(--brass-hi); } .scr-join svg { width: 84px; height: 84px; padding: 5px; background: #f6efdf; border-radius: 6px; }
+.is-screen :is(.host-only, .guest-only, .sh-foot, .tbl-chat, .tbl-chatbtn, .lob-btns, .pl-chatbox, .pl-setup, .scr-hide) { display: none !important; }
+.is-screen .kt-results .sh-actions { display: none; }
+.is-screen .tbl-log { flex: 1 !important; } .is-screen .tbl-logslot p { font-size: calc(18px * var(--tx)); }
+.is-screen :is(.pl-inv-btns, .pl-status small, #game [data-action=openback], #game [data-action=rules]) { display: none !important; } .is-screen .pl-code { font-size: calc(96px * var(--tx-l)); } .is-screen .pl-qr { width: min(300px, 34vh); height: min(300px, 34vh); } .is-screen #game button { cursor: default; }
+.kt-cover.over { position: fixed; z-index: 900; } .is-pass .lc-hurry { display: none; }
+.is-screen :is(#dock, #handDock, .hand-dock, [data-action=invite], [data-action=reactmenu], .lc-vfab, [data-ppv]) { display: none !important; }
+.md-who { display: none; } .is-pass .md-who { position: fixed; z-index: 40; left: 50%; translate: -50% 0; top: calc(56px + env(safe-area-inset-top)); display: flex; gap: 6px; max-width: 92vw; overflow-x: auto; padding: 5px 8px; border-radius: 999px; background: rgba(4, 16, 12, .86); } .md-who[hidden] { display: none !important; }
+.md-who button { flex: none; display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 3px 12px 3px 4px; border: 2px solid transparent; border-radius: 999px; background: none; color: var(--ivory); font: 600 calc(14px * var(--tx)) var(--display); } .md-who button.on { border-color: var(--brass-hi); } .md-who .lc-avatar { width: 32px; height: 32px; }
+.is-screen :is(.side-chat, .tt-chatbox, #sideChat, #tblChat, .top-chat, .chat-form, .fb-tab, .tt-quick, #chatTab) { display: none !important; } .is-screen .sh-top .scr-join { margin: 0 14px 0 auto; } .is-screen .sh-top > .sh-tools { margin-left: 0; }
+.is-screen .dr-game #mine { display: none; } .is-screen .dr-game .mat { grid-template-columns: 1fr; place-items: center; } .is-screen .dr-game .piles { scale: 1.7; }
+.is-screen :is(#meBar, #myOffers, #emotes, #tradeBtn) { display: none !important; }

@@ -53,7 +53,7 @@ const game = {
   actions: {
     play: (b) => doPlay(b.dataset.k), pass: () => { if (K.act('pass', { tid: table().tid })) return; ui.hand.select([]); }, hint: () => hint(), arrange: () => arrange(),
     back: () => { const c = ui.hand.sel[0]; if (c == null) return; K.act('back', { c, tid: table().tid }); }, ready: () => { K.act('ready'); sfx.ui('tap'); },
-    sit: (b) => { K.act('sit', { tb: Number(b.dataset.t), i: Number(b.dataset.i) }); sfx.seat(); }, mix: () => K.act('mix'), begin: () => K.act('begin'),
+    sit: (b) => { if (K.pass.on) { swapPass(b); return; } K.act('sit', { tb: Number(b.dataset.t), i: Number(b.dataset.i) }); sfx.seat(); }, mix: () => K.act('mix'), begin: () => K.act('begin'),
     everyone: () => { const T = table(); everyone(K, T, [0, 1].map((k) => [`${t('S' + k)} ${outs(T, k)}/${T.need}`, side(T, k)]), tc(T)); }, tables: () => tablesSheet(), ladder: () => ladderSheet(), view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); ui.pileKey = ''; render(K.app.pub, K.app.priv, { redraw: true }); },
     pk: (b) => { ui.hand.toggle(Number(b.dataset.c)); b.classList.toggle('on'); }, pkall: () => { const cs = $$('.peek [data-c]').map((x) => Number(x.dataset.c)); ui.hand.select([...new Set([...ui.hand.sel, ...cs])]); unpeek(); }, unpeek: () => unpeek(),
   },
@@ -62,6 +62,19 @@ const f = (r, s, mark = '') => ({ r, s, mark });
 const KINDS = [['pair', [f('9', 3), f('9', 0)]], ['triple', [f('9', 3), f('9', 0), f('9', 1)]], ['full', [f('9', 3), f('9', 0), f('9', 1), f('4', 0), f('4', 1)]], ['straight', [f('5', 3), f('6', 0), f('7', 1), f('8', 2), f('9', 3)]], ['tube', [f('5', 3), f('5', 0), f('6', 1), f('6', 2), f('7', 3), f('7', 0)]], ['plate', [f('5', 3), f('5', 0), f('5', 1), f('6', 2), f('6', 3), f('6', 0)]]];
 const allRules = () => `<h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t('fl_r' + i))}</li>`).join('')}</ul>`;
 K = createGame(game);
+function swapPass(b) {
+  const pub = K.app.pub;
+  const at = (id) => { const T = pub.tables.find((x) => x.seats.includes(id)); return { a: 'sit', tb: T.id, i: T.seats.indexOf(id) }; };
+  const id = pub.tables.find((x) => x.id === Number(b.dataset.t)).seats[Number(b.dataset.i)];
+  sfx.seat();
+  if (!ui.from || ui.from === id || K.P(ui.from)?.bot) { ui.from = ui.from === id ? null : id; render(pub, K.app.priv); return; }
+  const from = ui.from;
+  ui.from = null;
+  const to = at(id);
+  const back = at(from);
+  K.app.host.as(from, to);
+  if (!K.P(id)?.bot) K.app.host.as(id, back);
+}
 
 const clear = () => { ui.timers.forEach(clearTimeout); ui.timers = []; };
 const later = (ms, fn) => ui.timers.push(setTimeout(fn, ms));
@@ -253,9 +266,9 @@ function seatsStage(pub) {
   const ask = Object.entries(pub.asks).find(([, to]) => to === K.me())?.[0];
   const at = ask && pub.tables.flatMap((T) => T.seats.map((id, i) => ({ id, i, t: T.id }))).find((x) => x.id === ask);
   const open = pub.tables[0].open;
-  const seat = (T, i) => { const id = T.seats[i]; const p = K.P(id); const me = id === K.me(); return `<button class="ss ${me ? 'me' : ''} ${p?.bot ? 'bot' : ''}" data-action="sit" data-t="${T.id}" data-i="${i}" ${me ? 'disabled' : ''}>${K.av(p, 'xs')}<b>${esc(K.rawName(p))}</b>${pub.asks[K.me()] === id ? `<em>${esc(t('asked'))}</em>` : ''}</button>`; };
+  const seat = (T, i) => { const id = T.seats[i]; const p = K.P(id); const me = id === K.me(); return `<button class="ss ${me && !K.pass.on ? 'me' : ''} ${ui.from === id && K.pass.on ? 'me' : ''} ${p?.bot ? 'bot' : ''}" data-action="sit" data-t="${T.id}" data-i="${i}" ${me && !K.pass.on ? 'disabled' : ''}>${K.av(p, 'xs')}<b>${esc(K.rawName(p))}</b>${pub.asks[K.me()] === id ? `<em>${esc(t('asked'))}</em>` : ''}</button>`; };
   const sit = (T, k) => { const ix = T.seats.map((_, i) => i).filter((i) => i % 2 === k); if (!open) return ix.map((i) => seat(T, i)).join(''); const bots = ix.filter((i) => K.P(T.seats[i])?.bot); return ix.filter((i) => !bots.includes(i)).map((i) => seat(T, i)).join('') + (bots.length ? `<button class="ss bts" data-action="sit" data-t="${T.id}" data-i="${bots[0]}" ${T.seats.indexOf(K.me()) % 2 === k ? 'disabled' : ''}>${ic('bot')}<b>${esc(t('fl_bots', { n: bots.length }))}</b></button>` : ''); };
-  return `<div class="stg ${pub.tables.length > 1 ? 'many' : ''} ${open ? 'sall' : ''}"><h2>${esc(t(open ? 'fl_seat' : 'seatT'))}</h2><p>${esc(t(open ? 'fl_seatd' : 'seatD'))}</p><div class="stb">${order.map((T) => `<section>${pub.tables.length > 1 ? `<h3>${esc(t('table', { n: T.id }))}</h3>` : ''}${[0, 1].map((k) => `<div class="pr t${k}"><small>${esc(t((open ? 'S' : 'T') + k))}</small>${sit(T, k)}</div>`).join('')}</section>`).join('')}</div>${at ? `<div class="ask">${esc(t('wants', { name: K.nm(ask) }))}<button class="lc-btn primary" data-action="sit" data-t="${at.t}" data-i="${at.i}">${esc(t('swapB'))}</button></div>` : ''}<div class="sbt">${host ? `<button class="lc-btn" data-action="mix">${esc(t('mix'))}</button><button class="lc-btn primary big" data-action="begin">${esc(t('begin'))}</button>` : `<p>${esc(t('beginWait'))}</p>`}</div></div>`;
+  return `<div class="stg ${pub.tables.length > 1 ? 'many' : ''} ${open ? 'sall' : ''}"><h2>${esc(t(open ? 'fl_seat' : 'seatT'))}</h2><p>${esc(t(K.pass.on ? 'passSeat' : open ? 'fl_seatd' : 'seatD'))}</p><div class="stb">${order.map((T) => `<section>${pub.tables.length > 1 ? `<h3>${esc(t('table', { n: T.id }))}</h3>` : ''}${[0, 1].map((k) => `<div class="pr t${k}"><small>${esc(t((open ? 'S' : 'T') + k))}</small>${sit(T, k)}</div>`).join('')}</section>`).join('')}</div>${at ? `<div class="ask">${esc(t('wants', { name: K.nm(ask) }))}<button class="lc-btn primary" data-action="sit" data-t="${at.t}" data-i="${at.i}">${esc(t('swapB'))}</button></div>` : ''}<div class="sbt">${host ? `<button class="lc-btn" data-action="mix">${esc(t('mix'))}</button><button class="lc-btn primary big" data-action="begin">${esc(t('begin'))}</button>` : `<p>${esc(t('beginWait'))}</p>`}</div></div>`;
 }
 
 function render(pub, priv = {}, { redraw } = {}) {

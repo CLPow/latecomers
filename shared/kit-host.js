@@ -3,6 +3,7 @@ import { newAvatar } from './avatars.js';
 import { takeBot, tableOf } from './tables.js';
 
 const BOT_COLORS = ['#8e1f23', '#8a5f16', '#17694c', '#1b4a82', '#74193f', '#0d5f62', '#96400d', '#5b2a6e'];
+const SEAT_COLORS = ['#1b4a82', '#8e1f23', '#17694c', '#8a5f16', '#5b2a6e', '#0d5f62', '#96400d', '#4a4f58'];
 const cleanEmoji = (e) => (typeof e === 'string' && e.length <= 8 && e.trim() ? e : '♠');
 
 function ticker(fn) {
@@ -28,11 +29,12 @@ export const hostStore = (prefix) => ({
   clear() { try { localStorage.removeItem(`${prefix}-host`); } catch { /* storage unavailable */ } },
 });
 
-export function startHost(R, store, { code, me, resume, onUpdate, onReady, onError, onToast }) {
+export function startHost(R, store, { code, me, resume, local = false, onUpdate, onReady, onError, onToast }) {
   const s = resume ? resume.s : R.newGame(me.key);
   const pidOf = new Map();
   const cidOf = new Map();
   const lastPriv = new Map();
+  const screens = new Set();
   const kicked = new Set(resume?.kicked || []);
   const tokOf = new Map(resume?.toks || []);
   let seq = resume ? (resume.seq || 0) + 1000 : 0;
@@ -43,7 +45,7 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, emoji: me.emoji, color: me.color });
   if (resume) {
-    for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
+    for (const p of s.players) if (p.id !== me.key && !p.bot && !local) R.setConnected(s, p.id, false);
     if (s.deadline) s.deadline = Date.now() + Math.max(8000, s.dur || 0);
     R.resumed?.(s, Date.now());
   }
@@ -61,7 +63,7 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
     store.save({ code, s, kicked: [...kicked], toks: [...tokOf], at: now, me, seq });
   }
 
-  const pub = () => ({ code, ...R.publicView(s, Date.now()) });
+  const pub = () => ({ code, screens: screens.size || undefined, pass: s.pass, ...R.publicView(s, Date.now()) });
 
   function flush() {
     if (queued || destroyed) return;
@@ -114,6 +116,14 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
         if (cid) { net.send(cid, { t: 'kicked' }); pidOf.delete(cid); }
         cidOf.delete(m.pid);
         R.removePlayer(s, m.pid, Date.now());
+        if (s.pass) s.pass = s.pass.filter((id) => id !== m.pid);
+        break;
+      }
+      case 'seat': {
+        if (!local || s.phase !== 'lobby') return 'not-now';
+        const id = 'seat' + Math.random().toString(36).slice(2, 10);
+        R.addPlayer(s, { id, name: String(m.name || '').trim().slice(0, 20) || 'Player', emoji: newAvatar(s.players.map((p) => p.emoji)), color: SEAT_COLORS[s.pass.length % SEAT_COLORS.length] });
+        s.pass.push(id);
         break;
       }
       case 'hurry': err = R.hurry(s, Date.now()); break;
@@ -130,10 +140,11 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
     return err;
   }
 
-  const net = createHost(code, {
+  const net = local ? { send() {}, broadcast() {}, destroy() {} } : createHost(code, {
     onReady() { onReady(code); flush(); },
     onError(e) { onError(e); },
     onClose(cid) {
+      if (screens.delete(cid)) { flush(); return; }
       const pid = pidOf.get(cid);
       pidOf.delete(cid);
       if (!pid || cidOf.get(pid) !== cid) return;
@@ -144,6 +155,14 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
     },
     onData(cid, m) {
       if (!m || typeof m !== 'object') return;
+      if (m.t === 'screen') {
+        screens.add(cid);
+        net.send(cid, { t: 'welcome', screen: 1, code });
+        net.send(cid, { t: 'state', seq, pub: pub() });
+        flush();
+        return;
+      }
+      if (screens.has(cid)) return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
         if (!key || key === me.key || key in Object.prototype || R.P(s, key)?.bot) return;
@@ -185,9 +204,13 @@ export function startHost(R, store, { code, me, resume, onUpdate, onReady, onErr
   addEventListener('pagehide', flushSave);
   const stopTick = ticker(() => { if (!destroyed && R.tick(s, Date.now())) flush(); });
 
+  if (local) { s.pass ||= [me.key]; queueMicrotask(() => { onReady(code); flush(); }); }
+
   return {
     state: s,
     act: hostAct,
+    as(pid, m) { const err = act(pid, m); flush(); return err; },
+    priv: (pid) => R.privateView(s, pid),
     destroy() {
       destroyed = true;
       removeEventListener('pagehide', flushSave);

@@ -13,6 +13,11 @@ import { backCard } from './shared/seat.js';
 initAudio({ game: 'hub', keys: ['slam', 'woosh1'] });
 
 export const GAMES = [
+  { id: 'snap-bell', cat: 'break', name: { zh: '抢铃', en: 'Snap Bell' }, players: '2–40', mins: '4', tags: ['big', 'voice', 'quick', 'room'], color: '#a32222', isNew: true, mood: { zh: '五个！快按！', en: 'Five! Hit it!' }, desc: { zh: '桌上同一种水果刚好五个，马上按铃。按错要赔牌。网速慢也公平。', en: 'Exactly five of one fruit? Hit the bell. A wrong bell costs you cards. Fair on slow connections too.' } },
+  { id: 'who-buys-tea', cat: 'break', name: { zh: '谁请喝茶', en: 'Who Buys Tea' }, players: '2–40', mins: '2', tags: ['big', 'voice', 'quick', 'room'], color: '#80480f', isNew: true, mood: { zh: '今天这杯，算谁的？', en: 'This round is on…' }, desc: { zh: '四个小游戏选一个，一分钟内决定今天谁请客。只出名字，不碰钱。', en: 'Four quick games, one minute, one name: who is buying today. Names only, no money.' } },
+  { id: 'one-more-step', cat: 'break', name: { zh: '再上一步', en: 'One More Step' }, players: '2–40', mins: '6', tags: ['big', 'voice', 'quick', 'room'], color: '#245a94', isNew: true, mood: { zh: '见好就收，还是再来一把？', en: 'Camp here, or roll again?' }, desc: { zh: '四颗骰子配成两对，往山顶爬。随时可以扎营，贪心就会滑下来。', en: 'Pair up four dice and climb. Camp to keep your height, or roll again and risk the fall.' } },
+  { id: 'lift-panic', cat: 'break', name: { zh: '电梯惊魂', en: 'Lift Panic' }, players: '3–40', mins: '5', tags: ['big', 'voice', 'quick', 'room'], color: '#7a3412', isNew: true, mood: { zh: '再上一层就下？', en: 'One more floor?' }, desc: { zh: '楼层越高，东西越多。同一种警报响两次，电梯就掉下去。', en: 'Loot gets better as the lift climbs. The second identical warning drops it.' } },
+  { id: 'look-busy', cat: 'break', name: { zh: '摸鱼大师', en: 'Look Busy' }, players: '3–40', mins: '4', tags: ['big', 'voice', 'quick', 'room'], color: '#8a6a12', isNew: true, mood: { zh: '老板来了！', en: 'The boss is coming' }, desc: { zh: '每小时选一次：干活还是摸鱼。门一开，看看老板在不在。', en: 'Work or slack, once an hour. Then the door opens, and it might be the boss.' } },
   { id: 'velvet-case', cat: 'bluff', name: { zh: '丝绒谜案', en: 'The Velvet Case' }, players: '1–40', mins: '50', tags: ['big', 'voice', 'room'], color: '#6a2230', isNew: true, mood: { zh: '谁干的？', en: 'Who did it?' }, desc: { zh: '挑一个剧本，领一个角色。全程配音、有字幕、有记录。搜线索，对时间，指出凶手。', en: 'Pick a script and take a part. Every line is voiced, with subtitles and a log. Search rooms, check the times, name the killer.' } },
   { id: 'lanterns-out', cat: 'bluff', name: { zh: '灯灭时分', en: 'Lanterns Out' }, players: '5–40', mins: '20–40', tags: ['big', 'voice', 'room'], color: '#123c47', isNew: true, mood: { zh: '潮就坐在你们中间', en: 'One of you came up out of the water' }, desc: { zh: '人人有身份，夜里一起行动，白天说话投票。说书人自动主持，灯灭了也还能玩。', en: 'Everyone has a secret role and a job each night. By day you talk, whisper and vote. The storyteller runs itself, and the dead keep playing.' } },
   { id: 'black-ledger', cat: 'bluff', name: { zh: '黑账本', en: 'Black Ledger' }, players: '5–40', mins: '15–30', tags: ['big', 'voice', 'room'], color: '#2b3166', isNew: true, mood: { zh: '这车货里有内鬼', en: 'Somebody on this crew is lying' }, desc: { zh: '一晚上五趟货，跑腿里混着内鬼。派谁去，大家投票。货丢了，查账。', en: 'Five deliveries in one night, and some of the crew are moles. Pick who goes, vote on it, and count what comes back.' } },
@@ -38,7 +43,7 @@ export const GAMES = [
   { id: 'mean-meme-card-club', cat: 'party', name: { zh: '毒舌卡牌', en: 'Mean Meme Card Club' }, players: '3–50', mins: '15–45', tags: ['big', 'zh', 'quick'], color: '#b5281f', mood: { zh: '填空，越毒越好', en: 'Fill in the worst blank' }, desc: { zh: '一个裁判一道题，大家出最毒的牌，看谁最好笑。', en: 'One judge, one prompt, everyone plays their worst card.' } },
 ];
 
-const CATS = ['bluff', 'party', 'cards', 'board'];
+const CATS = ['break', 'bluff', 'party', 'cards', 'board'];
 const FILTERS = ['all', ...CATS, 'quick', 'room'];
 let filter = 'all';
 let query = '';
@@ -58,7 +63,7 @@ function remember(id) {
 const poster = (g, i, small) => `<a class="poster ${g.isNew && !small ? 'new' : ''}" data-new="${t('new')}" href="${g.id}/" data-go="${g.id}" style="--i:${i}">
   <span class="p-art"><img src="${art(g.id)}" alt="" width="768" height="1024" loading="${small ? 'eager' : 'lazy'}" decoding="async">${small ? '' : `<span class="p-desc">${esc(L(g.desc))}</span>`}</span>
   <b>${esc(L(g.name))}</b><small>${esc(L(g.mood))}</small>${small ? '' : `<small class="p-facts"><span>${ic('people')}${g.players}</span><span>${ic('clock')}${g.mins}${t('minShort')}</span></small>`}</a>`;
-const shelf = (title, list) => `<section class="shelf"><h2>${esc(title)}</h2><div class="posters">${list.map((g, i) => poster(g, i)).join('')}</div></section>`;
+const shelf = (title, list, cat) => `<section class="shelf"><div class="sh-h"><h2>${esc(title)}</h2>${cat === 'break' ? `<p>${t('breakSub')}</p><button class="lc-btn ghost" data-act="surprise">${ic('dice')}${t('surprise')}</button>` : ''}</div><div class="posters">${list.map((g, i) => poster(g, i)).join('')}</div></section>`;
 
 function picks() {
   const rec = recent().map((id) => GAMES.find((g) => g.id === id));
@@ -88,8 +93,8 @@ function renderShelves() {
   const hit = (g) => !q || [g.name, g.mood, g.desc].some((x) => `${x.zh} ${x.en}`.toLowerCase().includes(q));
   const list = GAMES.filter((g) => hit(g) && (filter === 'all' || g.cat === filter || g.tags.includes(filter)));
   document.getElementById('shelves').innerHTML = !list.length ? `<p class="none">${t('noGame')}</p>`
-    : filter === 'all' && !q ? CATS.map((c) => shelf(t('f_' + c), list.filter((g) => g.cat === c))).join('')
-      : shelf(filter === 'all' ? t('found') : t('f_' + filter), list);
+    : filter === 'all' && !q ? CATS.map((c) => shelf(t('f_' + c), list.filter((g) => g.cat === c), c)).join('')
+      : shelf(filter === 'all' ? t('found') : t('f_' + filter), list, filter);
 }
 
 let joining = false;
@@ -148,7 +153,41 @@ document.addEventListener('click', (e) => {
   if (!a) return;
   if (a.dataset.act === 'lang') { ui('rustle'); toggleLang(); }
   if (a.dataset.act === 'settings') openSettings();
+  if (a.dataset.act === 'surprise') surprise();
 });
+
+function surprise() {
+  const pool = GAMES.filter((g) => g.cat === 'break' || parseInt(g.mins, 10) <= 12);
+  let last = null;
+  let timer = 0;
+  const s = sheet(`<h2>${t('surprise')}</h2><div class="spin"><a class="spin-a" data-go=""><img alt="" width="768" height="1024"><b></b><small></small></a></div><div class="sheet-foot spin-f"><button class="lc-btn ghost" data-spin>${ic('dice')}${t('another')}</button><a class="lc-btn primary" data-go="">${t('playIt')}</a></div>`);
+  const show = (g) => {
+    s.el.querySelector('img').src = art(g.id);
+    s.el.querySelector('.spin-a b').textContent = L(g.name);
+    s.el.querySelector('.spin-a small').textContent = `${L(g.mood)} · ${g.players} · ${g.mins}${t('minShort')}`;
+    s.el.querySelectorAll('[data-go]').forEach((a) => { a.href = `${g.id}/`; a.dataset.go = g.id; });
+  };
+  const spin = () => {
+    clearTimeout(timer);
+    const picks = pool.filter((g) => g !== last);
+    last = picks[Math.floor(Math.random() * picks.length)];
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let i = still ? 9 : 0;
+    const box = s.el.querySelector('.spin');
+    const step = () => {
+      if (!box.isConnected) return;
+      const end = i >= 9;
+      show(end ? last : pool[Math.floor(Math.random() * pool.length)]);
+      box.classList.toggle('done', end);
+      ui(end ? 'stamp' : 'tap');
+      if (!still) box.animate([{ scale: end ? 1.12 : 0.97 }, { scale: 1 }], { duration: end ? 320 : 90 });
+      if (!end) { i++; timer = setTimeout(step, 60 + i * i * 4); }
+    };
+    step();
+  };
+  s.el.addEventListener('click', (e) => { if (e.target.closest('[data-spin]')) spin(); });
+  spin();
+}
 
 function openSettings() {
   const body = () => {
@@ -180,6 +219,7 @@ addStrings({
     new: '新',
     minShort: '分钟',
     f_all: '全部',
+    f_break: '茶歇时间', breakSub: '五分钟一局，不用学规则。', surprise: '帮我选一个', another: '换一个', playIt: '就玩这个',
     f_quick: '15 分钟内',
     f_room: '面对面',
     howTitle: '怎么玩？三步就好',
@@ -221,6 +261,7 @@ addStrings({
     new: 'New',
     minShort: 'm',
     f_all: 'All games',
+    f_break: 'Tea Break', breakSub: 'Five minutes each, almost nothing to learn.', surprise: 'Surprise me', another: 'Another one', playIt: 'Play this',
     f_quick: 'Under 15 min',
     f_room: 'In person',
     howTitle: 'How it works: three steps',

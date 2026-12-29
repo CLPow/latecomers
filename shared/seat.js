@@ -10,6 +10,11 @@ addStrings({
 export const PREFIX = {
   'big-two': 'b2', 'black-ledger': 'bl', 'cellar-list': 'cl', 'deal-rush': 'dr', 'fine-tuning': 'ft', 'know-it-all': 'kq', landlords: 'landlords', 'lanterns-out': 'lo', 'loaded-favours': 'lf',
   mahjong: 'mj', 'mean-meme-card-club': 'mmcc', meowltdown: 'mow', 'one-left': 'ol', 'red-eye': 're', 'tunnel-traitors': 'tt', 'velvet-case': 'vc', 'wild-heart': 'wh',
+  'look-busy': 'lb',
+  'lift-panic': 'lp',
+  'one-more-step': 'os',
+  'who-buys-tea': 'wt',
+  'snap-bell': 'sb',
   undercover: 'uc', 'draw-and-guess': 'dg', 'number-bomb': 'nb', 'truth-or-dare': 'td', 'mind-meld': 'md', werewolf: 'ww',
 };
 const KEEP_MS = 3 * 3600 * 1000;

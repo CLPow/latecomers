@@ -1,4 +1,9 @@
 export const GAMES = [
+  { id: 'snap-bell', name: 'Snap Bell', color: '#a32222' },
+  { id: 'who-buys-tea', name: 'Who Buys Tea', color: '#80480f' },
+  { id: 'one-more-step', name: 'One More Step', color: '#245a94' },
+  { id: 'lift-panic', name: 'Lift Panic', color: '#7a3412' },
+  { id: 'look-busy', name: 'Look Busy', color: '#8a6a12' },
   { id: 'fine-tuning', name: 'Fine Tuning', color: '#1f7a4a' },
   { id: 'know-it-all', name: 'Know-It-All Night', color: '#26345c' },
   { id: 'lanterns-out', name: 'Lanterns Out', color: '#123c47' },

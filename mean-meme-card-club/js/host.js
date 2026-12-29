@@ -1,4 +1,6 @@
 import { createHost } from './net.js';
+import { newAvatar } from '../../shared/avatars.js';
+import { createLocal, SEAT_COLORS } from '../../shared/modes.js';
 import * as R from './rules.js';
 import { loadDataset, buildLibrary, packNames, needsDataset, packLangs, presetPacks, catalogue } from './cards.js';
 const BOT_AV = ['🐍', '🗝', '🦉', '🥃', '🗡', '🦂', '⚓', '🎩', '🦇', '♠', '🐉', '🌹'];
@@ -30,7 +32,7 @@ export function clearSavedHost() {
   try { localStorage.removeItem(SAVE_KEY); } catch { /* storage unavailable */ }
 }
 
-export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, onFx, onReady, onError, onReplaced, onToast }) {
+export function startHost({ code, me, resume, local = false, bots = 0, zh = false, onUpdate, onFx, onReady, onError, onReplaced, onToast }) {
   const s = resume ? resume.s : R.newGame(me.key);
   let lib = { white: [], black: [] };
   let libSig = resume ? resume.libSig : '';
@@ -39,6 +41,9 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
   const cidOf = new Map();
   const lastHand = new Map();
   const lastFx = new Map();
+  const screens = new Set();
+  let eye = me.key;
+  const mark = (p) => { if (screens.size) p.screens = screens.size; if (s.pass) p.pass = s.pass; return p; };
   const kicked = new Set(resume?.kicked || []);
   const tokOf = new Map(resume?.toks || []);
   let libReady = !(resume && s.deck);
@@ -49,7 +54,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
 
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, avatar: me.avatar, color: me.color });
-  if (resume) for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
+  if (resume && !local) for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
   for (let i = 0; i < bots; i++) R.addPlayer(s, { id: 'bot' + i + Math.random().toString(36).slice(2, 6), name: 'Bot ' + (i + 1), avatar: BOT_AV[i % BOT_AV.length], color: '#4a4541', bot: true });
 
   const text = (c) => (c.c < 0 ? c.t : lib.white[c.c]);
@@ -116,7 +121,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
       queued = false;
       if (destroyed) return;
       seq++;
-      const p = pub();
+      const p = mark(pub());
       net.broadcast({ t: 'state', seq, pub: p });
       if (libReady) for (const [pid, cid] of cidOf) {
         const h = JSON.stringify(s.hands[pid] || []);
@@ -125,13 +130,13 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
           net.send(cid, { t: 'hand', rid: s.roundId, cards: handOf(pid) });
         }
       }
-      onUpdate(p, libReady ? handOf(me.key) : []);
+      onUpdate(p, libReady ? handOf(eye) : []);
       save();
     });
   }
 
   function sendFull(cid, pid) {
-    net.send(cid, { t: 'state', seq, pub: pub() });
+    net.send(cid, { t: 'state', seq, pub: mark(pub()) });
     if (!libReady) return;
     lastHand.set(pid, JSON.stringify(s.hands[pid] || []));
     net.send(cid, { t: 'hand', rid: s.roundId, cards: handOf(pid) });
@@ -199,7 +204,15 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
         if (p && n) p.name = me.name = n;
         break;
       }
+      case 'seat': {
+        if (!local || s.phase !== 'lobby') return 'not-now';
+        const id = 'seat' + Math.random().toString(36).slice(2, 10);
+        R.addPlayer(s, { id, name: String(m.name || '').trim().slice(0, 20) || 'Player', avatar: newAvatar(s.players.map((p) => p.avatar)), color: SEAT_COLORS[s.pass.length % SEAT_COLORS.length] });
+        s.pass.push(id);
+        break;
+      }
       case 'kick': {
+        if (s.pass) s.pass = s.pass.filter((id) => id !== m.pid);
         const cid = cidOf.get(m.pid);
         kicked.add(m.pid);
         if (cid) net.send(cid, { t: 'kicked' });
@@ -224,7 +237,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
         R.backToLobby(s);
         break;
       default:
-        return act(me.key, m);
+        return act(eye, m);
     }
     flush();
     return null;
@@ -259,7 +272,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     return null;
   }
 
-  const net = createHost(code, {
+  const net = (local ? createLocal : createHost)(code, {
     onReady() {
       onReady(code);
       flush();
@@ -267,6 +280,7 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     onError(e) { onError(e); },
     onReplaced() { destroy(true); onReplaced(); },
     onClose(cid) {
+      if (screens.delete(cid)) { flush(); return; }
       const pid = pidOf.get(cid);
       pidOf.delete(cid);
       if (!pid || cidOf.get(pid) !== cid) return;
@@ -277,6 +291,14 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     },
     onData(cid, m) {
       if (!m || typeof m !== 'object') return;
+      if (m.t === 'screen') {
+        screens.add(cid);
+        net.send(cid, { t: 'welcome', id: '', code, screen: 1 });
+        sendFull(cid, '#screen');
+        flush();
+        return;
+      }
+      if (screens.has(cid)) return;
       if (m.t === 'join') {
         const key = String(m.key || '').replace(/[^a-z0-9]/gi, '').slice(0, 32);
         if (!key || key === me.key || key in Object.prototype || s.players.some((p) => p.bot && p.id === key)) return;
@@ -356,7 +378,11 @@ export function startHost({ code, me, resume, bots = 0, zh = false, onUpdate, on
     if (!keepSave) clearSavedHost();
   }
 
+  if (local) s.pass ||= [me.key];
+
   return {
+    look(pid) { eye = pid; flush(); },
+    as: (pid, m) => act(pid, m),
     state: s,
     act: (m) => hostAct(m),
     react: (m) => fx(me.key, m),

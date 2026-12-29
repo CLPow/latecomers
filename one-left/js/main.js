@@ -1,4 +1,5 @@
 import { getNick } from '../../shared/nick.js';
+import { roomModes } from '../../shared/modes.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -119,7 +120,7 @@ function rawName(p) {
   const m = p.bot && /^Bot (\d+)$/.exec(p.name || '');
   return m ? t('botName', { n: m[1] }) : p.name || '?';
 }
-const nm = (id) => (id === me() ? t('you') : rawName(P(id)));
+const nm = (id) => (id === me() && !modes.on ? t('you') : rawName(P(id)));
 const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
 const seatedN = () => app.pub.players.filter((x) => !x.spectator).length;
 const activeColors = () => (ed().flip && app.pub.side ? DARK : LIGHT);
@@ -206,11 +207,30 @@ function resetView() {
   closeModal();
 }
 
-function beginHost(resume) {
+const modes = roomModes({
+  app,
+  table: '#table',
+  who: (p) => {
+    const d = p.pend;
+    const left = (ids) => ids.filter((id) => !d.done.includes(id));
+    if (p.stage === 'pass') return left(Object.keys(d.need));
+    if (p.stage === 'point') return left(p.order);
+    if (p.stage === 'vote') return left(p.order.filter((id) => id !== d.pid));
+    if (p.stage === 'lchal' && d.step === 'put') return left(d.need);
+    return [actorId()];
+  },
+  gap: (p) => (p.uno && p.uno.pid === app.me.key && !p.uno.called ? 2400 : 0),
+  swap: () => { app.seenHand = null; app.sel = []; closeModal(); },
+  create: () => { if (needName()) beginHost(null, true); },
+  join: beginJoin,
+});
+
+function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
   if (resume) app.me.key = resume.me.key;
   store('s', 'ol-key', app.me.key);
   app.role = 'host';
+  modes.begin(pass || !!resume?.s?.pass);
   app.code = code;
   resetView();
   document.body.classList.add('is-host');
@@ -220,7 +240,8 @@ function beginHost(resume) {
     code,
     me: { ...app.me },
     resume,
-    onUpdate: (pub, mine) => { app.hand = mine.hand; app.priv = mine; onPub(pub); },
+    local: modes.on,
+    onUpdate: (pub, mine) => { const prev = app.pub; app.hand = mine.hand; app.priv = mine; onPub(pub); modes.seen(pub, prev); },
     onFx,
     onReady: () => {},
     onError: () => toast(t('cantReach')),
@@ -229,7 +250,8 @@ function beginHost(resume) {
   hit('host', { room: code });
 }
 
-function beginJoin(code) {
+function beginJoin(code, screen = false) {
+  modes.watch(screen, code);
   app.role = 'client';
   app.code = code;
   resetView();
@@ -237,7 +259,7 @@ function beginJoin(code) {
   document.body.classList.remove('is-host');
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
+  const join = () => app.client && app.client.send(modes.joinMsg({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color }));
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -278,6 +300,7 @@ function leaveRoom(silent) {
     app.client = null;
     setTimeout(() => c.destroy(), 150);
   }
+  modes.end();
   app.role = null;
   app.code = null;
   document.body.classList.remove('is-host', 'sh-my-turn');
@@ -1985,7 +2008,8 @@ initPwa({ toast: (m) => toast(m) });
 hit('visit');
 const ownRoom = savedHost();
 const roomParam = (params.get('room') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 5);
-if (ownRoom && ownRoom.code === roomParam && ownRoom.me?.key === app.me.key) beginHost(ownRoom);
+if (modes.boot()) app.role = 'client';
+else if (ownRoom && ownRoom.code === roomParam && ownRoom.me?.key === app.me.key) beginHost(ownRoom);
 else if (roomParam && store('l', 'ol-me')?.name && !params.has('nojoin')) setTimeout(() => { if (!app.role) beginJoin(roomParam); }, 50);
 window.__ol = app;
 

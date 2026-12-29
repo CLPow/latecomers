@@ -1,3 +1,5 @@
+import { createLocal, askName, joinTag, screenUrl } from '../../shared/modes.js';
+import { avSvg } from '../../shared/avatars.js';
 import { initVoice } from '../../shared/voice.js';
 import { initToy } from '../../shared/fxmenu.js';
 import { initFeedback } from '../../shared/feedback.js';
@@ -74,6 +76,42 @@ function clearSavedHost() {
 
 let saveAt = 0;
 let left = false;
+const screens = new Set();
+let local = false;
+let whoBar = null;
+function takeSeat(id) {
+  if (app.me === id) return;
+  app.me = id;
+  ui.pushUpdate(JSON.parse(JSON.stringify(app.state)), []);
+  drawWho();
+}
+function drawWho() {
+  const s = app.state;
+  if (!local || !s) return;
+  if (!whoBar) {
+    whoBar = document.createElement('div');
+    whoBar.className = 'md-who';
+    whoBar.addEventListener('click', (e) => { const b = e.target.closest('[data-seat]'); if (b) takeSeat(b.dataset.seat); });
+    document.body.appendChild(whoBar);
+  }
+  const seats = s.players.filter((p) => s.pass.includes(p.id) && !p.bankrupt);
+  whoBar.hidden = s.phase !== 'playing' || !(s.stage === 'auction' || s.trades.some((x) => s.pass.includes(x.to))) || seats.length < 2;
+  if (!whoBar.hidden) whoBar.innerHTML = seats.map((p) => `<button type="button" data-seat="${p.id}" class="${p.id === app.me ? 'on' : ''}"><span class="lc-avatar" style="--c:${p.color}">${avSvg(p.emoji)}</span>${ui.escName(p.name)}</button>`).join('');
+}
+let heldTurn = null;
+function passStep() {
+  const s = app.state;
+  if (!local || !s || s.phase !== 'playing') return;
+  drawWho();
+  const cp = s.players[s.turn];
+  const key = `${s.turnId}:${cp.id}`;
+  if (s.stage === 'auction' || heldTurn === key || !s.pass.includes(cp.id) || (ui.isBusy() && !document.hidden)) return;
+  heldTurn = key;
+  if (app.me === cp.id) return;
+  takeSeat(cp.id);
+  ui.toast(t('pp_turn', { name: cp.name }));
+}
+
 function saveHost(force) {
   const now = Date.now();
   if (left || app.role !== 'host' || !app.state || (!force && now - saveAt < 1500)) return;
@@ -161,6 +199,12 @@ function handleHostMsg(id, msg) {
   const s = app.state;
   if (!msg || typeof msg !== 'object') return;
   switch (msg.t) {
+    case 'screen':
+      if (!screens.has(id)) ui.toast(t('md_on'), 'good');
+      screens.add(id);
+      app.net.send(id, { t: 'welcome', you: null, host: app.hostPid, code: app.code }, true);
+      sendFullState(id, true);
+      break;
     case 'join': {
       const key = String(msg.key || '').slice(0, 64);
       if (key.length < 8) return;
@@ -219,7 +263,7 @@ function restore(saved) {
   if (s.endsAt) s.endsAt += away;
   if (s.auction) s.auction.ends += away;
   if (s.cheat) s.cheat.at += away;
-  for (const p of s.players) if (!p.bot) p.connected = p.id === saved.me;
+  for (const p of s.players) if (!p.bot) p.connected = p.id === saved.me || !!s.pass?.includes(p.id);
   if (s.phase === 'playing' && s.stage !== 'auction') {
     const p = s.players[s.turn];
     if (!p.connected && !p.bot) s.turnEnds = now + 20000;
@@ -227,11 +271,13 @@ function restore(saved) {
   return P(s, saved.me);
 }
 
-function host({ name, emoji }, saved = null) {
+function host({ name, emoji }, saved = null, pass = false) {
   left = false;
+  local = pass || !!saved?.s.pass;
+  document.body.classList.toggle('is-pass', local);
   const code = saved ? saved.code : randomCode();
   ui.setHomeStatus(t('opening'), 'busy');
-  app.net = createHost(code, {
+  app.net = (local ? createLocal : createHost)(code, {
     onReady() {
       if (app.role) return;
       app.role = 'host';
@@ -240,6 +286,7 @@ function host({ name, emoji }, saved = null) {
       app.me = p.id;
       app.hostPid = p.id;
       app.myName = p.name;
+      if (local) app.state.pass ||= [p.id];
       markTab('host', code);
       if (!saved) hit('host', { name: p.name, room: code });
       history.replaceState(null, '', `?room=${code}`);
@@ -259,6 +306,7 @@ function host({ name, emoji }, saved = null) {
     },
     onData: handleHostMsg,
     onClose(id) {
+      if (screens.delete(id)) return;
       const pid = app.conns[id];
       delete app.conns[id];
       const s = app.state;
@@ -281,6 +329,7 @@ let lastBot = 0;
 function hostTick() {
   const s = app.state;
   const now = Date.now();
+  passStep();
   if (s && now - sentAt > SYNC_MS) {
     sentAt = now;
     app.net.broadcast({ t: 'sync', seq });
@@ -320,11 +369,13 @@ function sendAct(a) {
   retryTimer = setTimeout(retry, 2500);
 }
 
-function join({ code, name, emoji }) {
+function join({ code, name, emoji, screen = false }) {
+  app.screen = screen;
+  document.body.classList.toggle('is-screen', screen);
   ui.setHomeStatus(t('connecting', { code }), 'busy');
   app.code = code;
   let lost = false;
-  const sendJoin = () => app.net.send({ t: 'join', key: clientKey(), name, emoji });
+  const sendJoin = () => app.net.send(screen ? { t: 'screen' } : { t: 'join', key: clientKey(), name, emoji });
   app.net = joinHost(code, {
     onOpen() {
       if (lost) { lost = false; ui.toast(t('reconnected'), 'good'); }
@@ -349,9 +400,8 @@ function join({ code, name, emoji }) {
             hit('join', { name, room: code });
           }
           history.replaceState(null, '', `?room=${code}`);
-          ui.rememberRoom(code, clientKey());
-          markTab('guest', code);
-          if (!msg.you) ui.toast(t('spectateNow'));
+          if (screen) { screenUrl(); joinTag('#lobby', code); joinTag('#game', code); } else { ui.rememberRoom(code, clientKey()); markTab('guest', code); }
+          if (!msg.you && !screen) ui.toast(t('spectateNow'));
           if (app.state) ui.pushUpdate(app.state, []);
           break;
         case 'rejoin':
@@ -406,6 +456,15 @@ function join({ code, name, emoji }) {
 
 ui.initUI({
   onCreate: host,
+  onPass: (o) => host(o, null, true),
+  addSeat() {
+    askName((name) => {
+      const s = app.state;
+      if (!local || s.phase !== 'lobby' || s.players.length >= MAX_PLAYERS) return;
+      s.pass.push(addPlayer(s, { name, emoji: newAvatar(s.players.map((p) => p.emoji)) }).id);
+      commit([]);
+    });
+  },
   onJoin: join,
   savedHost,
   useKey,
@@ -464,7 +523,8 @@ ui.initUI({
   kick(pid) {
     if (app.role !== 'host' || app.state.phase !== 'lobby') return;
     const p = P(app.state, pid);
-    if (!p || !p.bot) return;
+    if (!p || (!p.bot && !(local && pid !== app.hostPid))) return;
+    if (local) app.state.pass = app.state.pass.filter((id) => id !== pid);
     removePlayer(app.state, pid);
     commit([]);
   },
@@ -473,6 +533,7 @@ ui.initUI({
     const old = app.state;
     const s = newState(old.settings);
     s.nextId = old.nextId;
+    if (old.pass) { s.pass = old.pass; heldTurn = null; }
     s.players = old.players.filter((p) => p.bot || p.connected).map((p) => ({
       ...p, cash: 0, pos: 0, inJail: false, jailTurns: 0, jailCards: 0, bankrupt: false,
     }));
@@ -514,7 +575,8 @@ initVoice({ talkSelector: '.prow', me: () => app.me, enabled: () => !!app.state 
 initToy('landlords', { low: ['lite'] });
 
 const back = (params.get('room') || '').toUpperCase();
-if (back) {
+if (back && params.has('screen')) join({ code: back, screen: true });
+else if (back) {
   const role = tabRole(back);
   if (role === 'host' && savedHost()?.code === back) host({}, savedHost());
   else if (role === 'guest') ui.rejoinNow();

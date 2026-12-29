@@ -32,3 +32,5 @@
 .cl-mate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
 .hs.hi { color: var(--brass-hi); } .hs.hi .ic-s { width: 1em; height: 1em; }
 .ff-phone.ff-land .cl-bar .lc-btn { padding-inline: 5px; }
+
+.st .sm > [data-action=shift] { cursor: pointer; min-height: 44px; } .st .pn { display: grid; place-items: center; width: 42px; height: 40px; margin-left: auto; border: 1px solid var(--rim); border-radius: var(--r-s); background: none; color: var(--ink-soft); opacity: .6; } .st .wr .pn { opacity: 1; background: var(--brass-hi); color: #0b1a10; }

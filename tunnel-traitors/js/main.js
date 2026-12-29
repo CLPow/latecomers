@@ -1,4 +1,5 @@
 import { getNick } from '../../shared/nick.js';
+import { roomModes } from '../../shared/modes.js';
 import { initVoice, playClip } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -223,6 +224,7 @@ function setUrl(code) {
 }
 
 function resetRoomState() {
+  app.met = new Set();
   app.seq = -1;
   app.pub = null;
   app.raw = null;
@@ -234,11 +236,30 @@ function resetRoomState() {
   app.resultsView = false;
 }
 
-function beginHost(resume) {
+const modes = roomModes({
+  app,
+  table: '#game',
+  who: (p) => [p.await ? p.await.pid : p.turn],
+  swap: (id) => {
+    app.priv = null;
+    app.sel = null;
+    app.claimOpen = null;
+    closeSheet();
+    const k = `${app.pub.roundId}:${id}`;
+    if (app.met.has(k)) return;
+    app.met.add(k);
+    setTimeout(() => { if (app.me.key === id && app.pub?.phase === 'play') showRoleCard(t('roleRound', { r: app.pub.round, n: app.pub.settings.rounds })); }, 350);
+  },
+  create: () => { if (needName()) beginHost(null, true); },
+  join: beginJoin,
+});
+
+function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
   if (resume) app.me.key = resume.me.key;
   store('s', 'tt-key', app.me.key);
   app.role = 'host';
+  modes.begin(pass || !!resume?.s?.pass);
   app.code = code;
   resetRoomState();
   setUrl(code);
@@ -247,8 +268,9 @@ function beginHost(resume) {
     code,
     me: { ...app.me },
     resume,
+    local: modes.on,
     bots: Math.min(40, parseInt(params.get('bots') || '0', 10) || 0),
-    onUpdate: (pub, priv) => { onPriv(priv); onPub(pub); },
+    onUpdate: (pub, priv) => { const prev = app.pub; onPriv(priv); onPub(pub); modes.seen(pub, prev); },
     onFx,
     onReady: () => {},
     onError: () => { toast('netTrouble', 'bad'); },
@@ -262,7 +284,8 @@ function beginHost(resume) {
   hit('host', { room: code });
 }
 
-function beginJoin(code) {
+function beginJoin(code, screen = false) {
+  modes.watch(screen, code);
   app.role = 'client';
   app.code = code;
   resetRoomState();
@@ -270,7 +293,7 @@ function beginJoin(code) {
   store('s', 'tt-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send(modes.joinMsg({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color }));
   app.rejoin = join;
   app.client = joinHost(code, {
     onOpen: () => join(),
@@ -326,6 +349,7 @@ function leaveRoom(silent) {
     setTimeout(() => c.destroy(), 150);
   }
   store('s', 'tt-seat', null);
+  modes.end();
   app.role = null;
   resetRoomState();
   setUrl(null);
@@ -454,6 +478,7 @@ function maybeShowRole() {
   const pub = app.pub;
   if (!pub || pub.phase !== 'play' || app.roleShownFor === pub.roundId || !app.priv || app.priv.rid !== pub.roundId || !app.priv.role) return;
   app.roleShownFor = pub.roundId;
+  app.met.add(`${pub.roundId}:${app.me.key}`);
   setTimeout(() => showRoleCard(t('roleRound', { r: pub.round, n: pub.settings.rounds })), 350);
 }
 
@@ -1928,7 +1953,8 @@ hit('visit');
 const seat = store('s', 'tt-seat');
 const urlCode = (params.get('room') || '').toUpperCase();
 const saved = savedHost();
-if (saved && urlCode === saved.code && saved.me?.key === app.me.key) beginHost(saved);
+if (modes.boot()) app.role = 'client';
+else if (saved && urlCode === saved.code && saved.me?.key === app.me.key) beginHost(saved);
 else if (seat && urlCode && seat.code === urlCode && app.me.name) beginJoin(urlCode);
 
 window.__tt = app;

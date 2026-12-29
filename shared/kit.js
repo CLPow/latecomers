@@ -19,19 +19,20 @@ import { onFormFactor } from './ff.js';
 import { mountChat } from './chat.js';
 import { qrSvg } from './qr.js';
 import { chooserHtml, betweenHtml, treeHtml } from './formats.js';
+import { passMode } from './kit-pass.js';
 
 addStrings({
   zh: {
     k_back: '全部游戏', k_av: '头像和颜色', k_name: '你的名字', k_namePh: '输入名字', k_rand: '随机名字', k_create: '开房间', k_codePh: '房间号', k_join: '加入', k_resumeTxt: '你有一个进行中的房间', k_resume: '回到房间', k_forget: '忘掉它', k_install: '装到手机', k_rules: '规则', k_credits: '鸣谢',
     k_token: '选个标记', k_color: '选个颜色', k_players: '玩家', k_addBot: '加机器人', k_add5: '加 5 个', k_noBots: '清空机器人', k_start: '开始', k_waitHost: '等房主开始…', k_invite: '邀请', k_leave: '离开', k_menu: '菜单', k_board: '积分榜', k_chat: '聊天', k_log: '记录', k_empty: '空位', k_remove: '移除',
     k_needMore: '还差 {n} 人', k_go: '{n} 人，可以开始', k_needName: '先写个名字', k_joining: '正在加入 {code}…', k_joined: '进来了！', k_spectate: '这局先旁观，下一局自动上场', k_kicked: '房主把你移出了房间', k_taken: '这个座位已经有人了', k_hiccup: '连接断了一下，正在重连…', k_notFound: '找不到房间 {code}', k_noConn: '连不上，请检查网络', k_noHost: '暂时连不上服务器，朋友可能进不来', k_codeLen: '房间号是 5 位',
-    k_leaveQ: '要离开房间吗？', k_leaveHost: '你是房主，离开后房间会关闭。', k_stay: '留下', k_go2: '离开', k_close: '关闭', k_ok: '知道了', k_done: '完成', k_copy: '复制链接', k_copied: '链接已复制', k_share: '分享', k_msg: '来玩{game}！房间号', k_lang: '语言', k_hostTools: '房主工具', k_toLobby: '回到房间', k_offline: '离线', k_you: '你', k_bot: '机器人 {n}', k_again: '再来一局', k_waitNext: '等房主开始下一局…', k_pts: '{n} 分', k_change: '更改', k_settings: '玩法设置', k_err: '现在不能这样做', k_howT: '怎么玩',
+    k_leaveQ: '要离开房间吗？', k_leaveHost: '你是房主，离开后房间会关闭。', k_stay: '留下', k_go2: '离开', k_close: '关闭', k_ok: '知道了', k_done: '完成', k_copy: '复制链接', k_copied: '链接已复制', k_share: '分享', k_msg: '来玩{game}！房间号', k_lang: '语言', k_hostTools: '房主工具', k_toLobby: '回到房间', k_offline: '离线', k_you: '你', k_bot: '机器人 {n}', k_again: '再来一局', k_waitNext: '等房主开始下一局…', k_pts: '{n} 分', k_change: '更改', k_settings: '玩法设置', k_err: '现在不能这样做', k_howT: '怎么玩', k_pass: '一机传着玩', k_screen: '大屏模式', k_addSeat: '加一个人', k_screenD: '在电视或电脑上输入房间号。大屏只显示牌局，不占座位，也看不到任何人的秘密。', k_screenOn: '大屏已连接', k_screenOpen: '在这台设备上开大屏', k_joinAt: '扫码加入', k_screenWait: '等房主开始…',
   },
   en: {
     k_back: 'All games', k_av: 'Avatar and colour', k_name: 'Your name', k_namePh: 'Type a name', k_rand: 'Random name', k_create: 'Create room', k_codePh: 'Room code', k_join: 'Join', k_resumeTxt: 'You have a room in progress', k_resume: 'Go back', k_forget: 'Forget it', k_install: 'Install', k_rules: 'Rules', k_credits: 'Credits',
     k_token: 'Pick a token', k_color: 'Pick a colour', k_players: 'Players', k_addBot: 'Add bot', k_add5: 'Add 5', k_noBots: 'Clear bots', k_start: 'Start', k_waitHost: 'Waiting for the host…', k_invite: 'Invite', k_leave: 'Leave', k_menu: 'Menu', k_board: 'Scores', k_chat: 'Chat', k_log: 'Log', k_empty: 'Open seat', k_remove: 'Remove',
     k_needMore: '{n} more to start', k_go: '{n} {n:player|players}, ready', k_needName: 'Type a name first', k_joining: 'Joining {code}…', k_joined: "You're in!", k_spectate: 'Watching this one. You play in the next.', k_kicked: 'The host removed you', k_taken: 'Someone else has this seat', k_hiccup: 'Connection dropped. Reconnecting…', k_notFound: 'No room called {code}', k_noConn: "Can't connect. Check your network.", k_noHost: "Can't reach the server. Friends may not get in.", k_codeLen: 'Room codes have 5 characters',
-    k_leaveQ: 'Leave the room?', k_leaveHost: 'You are the host, so the room will close.', k_stay: 'Stay', k_go2: 'Leave', k_close: 'Close', k_ok: 'Got it', k_done: 'Done', k_copy: 'Copy link', k_copied: 'Link copied', k_share: 'Share', k_msg: 'Join me in {game}! Room code', k_lang: 'Language', k_hostTools: 'Host tools', k_toLobby: 'Back to the room', k_offline: 'offline', k_you: 'You', k_bot: 'Bot {n}', k_again: 'Play again', k_waitNext: 'Waiting for the host…', k_pts: '{n} pts', k_change: 'Change', k_settings: 'Game setup', k_err: "You can't do that now", k_howT: 'How to play',
+    k_leaveQ: 'Leave the room?', k_leaveHost: 'You are the host, so the room will close.', k_stay: 'Stay', k_go2: 'Leave', k_close: 'Close', k_ok: 'Got it', k_done: 'Done', k_copy: 'Copy link', k_copied: 'Link copied', k_share: 'Share', k_msg: 'Join me in {game}! Room code', k_lang: 'Language', k_hostTools: 'Host tools', k_toLobby: 'Back to the room', k_offline: 'offline', k_you: 'You', k_bot: 'Bot {n}', k_again: 'Play again', k_waitNext: 'Waiting for the host…', k_pts: '{n} pts', k_change: 'Change', k_settings: 'Game setup', k_err: "You can't do that now", k_howT: 'How to play', k_pass: 'Pass & play', k_screen: 'Big screen', k_addSeat: 'Add a player', k_screenD: 'Type the room code on a TV or laptop. The big screen only shows the table: it takes no seat and never shows anyone’s secrets.', k_screenOn: 'Big screen connected', k_screenOpen: 'Open the big screen here', k_joinAt: 'Scan to join', k_screenWait: 'Waiting for the host…',
   },
 });
 
@@ -70,6 +71,7 @@ const SHELL = () => `
       <div id="avPick" class="av-pick" hidden></div>
       ${btn('primary big wide', 'create', 'play', 'k_create')}
       <div class="sh-row th-join"><input id="codeIn" class="lc-input lc-code grow" maxlength="5" autocapitalize="characters" autocomplete="off" data-t-ph="k_codePh">${btn('big', 'join', '', 'k_join')}</div>
+      <div class="th-modes">${btn('small ghost', 'passplay', 'phone', 'k_pass')}${btn('small ghost', 'screen', 'expand', 'k_screen')}</div>
       <div id="resumeBox" class="resume" hidden><span><span data-t="k_resumeTxt"></span> <b id="resumeCode"></b></span>${btn('small primary', 'resume', '', 'k_resume')}${btn('small ghost', 'forget', '', 'k_forget')}</div>
       <div id="installBox" class="install" hidden><button id="installBtn" class="lc-btn ghost wide">${ic('phone')}<span data-t="k_install"></span></button><p id="installHint" class="muted" hidden></p></div>
       <div class="th-links"><button class="sh-link" data-action="rules" data-t="k_rules"></button><button class="sh-link" data-action="credits" data-t="k_credits"></button></div>
@@ -82,13 +84,13 @@ const SHELL = () => `
     <div class="sh-tools"><button class="sh-icon" data-ppv hidden>${ic('mic')}</button><button class="sh-icon txt" data-action="lang" data-langbtn></button>${tool('rules', 'question', 'k_rules')}${tool('menu', 'menu', 'k_menu')}</div></header>
   <div class="sh-lobby">
     <div class="sh-col"><div id="lobbyPick" class="kt-pick" hidden></div><div class="lc-card sh-panel"><div class="sh-head"><h2 data-t="k_players"></h2><span id="lobbyCount" class="sh-count"></span></div><div id="lobbyPlayers" class="sh-seats"></div>
-      <div class="host-only lob-btns">${btn('small ghost', 'addbot', 'robot', 'k_addBot')}${btn('small ghost', 'add5', 'plus', 'k_add5')}${btn('small ghost', 'nobots', 'x', 'k_noBots')}</div></div></div>
+      <div class="host-only lob-btns">${btn('small ghost', 'addbot', 'robot', 'k_addBot')}${btn('small ghost', 'add5', 'plus', 'k_add5')}${btn('small ghost', 'nobots', 'x', 'k_noBots')}${btn('small primary pass-only', 'addseat', 'plus', 'k_addSeat')}</div></div></div>
     <div class="sh-col"><div class="lc-card sh-panel" id="setup"></div></div>
   </div>
   <div class="sh-foot">${btn('big ghost', 'invite', 'share', 'k_invite')}<div class="sh-start"><button class="lc-btn big primary host-only" data-action="start" id="startBtn">${ic('play')}<span data-t="k_start"></span></button><div id="startWhy" class="sh-why host-only"></div><div class="sh-why guest-only" data-t="k_waitHost"></div></div></div>
 </section>
 <section id="table" class="sh-screen kt" hidden>
-  <header class="sh-top"><div class="sh-title"><b id="phaseTitle"></b><small id="phaseSub"></small></div>
+  <header class="sh-top"><div class="sh-title"><b id="phaseTitle"></b><small id="phaseSub"></small></div><div id="scrJoin" class="scr-join"></div>
     <div class="sh-tools"><div id="timer" class="sh-timer" hidden><i></i><b></b></div><button class="sh-icon" data-ppv hidden>${ic('mic')}</button><button class="sh-icon tbl-chatbtn" data-ppchat>${ic('chat')}</button>${tool('board', 'trophy', 'k_board')}${tool('menu', 'menu', 'k_menu')}</div></header>
   <main id="stage" class="kt-stage" data-shake><div id="game" class="kt-game"></div><div id="results" class="kt-results" hidden></div></main>
   <aside id="tblSide" class="tbl-side"><div class="lc-card tbl-log"><h3 class="tbl-h" data-t="k_log"></h3><div id="logSlot" class="tbl-logslot"></div></div><div class="lc-card tbl-chat"><h3 class="tbl-h" data-t="k_chat"></h3><div id="tblChat" class="tbl-chatslot"></div></div></aside>
@@ -113,13 +115,13 @@ export function createGame(G) {
     return { key, tok, name: getNick() || s.name || '', emoji: s.emoji ? avId(s.emoji) : newAvatar(), color: COLORS.includes(s.color) ? s.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
   }
 
-  const app = { me: loadMe(), role: null, code: null, pub: null, priv: {}, seq: -1, host: null, client: null, welcomed: false, lastN: -1, inGame: false, recvAt: 0, modal: null, codeShown: true, lines: [], resultsFor: 0 };
-  const me = () => app.me.key;
+  const app = { me: loadMe(), role: null, code: null, pub: null, priv: {}, seq: -1, host: null, client: null, welcomed: false, lastN: -1, inGame: false, recvAt: 0, modal: null, codeShown: true, lines: [], resultsFor: 0, screen: false, seat: null };
+  const me = () => (app.screen ? '' : app.seat || app.me.key);
   const isHost = () => app.role === 'host';
   const P = (id) => app.pub?.players.find((p) => p.id === id);
   const seated = () => (app.pub?.players || []).filter((p) => !p.spectator);
   const rawName = (p) => { const m = p?.bot && /(\d+)$/.exec(p.name || ''); return !p ? '?' : m ? t('k_bot', { n: m[1] }) : p.name || '?'; };
-  const nm = (id) => (id === me() ? t('k_you') : rawName(P(id)));
+  const nm = (id) => (id === me() && !pp.on ? t('k_you') : rawName(P(id)));
   const av = (p, cls = '') => `<span class="lc-avatar ${cls}" style="--c:${esc(p?.color || '#4a4f58')}">${avSvg(p?.emoji)}</span>`;
   const toast = (m) => note(m);
 
@@ -196,6 +198,7 @@ export function createGame(G) {
   function setUrl(code) {
     const u = new URL(location.href);
     if (code) u.searchParams.set('room', code); else u.searchParams.delete('room');
+    if (code && app.screen) u.searchParams.set('screen', '1'); else u.searchParams.delete('screen');
     history.replaceState(null, '', u);
   }
   function resetView() {
@@ -204,18 +207,19 @@ export function createGame(G) {
     G.reset?.();
   }
 
-  function beginHost(resume) {
+  function beginHost(resume, pass = !!resume?.s?.pass) {
     const code = resume ? resume.code : randomCode();
     if (resume) { app.me.key = resume.me.key; app.me.tok = resume.me.tok || app.me.tok; session.set(`${k}-key`, app.me.key); }
     app.role = 'host';
     app.code = code;
     resetView();
     document.body.classList.add('is-host');
+    pp.begin(pass);
     setUrl(code);
     show('lobby');
     app.host = startHost(R, saved, {
-      code, me: { ...app.me }, resume,
-      onUpdate: (pub, priv) => { app.priv = priv || {}; onPub(pub); },
+      code, me: { ...app.me }, resume, local: pass,
+      onUpdate: (pub, priv) => { if (pub.pass) { pp.update(pub); return; } app.priv = priv || {}; onPub(pub); },
       onReady: () => {},
       onError: () => toast(t('k_noHost')),
       onToast: (e) => errToast(e),
@@ -223,21 +227,24 @@ export function createGame(G) {
     track('host', { room: code });
   }
 
-  function beginJoin(code) {
+  function beginJoin(code, screen = false) {
     app.role = 'client';
     app.code = code;
     resetView();
     app.welcomed = false;
+    app.screen = screen;
+    if (screen) { const no = { watch: '', watchOnly: '', seatSoon: '', watching: '' }; addStrings({ zh: no, en: no }); }
+    document.body.classList.toggle('is-screen', screen);
     document.body.classList.remove('is-host');
     setUrl(code);
     toast(t('k_joining', { code }));
-    const join = () => app.client?.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
+    const join = () => app.client?.send(screen ? { t: 'screen' } : { t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, emoji: app.me.emoji, color: app.me.color });
     app.client = joinHost(code, {
       onOpen: join,
       onData: (m) => {
         if (!m || !app.client) return;
         if (m.t === 'welcome') {
-          if (!app.welcomed) { toast(t('k_joined')); track('join', { room: code }); }
+          if (!app.welcomed) { toast(t(screen ? 'k_screenOn' : 'k_joined')); if (!screen) track('join', { room: code }); }
           app.welcomed = true;
           app.seq = -1;
           if (m.spectator || m.wait) toast(t('k_spectate'));
@@ -254,6 +261,7 @@ export function createGame(G) {
   }
 
   function leaveRoom(silent) {
+    if (app.screen) { app.client?.destroy(); location.href = location.pathname; return; }
     if (app.host) { app.host.destroy(); app.host = null; }
     if (app.client) {
       const c = app.client;
@@ -263,7 +271,9 @@ export function createGame(G) {
     }
     app.role = null;
     app.code = null;
-    document.body.classList.remove('is-host', 'sh-my-turn');
+    app.screen = false;
+    pp.end();
+    document.body.classList.remove('is-host', 'sh-my-turn', 'is-screen');
     resetView();
     setUrl(null);
     applyStatic();
@@ -280,7 +290,9 @@ export function createGame(G) {
   }
   function act(a, extra = {}) {
     if (!app.pub) return null;
+    if (app.screen) return null;
     const m = { ctx: app.pub.turnId, ...extra, t: 'act', a };
+    if (pp.on) { const err = pp.act(m); errToast(err); return err; }
     if (isHost()) { const err = app.host.act(m); errToast(err); return err; }
     return app.client?.send(m) === false ? 'offline' : null;
   }
@@ -288,6 +300,7 @@ export function createGame(G) {
 
   function onPub(pub) {
     const prev = app.pub;
+    if (isHost() && prev && (pub.screens || 0) > (prev.screens || 0)) toast(t('k_screenOn'));
     app.pub = pub;
     app.recvAt = performance.now();
     if (pub.phase === 'lobby') {
@@ -307,7 +320,8 @@ export function createGame(G) {
       if (['settings', 'invite'].includes(modalTag())) closeModal();
     }
     show('table');
-    keepAwake(pub.phase === 'play');
+    joinTag();
+    keepAwake(pub.phase === 'play' || app.screen);
     const evs = fresh ? [] : pub.log.filter((e) => e.n > app.lastN);
     if (pub.log.length) app.lastN = pub.log[pub.log.length - 1].n;
     $('#game').hidden = pub.phase !== 'play';
@@ -327,6 +341,7 @@ export function createGame(G) {
     if (setHtml($('#game'), betweenHtml(kit, pub))) { const b = $('.cu-b i'); b.style.animationDuration = '11000ms'; b.style.animationDelay = `${pub.cup.left - 11000}ms`; }
   }
 
+  const joinTag = () => { const el = $('#scrJoin'); if (app.screen && app.code) setHtml(el, `<span>${esc(t('k_joinAt'))}<b>${esc(app.code)}</b></span>${qrSvg(inviteUrl())}`); };
   let lobbyRef = null;
   function lobbyUi() {
     lobbyRef ||= initLobby({
@@ -371,9 +386,15 @@ export function createGame(G) {
   function openInvite() {
     const url = inviteUrl();
     const msg = `${t('k_msg', { game: t('gameName') })} ${app.code} ${url}`;
-    modal(`${sheetHead(t('k_invite'))}<div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="lc-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-action="copy">${esc(t('k_copy'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-action="share">${esc(t('k_share'))}</button>` : ''}</div>`, { tag: 'invite' });
+    modal(`${sheetHead(t('k_invite'))}<div class="inv-code">${esc(app.code)}</div><div class="qr">${qrSvg(url)}</div><div class="sh-actions"><a class="lc-btn wa" href="https://wa.me/?text=${encodeURIComponent(msg)}" target="_blank" rel="noopener">WhatsApp</a><button class="lc-btn primary" data-action="copy">${esc(t('k_copy'))}</button><button class="lc-btn ghost" data-action="screenhere">${ic('expand')}${esc(t('k_screenOpen'))}</button>${navigator.share ? `<button class="lc-btn ghost" data-action="share">${esc(t('k_share'))}</button>` : ''}</div>`, { tag: 'invite' });
   }
   const openRules = () => modal(`${sheetHead(t('k_rules'))}<div class="rules">${G.rulesHtml(app.pub?.settings)}</div><div class="sh-actions"><button class="lc-btn primary" data-close>${esc(t('k_ok'))}</button></div>`, { tag: 'rules', wide: true });
+  function openScreen() {
+    const c = modal(`${sheetHead(t('k_screen'))}<p>${esc(t('k_screenD'))}</p><form class="sh-row"><input id="scrCode" class="lc-input lc-code grow" maxlength="5" autocapitalize="characters" autocomplete="off" placeholder="${esc(t('k_codePh'))}"><button class="lc-btn primary" type="submit">${esc(t('k_join'))}</button></form>`, { tag: 'screen' });
+    $('#scrCode', c).value = cleanCode($('#codeIn').value);
+    $('#scrCode', c).focus();
+    $('form', c).addEventListener('submit', (e) => { e.preventDefault(); const code = cleanCode($('#scrCode', c).value); if (code.length !== 5) { toast(t('k_codeLen')); return; } closeModal(); beginJoin(code, true); });
+  }
   const openCredits = () => modal(`${sheetHead(t('k_credits'))}<p>${esc(t('creditsBody'))}</p>`, { tag: 'credits' });
   function openMenu() {
     const pub = app.pub;
@@ -398,6 +419,10 @@ export function createGame(G) {
       if (code.length !== 5) { toast(t('k_codeLen')); return; }
       beginJoin(code);
     },
+    passplay: () => { if (!app.role && needName()) beginHost(null, true); },
+    screen: openScreen,
+    screenhere: () => { const u = new URL(inviteUrl()); u.searchParams.set('screen', '1'); open(u.href, '_blank', 'noopener'); },
+    addseat: () => pp.addSeat(),
     avatar: () => { $('#avPick').hidden = !$('#avPick').hidden; ui('tap'); },
     randname: () => { $('#nameIn').value = randName(); saveMe(); ui('scribble'); },
     lang: () => toggleLang(),
@@ -412,6 +437,7 @@ export function createGame(G) {
     nobots: () => { hostAct('nobots'); ui('tap'); },
     start: () => {
       const f = G.formats?.(app.pub.settings);
+      if (pp.on) pp.seat(null);
       if (f && isHost() && seated().length > (f.size || 4)) modal(chooserHtml(kit, f.list, app.pub.settings.seating, f), { tag: 'format', wide: true });
       else hostAct('start');
     },
@@ -446,7 +472,7 @@ export function createGame(G) {
     const p = app.pub;
     const el = $('#timer');
     hurryUi ||= initHurry({ mount: el.parentNode, before: el, onHurry: () => { hostAct('hurry'); ui('tap'); } });
-    const wait = p?.phase === 'play' && !p.left && isHost() ? G.waitingFor?.(p) : null;
+    const wait = p?.phase === 'play' && !p.left && isHost() && !pp.on ? G.waitingFor?.(p) : null;
     hurryUi.update(wait?.length ? `${p.turnId}:${G.waitKey?.(p) || ''}` : null, wait?.length ? wait.slice(0, 2).map(nm).join(', ') + (wait.length > 2 ? '…' : '') : '');
     const clk = (p?.phase === 'play' && G.clock?.(p)) || p;
     if (!p || p.phase !== 'play' || !clk.left || !clk.dur || G.hideTimer?.(p)) { el.hidden = true; return; }
@@ -490,7 +516,16 @@ export function createGame(G) {
     return `${top.map((p) => `<span class="cw vt ${cls(p)} ${p.on || p.bot ? '' : 'off'} ${p.team != null ? 't' + p.team : ''} ${p.id === me() ? 'me' : ''}" data-pid="${esc(p.id)}" title="${esc(nm(p.id))}">${av(p, 'xs')}${badge(p)}<em>${sub(p)}</em></span>`).join('')}${more ? `<span class="cw more">+${more}</span>` : ''}`;
   }
 
-  const kit = { app, crew, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
+  const pp = passMode({ G, app, R, t, esc, av, rawName, P, modal, closeModal, sheetHead, onPub, toast, $, setHtml });
+  const hostAs = (a, extra = {}) => { const err = app.host.as(app.me.key, { ctx: app.pub.turnId, ...extra, a }); errToast(err); return err; };
+  let turnView = 0;
+  setInterval(() => {
+    const list = app.pub?.tables;
+    if (!app.screen || app.pub.phase !== 'play' || !(list?.length > 1) || !G.actions.view || app.modal) return;
+    const T = list[++turnView % list.length];
+    G.actions.view({ dataset: { t: String(T.id ?? T.k) } });
+  }, 12000);
+  const kit = { pass: pp, hostAs, app, crew, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
   kit.boot = () => {
     applyStatic();
     renderHome();
@@ -501,6 +536,8 @@ export function createGame(G) {
     const own = saved.load();
     const room = cleanCode(params.get('room'));
     if (room) $('#codeIn').value = room;
+    $('[data-action=passplay]').hidden = G.pass === false;
+    if (room && params.has('screen')) { beginJoin(room, true); window.__kit = app; initToy(G.id); return; }
     if (own && own.code === room && own.me?.key === app.me.key) beginHost(own);
     else if (room && (local.get(`${k}-me`) || local.get('kit-me'))?.name && !params.has('nojoin')) setTimeout(() => { if (!app.role) beginJoin(room); }, 50);
     window.__kit = app;

@@ -458,7 +458,7 @@ function afterPlay(s, t) {
   return null;
 }
 
-function hasVeto(s, pid) {
+export function hasVeto(s, pid) {
   return (s.hands[pid] || []).some((id) => kindOf(s, id) === 'veto');
 }
 

@@ -1,4 +1,5 @@
 import { getNick } from '../../shared/nick.js';
+import { roomModes } from '../../shared/modes.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -264,11 +265,21 @@ function setUrl(code) {
   history.replaceState(null, '', u);
 }
 
-function beginHost(resume) {
+const modes = roomModes({
+  app,
+  table: '#table',
+  who: (p) => (p.phase === 'judge' ? [p.judge] : p.phase === 'submit' ? p.players.filter((x) => !x.bot && !x.spectator && !x.sub && x.id !== p.judge).map((x) => x.id) : []),
+  swap: () => { app.sel = []; app.hand = []; closeSheet(); },
+  create: () => { if (needName()) beginHost(null, true); },
+  join: beginJoin,
+});
+
+function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
   if (resume) app.me.key = resume.me.key;
   store('s', 'mmcc-key', app.me.key);
   app.role = 'host';
+  modes.begin(pass || !!resume?.s?.pass);
   app.code = code;
   app.seq = -1;
   app.pub = null;
@@ -278,9 +289,10 @@ function beginHost(resume) {
     code,
     me: { ...app.me },
     resume,
+    local: modes.on,
     zh: getLang() === 'zh',
     bots: Math.min(60, parseInt(params.get('bots') || '0', 10) || 0),
-    onUpdate: (pub, hand) => { onHand(hand); onPub(pub); },
+    onUpdate: (pub, hand) => { const prev = app.pub; onHand(hand); onPub(pub); modes.seen(pub, prev); },
     onFx,
     onReady: () => {},
     onError: () => toast(t('netTrouble'), 'bad'),
@@ -290,7 +302,8 @@ function beginHost(resume) {
   hit('host', { room: code });
 }
 
-function beginJoin(code) {
+function beginJoin(code, screen = false) {
+  modes.watch(screen, code);
   app.role = 'client';
   app.code = code;
   app.seq = -1;
@@ -299,7 +312,7 @@ function beginJoin(code) {
   store('s', 'mmcc-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send(modes.joinMsg({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color }));
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -347,6 +360,7 @@ function leaveRoom(silent) {
     setTimeout(() => c.destroy(), 150);
   }
   store('s', 'mmcc-seat', null);
+  modes.end();
   app.role = null;
   app.pub = null;
   app.hand = [];
@@ -1371,7 +1385,8 @@ hit('visit');
 const seat = store('s', 'mmcc-seat');
 const urlCode = (params.get('room') || '').toUpperCase();
 const saved = savedHost();
-if (saved && urlCode === saved.code && saved.me?.key === app.me.key) {
+if (modes.boot()) app.role = 'client';
+else if (saved && urlCode === saved.code && saved.me?.key === app.me.key) {
   beginHost(saved);
 } else if (seat && urlCode && seat.code === urlCode && app.me.name) {
   beginJoin(urlCode);

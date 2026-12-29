@@ -136,6 +136,7 @@ const game = {
     newcase: () => { K.hostAct('lobby'); },
   },
 };
+game.pass = false;
 K = createGame(game);
 document.body.dataset.sub = size;
 document.addEventListener('input', (e) => {

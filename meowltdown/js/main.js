@@ -7,6 +7,7 @@ import { initLobby } from '../../shared/lobby.js';
 import { mountChat } from '../../shared/chat.js';
 import { qrSvg } from '../../shared/qr.js';
 import { deskZoom } from '../../shared/ff.js';
+import { roomModes } from '../../shared/modes.js';
 import { t, getLang, toggleLang, onLang, applyI18n } from '../../shared/i18n.js';
 import { note, ui } from '../../shared/paper.js';
 import * as J from '../../shared/juice.js';
@@ -264,11 +265,21 @@ function resetView() {
   app.turnKey = '';
 }
 
-function beginHost(resume) {
+const modes = roomModes({
+  app,
+  table: '#table',
+  who: (p) => [p.who || p.turn],
+  swap: () => { app.mine = { cards: [], priv: null, top: null }; app.lastPriv = 0; app.sel = []; closeModal(); },
+  create: () => { if (needName()) beginHost(null, true); },
+  join: beginJoin,
+});
+
+function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
   if (resume) app.me.key = resume.me.key;
   store('s', 'mow-key', app.me.key);
   app.role = 'host';
+  modes.begin(pass || !!resume?.s?.pass);
   app.code = code;
   resetView();
   document.body.classList.add('is-host');
@@ -278,8 +289,9 @@ function beginHost(resume) {
     code,
     me: { ...app.me },
     resume,
+    local: modes.on,
     bots: Math.min(39, parseInt(params.get('bots') || '0', 10) || 0),
-    onUpdate: (pub, mine) => { onMine(mine); onPub(pub); },
+    onUpdate: (pub, mine) => { const prev = app.pub; onMine(mine); onPub(pub); modes.seen(pub, prev); },
     onFx,
     onReady: () => {},
     onError: () => toast(t('netTrouble'), 'bad'),
@@ -288,7 +300,8 @@ function beginHost(resume) {
   hit('host', { room: code });
 }
 
-function beginJoin(code) {
+function beginJoin(code, screen = false) {
+  modes.watch(screen, code);
   app.role = 'client';
   app.code = code;
   resetView();
@@ -297,7 +310,7 @@ function beginJoin(code) {
   store('s', 'mow-seat', { code });
   setUrl(code);
   toast(t('joining', { code }));
-  const join = () => app.client && app.client.send({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color });
+  const join = () => app.client && app.client.send(modes.joinMsg({ t: 'join', key: app.me.key, tok: app.me.tok, name: app.me.name, avatar: app.me.avatar, color: app.me.color }));
   app.client = joinHost(code, {
     onOpen: () => join(),
     onData: (m) => {
@@ -343,6 +356,7 @@ function leaveRoom(silent) {
     setTimeout(() => c.destroy(), 150);
   }
   store('s', 'mow-seat', null);
+  modes.end();
   app.role = null;
   document.body.classList.remove('is-host');
   app.limbo.clear();
@@ -2065,9 +2079,10 @@ setInterval(timerLoop, 100);
 
 const PEEK = { vars: ['--card-w', '--rs'], cls: 'mow-peek' };
 bindPeek($('#hand'), '.card', { opts: () => PEEK });
-const topDiscard = () => { const c = $('#discardPile').querySelectorAll('.card'); return c[c.length - 1] || null; };
-bindPeek($('#discardPile'), '.card', { pick: topDiscard, opts: () => PEEK });
-$('#discardPile').addEventListener('click', () => { const c = topDiscard(); if (c) openPeek(c, PEEK); });
+const topDiscard = () => { const c = $('#discardPile').querySelectorAll('.card'); const k = c[c.length - 1]?.dataset.k; if (!k) return null; const d = document.createElement('div'); d.innerHTML = cardHtml(k, { cls: 'big' }); return d.firstElementChild; };
+const BIG_PEEK = { ...PEEK, natural: true, vars: [] };
+bindPeek($('#discardPile'), '.card', { pick: topDiscard, opts: () => BIG_PEEK });
+$('#discardPile').addEventListener('click', () => { const c = topDiscard(); if (c) openPeek(c, BIG_PEEK); });
 
 function setAvatar(a) {
   app.me.avatar = a;
@@ -2263,7 +2278,8 @@ hit('visit');
 const seat = store('s', 'mow-seat');
 const urlCode = (params.get('room') || '').toUpperCase();
 const saved = savedHost();
-if (saved && urlCode === saved.code && saved.me?.key === app.me.key) beginHost(saved);
+if (modes.boot()) app.role = 'client';
+else if (saved && urlCode === saved.code && saved.me?.key === app.me.key) beginHost(saved);
 else if (seat && urlCode && seat.code === urlCode && app.me.name) beginJoin(urlCode);
 else if (params.has('bots') && params.has('autostart') && app.me.name) beginHost(null);
 

@@ -60,6 +60,11 @@
   --dash: color-mix(in srgb, var(--brass) 42%, transparent);
   --line: 1px solid var(--rim);
 }
+[data-show="look-busy"] { --tint: #b0891c; }
+[data-show="lift-panic"] { --tint: #cf5a1c; }
+[data-show="one-more-step"] { --tint: #3d86c9; }
+[data-show="who-buys-tea"] { --tint: #b96f1f; }
+[data-show="snap-bell"] { --tint: #c93333; }
 [data-show="velvet-case"] { --tint: #8a2338; }
 [data-show="wild-heart"] { --tint: #8a2368; }
 [data-show="cellar-list"] { --tint: #4d7a2c; }
