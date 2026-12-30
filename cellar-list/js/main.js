@@ -35,13 +35,13 @@ const game = {
   settings: (s, host) => `${group(t('lang'), seg('lang', R.LANGS, s.lang, (v) => t('L_' + v), host), t('lang_d'))}${group(t('grid'), seg('grid', R.GRIDS, s.grid, String, host), t('grid_d'))}${group(t(s.mode === 'coop' ? 'games_c' : 'games'), seg('games', [1, 2, 3], s.games, String, host))}
     ${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}${group(t('decant'), seg('decant', [true, false], s.decant, (v) => t(v ? 'on' : 'offS'), host), t('decant_d'))}`,
   rulesHtml: () => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('decant'))}</h3><p>${esc(t('decant_d'))}</p><h3>${esc(t('m_coop'))}</h3><p>${esc(t('m_coop_d'))}</p>`,
-  waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
+  waitingFor: (pub) => (pub.stage === 'end' ? K.seated().filter((p) => p.on && !pub.ok.includes(p.id)).map((p) => p.id) : pub.wait)?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: (pub) => ['seat', 'reveal', 'end'].includes(pub.stage),
   tick: () => { if (mine()) sfx.tick(); },
   reset: () => { ui.timers.forEach(clearTimeout); Object.assign(ui, { tg: new Set(), w: '', n: 1, formKey: '', dec: false, timers: [], lockN: '', boardKey: '' }); document.body.classList.remove('corked'); $('#game').innerHTML = ''; },
   describe(e) {
-    if (e.k === 'cellar') return t(K.app.pub.settings.mode === 'coop' ? 'l_cellarC' : 'l_cellar', { n: e.n, t: T(e.t) });
-    if (e.k === 'clue') return t('l_clue', { name: K.nm(e.pid), w: e.w, n: e.n });
+    if (e.k === 'cellar') return t(K.app.pub.settings.mode === 'coop' ? 'l_cellarC' : 'l_cellar', { n: e.q, t: T(e.t) });
+    if (e.k === 'clue') return t('l_clue', { name: K.nm(e.pid), w: e.w, n: e.q });
     if (e.k === 'flip') return t('l_flip', { t: T(e.t), w: plain(e.w), k: kname(e.c, e.t) });
     if (e.k === 'decant') return t('l_decant', { t: T(e.t), w: plain(e.w) });
     if (e.k === 'stop' || e.k === 'late') return t('l_' + e.k, { t: T(e.t) });

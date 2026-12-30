@@ -53,6 +53,7 @@ export function startHost({ code, me, resume, local = false, bots = 0, onUpdate,
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, avatar: me.avatar, color: me.color });
   if (resume && !local) for (const p of s.players) if (p.id !== me.key && !p.bot) p.on = false;
+  if (resume) R.resumeClock(s);
   const addBot = () => {
     const n = s.players.filter((p) => p.bot).length;
     R.addPlayer(s, { id: 'bot' + (botNo++) + Math.random().toString(36).slice(2, 6), name: BOT_NAMES[n % BOT_NAMES.length] + (n >= BOT_NAMES.length ? ' ' + (Math.floor(n / BOT_NAMES.length) + 1) : ''), avatar: newAvatar(s.players.map((p) => p.avatar)), color: BOT_COLORS[n % BOT_COLORS.length], bot: true });

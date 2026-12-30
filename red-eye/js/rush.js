@@ -1,5 +1,5 @@
 import { P, seated, shuffle, log, setStage } from '../../shared/kit-state.js';
-import { say, stage, gone, tableClock } from '../../shared/tables.js';
+import { say, stage, away, tableClock } from '../../shared/tables.js';
 import { WEATHER } from './board.js';
 import { geo, armsFor, route, legTime, safeAt } from './big.js';
 
@@ -24,7 +24,7 @@ export function allStart(s, now) {
   const ids = shuffle(seated(s).map((p) => p.id));
   const A = armsFor(ids.length);
   s.all = { id: 1, A, seats: ids, colors: ids.map((_, k) => k % A), planes: ids.map(() => [-1, -1]), miss: ids.map(() => 0), extra: ids.map(() => false), hits: ids.map(() => 0), far: ids.map(() => 0), dice: ids.map(() => [0, 0, 0, 0, 0, 0]), st: [], lap: 0, weather: null, moves: null, win: null };
-  log(s, 'start', { n: 1 });
+  log(s, 'start');
   setStage(s, 'all', now);
   say(s.all, 'board');
   toPick(s, now, 2200);
@@ -95,7 +95,7 @@ function resolve(s, now) {
   }
   t.moves = moves;
   const last = Math.max(700, ...Object.values(busy));
-  say(t, 'go', { lap: t.lap, n: list.length, hits: hits || undefined });
+  say(t, 'go', { lap: t.lap, q: list.length, hits: hits || undefined });
   if (t.win) say(t, 'win', { pid: t.win });
   stage(t, 'fly', now, 0);
   t.until = now + last + 450 + (t.win ? 3200 : 0);
@@ -142,7 +142,7 @@ export function allTick(s, now) {
     const st = t.st[k];
     const id = t.seats[k];
     const bot = P(s, id)?.bot;
-    const auto = late || (bot && now >= st.at) || (gone(s, id) && now - t.at > AWAY);
+    const auto = late || (bot && now >= st.at) || away(s, id, t.at, now, AWAY);
     if (!auto || st.pick != null) continue;
     if (!st.d) allRoll(s, k, now);
     if (st.pick == null && (!bot || now >= st.at + 700 || late)) st.pick = allPick(s, k);
@@ -169,7 +169,7 @@ export function allLeave(s, id, now) {
   if (t.stage === 'fly' && t.win === id) t.win = null;
   if (live(t).length < 2) { t.win = t.seats.find(Boolean) || null; allFinish(s, now); }
 }
-export const allHurry = (s, now) => { const t = s.all; if (t.stage === 'pick' && (!t.deadline || t.deadline - now > 10000)) { t.dur = 10000; t.deadline = now + 10000; } };
+export const allHurry = (s, now) => { const t = s.all; if (t.stage === 'pick' && (!t.deadline || t.deadline - now > 20000)) { t.dur = 20000; t.deadline = now + 20000; } };
 export function allView(s, now) {
   const t = s.all;
   return { id: 1, A: t.A, seats: t.seats, colors: t.colors, planes: t.planes, stage: t.stage, tid: t.tid, lap: t.lap, weather: t.weather, extra: t.extra, hits: t.hits, dice: t.dice, win: t.win, moves: t.moves,

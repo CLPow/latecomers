@@ -36,7 +36,7 @@ export function setConnected(s, id, on) {
 }
 export function log(s, k, data = {}) {
   s.n++;
-  s.log.push({ n: s.n, k, ...data });
+  s.log.push({ ...data, n: s.n, k });
   if (s.log.length > 60) s.log.splice(0, s.log.length - 60);
 }
 export function shuffle(a, rnd = Math.random) {

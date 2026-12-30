@@ -1,4 +1,5 @@
 import * as R from '../js/rules.js';
+import { waitKey } from '../../shared/tables.js';
 import { read, beats, legal, options, RANKS, wild, TIER } from '../js/combos.js';
 let fails = 0, checks = 0;
 const ok = (c, m) => { checks++; if (!c) { fails++; if (fails < 25) console.log('FAIL', m); } };
@@ -17,6 +18,27 @@ for (let i = 0; i < 1500; i++) {
   const L = i % 13; const d = Array.from({ length: 108 }, (_, j) => j).sort(() => Math.random() - 0.5); const h = d.slice(0, 5 + (i % 23)); const lead = legal(L, d.slice(40, 67)); const last = i % 3 ? { ...lead[i % lead.length] } : null;
   for (const x of legal(L, h, last)) { const o = options(L, x.cards, last).find((y) => y.k === x.k && y.v === x.v); ok(o && new Set(x.cards).size === x.n && x.cards.every((c) => h.includes(c)), `gen ${JSON.stringify(x)} L${L}`); if (o) ok(o.as.length === 0 || o.as.length === x.cards.filter((c) => wild(L, c)).length, 'as'); }
   if (i < 500 && last) { const n = Math.min(last.n, 5); let found = false; const small = h.slice(0, 9); const rec = (a, j) => { if (found) return; if (a.length === n) { if (options(L, a, last).length) found = true; return; } for (let k = j; k < small.length; k++) rec([...a, small[k]], k + 1); }; if (last.n <= 5) { rec([], 0); if (found) ok(legal(L, small, last).length > 0, `missed play L${L} last ${last.k} ${last.v}`); } }
+}
+const table = (n, set, bots = 99) => { const s = R.newGame('h'); for (let i = 0; i < n; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000', bot: i >= bots }); R.sanitizeSettings(s.settings, set); R.startGame(s, 1e6); return s; };
+for (const back of [0, 1]) {
+  const s = table(4, { autopass: false, timer: 0 }); let now = 1e6; R.act(s, 'h', { a: 'begin' }, now);
+  const t = s.tables[0]; const id = t.turn; const tid = t.tid; now += 30000; R.tick(s, now); ok(t.tid === tid, 'idle player kept the turn');
+  const p = R.P(s, id); p.on = false; p.offAt = now; now += 5000; R.tick(s, now); ok(t.tid === tid, 'grace counts from the drop');
+  if (back) { R.hurry(s, now); ok(t.deadline === now + 20000 && t.dur === 20000, 'hurry gives 20 s'); p.on = true; now += 19000; R.tick(s, now); ok(t.tid === tid, 'hurry too early'); }
+  now += 5000; R.tick(s, now); ok(t.tid !== tid, back ? 'hurry did nothing' : 'away player never played');
+}
+{
+  const s = table(8, { timer: 0 }); let now = 1e6; R.act(s, 'h', { a: 'begin' }, now);
+  const seats = (t) => t.seats || t.crews.flat(); const mine = s.tables.find((t) => seats(t).includes('h')); const other = s.tables.find((t) => t !== mine);
+  other.at = now - 9000; mine.at = now; const pub = () => ({ ...R.publicView(s, now), wait: s.tables.map((t) => seats(t).find((id) => id !== 'h')) });
+  const k = waitKey(pub()); mine.tid++; mine.at = now + 1; ok(k === `${other.id}:${other.tid}` && waitKey(pub()) === k, 'wait key follows the slowest table');
+  ok(waitKey({ ...pub(), wait: ['h'] }) === '', 'host does not hurry the host');
+}
+for (const counts of [false, true]) {
+  const s = table(4, { counts, timer: 0 }); let now = 1e6; R.act(s, 'h', { a: 'begin' }, now); const t = s.tables[0]; const lefts = new Map();
+  while (t.stage !== 'end') { now += 1000; t.deadline = now; R.tick(s, now); for (const e of R.publicView(s, now).tables[0].log) if (e.k === 'play') lefts.set(e.n, e); }
+  const l = [...lefts.values()]; ok(l.some((e) => e.left === 0), 'low counts stay'); ok(l.some((e) => (counts ? e.left > 10 : e.left === undefined)) && (counts || l.every((e) => e.left === undefined || e.left <= 10)), 'count leaked in the log');
+  const out = t.seats.find((id) => t.res.left[id] && id !== 'h'); if (out) { const n = t.res.left[out].length; const i = t.seats.indexOf(out); R.removePlayer(s, out, now); ok(t.res.left[t.seats[i]]?.length === n, 'cards left lost'); }
 }
 const games = Number(process.argv[2]) || 1;
 const sum = {};
@@ -44,7 +66,7 @@ for (const mode of R.MODES) for (const n of [1, 2, 4, 5, 11, 40]) for (let g = 0
       const pv = R.privateView(s, p.id); const pub = R.publicView(s, now); ok(!JSON.stringify(pub.tables).includes('"hands"'), 'leak');
       if (t.stage === 'play' && t.turn === p.id) { const l = legal(t.L, pv.hand, t.last); if (l.length && Math.random() < 0.7) { const x = l[Math.floor(Math.random() * l.length)]; ok(R.act(s, p.id, { a: 'play', cards: x.cards, k: x.k, tid: t.tid }, now) === null, 'legal refused'); } else R.act(s, p.id, { a: 'pass', tid: t.tid }, now); ok(R.act(s, p.id, { a: 'play', cards: [999] }, now) !== null, 'junk'); } else if (t.stage === 'back' && pv.give) { ok(R.act(s, p.id, { a: 'back', c: pv.give[0] }, now) === null, 'return'); } else if (t.stage === 'end') R.act(s, p.id, { a: 'ready' }, now);
     }
-    if (chaos && s.phase === 'play' && Math.random() < 0.003) { const z = s.players.find((x) => !x.bot && x.id !== 'h'); if (z) { if (Math.random() < 0.3) R.removePlayer(s, z.id, now); else R.setConnected(s, z.id, !z.on); } }
+    if (chaos && s.phase === 'play' && Math.random() < 0.003) { const z = s.players.find((x) => !x.bot && x.id !== 'h'); if (z) { if (Math.random() < 0.3) R.removePlayer(s, z.id, now); else { R.setConnected(s, z.id, !z.on); z.offAt = z.on ? 0 : now; } } }
     if (chaos && s.phase === 'play' && Math.random() < 0.001) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (chaos && Math.random() < 0.002) R.hurry(s, now);
     if (s.phase === 'play') { const a = performance.now(); R.tick(s, now); slow = Math.max(slow, performance.now() - a); }

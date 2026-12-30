@@ -48,7 +48,7 @@ function fadeOut(x, tau = 0.4) {
   if (!x) return;
   const ac = audioCtx();
   x.dead = true;
-  if (!x.src) return;
+  if (!x.src) { x.end?.(); return; }
   x.g.gain.cancelScheduledValues(ac.currentTime);
   x.g.gain.setTargetAtTime(0, ac.currentTime, tau);
   try { x.src.stop(ac.currentTime + tau * 6); } catch { /* already stopped */ }
@@ -58,7 +58,8 @@ function start(path, out, { vol = 1, loop = false, tau = 0, at = 0, pan = 0 } = 
   const x = { dead: false };
   if (!ac) return x;
   buf(path).then((b) => {
-    if (!b || x.dead || document.hidden) return;
+    if (x.dead) return;
+    if (!b || document.hidden) { x.dead = true; x.end?.(); return; }
     x.src = ac.createBufferSource();
     x.src.buffer = b;
     x.src.loop = !!loop;

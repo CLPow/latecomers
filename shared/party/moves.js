@@ -1,5 +1,5 @@
 import { setMood, setHeat } from '../audio.js';
-import { burst, sparks, smoke, wave, stream, zap, flash, shake, move, word, slam, glow, fly, boom, win as bigWin, pt, calmFx } from '../juice.js';
+import { burst, sparks, smoke, wave, stream, zap, flash, shake, move, word, slam, glow, fly as flyRaw, boom, win as bigWin, pt, calmFx } from '../juice.js';
 import { ic, GART, roleArt, roleFig, roleGlyph } from './art.js';
 import { avSvg } from '../avatars.js';
 import { t } from './i18n.js';
@@ -23,6 +23,7 @@ const hub = () => q('.bomb-core') || q('.ring-center') || q('.drawwrap') || q('.
 const added = (a, b) => { const s = new Set(a || []); return (b || []).filter((x) => !s.has(x)); };
 let token = 0;
 const later = (fn, ms) => { const k = token; setTimeout(() => { if (k === token && !document.hidden) fn(); }, ms); };
+const fly = (html, from, to, o = {}) => { const k = token; return flyRaw(html, from, to, { ...o, onLand: (p) => { if (k === token) o.onLand?.(p); } }); };
 const veil = (bg, frames, ms, at = 0) => setTimeout(() => {
   if (calmFx() || document.hidden) return;
   const d = document.createElement('div');
@@ -147,7 +148,7 @@ function bomb(p, g, c) {
   const hot = 1 - Math.min(1, Math.log(span + 1) / Math.log(g.set.max + 1));
   setHeat(g.phase === 'boom' ? 0 : hot);
   const core = q('.bomb-core');
-  const log = p && p.round === g.round ? g.log.slice(p.log.length) : p ? g.log : [];
+  const log = p && p.round === g.round ? (g.moves > p.moves ? g.log.slice(p.moves - g.moves) : []) : p ? g.log : [];
   const last = log[log.length - 1];
   const from = last && face(last.id);
   const hitBoom = g.phase === 'boom' && p?.phase !== 'boom';
@@ -183,7 +184,7 @@ function bomb(p, g, c) {
       fly(`<span class="fly-power">${ic(K[0])}</span>`, from, to, { dur: 420, flip: 360, arc: 80, trail: GOLD, onLand: (z) => { wave(z, { color: GOLD, size: 140 }); burst(z, { n: 14, colors: [GOLD, BONE] }); word(z, t(K[1]), { color: GOLD, size: 40 }); if (last.k === 'rev') move(q('.ring-table'), 'spin', { ms: 520 }); } });
     }
   }
-  if (g.phase === 'turn' && (!p || p.cur !== g.cur || p.log.length !== g.log.length || p.phase !== 'turn')) later(() => spotlight(g.cur, g.cur === c.me), last ? 300 : 60);
+  if (g.phase === 'turn' && (!p || p.cur !== g.cur || p.moves !== g.moves || p.phase !== 'turn')) later(() => spotlight(g.cur, g.cur === c.me), last ? 300 : 60);
   if (p && p.round !== g.round) { sfx('ready'); move(core, 'drop'); }
 }
 

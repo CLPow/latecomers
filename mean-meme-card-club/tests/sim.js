@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { newGame, addPlayer, startGame, tick, botStep, setConnected, removePlayer, setRando, swapHand } from '../js/rules.js';
+import { newGame, addPlayer, startGame, tick, botStep, setConnected, removePlayer, setRando, swapHand, backToLobby, resumeClock } from '../js/rules.js';
 import { buildLibrary, catalogue, presetPacks } from '../js/cards.js';
 
 const path = process.argv[2];
@@ -54,6 +54,36 @@ play(50, 'starter', { goal: 30, hand: 12 });
   setConnected(s, judge, false, 21000);
   tick(s, rnd, 31000);
   if (s.round !== round + 1 || !s.note) throw new Error('an absent judge should skip the round with a note');
+}
+{
+  const want = (ok, why) => { if (!ok) throw new Error(why); };
+  const game = (n) => { const s = newGame('p0'); for (let i = 0; i < n; i++) addPlayer(s, { id: 'p' + i, name: 'P' + i }); return s; };
+  const lib = buildLibrary(null, ['s']);
+  for (const fix of ['bot', 'rando']) {
+    const s = game(3);
+    startGame(s, lib, rnd, 1000);
+    removePlayer(s, s.judge, rnd, 1000);
+    tick(s, rnd, 1200);
+    want(s.phase === 'wait', 'two players should wait');
+    if (fix === 'bot') addPlayer(s, { id: 'botx', name: 'Bot', bot: true });
+    else setRando(s, true);
+    tick(s, rnd, 1400);
+    want(s.phase === 'submit', fix + ' joined but the room kept waiting');
+  }
+  let s = game(4);
+  startGame(s, lib, rnd, 1000);
+  setConnected(s, 'p3', false, 2000);
+  setConnected(s, 'p0', false, 2000);
+  backToLobby(s);
+  want(s.players.map((p) => p.id).join() === 'p0,p1,p2', 'the lobby kept a dropped player or lost the host');
+  s = game(4);
+  s.settings.submitSecs = 30;
+  startGame(s, lib, rnd, 1000);
+  resumeClock(s, 900000);
+  tick(s, rnd, 929000);
+  want(s.phase === 'submit' && !s.subs.length, 'a resumed room played cards at once');
+  tick(s, rnd, 930000);
+  want(s.phase === 'judge', 'the resumed clock never ran out');
 }
 for (const crude of [false, true]) {
   const lib = buildLibrary(dataset, presetPacks(cat, 'zh'), crude);

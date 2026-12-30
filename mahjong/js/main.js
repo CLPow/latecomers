@@ -14,6 +14,8 @@ import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
 import { MAX_PLAYERS, tableSizes, CAPS } from './room.js';
 import { RS } from './hand.js';
+import { ctxOf } from './rules.js';
+import { rushCtx } from './rush.js';
 import { RULES, rsName, fanName, FAN_TABLE } from './strings.js';
 import { app, $, $$, esc, setHtml, P, isHost, rawName, nm, av, hooks, voiceAllowed } from './state.js';
 import { mountSprite, tile } from './tiles.js';
@@ -306,8 +308,10 @@ function send(m) {
 
 function act(a, extra = {}) {
   if (!app.pub) return null;
-  const m = { t: 'act', a, hn: app.tbl?.handNo, ...extra };
-  if (app.pub.mode === 'rush' || a === 'prefs' || a === 'watch' || a === 'back') delete m.hn;
+  const m = { t: 'act', a, ...extra };
+  if (a !== 'prefs' && a !== 'watch' && a !== 'back') {
+    if (app.pub.mode === 'rush') { if (app.pub.rush) m.ctx = rushCtx(app.pub.rush); } else if (app.tbl) { m.hn = app.tbl.handNo; m.ctx = ctxOf(app.tbl); }
+  }
   const res = send(m);
   if (res) errToast(res);
   if (app.role === 'client' && a !== 'prefs' && a !== 'watch') {

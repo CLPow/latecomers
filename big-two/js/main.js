@@ -6,6 +6,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, move, shake, flash, fireworks, stream } from '../../shared/juice.js';
 import { face, suitSvg, cardBack, createHand, flyCards, SUIT_NAMES } from '../../shared/cards.js';
 import { crowdHtml, everyone, revealHtml, capOf } from '../../shared/floor.js';
+import { waitKey } from '../../shared/tables.js';
 import { formatRow, champText, fansHtml } from '../../shared/formats.js';
 import * as R from './rules.js';
 import { RANKS, PRESETS, rulesOf, read, legal, why, key, rk, st, KINDS } from './combos.js';
@@ -38,7 +39,7 @@ const game = {
     ${group(t('twist'), seg('twist', [true, false], s.twist, (v) => t(v ? 'on' : 'offS'), host), t('twist_d'))}${group(t('autopass'), seg('autopass', [true, false], s.autopass, (v) => t(v ? 'on' : 'offS'), host), t('autopass_d'))}`,
   rulesHtml: (s) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + (s?.preset || 'mainland')))}</h3>${summary(s || { preset: 'mainland' })}<h3>${esc(t('h3'))}</h3><p>${['straight', 'flush', 'full', 'quad', 'sflush'].map((k) => esc(t('k_' + k))).join(' ‹ ')}</p><h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li>${esc(t('fl_r' + i))}</li>`).join('')}</ul><h3>${esc(t('twist'))}</h3><ul>${R.MODS.map((m) => `<li><b>${esc(t('mod_' + m))}.</b> ${esc(t(`mod_${m}_d`))}</li>`).join('')}</ul>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => ['end', 'done', 'show'].includes(table()?.stage),
@@ -59,7 +60,7 @@ const game = {
     play: () => doPlay(), pass: () => { if (K.act('pass', { tid: table().tid })) return; ui.hand.select([]); },
     hint: () => hint(), sort: () => { ui.sort = ui.sort === 'rank' ? 'suit' : 'rank'; ui.hand.resort(); sfx.sort(); bar(); },
     mod: (b) => { K.act('mod', { mod: b.dataset.m, tid: table().tid }); }, ready: () => { K.act('ready'); sfx.ui('tap'); },
-    everyone: () => everyone(K, table()), tables: () => tablesSheet(), view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); ui.pileKey = ''; K.app.pub && render(K.app.pub, K.app.priv, { redraw: true }); },
+    everyone: () => everyone(K, table()), tables: () => tablesSheet(), view: (b) => { ui.view = Number(b.dataset.t); delete ui.ev[ui.view]; K.closeModal(); ui.pileKey = ''; K.app.pub && render(K.app.pub, K.app.priv, { redraw: true }); },
   },
 };
 K = createGame(game);
@@ -302,7 +303,7 @@ function results(pub, { fresh }) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   const on = { Enter: 'play', p: 'pass', h: 'hint', s: 'sort' }[e.key];
   if (on && !(e.key === 'Enter' && document.activeElement?.closest('button:not(.hc)'))) { const b = $(`.b2-bar [data-action="${on}"]:not(:disabled)`); if (b) { e.preventDefault(); b.click(); } }
 });

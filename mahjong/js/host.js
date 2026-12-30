@@ -50,6 +50,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onToas
   S.hostId = me.key;
   Room.addPlayer(S, { id: me.key, name: me.name, emoji: me.emoji, color: me.color, where: me.where });
   if (resume) for (const p of S.players) if (p.id !== me.key && !p.bot) Room.setConnected(S, p.id, false);
+  if (resume) Room.resumeClock(S, Date.now());
 
   const pub = (now) => ({ code, displays: displays.size, now: Date.now(), ...Room.publicView(S, now) });
   const tidFor = (pid) => {

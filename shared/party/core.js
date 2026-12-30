@@ -77,6 +77,7 @@ export function inRoom(B, id, now) {
   return !!p && (p.on || p.bot || now - (p.offAt || 0) < GRACE_MS);
 }
 export const whereOf = (B, id) => (B.mode === 'online' ? 'away' : B.mode === 'offline' ? 'here' : B.players.find((p) => p.id === id)?.where || 'away');
+export const botEn = (B) => B.lang === 'en' || (B.lang === 'auto' && B.ui === 'en');
 export function applyFx(B, id, f) {
   B.fx[id] = { ...(B.fx[id] || {}), ...f, until: B.played + 1 };
 }

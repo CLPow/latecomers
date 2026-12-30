@@ -41,7 +41,8 @@ export function addPlayer(B, { id, name, emoji, color, bot }, now = Date.now()) 
   let nm = name || 'Player';
   let k = 2;
   while (B.players.some((x) => x.name === nm)) nm = `${name} ${k++}`;
-  p = { id, name: nm, emoji: emoji || '🙂', color: color || '#a3322b', bot: !!bot, on: true, spectator, score: 0, where: B.mode === 'offline' ? 'here' : 'away' };
+  p = { id, name: nm, emoji: emoji || '🙂', color: color || '#a3322b', bot: !!bot, on: true, spectator, score: B.bank?.[id] || 0, where: B.mode === 'offline' ? 'here' : 'away' };
+  if (B.bank) delete B.bank[id];
   B.players.push(p);
   return spectator && !bot && B.phase === 'play' ? enter(B, p, now) : p;
 }
@@ -52,11 +53,17 @@ function enter(B, p, now) {
   const bot = B.g.ids.find((x) => x !== B.hostId && P(B, x)?.bot && (!B.g.alive || B.g.alive.includes(x)));
   if (bot) {
     const q = become(B, B.players, bot, p.id);
-    q.score = 0;
+    q.score = p.score;
     return q;
   }
   if (G.enter && B.g.ids.length < MAX_PLAYERS && !G.enter(B, B.g, p.id, now)) p.spectator = false;
   return p;
+}
+
+export function parkPlayer(B, id) {
+  const p = P(B, id);
+  if (p?.score) (B.bank ||= {})[id] = p.score;
+  removePlayer(B, id);
 }
 
 export function removePlayer(B, id, now = Date.now()) {
@@ -131,6 +138,7 @@ export function startGame(B, now = Date.now(), rng = Math.random) {
   const g = G.start(B, set0, ids, now, rng);
   if (typeof g === 'string') return g;
   g.ids = g.ids || ids;
+  g.born = now;
   B.game = G.id;
   B.g = g;
   B.result = null;
@@ -158,21 +166,29 @@ export function backToLobby(B) {
   B.g = null;
   B.result = null;
   B.players.forEach((p) => { p.spectator = false; });
-  B.players = B.players.filter((p) => p.on || p.bot);
+  for (const p of B.players.filter((x) => !x.on && !x.bot)) parkPlayer(B, p.id);
 }
 
 export function resetScores(B) {
   B.players.forEach((p) => { p.score = 0; });
+  B.bank = {};
   B.played = 0;
   B.fx = {};
 }
 
+const moveKey = (B) => (rules().moveKey ? `${B.g.born}:${rules().moveKey(B, B.g)}` : null);
+
 export function act(B, pid, m, now = Date.now(), rng = Math.random) {
   if (B.phase !== 'play' || !B.g) return 'not-now';
   if (!B.g.ids.includes(pid) && !(m && m.host && pid === B.hostId)) return 'not-playing';
+  if (m?.mk && m.mk !== moveKey(B)) return 'not-now';
   const err = rules().act(B, B.g, pid, m || {}, now, rng);
   if (!err) settle(B);
   return err;
+}
+
+export function handover(B, now = Date.now()) {
+  if (B.phase === 'play' && B.g) rules().newHost?.(B, B.g, now);
 }
 
 export function hurry(B, now = Date.now()) {
@@ -207,7 +223,7 @@ export function publicView(B) {
       return { id: p.id, name: f?.name || p.name, emoji: f?.emoji || p.emoji, badge: f?.badge || null, color: p.color, bot: p.bot, on: p.on, spectator: p.spectator, score: p.score, where: whereOf(B, p.id) };
     }),
     game: B.game,
-    g: B.g ? { ids: B.g.ids, ...G.pub(B, B.g), hurryKey: G.hurryKey ? G.hurryKey(B, B.g) : null } : null,
+    g: B.g ? { ids: B.g.ids, ...G.pub(B, B.g), hurryKey: G.hurryKey ? G.hurryKey(B, B.g) : null, moveKey: moveKey(B) } : null,
     result: B.result,
     played: B.played,
   };

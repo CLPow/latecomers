@@ -17,7 +17,12 @@ export const byId = (id) => LIBRARY.find((c) => c.id === id) || LIBRARY[0];
 export const minPlayers = () => 1;
 export const cantStart = (settings, n) => (n < minPlayers() ? { n: minPlayers() - n } : null);
 export const newGame = (hostId) => newState(hostId, { case: 'us-lastpour', timer: 'off', sound: 'apart', mode: 'parts' });
-export function addPlayer(s, p) { return join(s, p, { late: true }); }
+export function addPlayer(s, p) {
+  const known = !!P(s, p.id);
+  const q = join(s, p, { late: true });
+  if (!known && !q.spectator && s.phase === 'play' && s.stage === 'cast') [...s.tables].sort((a, b) => a.room.length - b.room.length)[0].room.push(q.id);
+  return q;
+}
 export function sanitizeSettings(st, patch) {
   if ('case' in patch && LIBRARY.some((c) => c.id === patch.case)) st.case = patch.case;
   st.timer = oneOf(patch.timer ?? st.timer, TIMERS, 'off');
@@ -31,8 +36,9 @@ export const roleOf = (t, pid) => Object.keys(t.seats).find((r) => t.seats[r] ==
 const pids = (t) => (t.det ? t.room : Object.values(t.seats).filter(Boolean));
 const last = (C) => C.acts || 2;
 const loose = (C, a) => C.cards.filter(([, , x, from]) => x <= a && !from);
-const human = (s, id) => { const p = P(s, id); return !!p && !p.bot && here(p); };
-const say = (t, s, k, d = {}) => { t.n++; t.log.push({ n: t.n, st: s.step, k, ...d }); if (t.log.length > 900) t.log.splice(0, 200); };
+const DROP_MS = 8000;
+const human = (s, id, now = Infinity) => { const p = P(s, id); return !!p && !p.bot && !p.spectator && (p.on || now - p.offAt < DROP_MS); };
+const say = (t, s, k, d = {}) => { t.n++; t.log.push({ st: s.step, ...d, n: t.n, k }); if (t.log.length > 900) t.log.splice(0, 200); };
 
 export function steps(C, det) {
   const N = last(C);
@@ -137,7 +143,7 @@ const give = (t, ids) => { for (const c of ids || []) t.cards[c] = { by: t.cards
 export const theory = (a, cards) => `${a}:${[...cards].sort().join()}`;
 const proofsOf = (C, a) => (C.proofs || []).filter((p) => p[1] === a);
 const openProof = (C, t, a) => proofsOf(C, a).filter((p) => !t.proofs[p[0]]?.end);
-const crew = (s, t) => pids(t).filter((id) => human(s, id));
+const crew = (s, t, now) => pids(t).filter((id) => human(s, id, now));
 function endProof(s, t, p, end, now) {
   const x = (t.proofs[p[0]] ||= { n: 0 });
   x.end = end;
@@ -149,8 +155,8 @@ function endProof(s, t, p, end, now) {
 function settle(s, t, C, now) {
   const q = t.prop;
   if (!q) return;
-  const need = Math.floor(crew(s, t).length / 2) + 1;
-  if (q.no.length >= Math.max(1, crew(s, t).length - need + 1)) { t.prop = null; return; }
+  const need = Math.floor(crew(s, t, now).length / 2) + 1;
+  if (q.no.length >= Math.max(1, crew(s, t, now).length - need + 1)) { t.prop = null; return; }
   if (q.yes.length < need) return;
   const p = C.proofs.find((x) => x[0] === q.p);
   if (!q.x) { endProof(s, t, p, 'out', now); return; }
@@ -196,12 +202,12 @@ function grade(t, C, who) {
   return { pc, g: t.end !== 'caught' ? (pc >= 60 ? 'C' : 'D') : pc >= 92 ? 'S' : pc >= 78 ? 'A' : pc >= 58 ? 'B' : 'C', proofs: C.proofs.filter((p) => t.proofs[p[0]]?.end === 'ok').length, broke: Object.keys(t.broke).length, locks: C.locks.filter((k) => t.locks[k[0]] === 'open').length };
 }
 
-export function waiting(s) {
+export function waiting(s, now) {
   if (!['cast', 'read', 'search', 'talk', 'prove', 'vote'].includes(s.stage)) return [];
   const done = (t, id) => (s.stage === 'prove' ? !openProof(caseOf(s), t, s.act).length || t.prop?.yes.includes(id) : s.stage === 'vote' ? !!t.votes[id] : s.ready[id]);
-  return s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id) && !done(t, id)));
+  return s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id, now) && !done(t, id)));
 }
-const people = (s) => s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id)));
+const people = (s, now) => s.tables.flatMap((t) => (s.stage === 'cast' ? t.room : pids(t)).filter((id) => human(s, id, now)));
 
 export function act(s, pid, m, now) {
   const C = caseOf(s);
@@ -305,7 +311,7 @@ export function act(s, pid, m, now) {
       if (s.stage !== 'prove') return 'not-now';
       const p = openProof(C, t, s.act).find((x) => x[0] === m.p);
       if (!p) return 'not-now';
-      if (t.prop && t.prop.by !== pid && human(s, t.prop.by)) return 'busy';
+      if (t.prop && t.prop.by !== pid && human(s, t.prop.by, now)) return 'busy';
       const cards = [...new Set([].concat(m.cards || []))];
       if (m.x && (!p[2].includes(m.x) || cards.length !== p[3] || !cards.every((c) => t.cards[c]?.shown))) return 'incomplete';
       t.prop = { p: p[0], x: m.x || null, cards: m.x ? cards : [], by: pid, yes: [pid], no: [] };
@@ -392,7 +398,7 @@ export function tick(s, now) {
     const C = caseOf(s);
     for (const t of s.tables) {
       if (t.prop) { const was = t.prop; settle(s, t, C, now); if (t.prop !== was) changed = true; }
-      if ((s.deadline && now >= s.deadline) || (!crew(s, t).length && now - s.stageAt > 6000)) for (const p of openProof(C, t, s.act)) { endProof(s, t, p, 'out', now); changed = true; }
+      if ((s.deadline && now >= s.deadline) || (!crew(s, t, now).length && now - s.stageAt > 6000)) for (const p of openProof(C, t, s.act)) { endProof(s, t, p, 'out', now); changed = true; }
     }
     if (s.tables.every((t) => !openProof(C, t, s.act).length)) { if (now - Math.max(...s.tables.map((t) => t.provedAt || 0)) < 7500) return changed; next(s, now); return true; }
     return changed;
@@ -400,8 +406,8 @@ export function tick(s, now) {
   if (s.deadline && now >= s.deadline) { next(s, now); return true; }
   if (s.stage !== 'count') {
     if (s.stage === 'search') for (const t of s.tables) if (!left(s, t, caseOf(s))) pids(t).forEach((id) => { if (t.picks[id] || !s.ready[id]) { t.picks[id] = 0; s.ready[id] = 1; changed = true; } });
-    const who = people(s);
-    const open = waiting(s);
+    const who = people(s, now);
+    const open = waiting(s, now);
     const busy = (s.stage === 'vote' && s.tables.some((t) => pids(t).some((id) => P(s, id)?.bot && !t.votes[id]))) || s.stage === 'search' && s.tables.some((t) => pids(t).some((id) => P(s, id)?.bot && t.picks[id] > 0) && left(s, t, caseOf(s)));
     if (who.length ? !open.length && !busy && now - s.stageAt > 1500 : now - s.stageAt > 4000 && !busy) { next(s, now); return true; }
   }

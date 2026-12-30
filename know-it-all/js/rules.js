@@ -10,6 +10,8 @@ export const LEVELS = ['easy', 'mix', 'hard'];
 export const STAKES = [0, 50, 100, 200];
 const MIN = { classic: 1, quick: 1, teams: 4, survivor: 2 };
 const AWAY_MS = 9000;
+const DROP_MS = 8000;
+const near = (p, now) => here(p) || (!!p && !p.bot && !p.spectator && now - p.offAt < DROP_MS);
 const READ_MS = 2600;
 const HIT = [0, 0.82, 0.58, 0.34];
 const LIVES = 3;
@@ -99,7 +101,7 @@ export function startGame(s, now) {
   s.picks = {};
   s.players.forEach((p) => { Object.assign(p, { score: 0, run: 0, lives: LIVES, back: null, ghost: 0 }); delete p.team; });
   if (s.settings.mode === 'teams') shuffle(seated(s).slice()).sort((a, b) => a.bot - b.bot).forEach((p, i) => { p.team = i % s.settings.teams; });
-  log(s, 'start', { n: s.qs.length });
+  log(s, 'start', { q: s.qs.length });
   next(s, now);
   return null;
 }
@@ -147,10 +149,11 @@ function botPick(s, p) {
 }
 const snap = (q, v) => { const n = q.min + Math.round((Math.max(q.min, Math.min(q.max, v)) - q.min) / q.step) * q.step; return Math.round(n * 1e4) / 1e4; };
 
-export function waiting(s) {
+export function waiting(s, now = Infinity) {
   if (s.phase !== 'play') return [];
-  if (s.stage === 'cat') return isWager(s) ? active(s).filter((p) => s.stake[p.id] == null).map((p) => p.id) : [];
-  if (s.stage === 'ask') return active(s).filter((p) => s.picks[p.id] == null).map((p) => p.id);
+  const folk = s.players.filter((p) => near(p, now));
+  if (s.stage === 'cat') return isWager(s) ? folk.filter((p) => s.stake[p.id] == null).map((p) => p.id) : [];
+  if (s.stage === 'ask') return folk.filter((p) => s.picks[p.id] == null).map((p) => p.id);
   return [];
 }
 
@@ -184,7 +187,7 @@ function reveal(s, now) {
   const out = { right, type: q.type, pts: {}, picks: Object.fromEntries(Object.entries(s.picks).map(([id, x]) => [id, x.v])), en: q.en.fact, zh: q.zh.fact, hits: [], back: [], stake: {} };
   const units = mode === 'teams'
     ? Array.from({ length: s.settings.teams }, (_, t) => ({ t, ...teamAnswer(s, t) })).filter((x) => x.v != null)
-    : active(s).filter((p) => s.picks[p.id]).map((p) => ({ id: p.id, ...s.picks[p.id] }));
+    : seated(s).filter((p) => s.picks[p.id] && near(p, now)).map((p) => ({ id: p.id, ...s.picks[p.id] }));
   const scored = q.type === 'n' && units.length ? numberPoints(q, units) : units.map((x) => ({ ...x, hit: x.v === right, pts: x.v === right ? 100 + speed(s, x.at) : 0 }));
   const aliveBefore = alive(s).length;
   const anyHit = scored.some((x) => x.hit && (mode !== 'survivor' || P(s, x.id).lives > 0));
@@ -236,7 +239,7 @@ function reveal(s, now) {
   s.ready = {};
   setStage(s, 'reveal', now, 30000);
   s.revealMin = now + (q.type === 'c' ? 5600 : 4800);
-  log(s, 'reveal', { n: out.hits.length, of: Object.keys(s.picks).length, one: out.hits.length === 1 ? out.hits[0] : undefined });
+  log(s, 'reveal', { q: out.hits.length, of: Object.keys(s.picks).length, one: out.hits.length === 1 ? out.hits[0] : undefined });
 }
 
 function finish(s, now) {
@@ -270,7 +273,7 @@ export function act(s, pid, m, now) {
       const old = s.picks[pid];
       if (old && s.settings.mode !== 'teams') return 'locked';
       s.picks[pid] = { v: q.type === 'n' ? snap(q, v) : v, at: now };
-      if (!waiting(s).length) reveal(s, now);
+      if (!waiting(s, now).length) reveal(s, now);
       return null;
     }
     case 'stake': {
@@ -292,22 +295,21 @@ export function act(s, pid, m, now) {
 
 export function tick(s, now) {
   if (s.phase !== 'play') return false;
-  const gone = (id) => { const p = P(s, id); return !p || (!p.bot && !p.on); };
   if (s.stage === 'cat') {
     if (isWager(s)) for (const id of waiting(s)) { const p = P(s, id); if (p?.bot) botStake(s, p); }
-    if (isWager(s) ? !waiting(s).length && now - s.stageAt > 2600 || (s.deadline && now >= s.deadline) : now >= s.deadline) { ask(s, now); return true; }
+    if (isWager(s) ? !waiting(s, now).length && now - s.stageAt > 2600 || (s.deadline && now >= s.deadline) : now >= s.deadline) { ask(s, now); return true; }
     return false;
   }
   if (s.stage === 'ask') {
     let hit = false;
     for (const id of waiting(s)) { const p = P(s, id); if (p.bot && now >= (s.botAt[id] || 0)) { s.picks[id] = { v: botPick(s, p), at: now }; hit = true; } }
-    if (now > s.openAt && (!waiting(s).filter((id) => !gone(id)).length || (s.deadline && now >= s.deadline))) { if (active(s).length || now - s.stageAt > AWAY_MS) { reveal(s, now); return true; } }
+    if (now > s.openAt && (!waiting(s, now).length || (s.deadline && now >= s.deadline))) { if (active(s).length || now - s.stageAt > AWAY_MS) { reveal(s, now); return true; } }
     return hit;
   }
   if (s.stage === 'reveal' && (now >= s.deadline || (now >= s.revealMin && people(s).every((p) => s.ready[p.id]) && people(s).length))) { next(s, now); return true; }
   return false;
 }
-export const hurry = (s, now) => (s.stage === 'reveal' ? 'not-now' : hurryUp(s, now, 15000));
+export const hurry = (s, now) => (s.stage === 'reveal' ? 'not-now' : hurryUp(s, now));
 
 export function publicView(s, now) {
   const v = publicBase(s, now);

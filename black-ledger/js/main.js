@@ -6,6 +6,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, move, shake, flash, fireworks } from '../../shared/juice.js';
 import { formatRow } from '../../shared/formats.js';
 import { artUrl } from '../../shared/stage.js';
+import { waitKey } from '../../shared/tables.js';
 import * as R from './rules.js';
 import { ROLES, isBad, moleCount, TRIES } from './roles.js';
 import { sfx, buzz } from './fx.js';
@@ -32,7 +33,7 @@ const game = {
   settings: (s, host) => `${group(t('audit'), seg('audit', [true, false], s.audit, (v) => t(v ? 'on' : 'offS'), host), t('audit_d'))}${group(t('nights'), seg('nights', R.NIGHTS, s.nights, (n) => t('nightsN', { n }), host))}${formatRow(['boards', 'all'], s.seating, host, R.SIZE)}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}`,
   rulesHtml: () => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul>${guide()}<h3>${esc(t('audit'))}</h3><p>${esc(t('audit_d'))}</p>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => ['end', 'done', 'count', 'voted', 'hunt', 'audited'].includes(table()?.stage),
@@ -51,6 +52,7 @@ const game = {
     if (e.k === 'win') return t('l_' + e.side);
     return ['forced', 'asks', 'hunts', 'sub', 'sit'].includes(e.k) ? t('l_' + e.k, { name }) : '';
   },
+  passSolo: (pub, m) => m.a === 'say',
   render, events, results,
   actions: {
     seat: (b) => tapSeat(b.dataset.id), propose: () => send('propose'), yes: () => { if (!send('vote', { yes: true })) sfx.vote(); }, no: () => { if (!send('vote', { yes: false })) sfx.vote(); },
@@ -275,11 +277,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else if (K.P(K.me())) sfx.lose();
 }
 
 document.addEventListener('keydown', (e) => {
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key.toLowerCase() === 'l') { game.actions.ledger(); return; }
   if (e.key.toLowerCase() === 'r') { if (priv().role) peek(!ui.peek); return; }
   const n = Number(e.key);

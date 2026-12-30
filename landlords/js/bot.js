@@ -10,7 +10,12 @@ export const BOT_NAMES = [
 ];
 
 const lastBid = {};
-const lastOffer = {};
+const memos = new WeakMap();
+const REPEAT_ROUNDS = 5;
+function memo(s) {
+  if (!memos.has(s)) memos.set(s, { last: {}, asked: {} });
+  return memos.get(s);
+}
 const seenCash = {};
 let seenTurn = -1;
 const accusedTurn = {};
@@ -48,7 +53,8 @@ function swapOffer(s, b, i, owner) {
 }
 
 function setOffer(s, b) {
-  if (lastOffer[b.id] && s.turnId - lastOffer[b.id] < 3) return null;
+  const { last, asked } = memo(s);
+  if (last[b.id] && s.turnId - last[b.id] < 3) return null;
   if (s.trades.some((t) => t.from === b.id)) return null;
   let best = null;
   GROUP_SPACES.forEach((spaces) => {
@@ -63,6 +69,7 @@ function setOffer(s, b) {
       if (!owner || owner.bankrupt) return;
       const completes = mine + 1 === spaces.length;
       if (!owner.bot && !completes && mine < 2) return;
+      if (!owner.bot && s.round - asked[`${b.id}:${o}:${i}`] < REPEAT_ROUNDS) return;
       const score = mine / spaces.length + (completes ? 1 : 0) + (owner.bot ? 0.2 : 0);
       if (!best || score > best.score) best = { i, owner, score };
     });
@@ -72,7 +79,8 @@ function setOffer(s, b) {
   const cash = Math.min(b.cash - 150, Math.round((SPACES[i].price * 2.2) / 10) * 10);
   const t = cash >= SPACES[i].price * 1.6 ? { from: b.id, to: owner.id, give: { cash, props: [] }, get: { cash: 0, props: [i] } } : swapOffer(s, b, i, owner);
   if (!t || tradeError(s, t)) return null;
-  lastOffer[b.id] = s.turnId;
+  last[b.id] = s.turnId;
+  asked[`${b.id}:${owner.id}:${i}`] = s.round;
   return { pid: b.id, a: { t: 'propose', to: owner.id, give: t.give, get: t.get } };
 }
 

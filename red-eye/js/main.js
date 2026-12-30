@@ -8,6 +8,7 @@ import * as R from './rules.js';
 import { HOME, PRESETS, rulesOf } from './board.js';
 import { COLORS, mark, spot, boardSvg, planeSvg, pip, dieHtml, FACE } from './draw.js';
 import { sfx, buzz } from './fx.js';
+import { waitKey } from '../../shared/tables.js';
 import { formatRow, champText, fansHtml } from '../../shared/formats.js';
 import { initRush, resetRush, rushRender, rushEvents, rushBar, standings, who } from './rushview.js';
 
@@ -35,7 +36,7 @@ const game = {
   rulesHtml: (s = { preset: 'redeye' }) => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].filter((i) => i !== 2 || PRESETS[s.preset].jump).map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(i === 4 && !PRESETS[s.preset].bounce ? 'h4l' : `h${i}b`))}</li>`).join('')}</ul><h3>${esc(t('p_' + s.preset))}</h3>${summary(s)}${s.preset === 'ludo' ? '' : `<h3>${esc(t('weather'))}</h3><p>${esc(t('wNext'))}</p><ul>${['tailwind', 'fog', 'clear', 'priority', 'calm'].map((w) => `<li><b>${esc(t('w_' + w))}.</b> ${esc(t(`w_${w}_d`))}</li>`).join('')}</ul>`}<h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4, 5].map((i) => `<li>${esc(t('ru_r' + i))}</li>`).join('')}</ul><h3>${esc(t('dice'))}</h3><p>${esc(t('diceB'))}</p>`,
   formats: () => ({ list: R.SEATING, text: { all: 'ru_d' } }),
   clock: () => { const T = K.app.pub?.all || table(); return T?.left ? T : null; },
-  waitKey: (pub) => (pub.all ? pub.all.tid : pub.tables?.map((x) => x.tid).join()),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' ? pub.all?.log || table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => ['anim', 'done', 'fly'].includes((K.app.pub?.all || table())?.stage),
@@ -45,7 +46,7 @@ const game = {
     const name = e.pid && K.nm(e.pid);
     if (e.k === 'roll') return t(e.free ? 'l_free' : 'l_roll', { name, v: e.v });
     if (e.k === 'move') return t('l_move', { name, what: what(e.legs, e.from) });
-    if (e.k === 'go') return t(e.hits ? 'ru_lh' : 'ru_l', { n: e.lap, m: e.n, h: e.hits });
+    if (e.k === 'go') return t(e.hits ? 'ru_lh' : 'ru_l', { n: e.lap, m: e.q, h: e.hits });
     if (e.k === 'weather') return t('l_weather', { w: t('w_' + e.w) });
     return ['stay', 'three', 'win', 'sit', 'sub', 'board'].includes(e.k) ? t('l_' + e.k, { name }) : '';
   },
@@ -55,7 +56,7 @@ const game = {
     move: (b) => { K.act('move', K.app.pub.all ? { i: Number(b.dataset.i), tid: K.app.pub.all.tid } : { j: Number(b.dataset.j), tid: table().tid }); buzz(14); },
     standings, who: (_, e) => who(e),
     dice: () => diceSheet(), weather: () => wxSheet(), tables: () => tablesSheet(),
-    view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); stopAll(); ui.boardKey = ''; ui.die = ''; if (K.app.pub) render(K.app.pub, K.app.priv, { redraw: true }); },
+    view: (b) => { ui.view = Number(b.dataset.t); delete ui.ev[ui.view]; K.closeModal(); stopAll(); ui.boardKey = ''; ui.die = ''; if (K.app.pub) render(K.app.pub, K.app.priv, { redraw: true }); },
   },
 };
 K = createGame(game);
@@ -211,6 +212,7 @@ function events(_, pub, { fresh, prev }) {
   ui.ev = { ...ui.ev, [T.id]: T.log.length ? T.log[T.log.length - 1].n : 0 };
   if (fresh || old == null) { if (fresh) { setMood('play'); setHeat(0.15); if (T.log.length < 3) sfx.board(); } return; }
   T.log.filter((e) => e.n > old).slice(-3).forEach((e) => one(e, T));
+  if (!ui.flying && ui.hold.size) { ui.hold.clear(); sync(T, true); }
   const pT = prev?.tables?.find((x) => x.id === T.id);
   if (T.stage === 'roll' && T.pid === K.me() && pT && pT.tid !== T.tid) { sfx.turn(); buzz(30); wave('.re-die', { color: '#f4d694', size: 120 }); }
   setHeat(Math.max(0.15, Math.max(...T.pct) / 100));
@@ -363,7 +365,7 @@ function results(pub, { fresh }) {
 }
 
 document.addEventListener('keydown', (e) => {
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (K.app.pub.all) { const q = $('.re-die:not(:disabled)') || (/^[1-4]$/.test(e.key) ? $$('.ops button')[e.key - 1] : null); if (q && (/^[1-4 ]$/.test(e.key) || e.key === 'Enter') && !document.activeElement?.closest('button:not(.re-board)')) { e.preventDefault(); q.click(); } return; }
   const T = table();
   if (T?.pid !== K.me()) return;

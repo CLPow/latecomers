@@ -214,6 +214,7 @@ export function startRound(s) {
   s.roles = {};
   s.order.forEach((id, i) => { s.roles[id] = deal[i]; });
   s.rolePool = spare;
+  s.dealt = n;
   s.cards = buildDeck(s, n);
   s.deck = s.cards.map((_, i) => i);
   shuffle(s.deck);
@@ -664,6 +665,7 @@ function goldDraws(n) {
 
 export function endRound(s, why, finder = null, goldIdx = null) {
   if (s.phase !== 'play') return;
+  s.thefts = [];
   const ids = s.order.slice();
   const role = (id) => s.roles[id];
   const pay = {};
@@ -759,6 +761,13 @@ const OFF_GRACE = 8000;
 const graceKey = (s, id) => `${s.roundId}:${s.turnNo}:${id}:${s.await ? 1 : 0}`;
 
 export const claimSecs = (s) => (s.settings.turnSecs ? CLAIM_SECS : 0);
+
+export function resumeClock(s, now = Date.now()) {
+  s.graceFor = null;
+  if (!s.deadline) return;
+  const { dur } = publicState(s);
+  s.deadline = dur ? now + dur : 0;
+}
 
 const stageKey = (s) => ((s.await ? s.await.pid : s.turn) ? `${s.roundId}:${s.turnNo}:${s.await ? 1 : 0}` : null);
 
@@ -1031,7 +1040,7 @@ function rolesSummary(s) {
   const out = {};
   for (const id of s.order) out[s.roles[id]] = (out[s.roles[id]] || 0) + 1;
   for (const r of s.rolePool) out[r] = out[r] || 0;
-  const n = s.order.length;
+  const n = s.dealt || s.order.length;
   const t = s.settings.traitors ? Math.min(n - 1, s.settings.traitors) : traitorCount(n);
   return { kinds: Object.keys(out), traitors: s.settings.traitors ? `${t}` : `${Math.max(0, t - 1)}–${t}` };
 }

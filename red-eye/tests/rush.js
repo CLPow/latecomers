@@ -23,7 +23,7 @@ for (const preset of ['redeye']) for (const n of [5, 6, 8, 12, 20, 32, 40]) {
       ok(t.planes.flat().every((p) => p >= -1 && p <= G.home), 'pos'); if (t.lap !== lap) { lap = t.lap; since = now; } else if (now - since > 60000) { ok(false, `stuck ${preset} ${n} ${t.stage}`); break; }
       for (const id of t.seats.filter((x) => x && !R.P(s, x)?.bot)) { const k = t.seats.indexOf(id); if (k < 0 || t.stage !== 'pick' || Math.random() > 0.2 || !R.P(s, id)?.on) continue; const st = t.st[k]; if (!st.d) ok(R.act(s, id, { a: 'roll', tid: t.tid }, now) === null, 'roll'); else if (st.pick == null) { ok(R.act(s, id, { a: 'move', i: 9 }, now) === 'bad', 'junk'); ok(R.act(s, id, { a: 'move', i: Math.floor(Math.random() * st.opts.length) }, now) === null, 'pick'); } }
       const v = R.publicView(s, now); if (v.all?.stage === 'pick') ok(!JSON.stringify(v.all.st).includes('"opts"'), 'choices leak'); if (steps % 50 === 0) mx = Math.max(mx, JSON.stringify(v).length);
-      if (chaos && Math.random() < 0.003) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else R.setConnected(s, q.id, !q.on); } }
+      if (chaos && Math.random() < 0.003) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else { R.setConnected(s, q.id, !q.on); q.offAt = q.on ? 0 : now; } } }
       if (chaos && Math.random() < 0.001 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
       if (chaos && Math.random() < 0.002) R.hurry(s, now);
       if (s.phase === 'play') R.tick(s, now);

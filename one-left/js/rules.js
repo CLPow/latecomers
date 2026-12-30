@@ -48,8 +48,12 @@ function enter(s, id, rng = Math.random) {
   const avg = Math.round(left.reduce((n, x) => n + s.hands[x].length, 0) / left.length);
   const n = Math.max(3, Math.min(10, avg, outAt(s.R) - 4));
   if (s.deck.length + s.disc.length + s.aside.length < n + 8) return;
+  if (s.order.includes(id)) {
+    if (!s.gone?.includes(id)) return;
+    s.gone = s.gone.filter((x) => x !== id);
+    s.dead = s.dead.filter((x) => x !== id);
+  } else s.order.push(id);
   P(s, id).spectator = false;
-  s.order.push(id);
   s.hands[id] = [];
   s.power[id] = true;
   s.coins[id] = { used: false };
@@ -89,6 +93,7 @@ export const colorsOf = (s) => (edOf(s)?.flip && s.side ? DARK : LIGHT);
 
 export const live = (s, id) => !!s.hands[id] && !s.dead.includes(id) && !s.fin.includes(id) && s.hands[id].length > 0;
 export const liveIds = (s) => s.order.filter((id) => live(s, id));
+const lastUp = (s) => (s.liar?.out && !s.dead.includes(s.liar.by) ? s.liar.by : liveIds(s)[0] || null);
 
 export function nextOf(s, from, k = 1) {
   const o = s.order;
@@ -115,10 +120,11 @@ function removePlayerFromPlay(s, id, now) {
   const hand = s.hands[id] || [];
   s.aside.push(...hand);
   s.hands[id] = [];
-  if (!s.dead.includes(id)) s.dead.push(id);
+  if (!s.dead.includes(id)) { s.dead.push(id); if (!s.fin.includes(id)) (s.gone ||= []).push(id); }
+  if (s.liar?.by === id) s.liar = null;
   if (s.link && s.link.includes(id)) s.link = null;
   if (s.uno && s.uno.pid === id) s.uno = null;
-  if (liveIds(s).length <= 1 || (edOf(s).teams && !teamsAlive(s))) { finish(s, liveIds(s)[0] || null, now); return; }
+  if (liveIds(s).length <= 1 || (edOf(s).teams && !teamsAlive(s))) { finish(s, lastUp(s), now); return; }
   if (s.turn === id) { s.stack = null; goTo(s, nextOf(s, id), now); return; }
   if (s.stage && s.stage !== 'act' && s.pend) groupDrop(s, id, now);
 }
@@ -178,7 +184,7 @@ function afterGain(s, pid, n, rng, src) {
     s.hands[pid] = [];
     s.dead.push(pid);
     if (s.link && s.link.includes(pid)) s.link = null;
-    if (!s.closing && (liveIds(s).length <= 1 || (edOf(s).teams && !teamsAlive(s)))) finish(s, liveIds(s)[0] || null, Date.now());
+    if (!s.closing && (liveIds(s).length <= 1 || (edOf(s).teams && !teamsAlive(s)))) finish(s, lastUp(s), Date.now());
     return;
   }
   if (s.link && src !== 'link' && s.link.includes(pid)) {
@@ -242,14 +248,14 @@ function goTo(s, pid, now, rng = Math.random) {
   if (s.phase !== 'play') return;
   if (s.passQ && s.passQ.length) {
     const need = {};
-    for (const q of s.passQ.splice(0)) if (s.hands[q.from] && s.hands[q.from].length >= 2 && !need[q.from]) need[q.from] = { to: q.to, n: q.n };
+    for (const q of s.passQ.splice(0)) if (s.hands[q.from] && s.hands[q.from].length >= 2 && !need[q.from] && !s.dead.includes(q.to)) need[q.from] = { to: q.to, n: q.n };
     if (Object.keys(need).length) { stage(s, 'pass', { need, picks: {}, next: pid }, GROUP_MS.pass, now); return; }
   }
   if (!live(s, pid)) pid = nextOf(s, pid);
-  if (!live(s, pid)) { finish(s, liveIds(s)[0] || null, now); return; }
+  if (!live(s, pid)) { finish(s, lastUp(s), now); return; }
   if (s.R.robo && !s.stack && s.prevTurn !== undefined) {
     s.robo.c++;
-    if (s.robo.c >= s.robo.at) { s.robo.c = 0; s.robo.at = 6 + Math.floor(rng() * 5); const skip = roboEvent(s, rng); if (s.phase !== 'play') return; if (skip) pid = nextOf(s, pid); }
+    if (s.robo.c >= s.robo.at) { s.robo.c = 0; s.robo.at = 6 + Math.floor(rng() * 5); const skip = roboEvent(s, rng); if (s.phase !== 'play') return; if (skip || !live(s, pid)) pid = nextOf(s, pid); }
   }
   s.prevTurn = s.turn;
   s.turn = pid;
@@ -282,7 +288,7 @@ function roboEvent(s, rng) {
 export function startGame(s, rng = Math.random, now = Date.now(), fresh = true) {
   if (s.phase !== 'lobby') {
     for (const p of s.players) if ((p.on || p.bot) && p.spectator && seated(s).length < MAX_PLAYERS) p.spectator = false;
-    if (ED[s.settings.ed].teams && seated(s).length % 2) s.players[s.players.length - 1].spectator = true;
+    if (ED[s.settings.ed].teams && seated(s).length % 2) seated(s).pop().spectator = true;
   }
   const ids = seated(s).map((p) => p.id);
   const ed = ED[s.settings.ed];
@@ -303,7 +309,7 @@ export function startGame(s, rng = Math.random, now = Date.now(), fresh = true) 
   s.deck = shuffle(s.cards.map((_, i) => i), rng);
   s.disc = []; s.aside = []; s.hands = {}; s.claimOf = {};
   s.side = 0; s.dir = 1; s.color = null; s.stack = null; s.pile = null; s.link = null; s.uno = null; s.liar = null; s.peek = null;
-  s.fin = []; s.dead = []; s.passQ = []; s.knocked = 0; s.x2 = false; s.need2 = null; s.drawn = null; s.plays = 0;
+  s.fin = []; s.dead = []; s.gone = []; s.passQ = []; s.knocked = 0; s.x2 = false; s.need2 = null; s.drawn = null; s.plays = 0;
   s.power = {}; s.coins = {}; s.hrules = {}; s.launch = { k: 0 }; s.robo = { c: 0, at: 6 + Math.floor(rng() * 5) };
   s.piles = null; s.pc = null; s.row = null; s.rowBonus = 0; s.shown = null; s.result = null; s.prevTurn = undefined;
   s.log = [];
@@ -1114,7 +1120,7 @@ export function draw(s, pid, now = Date.now(), rng = Math.random) {
     if (!live(s, pid)) { goTo(s, nextOf(s, pid), now, rng); return null; }
     got = g[0];
     const ok = got != null && legal(s, pid, got, autoOpts(s, pid, got));
-    if (!ok && !s.R.drawPlay) { goTo(s, nextOf(s, pid), now, rng); return null; }
+    if (!ok && (!s.R.drawPlay || got == null)) { goTo(s, nextOf(s, pid), now, rng); return null; }
   }
   if (s.R.force && got != null && legal(s, pid, got, autoOpts(s, pid, got))) { play(s, pid, { id: got, ...autoOpts(s, pid, got) }, now, rng); return null; }
   s.drawn = got;
@@ -1129,6 +1135,7 @@ function takePile(s, pid, now) {
   afterGain(s, pid, p.ids.length, Math.random, 'pile');
   ev(s, 'pileTake', { pid, n: p.ids.length });
   s.color = p.color;
+  s.turnId++;
   if (s.phase === 'play' && !live(s, pid)) goTo(s, nextOf(s, pid), now);
 }
 
@@ -1169,7 +1176,7 @@ export function callUno(s, pid, now = Date.now()) {
 }
 
 export function catchUno(s, pid, target, now = Date.now(), rng = Math.random) {
-  if (s.phase !== 'play' || !s.uno || s.uno.pid !== target || s.uno.called || pid === target) return 'not-now';
+  if (s.phase !== 'play' || !s.uno || s.uno.pid !== target || s.uno.called || pid === target || !s.hands[pid] || s.dead.includes(pid)) return 'not-now';
   if (now - s.uno.at > UNO_MS + (s.uno.grace ? 2000 : 0)) return 'too-late';
   s.uno = null;
   ev(s, 'caught', { pid: target, by: pid });
@@ -1196,15 +1203,16 @@ export function liarCall(s, pid, now = Date.now(), rng = Math.random) {
   const L = s.liar;
   if (s.phase !== 'play' || !L || L.by === pid || !s.hands[pid] || s.dead.includes(pid)) return 'not-now';
   if (now - L.at > LIAR_MS) return 'too-late';
-  s.liar = null;
   const real = face(s, L.id);
   const honest = real.split(':').slice(0, 2).join(':') === L.claim.split(':').slice(0, 2).join(':');
   ev(s, 'liar', { pid, by: L.by, honest, real });
   if (honest) {
     give(s, pid, 1, rng);
+    s.liar = null;
     if (L.out && s.phase === 'play') out(s, L.by, now);
     return null;
   }
+  s.liar = null;
   const wasTop = topId(s) === L.id;
   const i = s.disc.indexOf(L.id);
   if (i >= 0) s.disc.splice(i, 1);
@@ -1326,14 +1334,20 @@ export function lchalPut(s, pid, id, claim, now = Date.now(), rng = Math.random)
   if (!Number.isInteger(n) || n < 0 || n > 9) return 'bad';
   pd.puts[pid] = { id, claim: `${pd.color}:${n}` };
   s.turnId++;
-  if (pd.need.every((x) => pd.puts[x] || !s.hands[x].length)) { pd.step = 'pick'; s.deadline = s.settings.timer ? now + turnMs(s) : 0; s.turnId++; }
+  if (allPut(s)) toPick(s, now);
   return null;
+}
+const allPut = (s) => s.pend.need.every((x) => s.pend.puts[x] || !s.hands[x].length);
+function toPick(s, now) {
+  s.pend.step = 'pick';
+  s.deadline = s.settings.timer ? now + turnMs(s) : 0;
+  s.turnId++;
 }
 
 export function lchalPick(s, pid, list, now = Date.now(), rng = Math.random) {
   const pd = s.pend;
   if (s.phase !== 'play' || s.stage !== 'lchal' || pd.step !== 'pick' || pd.by !== pid) return 'not-now';
-  const order = pd.need.filter((x) => pd.puts[x]);
+  const order = pd.need.filter((x) => pd.puts[x] && !s.dead.includes(x));
   const sus = new Set((list || []).filter((x) => order.includes(x)));
   const results = {};
   let stopped = false;
@@ -1516,11 +1530,26 @@ function dosPass(s, pid, now, rng) {
 
 function groupDrop(s, id, now) {
   const pd = s.pend;
-  if (s.stage === 'pass' && pd.need[id]) { delete pd.need[id]; for (const [k, v] of Object.entries(pd.need)) if (v.to === id) delete pd.need[k]; if (Object.keys(pd.need).every((x) => pd.picks[x])) endPass(s, now, Math.random); return; }
+  if (s.stage === 'pass') { for (const [k, v] of Object.entries(pd.need)) if (k === id || v.to === id) { delete pd.need[k]; delete pd.picks[k]; } if (Object.keys(pd.need).every((x) => pd.picks[x])) endPass(s, now, Math.random); return; }
   if ((s.stage === 'choose' || s.stage === 'press' || s.stage === 'spin') && pd.pid === id) { goTo(s, pd.next || nextOf(s, id), now); return; }
   if (s.stage === 'duel' && (pd.a === id || pd.b === id)) { goTo(s, pd.next, now); return; }
   if (s.stage === 'vote' && pd.pid === id) { goTo(s, pd.next, now); return; }
   if (s.stage === 'lchal') { pd.need = pd.need.filter((x) => x !== id); if (pd.by === id) goTo(s, pd.next, now); }
+}
+
+function unstick(s, now, rng) {
+  const a = actorOf(s);
+  const pd = s.pend;
+  if (a && s.dead.includes(a)) {
+    if (s.stage === 'act') s.stack = null;
+    goTo(s, pd?.next || nextOf(s, a), now, rng);
+    return true;
+  }
+  const up = liveIds(s);
+  if (s.stage === 'point' && up.every((x) => pd.picks[x])) { endPoint(s, now, rng); return true; }
+  if (s.stage === 'vote' && up.every((x) => x === pd.pid || pd.votes[x])) { endVote(s, now, rng); return true; }
+  if (s.stage === 'lchal' && pd.step === 'put' && allPut(s)) { toPick(s, now); return true; }
+  return false;
 }
 
 export function hurry(s, t = Date.now()) {
@@ -1588,7 +1617,7 @@ export function tick(s, t = Date.now(), rng = Math.random) {
   }
   if (s.peek && t > s.peek.until) { s.peek = null; changed = true; }
   if (s.shown && t > s.shown.until) { s.shown = null; changed = true; }
-  if (s.phase !== 'play') return true;
+  if (s.phase !== 'play' || unstick(s, t, rng)) return true;
   if (GROUP_MS[s.stage] && s.stage !== 'pass' && s.stage !== 'lchal' && t - s.at > GROUP_MS[s.stage]) {
     if (s.stage === 'race') endRace(s, t, rng);
     else if (s.stage === 'vote') endVote(s, t, rng);
@@ -1603,8 +1632,7 @@ export function tick(s, t = Date.now(), rng = Math.random) {
   }
   if (s.stage === 'lchal' && s.pend.step === 'put' && t - s.at > GROUP_MS.lchal) {
     for (const x of s.pend.need) if (!s.pend.puts[x] && s.hands[x].length) s.pend.puts[x] = { id: s.hands[x][Math.floor(rng() * s.hands[x].length)], claim: `${s.pend.color}:${Math.floor(rng() * 10)}` };
-    s.pend.step = 'pick';
-    s.turnId++;
+    toPick(s, t);
     return true;
   }
   const off = offDue(s);

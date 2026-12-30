@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, tableOf, waitingRoom, say, stage, swapSeat, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, tableOf, waitingRoom, say, stage, swapSeat, houseBot, resumeTables, tableClock, gone, away } from '../../shared/tables.js';
 import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupLeave, cupBack, cupFans, cupHurry, cupView, cupScores } from '../../shared/cup.js';
 import { options, legal, think, beats, val, wild, rk, joker, sortCards, TIER } from './combos.js';
 
@@ -10,7 +10,7 @@ export const TIMERS = [0, 20, 30, 60];
 const AWAY = 8000;
 const TOP = 12;
 const CAP = 30;
-const KEYS = ['hands', 'did', 'order', 'prevOrder', 'ready', 'turn', 'picks', 'pickAt', 'dead'];
+const KEYS = ['hands', 'did', 'order', 'prevOrder', 'ready', 'turn', 'picks', 'pickAt', 'dead', 'bombs', 'firsts'];
 const SHARE = 18;
 
 export const newGame = (hostId) => newState(hostId, { mode: 'club', seating: 'boards', timer: 0, counts: true, autopass: true }, { tables: [] });
@@ -36,6 +36,7 @@ function swap(s, t, from, to) {
   for (const x of t.trib?.pays || []) for (const k of ['from', 'to']) if (x[k] === from) x[k] = to;
   if (t.trib?.lead === from) t.trib.lead = to;
   for (const x of t.res?.order ? [t.res] : []) x.order = x.order.map((y) => (y === from ? to : y));
+  if (t.res?.left[from]) { t.res.left[to] = t.res.left[from]; delete t.res.left[from]; }
 }
 export function removePlayer(s, id, now) {
   if (s.phase === 'play' && s.stage === 'bracket') { const b = cupLeave(s, id); if (b) b.house = true; drop(s, id); return; }
@@ -98,7 +99,7 @@ export function backToLobby(s) {
 }
 export const resumed = (s, now) => { resumeTables(s, now); if (s.stage === 'bracket') s.cup.at = now + 9000; };
 
-function begin(s, now) { s.asks = {}; setStage(s, 'tables', now); log(s, 'start', { n: s.tables.length }); s.tables.forEach((t) => deal(s, t, now)); }
+function begin(s, now) { s.asks = {}; setStage(s, 'tables', now); log(s, 'start'); s.tables.forEach((t) => deal(s, t, now)); }
 function sit(s, pid, m) {
   const t = s.tables.find((x) => x.id === Number(m.tb));
   const i = Number(m.i);
@@ -183,7 +184,7 @@ function play(s, t, pid, m, now) {
   t.passes = 0;
   const left = t.hands[pid].length;
   if (TIER(x)) t.bombs[pid] = (t.bombs[pid] || 0) + 1;
-  say(t, 'play', { pid, kd: x.k, c: t.last.cards, as: x.as, left });
+  say(t, 'play', { pid, kd: x.k, c: t.last.cards, as: x.as, left: s.settings.counts || left <= 10 ? left : undefined });
   if (t.open) { toFloor(s, t, now); return null; }
   if (!left) {
     t.order.push(pid);
@@ -369,13 +370,13 @@ export function tick(s, now) {
     if (s.phase !== 'play') break;
     const late = t.deadline && now >= t.deadline;
     if (t.stage === 'play') {
-      if ((P(s, t.turn).bot && now >= t.botAt) || late || (gone(s, t.turn) && now - t.at > AWAY) || (s.settings.autopass && t.stuck && now >= t.botAt + 500)) { auto(s, t, now); hit = true; }
+      if ((P(s, t.turn).bot && now >= t.botAt) || late || away(s, t.turn, t.at, now, AWAY) || (s.settings.autopass && t.stuck && now >= t.botAt + 500)) { auto(s, t, now); hit = true; }
     } else if (t.stage === 'open') {
       for (const id of waits(t)) {
         const p = P(s, id);
         const dead = t.dead.includes(id);
         const due = now >= (t.pickAt[id] || 0);
-        if (!(late || (due && (p.bot || (dead && s.settings.autopass))) || (gone(s, id) && now - t.at > AWAY))) continue;
+        if (!(late || (due && (p.bot || (dead && s.settings.autopass))) || away(s, id, t.at, now, AWAY))) continue;
         const cards = dead ? null : think(t.L, t.hands[id], t.last, sides(t, id));
         if (!cards || pick(t, id, { cards }) !== null) pick(t, id, {});
         hit = true;
@@ -384,7 +385,7 @@ export function tick(s, now) {
     } else if (t.stage === 'show') {
       if (now >= t.until) { afterShow(s, t, now); hit = true; }
     } else if (t.stage === 'pay') { if (late) { if (t.trib.anti) { t.turn = t.trib.lead; turnTo(s, t, now); } else stage(t, 'back', now, 25000); hit = true; } } else if (t.stage === 'back') {
-      for (const x of t.trib.pays) if (x.back == null && (late || (P(s, x.to).bot && now - t.at > 1300) || (gone(s, x.to) && now - t.at > AWAY / 2))) { giveBack(s, t, x, autoReturn(t, x), now); hit = true; }
+      for (const x of t.trib.pays) if (x.back == null && (late || (P(s, x.to).bot && now - t.at > 1300) || away(s, x.to, t.at, now, AWAY / 2))) { giveBack(s, t, x, autoReturn(t, x), now); hit = true; }
     } else if (t.stage === 'swap') { if (late) { t.turn = t.trib.lead; turnTo(s, t, now); hit = true; } } else if (t.stage === 'end') {
       const ppl = t.seats.filter((id) => !gone(s, id) && !P(s, id).bot);
       if (late || (now - t.at > 6000 && ppl.every((id) => t.ready[id]))) { after(s, t, now); hit = true; }
@@ -396,7 +397,7 @@ export function hurry(s, now) {
   if (s.phase !== 'play') return 'not-now';
   if (s.stage === 'seats') { begin(s, now); return null; }
   if (s.stage === 'bracket') { cupHurry(s, now); return null; }
-  for (const t of s.tables) if (['play', 'back', 'open'].includes(t.stage) && (!t.deadline || t.deadline - now > 15000)) { t.dur = 15000; t.deadline = now + 15000; }
+  for (const t of s.tables) if (['play', 'back', 'open'].includes(t.stage) && (!t.deadline || t.deadline - now > 20000)) { t.dur = 20000; t.deadline = now + 20000; }
   return null;
 }
 

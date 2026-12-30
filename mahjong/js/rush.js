@@ -40,6 +40,13 @@ export function newRush(pids, o, rng, now) {
   return R;
 }
 
+const stageMs = (R) => (R.stage === 'beat' ? R.beatMs : R.stage === 'reveal' ? RUSH.revealMs : RUSH.betweenMs);
+export const rushCtx = (R) => `${R.round}:${R.beat}`;
+export function rushResume(R, now) {
+  R.deadline = now + stageMs(R);
+  R.beatAt = now;
+}
+
 export function addRushPlayer(R, pid) {
   if (R.pids.includes(pid)) return;
   R.pids.push(pid);
@@ -234,7 +241,7 @@ export function rushBot(R, pid, rng, now) {
 export function rushPublic(R, now) {
   return {
     round: R.round, rounds: R.rounds, goal: R.goal, beat: R.beat, maxBeats: RUSH.maxBeats, flip: R.stage === 'beat' || R.stage === 'reveal' ? R.flip : null,
-    stage: R.stage, dl: Math.max(0, R.deadline - now), dur: R.stage === 'beat' ? R.beatMs : R.stage === 'reveal' ? RUSH.revealMs : RUSH.betweenMs,
+    stage: R.stage, dl: Math.max(0, R.deadline - now), dur: stageMs(R),
     pts: R.pts, wins: R.wins, acted: R.acted, winners: R.winners.map((w) => ({ pid: w.pid, rank: w.rank, pts: w.pts, items: w.items, hand: w.hand, melds: w.melds, tile: w.tile, from: w.from, ms: w.ms })),
     river: Object.entries(R.river).map(([c, ids]) => [Number(c), ids.length]), open: Object.fromEntries(R.pids.map((p) => [p, mc(R, p)]).filter((x) => x[1])),
     last: R.stage === 'reveal' || R.stage === 'between' || R.stage === 'over' ? R.last : null,

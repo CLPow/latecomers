@@ -1,6 +1,7 @@
 import { createHost } from './net.js';
 import { GAME } from './game.js';
 import * as X from './box.js';
+import { uiLang } from './i18n.js';
 
 const SAVE_KEY = `${GAME.key}-host`;
 const BOT_EMOJI = ['🐍', '🗝', '🦉', '🥃', '🗡', '🦂', '⚓', '🎩', '🦇', '♠', '🐉', '🌹'];
@@ -48,6 +49,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onRepl
   B.hostId = me.key;
   X.addPlayer(B, { id: me.key, name: me.name, emoji: me.emoji, color: me.color });
   if (resume) for (const p of B.players) if (p.id !== me.key && !p.bot) X.setConnected(B, p.id, false);
+  if (resume) X.handover(B);
 
   const addBot = () => {
     const n = B.players.filter((p) => p.bot).length + 1;
@@ -241,7 +243,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onRepl
       pidOf.delete(cid);
       if (!pid || cidOf.get(pid) !== cid) return;
       cidOf.delete(pid);
-      if (B.phase === 'lobby') X.removePlayer(B, pid);
+      if (B.phase === 'lobby') X.parkPlayer(B, pid);
       else X.setConnected(B, pid, false);
       flush();
     },
@@ -299,6 +301,7 @@ export function startHost({ code, me, resume, onUpdate, onReady, onError, onRepl
   let stopTick = null;
   const onTick = () => {
     const now = Date.now();
+    B.ui = uiLang();
     let changed = X.tick(B, now);
     if (B.phase === 'play' && B.game === 'draw') {
       const seg = X.rules().botInk(B, B.g, now, Math.random);

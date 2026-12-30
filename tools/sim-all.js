@@ -15,6 +15,7 @@ const runs = [
   ['werewolf', ['2']],
   ['mahjong', ['400']],
   ['mahjong', [], 'cup'],
+  ['mahjong', [], 'rules'],
   ['one-left', ['2', '2,4,10,20']],
   ['look-busy', ['2']],
   ['lift-panic', ['2']],

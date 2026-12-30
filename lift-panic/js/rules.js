@@ -55,7 +55,7 @@ function nextRide(s, now) {
   s.size = s.inside.length;
   s.gone = {};
   s.left = [];
-  log(s, 'ride', { n: s.ride + 1 });
+  log(s, 'ride', { q: s.ride + 1 });
   climb(s, now);
 }
 function climb(s, now) {
@@ -68,7 +68,7 @@ function climb(s, now) {
     if (s.seen[c.w] >= 2) {
       s.lost = { ids: s.inside.slice(), held: s.held };
       s.inside.forEach((id) => { stat(s, id).fell++; });
-      log(s, 'drop', { n: s.inside.length, floor: s.floor, w: c.w });
+      log(s, 'drop', { q: s.inside.length, floor: s.floor, w: c.w });
       s.inside = [];
       show(s, 'drop', now, s.left.length ? 8600 : 7600, 14000);
       return;
@@ -110,7 +110,7 @@ function move(s, now) {
       s.left.push({ id, n });
     }
     s.inside = s.inside.filter((id) => !out.includes(id));
-    log(s, 'off', { n: out.length, who: out[0], floor: s.floor, got: s.held + tip });
+    log(s, 'off', { q: out.length, who: out[0], floor: s.floor, got: s.held + tip });
   }
   if (!s.inside.length) { show(s, 'home', now, 2600, 8000); return; }
   climb(s, now);

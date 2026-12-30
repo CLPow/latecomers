@@ -82,8 +82,8 @@ function modal(html, { tag = null, lock = false, wide = false, cls = '' } = {}) 
   back.className = 'lc-sheet-back ol-sheet ' + cls;
   back.innerHTML = `<div class="lc-sheet ${wide ? 'wide' : ''}">${html}</div>`;
   const at = Date.now();
-  back.addEventListener('click', (e) => { if (e.target === back && !lock && Date.now() - at > 450) closeModal(); });
-  back.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => closeModal()));
+  back.addEventListener('click', (e) => { if (e.target === back && !lock && Date.now() - at > 450) dismiss(); });
+  back.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => dismiss()));
   document.body.appendChild(back);
   app.modal = { el: back, tag, lock };
   ui('rustle');
@@ -97,7 +97,12 @@ function closeModal() {
   closeModal.t = setTimeout(() => { if (!app.modal && app.pub?.phase === 'play') stagePrompts(); }, 60);
 }
 const modalTag = () => app.modal?.tag || null;
-document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.modal && !app.modal.lock) closeModal(); });
+function dismiss() {
+  const tag = modalTag();
+  if (tag?.startsWith('st:')) app.shut = tag.split(':')[1];
+  closeModal();
+}
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && app.modal && !app.modal.lock) dismiss(); });
 
 function show(screen) {
   for (const id of ['home', 'lobby', 'table']) document.getElementById(id).hidden = id !== screen;
@@ -213,9 +218,10 @@ const modes = roomModes({
   who: (p) => {
     const d = p.pend;
     const left = (ids) => ids.filter((id) => !d.done.includes(id));
+    const up = p.order.filter((id) => liveP(p.players.find((x) => x.id === id)));
     if (p.stage === 'pass') return left(Object.keys(d.need));
-    if (p.stage === 'point') return left(p.order);
-    if (p.stage === 'vote') return left(p.order.filter((id) => id !== d.pid));
+    if (p.stage === 'point') return left(up);
+    if (p.stage === 'vote') return left(up.filter((id) => id !== d.pid));
     if (p.stage === 'lchal' && d.step === 'put') return left(d.need);
     return [actorId()];
   },
@@ -275,14 +281,15 @@ function beginJoin(code, screen = false) {
         app.seq = m.seq;
         onPub(m.pub);
       } else if (m.t === 'hand') {
+        const stale = /^st:(pass|choose|lchal):/.test(modalTag() || '') && JSON.stringify(m.hand || []) !== JSON.stringify(app.hand);
         app.hand = m.hand || [];
         app.priv = m;
-        if (app.pub && app.pub.phase !== 'lobby') { renderHand(); renderDock(); stagePrompts(); }
+        if (app.pub && app.pub.phase !== 'lobby') { renderHand(); renderDock(); if (stale) closeModal(); stagePrompts(); }
       } else if (m.t === 'fx') onFx(m);
       else if (m.t === 'rejoin') join();
       else if (m.t === 'kicked') { toast(t('kicked')); leaveRoom(true); }
       else if (m.t === 'taken') { toast(t('seatTaken')); leaveRoom(true); }
-      else if (m.t === 'err') errToast(m.err);
+      else if (m.t === 'err') { errToast(m.err); app.answered = null; stagePrompts(); }
     },
     onClose: () => { if (app.welcomed) toast(t('hiccup')); },
     onError: (e) => {
@@ -330,7 +337,7 @@ function act(a, extra = {}) {
   const m = { t: 'act', a, ctx: app.pub.turnId, ...extra };
   if (app.pub.stage && app.pub.stage !== 'act') app.answered = `st:${app.pub.stage}:${app.pub.turnId}`;
   const res = send(m);
-  if (res) errToast(res);
+  if (res) { errToast(res); app.answered = null; stagePrompts(); }
   return res;
 }
 
@@ -621,7 +628,8 @@ function changeSetting(el) {
 function oppHtml(p, pub) {
   const turn = pub.phase === 'play' && (pub.turn === p.id || actorId() === p.id);
   const uno = pub.uno && pub.uno.pid === p.id;
-  const catchable = uno && !pub.uno.called && p.id !== me() && pub.uno.left > 0;
+  const mine = P(me());
+  const catchable = uno && !pub.uno.called && p.id !== me() && pub.uno.left > 0 && mine && !mine.spectator && !mine.dead;
   const n = p.n;
   const bars = p.back && p.back.length ? p.back.slice(0, 9).map((k, i) => { const f = parse(k); return `<i style="--i:${i};--cc:${colorHex(f.wild ? 'w' : f.c)}"></i>`; }) : Array.from({ length: Math.min(n, 9) }, (_, i) => `<i style="--i:${i}"></i>`);
   const badges = [
@@ -1200,13 +1208,15 @@ function playEvents(evs) {
   let delay = 0;
   const m = me();
   const lastPlay = evs.filter((e) => e.k === 'play').pop();
-  for (const e of evs) {
+  const from = document.hidden ? evs.length : evs.length > 12 ? evs.length - 3 : 0;
+  for (const [i, e] of evs.entries()) {
     const d = describe(e);
     if (d) {
       app.lines.push(d);
       if (app.lines.length > 4) app.lines.shift();
-      if (['deflect', 'way', 'linked', 'passed', 'swap', 'teamDraw'].includes(e.k) && [e.to, e.with, e.by, e.pid, e.also].includes(m)) toast(d);
+      if (i >= from && ['deflect', 'way', 'linked', 'passed', 'swap', 'teamDraw'].includes(e.k) && [e.to, e.with, e.by, e.pid, e.also].includes(m)) toast(d);
     }
+    if (i < from) continue;
     const at = delay;
     const run = (f) => setTimeout(f, at);
     switch (e.k) {
@@ -1599,7 +1609,9 @@ function stagePrompts() {
   const st = pub.phase === 'play' ? pub.stage : null;
   const key = st && st !== 'act' ? `st:${st}:${pub.turnId}` : null;
   const stageTag = tag && tag.startsWith('st:');
+  if (st !== app.shut) app.shut = null;
   if (!key) { if (stageTag) closeModal(); return; }
+  if (modes.on && (st === 'vote' ? pd.pid === m || app.priv.voted : st === 'point' && app.priv.pointed)) { if (stageTag) closeModal(); return; }
   if (key === app.answered && !stageTag && !['race', 'vote', 'point', 'duel'].includes(st)) return;
   if (tag === key) { refreshStage(); return; }
   if (tag && !stageTag && !['menu', 'rules', 'board'].includes(tag)) return;
@@ -1624,7 +1636,7 @@ function stagePrompts() {
       openStageSheet(key, raceHtml(), { lock: true });
       return;
     case 'vote':
-      if (!isLive && pd.pid !== m) return;
+      if (pd.pid === m ? app.shut : !isLive) return;
       openStageSheet(key, voteHtml(), { lock: pd.pid !== m });
       return;
     case 'point':
@@ -1632,7 +1644,7 @@ function stagePrompts() {
       openStageSheet(key, pointHtml(), { lock: true });
       return;
     case 'duel':
-      if (!isLive && pd.a !== m && pd.b !== m) return;
+      if ((!isLive || app.shut) && pd.a !== m && pd.b !== m) return;
       openStageSheet(key, duelHtml());
       return;
     case 'pass':

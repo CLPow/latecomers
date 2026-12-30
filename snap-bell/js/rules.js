@@ -97,7 +97,7 @@ function flip(s, t, now) {
   }
 }
 function ring(s, t, id, n, rt, now) {
-  if (t.show?.ok || (t.lock[id] || 0) > now) return null;
+  if (t.show?.ok || (t.lock[id] || 0) > now || !(n === t.n || n === t.n - 1)) return null;
   const wait = now - t.flipAt;
   let r = Number.isFinite(rt) ? Math.max(0, Math.min(rt, n === t.n ? wait + 120 : 9000)) : wait;
   const early = n === t.n && r < EARLY;
@@ -132,7 +132,7 @@ function award(s, t, now) {
     const rows = got.slice(0, 5).map((x, i) => ({ id: x.id, rt: x.rt, n: i ? 0 : t.pot }));
     if (s.settings.mode === 'all') rows.slice(1, 3).forEach((r, i) => { r.n = 2 - i; P(s, r.id).score += r.n; });
     t.show = { ok: true, f: t.rungFruit, rows };
-    log(s, 'win', { pid: w.id, t: t.k, n: t.pot, rt: w.rt });
+    log(s, 'win', { pid: w.id, t: t.k, q: t.pot, rt: w.rt });
     t.pot = 0;
   }
   t.at = now + 3000;
@@ -158,6 +158,7 @@ export function act(s, pid, m, now) {
 }
 export function tick(s, now) {
   if (s.phase !== 'play') return false;
+  s.leftMs = s.deadline - now;
   let hit = false;
   const over = now >= s.deadline;
   for (const t of s.tables) {
@@ -172,7 +173,7 @@ export function tick(s, now) {
   return hit;
 }
 export const hurry = () => 'not-now';
-export function resumed(s, now) { s.tables?.forEach((t) => { t.at = now + 2500; t.until = 0; t.got = []; t.bots = []; t.five = 0; t.was = 0; t.lock = {}; t.clear = true; }); if (s.phase === 'play' && s.deadline < now + 15000) s.deadline = now + 15000; }
+export function resumed(s, now) { s.tables?.forEach((t) => { t.at = now + 2500; t.until = 0; t.got = []; t.bots = []; t.five = 0; t.was = 0; t.lock = {}; t.clear = true; }); if (s.phase === 'play') s.deadline = now + Math.max(15000, s.leftMs ?? s.deadline - now); }
 
 export function publicView(s, now) {
   const v = publicBase(s, now);

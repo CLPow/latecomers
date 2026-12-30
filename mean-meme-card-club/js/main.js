@@ -1,5 +1,5 @@
 import { getNick } from '../../shared/nick.js';
-import { roomModes } from '../../shared/modes.js';
+import { roomModes, coverUp } from '../../shared/modes.js';
 import { initVoice } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -192,7 +192,7 @@ const amJudge = () => app.pub && app.pub.judge === app.me.key;
 const canSubmit = () => {
   const p = app.pub;
   const me = meP();
-  return p && p.phase === 'submit' && me && !me.spectator && !amJudge() && !me.sub;
+  return p && p.phase === 'submit' && me && !me.spectator && !amJudge() && !me.sub && !veiled();
 };
 
 function renderHowto() {
@@ -269,10 +269,21 @@ const modes = roomModes({
   app,
   table: '#table',
   who: (p) => (p.phase === 'judge' ? [p.judge] : p.phase === 'submit' ? p.players.filter((x) => !x.bot && !x.spectator && !x.sub && x.id !== p.judge).map((x) => x.id) : []),
-  swap: () => { app.sel = []; app.hand = []; closeSheet(); },
+  swap: () => { app.held = app.pub.roundId; dropHandCover(); app.sel = []; app.hand = []; closeSheet(); },
   create: () => { if (needName()) beginHost(null, true); },
   join: beginJoin,
 });
+
+const veiled = () => modes.on && app.held !== app.pub?.roundId;
+let handCover = null;
+function dropHandCover() { handCover?.remove(); handCover = null; }
+function passHand() {
+  const p = app.pub;
+  const me = meP();
+  if (p.phase !== 'submit' || !veiled() || !me || me.spectator || me.sub || amJudge()) { dropHandCover(); return; }
+  if (handCover) return;
+  handCover = coverUp(document.body, { name: me.name, avatar: avatar(me), onTake: () => { app.held = app.pub.roundId; dropHandCover(); closeSheet(); renderTable(app.pub); } });
+}
 
 function beginHost(resume, pass) {
   const code = resume ? resume.code : randomCode();
@@ -361,6 +372,7 @@ function leaveRoom(silent) {
   }
   store('s', 'mmcc-seat', null);
   modes.end();
+  dropHandCover();
   app.role = null;
   app.pub = null;
   app.hand = [];
@@ -412,6 +424,7 @@ function onPub(pub) {
   for (const x of pub.players) { const m = x.bot && /^Bot (\d+)$/.exec(x.name); if (m) x.name = t('botN', { n: m[1] }); }
   app.pub = pub;
   app.recvAt = performance.now();
+  passHand();
   const me = pub.players.find((p) => p.id === app.me.key);
   if (pub.phase === 'lobby') app.inGame = false;
   else if (!app.inGame) {
@@ -1015,7 +1028,7 @@ function renderHand() {
   const can = canSubmit();
   const over = p.phase === 'over';
   $('#handDock').hidden = over;
-  handEl.hidden = !me || me.spectator || p.phase !== 'submit' || amJudge();
+  handEl.hidden = !me || me.spectator || p.phase !== 'submit' || amJudge() || veiled();
   handEl.classList.toggle('locked', !can);
   const ids = app.hand.map((h) => h.c).join(',');
   if (handEl._ids !== ids) {
@@ -1372,7 +1385,7 @@ onLang(rerender);
 let rzT = 0;
 window.addEventListener('resize', () => { clearTimeout(rzT); rzT = setTimeout(() => { if (app.pub && !$('#table').hidden) { $('#subsArea')._h = null; $('#hand')._fit = false; renderTable(app.pub); } }, 200); });
 applyStatic();
-initPwa({ toast: (m, k) => toast(/installed/i.test(m) ? t('installed') : m, k) });
+initPwa({ toast });
 setupDrag();
 bindPeek(document.body, '#hand .mm-white, .mm-sub .face .mm-white', {
   pick: (el) => { const f = el.closest('.face'); return f ? [...f.querySelectorAll('.mm-white')] : el; },

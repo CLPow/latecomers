@@ -109,6 +109,123 @@ if (!only) {
   s = table(null, { b0: ['r:5', 'g:5', ...H] }, 'r:2');
   s.turn = 'b1';
   ok('not out of turn', go(s, { k: 2 }) === 'not-your-turn');
+  const make = (ed, n, o = {}) => {
+    const g = R.newGame('p0');
+    for (let i = 0; i < n; i++) R.addPlayer(g, { id: 'p' + i, name: 'P' + i });
+    R.sanitizeSettings(g.settings, { ed });
+    R.sanitizeSettings(g.settings, o);
+    R.startGame(g, rng, 1e6);
+    return g;
+  };
+  const card = (g, k) => g.cards.push(k) - 1;
+  const fill = (g, p, n) => { while (g.hands[p].length < n) g.hands[p].push(g.deck.pop()); g.deck.push(...g.hands[p].splice(n)); };
+  const give = (g, p, k) => { const c = card(g, k); g.hands[p].push(c); return c; };
+  const same = (g) => { const all = [...Object.values(g.hands).flat(), ...g.deck, ...g.disc, ...g.aside]; return new Set(all).size === all.length; };
+
+  for (const gone of [1, 3]) {
+    s = make('teams', 4);
+    const pid = s.order[1];
+    R.passCards(s, pid, [s.hands[pid][0]], 1e6, rng);
+    R.removePlayer(s, s.order[gone]);
+    R.tick(s, s.at + 26000, rng);
+    ok(`teams pass survives a leaver ${gone}`, s.stage === 'act' && same(s));
+  }
+
+  s = table({ drawPlay: true }, { b0: ['b:5', ...H] }, 'r:2');
+  s.deck = [];
+  R.draw(s, 'b0', 1e6, rng);
+  ok('empty deck passes the turn', s.turn === 'b1');
+
+  s = make('classic', 4, { rules: { robo: true } });
+  let a = s.turn;
+  let b = R.nextOf(s, a);
+  s.robo.at = 1;
+  fill(s, b, s.R.limit);
+  s.drawn = s.hands[a][0];
+  const seq = [0.1, 0.4];
+  R.pass(s, a, 1e6, () => seq.shift() ?? 0.4);
+  ok('robo knock-out moves the turn on', s.dead.includes(b) && R.live(s, s.turn));
+
+  s = make('liars', 4);
+  a = s.turn;
+  s.color = 'r';
+  R.play(s, a, { id: give(s, a, 'r:5:l'), claim: 'r:5' }, 1e6, rng);
+  b = s.turn;
+  fill(s, b, s.R.limit);
+  R.liarCall(s, b, 1e6 + 500, rng);
+  R.tick(s, 1e6 + 650, rng);
+  ok('liar call knock-out moves the turn on', s.dead.includes(b) && R.live(s, s.turn));
+
+  for (const st of ['point', 'vote', 'lchal']) {
+    s = make('classic', 4);
+    const [w, x, y, z] = s.order;
+    s.turn = w;
+    s.stage = st;
+    s.pend = { point: { picks: { [w]: x, [x]: w, [y]: w }, next: x }, vote: { pid: w, votes: { [x]: 'ok', [y]: 'ok' }, next: x }, lchal: { by: w, step: 'put', color: 'r', need: [x, y, z], puts: { [x]: { id: s.hands[x][0], claim: 'r:1' }, [y]: { id: s.hands[y][0], claim: 'r:1' } }, next: x } }[st];
+    s.at = 1e6;
+    R.removePlayer(s, z);
+    R.tick(s, 1e6 + 150, rng);
+    ok(`${st} ends when the last one leaves`, st === 'lchal' ? s.pend.step === 'pick' : s.stage === 'act');
+  }
+
+  s = make('liars', 3, { timer: true });
+  a = s.turn;
+  R.play(s, a, { id: give(s, a, 'w:wlchal'), color: 'r' }, 1e6, rng);
+  const late = s.at + 20001;
+  R.tick(s, late, rng);
+  R.tick(s, late + 150, rng);
+  ok('picker gets a full turn after the put timeout', s.stage === 'lchal' && s.pend.step === 'pick' && s.deadline - late >= 5000);
+
+  s = make('classic', 4);
+  a = s.order.find((x) => x !== s.turn);
+  R.removePlayer(s, a);
+  R.addPlayer(s, { id: a, name: 'back' });
+  ok('rejoin takes the old seat once', s.order.length === 4 && s.dead.length === 0 && R.live(s, a) && !R.P(s, a).spectator);
+  s.aside.push(...s.hands[a].splice(0));
+  s.dead.push(a);
+  R.removePlayer(s, a);
+  R.addPlayer(s, { id: a, name: 'back' });
+  ok('knocked out stays out after a rejoin', !R.live(s, a) && R.P(s, a).spectator);
+
+  s = make('liars', 2);
+  a = s.turn;
+  b = R.nextOf(s, a);
+  s.aside.push(...s.hands[a].splice(0));
+  s.color = 'r';
+  fill(s, b, s.R.limit);
+  s.hands[b] = s.hands[b].map(() => card(s, 'b:1'));
+  R.play(s, a, { id: give(s, a, 'r:d2:l'), claim: 'r:d2' }, 1e6, rng);
+  if (s.phase === 'play') R.removePlayer(s, b);
+  ok('last card wins when the rival goes', s.phase === 'over' && s.result.winner === a);
+
+  s = make('liars', 4);
+  const [w, x, y, z] = s.order;
+  s.turn = w;
+  s.stage = 'lchal';
+  s.pend = { by: w, step: 'pick', color: 'r', need: [x, y, z], puts: Object.fromEntries([x, y, z].map((p) => [p, { id: s.hands[p][0], claim: 'r:1' }])), next: x };
+  s.aside.push(...s.hands[z].splice(0));
+  s.dead.push(z);
+  R.lchalPick(s, w, [], 1e6, rng);
+  ok('knocked-out player cannot win', s.phase === 'play' && same(s));
+
+  s = make('teams', 4);
+  R.addPlayer(s, { id: 'spec', name: 'S' });
+  s.uno = { pid: s.order[1], at: 1e6, called: false };
+  ok('spectators cannot catch', R.catchUno(s, 'spec', s.order[1], 1e6 + 100, rng) === 'not-now' && !!s.uno);
+
+  s = make('party', 3);
+  a = s.turn;
+  s.pile = { color: 'r', ids: [card(s, 'r:2')] };
+  const ctx = s.turnId;
+  R.draw(s, a, 1e6, rng);
+  ok('taking the pile renews the turn id', s.pile === null && s.turnId !== ctx);
+
+  s = make('teams', 4);
+  R.addPlayer(s, { id: 'q' });
+  R.addPlayer(s, { id: 'z' });
+  s.phase = 'over';
+  R.setConnected(s, 'z', false);
+  ok('teams bench a seated player', !R.startGame(s, rng, 1e6) && R.seated(s).length === 4);
   console.log(`checks ${checks}`);
 }
 

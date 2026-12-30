@@ -57,6 +57,7 @@ export function startHost({ code, me, resume, local = false, onUpdate, onReady, 
   let saveAt = 0;
   let destroyed = false;
 
+  if (resume) R.shiftClock(s, Math.max(0, Date.now() - (resume.at || Date.now())));
   s.hostId = me.key;
   R.addPlayer(s, { id: me.key, name: me.name, emoji: me.emoji, color: me.color });
   if (resume && !local) for (const p of s.players) if (p.id !== me.key && !p.bot) R.setConnected(s, p.id, false);
@@ -117,6 +118,7 @@ export function startHost({ code, me, resume, local = false, onUpdate, onReady, 
 
   function act(pid, m) {
     if (s.phase !== 'play') return 'not-now';
+    if (R.isLate(s, pid, m)) return 'late';
     const now = Date.now();
     let err;
     switch (m.a) {

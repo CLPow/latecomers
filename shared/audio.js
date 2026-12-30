@@ -33,6 +33,7 @@ let mood = 'lobby';
 let heat = 0;
 let used = 0;
 let unlocked = false;
+let backAt = -1e9;
 let preload = [];
 const holds = new Set();
 const ducks = new Set();
@@ -165,11 +166,16 @@ function fire(buf, key, asked, { vol = 1, rate = 1, at = 0, vary = 0.05, pan = 0
 }
 
 export function hit(keys, opts = {}) {
-  if (!sfxVol || document.hidden || !unlocked) return;
+  if (!sfxVol || document.hidden || !unlocked || performance.now() - backAt < 400) return;
   const c = audioCtx();
   if (!c) return;
+  if (c.state === 'running') { play(keys, opts); return; }
+  const at = performance.now();
+  c.resume().then(() => { if (performance.now() - at < 350 && !document.hidden) play(keys, opts); }).catch(() => {});
+}
+function play(keys, opts) {
   const key = pick(keys);
-  const asked = c.currentTime;
+  const asked = ac.currentTime;
   const p = load(key);
   if (p.buf) fire(p.buf, key, asked, opts);
   else p.then((buf) => { if (buf && ac.currentTime - asked < 0.35 + (opts.at || 0)) fire(buf, key, asked, opts); });
@@ -382,6 +388,7 @@ setInterval(() => {
   if (document.hidden || (!song && performance.now() - used > 8000)) ac.suspend().catch(() => {});
 }, 3000);
 document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) backAt = performance.now();
   if (!ac) return;
   if (document.hidden) { if (!holds.size) ac.suspend().catch(() => {}); } else if (unlocked && (song || musicVol > 0)) { ac.resume().catch(() => {}); startMusic(); }
 });

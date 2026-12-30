@@ -1,3 +1,5 @@
+import * as Room from '../js/room.js';
+import { rushCtx } from '../js/rush.js';
 import * as R from '../js/rules.js';
 import { shantenStd, RS } from '../js/hand.js';
 import { score, settle } from '../js/scoring.js';
@@ -103,6 +105,59 @@ ok('tw loses to a dealer streak', settle('tw', 4, 1, 0, 3, 0, 2), [-10, 10, 0, 0
     if (x <= y) bad++;
   }
   ok('five copies never share a memo entry', bad, 0);
+}
+
+{
+  let seed = 9;
+  const rng = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);
+  const room = (set = {}, n = 4) => { const S = Room.newRoom('p0'); for (let i = 0; i < n; i++) Room.addPlayer(S, { id: 'p' + i, name: 'P' + i }); Object.assign(S.settings, set); Room.startGame(S, rng, 1000); return S; };
+  let S = room();
+  let T = S.tables[0];
+  let ctx = R.ctxOf(T);
+  ok('table view gives the same turn stamp', R.ctxOf(R.publicTable(T, 1000)), ctx);
+  const pid = T.seats[T.turn];
+  const c = T.hands[T.turn].at(-1);
+  ok('a prompt discard', Room.act(S, pid, { a: 'discard', c, hn: 1, ctx }, 1000), null);
+  ok('the same discard again', Room.act(S, pid, { a: 'discard', c, hn: 1, ctx }, 1100), 'stale');
+  T = table('hk', [thrower, chow5, pung5, waitOn5]);
+  S.tables = [T];
+  R.discard(T, 0, p(5)[0], 0);
+  ctx = R.ctxOf(T);
+  ok('an old pass cannot give up a win', [Room.act(S, 'p3', { a: 'pass', hn: 0, ctx: '0:0:claim' }, 1), !!T.claim.resp[3]], ['stale', false]);
+  ok('two answers to one claim', [Room.act(S, 'p1', { a: 'pass', ctx }, 1), Room.act(S, 'p2', { a: 'pass', ctx }, 1)], [null, null]);
+  ok('an older page sends only the hand number', Room.act(S, 'p3', { a: 'win', hn: 0 }, 1), null);
+
+  S = room({ mode: 'rush' });
+  Room.step(S, 2500, rng);
+  const old = rushCtx(S.rush);
+  ok('rush view gives the same flip stamp', rushCtx(Room.publicView(S, 2500).rush), old);
+  ok('a prompt rush pass', Room.act(S, 'p0', { a: 'pass', ctx: old }, 2600), null);
+  Room.step(S, 11000, rng);
+  ok('a pass for the last flip', [S.rush.beat, Room.act(S, 'p0', { a: 'pass', ctx: old }, 11000), S.rush.acted.p0 ?? null], [2, 'stale', null]);
+  ok('a rush pass from an older page', Room.act(S, 'p0', { a: 'pass' }, 11000), null);
+
+  S = room({ fill3: 'bot' }, 3);
+  Room.addPlayer(S, { id: 'late', name: 'Late' });
+  Room.act(S, 'late', { a: 'prefs', win: true, pass: true }, 1000);
+  Room.sitForBot(S, 'late');
+  const [T2, s2] = Room.tableOf(S, 'late');
+  ok('auto choices follow into a bot seat', T2?.auto[s2], { win: true, pass: true });
+
+  S = room({ turnSecs: 20 });
+  T = S.tables[0];
+  ctx = R.ctxOf(T);
+  Room.resumeClock(S, 900000);
+  Room.step(S, 919000, rng);
+  ok('a resumed table waits a full turn', R.ctxOf(T), ctx);
+  Room.step(S, 920000, rng);
+  ok('then the clock runs out', R.ctxOf(T) !== ctx, true);
+
+  S = room();
+  T = S.tables[0];
+  T.pts = [5, -5, 5, -5];
+  T.stage = 'done';
+  Room.step(S, 2000, rng);
+  ok('level scores share the win', [S.phase, S.winners.length], ['over', 2]);
 }
 
 console.log(`rule checks done, fails ${fails}`);

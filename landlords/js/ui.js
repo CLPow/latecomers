@@ -2,7 +2,7 @@ import { getNick, setNick } from '../../shared/nick.js';
 import { SPACES, GROUPS, FORTUNE, TREASURY, JAIL, PARKING, START, JAIL_FINE, PASS_START } from './board.js';
 import {
   P, calcRent, buildError, sellError, mortgageError, unmortgageError, unmortgageCost, netWorth, MAX_PLAYERS, ownable,
-  unownedCount, metricOf, terminalError, zoneError, buildCost, marketMult, bestTeleport,
+  unownedCount, metricOf, terminalError, zoneError, buildCost, marketMult, bestTeleport, actCtx,
 } from './rules.js';
 import * as fx from './fx.js';
 import * as J from '../../shared/juice.js';
@@ -10,7 +10,7 @@ import { ic } from '../../shared/icons.js';
 import { initPwa, keepAwake } from './pwa.js';
 import { setMood, setHeat, kickMusic } from './music.js';
 import {
-  PACKS, HOUSE_RULES, packOn, activePacks, PARK_COST, FACTORY_COST, UNZONE_COST, TERMINAL_COST, SKIM_AMT, SWIPE_AMT,
+  PACKS, HOUSE_RULES, packOn, houseOn, activePacks, PARK_COST, FACTORY_COST, UNZONE_COST, TERMINAL_COST, SKIM_AMT, SWIPE_AMT,
 } from './packs.js';
 import { t, getLang, toggleLang, onLang, applyI18n } from '../../shared/i18n.js';
 import { sheet as openSheetRaw, ui as paper } from '../../shared/paper.js';
@@ -29,7 +29,7 @@ import {
   marketText, marketShort, randomName, winLabel, whyText,
 } from './strings.js';
 import { AVATARS, avId, avSvg, newAvatar } from '../../shared/avatars.js';
-import { leaveTo } from '../../shared/manners.js';
+import { leaveTo, covered } from '../../shared/manners.js';
 import { la, ART, seal, cityMap } from './art.js';
 
 const gsap = window.gsap;
@@ -152,7 +152,7 @@ export function initUI(handlers) {
   setInterval(frame, 250);
   document.addEventListener('keydown', (e) => {
     if (e.target.matches('input, textarea, select, button, a')) return;
-    if (document.querySelector('.lc-sheet-back') || $('#side').classList.contains('open')) return;
+    if (covered() || $('#side').classList.contains('open')) return;
     if (e.code === 'Space' || e.code === 'Enter') {
       const b = $('#actions .primary:not(:disabled)') || $('#buyBox .primary:not(:disabled)');
       if (b) { e.preventDefault(); b.click(); }
@@ -1007,6 +1007,7 @@ function syncTokens(s) {
 
 export function pushUpdate(s0, ev) {
   const s = localPlayers(s0);
+  if (s.phase === 'playing' && (gameOverShown || (inGame && latest && s.turnId < latest.turnId))) resetGame();
   latestRaw = s0;
   latest = s;
   if (s.phase === 'lobby') { renderLobby(s); return; }
@@ -1056,6 +1057,11 @@ function resetGame() {
   lastLogId = 0;
   potShown = -1;
   lastUnowned = null;
+  calledTurn = -1;
+  cheatTurn = -1;
+  Object.values(tradeModals).forEach((sh) => sh.close());
+  seenTrades.clear();
+  document.querySelectorAll('.back-res').forEach((x) => x.remove());
   $('#feed').innerHTML = '';
   $('#players').dataset.order = '';
   $('#actions').dataset.key = '';
@@ -1159,7 +1165,7 @@ function renderNow(s) {
     idle = !p || p.bankrupt;
   } else if (mine) {
     if (s.stage === 'roll') txt = p.inJail ? t('nowJail') : t('nowRoll');
-    else if (s.stage === 'buy' && s.pending != null) txt = t('nowBuy', { sp: spName(s.pending), m: money(SPACES[s.pending].price) });
+    else if (s.stage === 'buy' && s.pending != null) txt = t(houseOn(s, 'noAuction') ? 'nowBuyOnly' : 'nowBuy', { sp: spName(s.pending), m: money(SPACES[s.pending].price) });
     else if (s.stage === 'end') txt = t('nowEnd');
     else if (s.stage === 'bus') txt = t('nowBus');
     else if (s.stage === 'teleport') txt = t('nowWarp');
@@ -1251,7 +1257,8 @@ function updateBadge() {
 function setupPhone() {
   $('#playersTab').onclick = () => openSheet('players');
   $('#chatTab').onclick = () => openSheet('chat');
-  $('#tradeTab').onclick = () => { closeSheet(); openTrade(); };
+  $('#tradeTab').append(Object.assign(el('i', 'badge'), { id: 'tradeBadge', hidden: true }));
+  $('#tradeTab').onclick = () => { closeSheet(); if (!openOffer()) openTrade(); };
   $('#scoreBtn').onclick = () => { if (isPhone()) openSheet('players'); else openScore(); };
   $('#sheetClose').onclick = closeSheet;
   $('#sheetClose').setAttribute('aria-label', t('close'));
@@ -2089,7 +2096,7 @@ function openAccuse(s) {
     <div class="pick-row">${cands.map((q) => `<button class="pick-p" data-q="${q.id}">${avHtml(q)}<span>${esc(q.name)}</span></button>`).join('') || `<p>${esc(t('nobodyAccuse'))}</p>`}</div>
     <div class="sh-actions"><button class="lc-btn ghost" data-close>${esc(t('close'))}</button></div>`);
   sh.el.querySelectorAll('[data-q]').forEach((b) => {
-    b.onclick = () => { paper('stamp'); H.send({ t: 'accuse', target: b.dataset.q }); sh.close(); };
+    b.onclick = () => { paper('stamp'); H.send({ t: 'accuse', target: b.dataset.q, at: Date.now() + H.offset() }); sh.close(); };
   });
 }
 
@@ -2440,7 +2447,7 @@ function renderBuy(s) {
   if (c.id === H.me()) {
     acts.append(
       btn(t('buyFor', { m: money(sp.price) }), 'primary', () => H.send({ t: 'buy' }), c.cash < sp.price, c.cash < sp.price ? t('notEnough') : ''),
-      btn(`🔨 ${t('toAuction')}`, '', () => H.send({ t: 'decline' })),
+      btn(houseOn(s, 'noAuction') ? t('leaveIt') : `🔨 ${t('toAuction')}`, '', () => H.send({ t: 'decline' })),
     );
   } else acts.append(el('div', 'waiting', t('verb_buy', { name: c.name })));
   d.append(acts);
@@ -2457,7 +2464,8 @@ function renderAuction(s) {
     return;
   }
   const a = s.auction;
-  const key = `${s.turnId}:${a.sp}`;
+  const ctx = actCtx(s);
+  const key = `${ctx}:${a.sp}`;
   if (!aucUI || aucUI.key !== key) {
     box.innerHTML = '';
     const wrap = el('div', 'auction');
@@ -2475,7 +2483,7 @@ function renderAuction(s) {
     inp.placeholder = t('amount');
     const cb = el('button', 'lc-btn small', t('bid'));
     cb.type = 'button';
-    cb.onclick = () => { const v = Math.floor(Number(inp.value)); if (v > 0) { paper('tap'); H.send({ t: 'bid', amt: v }); inp.value = ''; } };
+    cb.onclick = () => { const v = Math.floor(Number(inp.value)); if (v > 0) { paper('tap'); H.send({ t: 'bid', amt: v, ctx }); inp.value = ''; } };
     inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') cb.click(); });
     custom.append(inp, cb);
     wrap.append(head, deedEl(s, a.sp, true), bid, who, btns, custom);
@@ -2504,7 +2512,7 @@ function renderAuction(s) {
         b.append(el('small', '', `+${inc}`));
         b.type = 'button';
         b.disabled = !canBid || amt > p.cash;
-        b.onclick = () => { paper('tap'); H.send({ t: 'bid', amt }); };
+        b.onclick = () => { paper('tap'); H.send({ t: 'bid', amt, ctx }); };
         u.btns.append(b);
       });
     } else u.btns.append(el('div', 'waiting', t('watching')));
@@ -2857,26 +2865,45 @@ function sideSummary(side) {
 }
 
 const tradeModals = {};
+export const offerOpen = () => Object.keys(tradeModals).length > 0;
+const offersIn = (s) => (s && s.phase === 'playing' ? s.trades.filter((tr) => tr.to === H.me()) : []);
+function openOffer(id = null) {
+  const tr = offersIn(latest).find((x) => id == null || x.id === id);
+  if (tr && !tradeModals[tr.id]) showIncoming(latest, tr);
+  return !!tr;
+}
 function renderTrades(s) {
   const myId = H.me();
-  for (const tr of s.trades) {
-    if (tr.to === myId && !seenTrades.has(tr.id)) {
+  const incoming = offersIn(s);
+  for (const tr of incoming) {
+    if (!seenTrades.has(tr.id)) {
       seenTrades.add(tr.id);
       showIncoming(s, tr);
     }
   }
   for (const id of Object.keys(tradeModals)) {
-    if (!s.trades.some((tr) => String(tr.id) === id)) {
+    if (!incoming.some((tr) => String(tr.id) === id)) {
       tradeModals[id].close();
-      delete tradeModals[id];
+      seenTrades.delete(Number(id));
     }
   }
+  $('#tradeBadge').hidden = !incoming.length;
+  $('#tradeBadge').textContent = String(incoming.length);
   const out = $('#myOffers');
   const mineOut = s.trades.filter((tr) => tr.from === myId);
-  const sig = mineOut.map((tr) => tr.id).join(',') + getLang();
+  const sig = `${incoming.map((tr) => tr.id)}|${mineOut.map((tr) => tr.id)}|${getLang()}`;
   if (out.dataset.sig === sig) return;
   out.dataset.sig = sig;
   out.innerHTML = '';
+  incoming.forEach((tr) => {
+    const from = P(s, tr.from);
+    const r = deco(el('div', 'offer-pill', `🤝 ${t('wantsTrade', { name: from ? from.name : '?' })}`));
+    const v = el('button', 'lc-btn small', t('viewOffer'));
+    v.type = 'button';
+    v.onclick = () => { closeSheet(); openOffer(tr.id); };
+    r.append(v);
+    out.append(r);
+  });
   mineOut.forEach((tr) => {
     const to = P(s, tr.to);
     const r = deco(el('div', 'offer-pill', `⏳ ${t('offerTo', { name: to ? to.name : '?' })}`));
@@ -2892,14 +2919,13 @@ function showIncoming(s, tr) {
   const from = P(s, tr.from);
   paper('peel');
   const sh = sheet(`<div class="incoming"><h2>${avHtml(from, 'sm')} ${esc(t('wantsTrade', { name: from.name }))}</h2><div class="trade-cols"><div class="trade-col"><div class="tc-title">${esc(t('youGet'))}</div>${sideSummary(tr.give)}</div><div class="trade-arrows">⇄</div><div class="trade-col"><div class="tc-title">${esc(t('youGive'))}</div>${sideSummary(tr.get)}</div></div></div>
-    <div class="sh-actions"><button class="lc-btn primary" data-r="yes">✅ ${esc(t('accept'))}</button><button class="lc-btn ghost" data-r="no">❌ ${esc(t('decline'))}</button><button class="lc-btn ghost" data-r="counter">↩️ ${esc(t('counter'))}</button></div>`);
+    <div class="sh-actions"><button class="lc-btn primary" data-r="yes">✅ ${esc(t('accept'))}</button><button class="lc-btn ghost" data-r="no">❌ ${esc(t('decline'))}</button><button class="lc-btn ghost" data-r="counter">↩️ ${esc(t('counter'))}</button></div>`, { onClose: () => { if (tradeModals[tr.id] === sh) delete tradeModals[tr.id]; } });
   tradeModals[tr.id] = sh;
   sh.el.addEventListener('click', (e) => {
     const b = e.target.closest('[data-r]');
     if (!b) return;
     paper('tap');
     H.send({ t: 'tradeReply', id: tr.id, accept: b.dataset.r === 'yes' });
-    delete tradeModals[tr.id];
     sh.close();
     if (b.dataset.r === 'counter') setTimeout(() => openTrade(tr.from, { give: tr.get, get: tr.give }), 300);
   });
@@ -2913,7 +2939,7 @@ function showGameOver(s) {
   keepAwake(false);
   document.body.classList.remove('sh-my-turn');
   $('#turnStrip').hidden = true;
-  setTimeout(() => renderResults(s, true), 300);
+  setTimeout(() => { if (gameOverShown) renderResults(s, true); }, 300);
 }
 
 function renderResults(s, fresh = false) {

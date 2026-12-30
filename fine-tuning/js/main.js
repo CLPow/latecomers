@@ -11,7 +11,7 @@ import { sfx, buzz } from './fx.js';
 
 const GOLD = '#f6e3b0';
 const GREEN = '#6dff9d';
-const ui = { v: 50, moved: false, who: null, key: '', step: 0, timers: [], draft: {}, seenStatic: -1, turn: -1 };
+const ui = { v: 50, moved: false, who: null, key: '', step: 0, timers: [], draft: {}, seenStatic: -1, turn: -1, lockAt: -1e4 };
 let dial = null;
 let K;
 
@@ -51,7 +51,7 @@ const game = {
     if (e.k === 'reveal') return e.void ? t('lg_void') : t('lg_reveal', { n: Math.round(e.best) });
     return e.k === 'over' ? t('lg_over') : '';
   },
-  render, events, results,
+  render, events, results, logOf: (pub) => pub.log,
   actions: {
     lockin: () => doLock(), unlock: () => { K.act('unlock'); ui.moved = true; sfx.unlock(); },
     nl: () => nudge(-1), nr: () => nudge(1),
@@ -71,6 +71,7 @@ function build() {
   dial = new Dial($('.ft-dial'), { onChange: (v) => { ui.v = v; ui.moved = true; dial.eye(0.15 + 0.35 * Math.abs(Math.sin(v))); } });
 }
 function clearTimers() { ui.timers.forEach(clearTimeout); ui.timers = []; }
+const spec = () => { const p = K.P(K.me()); return !p || p.spectator; };
 const later = (ms, fn) => ui.timers.push(setTimeout(fn, ms));
 function nudge(d) { if (!dial.can) return; dial.nudge(d); ui.v = dial.v; ui.moved = true; }
 function doLock() {
@@ -137,8 +138,7 @@ function waitLine(pub) {
 
 function panelHtml(pub, priv, v) {
   const mine = K.me();
-  const spectator = K.P(mine)?.spectator;
-  if (spectator && v !== 'reveal') return `<p class="ft-say">${esc(t('watchOnly'))}</p>`;
+  if (spec() && v !== 'reveal') return `<p class="ft-say">${esc(t('watchOnly'))}</p>`;
   switch (v) {
     case 'write':
       if (hot()) return `<p class="ft-say">${esc(t('hotSetD'))}</p>${lockRow(t('hotLock')).replace('lockin', 'setself')}`;
@@ -163,6 +163,7 @@ function verdict(pub) {
   if (s.teamPts != null) { const d = Math.abs(s.dial - s.target); return { k: grade(d), b: t(grade(d)), n: s.teamPts }; }
   const g = s.dials.find((x) => x.id === mine);
   if (g && s.static !== mine) { const d = Math.abs(g.v - s.target); return { k: grade(d), b: t(grade(d)), n: s.pts[mine] || 0 }; }
+  if (s.static !== mine && s.op !== mine) return { k: 'near', b: t('opIs', { name: K.nm(s.op) }), n: 0 };
   const n = s.pts[mine] || 0;
   return { k: n >= 4 ? 'dead' : n >= 2 ? 'close' : n ? 'near' : 'miss', b: s.static === mine ? t('staticYou') : t('youOp'), n };
 }
@@ -182,7 +183,7 @@ function revealPanel(pub) {
     else if (list.length > 2) { const o = list.slice().sort((a, b) => a.v - b.v); if (o[o.length - 1].v - o[0].v > 40) line = t('split', { a: K.nm(o[0].id), b: K.nm(o[o.length - 1].id) }); }
   }
   const ready = pub.ready.includes(K.me());
-  return `<div class="ft-verdict ${done ? 'in' : ''} ${vd.k}"><b>${esc(vd.b)}</b>${vd.n ? `<span class="pts">+${vd.n}</span>` : ''}<small>${esc(line)}</small></div>${K.P(K.me())?.spectator ? '' : `<button class="lc-btn big primary" data-action="nextclue" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
+  return `<div class="ft-verdict ${done ? 'in' : ''} ${vd.k}"><b>${esc(vd.b)}</b>${vd.n ? `<span class="pts">+${vd.n}</span>` : ''}<small>${esc(line)}</small></div>${spec() ? '' : `<button class="lc-btn big primary" data-action="nextclue" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
 }
 
 function gain(pub, id) {
@@ -331,11 +332,13 @@ function events(evs, pub, { fresh, prev }) {
     sfx.staticRole();
     slam(t('staticYou'), { color: '#ff6a4a', ms: 1300 });
   }, 500);
-  if (prev?.stage === pub.stage && prev?.turn === pub.turn && pub.locked?.length > prev.locked?.length) lockSeen(pub, prev);
+  if (prev?.stage === pub.stage && prev?.turn === pub.turn && pub.locked) lockSeen(pub, prev);
 }
 function lockSeen(pub, prev) {
-  sfx.other();
-  pub.locked.filter((id) => !prev.locked.includes(id)).forEach((id) => { const el = $(`.ft-crew [data-pid="${CSS.escape(id)}"]`); if (el) move(el, 'pop'); });
+  const more = pub.locked.filter((id) => !prev.locked?.includes(id) && id !== K.me());
+  if (!more.length) return;
+  if (performance.now() - ui.lockAt > 600) { ui.lockAt = performance.now(); sfx.other(); }
+  more.forEach((id) => { const el = $(`.ft-crew [data-pid="${CSS.escape(id)}"]`); if (el) move(el, 'pop'); });
   const left = pub.wait.length;
   setHeat(left <= 2 ? 0.7 : 0.35);
 }
@@ -357,11 +360,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = t('m_' + st.mode);
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (mine) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (mine) { sfx.win(); fireworks(4); } else if (K.P(K.me())) sfx.lose();
 }
 
 document.addEventListener('keydown', (e) => {
-  if (!K.app.pub || K.app.pub.phase !== 'play' || K.app.modal || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (!K.app.pub || K.app.pub.phase !== 'play' || K.covered() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (['ArrowLeft', 'ArrowRight'].includes(e.key) && document.activeElement !== dial?.el) nudge((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 5 : 1));
   else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.ft-panel .primary:not(:disabled)')?.click();
 });

@@ -64,13 +64,33 @@ for (const preset of ['auto', 'first', 'harbour', 'full']) for (const [n, seatin
       for (const p of s.players.slice(0, 4)) { const t = R.tableOf(s, p.id); if (!t) continue; const pv = R.privateView(s, p.id); ok(!JSON.stringify(pv.notes || []).includes('"f":'), 'forged mark leaked'); ok(pv.role !== 'fogbound', 'fogbound told'); if (!pv.bad) ok(!pv.pals && !pv.cover, 'pals leaked'); ok((pv.mail || []).every((m) => m.from === p.id || m.to === p.id || pv.rooms.includes(m.to)), 'mail leaked'); }
     }
     for (const p of s.players.filter((x) => !x.bot && x.on)) if (s.phase === 'play' && Math.random() < 0.15) human(s, p.id, now);
-    if (chaos && s.phase === 'play' && Math.random() < 0.002) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else R.setConnected(s, q.id, !q.on); } }
+    if (chaos && s.phase === 'play' && Math.random() < 0.002) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else { R.setConnected(s, q.id, !q.on); q.offAt = q.on ? 0 : now; } } }
     if (chaos && s.phase === 'play' && Math.random() < 0.001 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (chaos && Math.random() < 0.001) R.hurry(s, now);
     if (s.phase === 'play') R.tick(s, now);
   }
   ok(s.phase === 'over', `unfinished ${preset} ${n} ${s.tables.map((t) => t.stage)}`);
   if (bots && s.phase === 'over') for (const t of s.tables) { const q = (stat[`${preset} ${n}${seating ? ' ' + seating : ''}`] ||= { g: 0, town: 0, days: 0, min: 0, votes: 0, ferry: 0, one: 0 }); q.g++; if (t.res.side === 'town') q.town++; q.days += t.day; q.min += (now - 1e6) / 60000; q.votes += (t.days || []).length; q.ferry += t.story.reduce((a, x) => a + (x.ferry?.length || 0), 0); if (t.res.side === 'town' && t.day === 1) q.one++; }
+}
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 6; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000', bot: i > 0 });
+  R.startGame(s, now); const t = s.tables[0];
+  t.ready.h = true; t.stage = 'dusk'; t.until = now; t.dusk = { ids: [], n: [], tide: true };
+  t.seats.filter((id) => t.role[id] === 'tide').forEach((id) => { t.dead[id] = { d: 1, how: 'ferry', token: true }; });
+  now += 200; R.tick(s, now);
+  ok(t.stage === 'end' && !t.ready.h, 'day ready flags carried into the end');
+}
+const drop = (s, id, now) => { R.setConnected(s, id, false); R.P(s, id).offAt = now; };
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 6; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; t.stage = 'day'; t.at = now; t.plan = []; t.deadline = 0; t.dead = {}; const [x, ...rest] = t.seats;
+  rest.forEach((id) => { t.ready[id] = true; }); now += 60000; drop(s, x, now); now += 8000; R.tick(s, now); ok(t.stage === 'day', 'a short drop keeps the day');
+  now += 1200; R.tick(s, now); ok(t.stage !== 'day', 'a long drop lets the day end');
+}
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 6; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; const [x, ...rest] = t.seats; t.stage = 'vote'; t.at = now; t.dead = {}; t.votes = Object.fromEntries(rest.map((id) => [id, false])); t.accused = [rest[0]]; t.of = rest[0]; t.deadline = 0; t.botAts = {};
+  now += 60000; drop(s, x, now); now += 8000; R.tick(s, now); ok(!(x in t.votes), 'a short drop keeps the vote');
 }
 for (const [k, q] of Object.entries(stat)) console.log(k.padEnd(16), 'town wins', Math.round((q.town / q.g) * 100) + '%', ' on day one', Math.round((q.one / q.g) * 100) + '%', ' days', (q.days / q.g).toFixed(1), ' votes', (q.votes / q.g).toFixed(1), ' ferried', (q.ferry / q.g).toFixed(1), ' min', (q.min / q.g).toFixed(1), ' games', q.g);
 console.log('checks', checks, 'fails', [...bad.values()].reduce((a, b) => a + b, 0), [...bad].slice(0, 12));

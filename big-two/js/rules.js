@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, tableOf, waitingRoom, say, stage, swapSeat, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, tableOf, waitingRoom, say, stage, swapSeat, houseBot, resumeTables, tableClock, gone, away } from '../../shared/tables.js';
 import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupLeave, cupBack, cupFans, cupHurry, cupView, cupScores } from '../../shared/cup.js';
 import { PRESETS, rulesOf, read, legal, why, think, beats, key, rk } from './combos.js';
 
@@ -10,7 +10,7 @@ export const DEALS = [1, 3, 5, 8];
 export const TIMERS = [0, 20, 30, 60];
 export const MODS = ['noflush', 'deuces', 'flip', 'double', 'sprint'];
 const AWAY = 8000;
-const SEAT_KEYS = ['hands', 'pass', 'did', 'caller', 'ready', 'delta', 'startScore', 'picks', 'pickAt'];
+const SEAT_KEYS = ['hands', 'pass', 'did', 'caller', 'ready', 'delta', 'startScore', 'picks', 'pickAt', 'winner', 'wins', 'stats'];
 const PRIZE = 40;
 
 export const newGame = (hostId) => newState(hostId, { preset: 'mainland', deals: 5, seating: 'boards', timer: 0, twist: true, autopass: true, quick: false }, { tables: [] });
@@ -36,6 +36,7 @@ export function removePlayer(s, id, now) {
       swapSeat(s, t, id, b.id, SEAT_KEYS);
       if (t.last?.pid === id) t.last.pid = b.id;
       if (t.res?.pid === id) t.res.pid = b.id;
+      for (const x of t.res ? [t.res.rows, t.res.hands] : []) if (x[id]) { x[b.id] = x[id]; delete x[id]; }
       t.shows?.forEach((x) => { if (x.pid === id) x.pid = b.id; });
       say(t, 'sub', { pid: b.id });
     } else {
@@ -67,7 +68,7 @@ export function startGame(s, now) {
 function open(s, groups, now) {
   s.tables = groups.map((seats, i) => ({ id: i + 1, seats: shuffle(seats.slice()), open: s.format === 'all' || undefined, deal: 0, mod: null, wins: {}, stats: {} }));
   setStage(s, 'tables', now);
-  log(s, 'start', { n: s.tables.length });
+  log(s, 'start');
   s.tables.forEach((t) => deal(s, t, now));
 }
 export function backToLobby(s) {
@@ -329,7 +330,7 @@ export function tick(s, now) {
     if (t.stage === 'play') {
       const pid = cur(t);
       const p = P(s, pid);
-      if ((p.bot && now >= t.botAt) || late || (gone(s, pid) && now - t.at > AWAY) || (s.settings.autopass && t.stuck && now >= t.botAt)) { auto(s, t, pid, now); hit = true; }
+      if ((p.bot && now >= t.botAt) || late || away(s, pid, t.at, now, AWAY) || (s.settings.autopass && t.stuck && now >= t.botAt)) { auto(s, t, pid, now); hit = true; }
     } else if (t.stage === 'open') {
       const R = rulesOf(s.settings, t.mod);
       const wait = t.seats.filter((id) => id !== t.last.pid && !t.picks[id]);
@@ -337,7 +338,7 @@ export function tick(s, now) {
         const p = P(s, id);
         const dead = t.dead.includes(id);
         const due = now >= (t.pickAt[id] || 0);
-        if (!(late || (due && (p.bot || (dead && s.settings.autopass))) || (gone(s, id) && now - t.at > AWAY))) continue;
+        if (!(late || (due && (p.bot || (dead && s.settings.autopass))) || away(s, id, t.at, now, AWAY))) continue;
         pick(s, t, id, dead ? [] : think(R, t.hands[id], t.last, null, { minOther: Math.min(...t.seats.filter((x) => x !== id).map((x) => t.hands[x].length)) }) || []);
         hit = true;
       }
@@ -345,7 +346,7 @@ export function tick(s, now) {
     } else if (t.stage === 'show') {
       if (now >= t.until) { afterShow(s, t, now); hit = true; }
     } else if (t.stage === 'call') {
-      if (late || (P(s, t.caller).bot && now >= t.botAt) || (gone(s, t.caller) && now - t.at > AWAY / 2)) { pickMod(s, t, t.offers[Math.floor(Math.random() * t.offers.length)], now); hit = true; }
+      if (late || (P(s, t.caller).bot && now >= t.botAt) || away(s, t.caller, t.at, now, AWAY / 2)) { pickMod(s, t, t.offers[Math.floor(Math.random() * t.offers.length)], now); hit = true; }
     } else if (t.stage === 'end') {
       const ppl = t.seats.filter((id) => !gone(s, id) && !P(s, id).bot);
       if (late || (now - t.at > 4200 && ppl.every((id) => t.ready[id]))) { after(s, t, now); hit = true; }
@@ -356,7 +357,7 @@ export function tick(s, now) {
 export function hurry(s, now) {
   if (s.phase !== 'play') return 'not-now';
   if (s.stage === 'bracket') { cupHurry(s, now); return null; }
-  for (const t of s.tables) if (['play', 'call', 'open'].includes(t.stage) && (!t.deadline || t.deadline - now > 15000)) { t.dur = 15000; t.deadline = now + 15000; }
+  for (const t of s.tables) if (['play', 'call', 'open'].includes(t.stage) && (!t.deadline || t.deadline - now > 20000)) { t.dur = 20000; t.deadline = now + 20000; }
   return null;
 }
 

@@ -42,7 +42,7 @@ const game = {
     cheer: () => { K.act('cheer'); sfx.cheer(); move($('[data-action=cheer]'), 'pop'); },
     pour: pourTap,
     show: () => { K.act('ready'); sfx.tap(); },
-    nextmode: () => { const m = R.MODES[(R.MODES.indexOf(K.app.pub.settings.mode) + 1) % R.MODES.length]; K.hostAct({ a: 'settings', patch: { mode: m } }); K.hostAct({ a: 'start' }); },
+    nextmode: () => { const m = R.MODES[(R.MODES.indexOf(K.app.pub.settings.mode) + 1) % R.MODES.length]; K.hostAct('settings', { patch: { mode: m } }); K.hostAct('start'); },
   },
 };
 K = createGame(game);
@@ -237,7 +237,7 @@ function results(pub, { fresh }) {
 }
 document.addEventListener('keydown', (e) => {
   const p = K.app.pub;
-  if (!p || p.phase !== 'play' || K.app.modal || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
-  if (e.key === ' ' && p.stage === 'pour') { e.preventDefault(); if (!e.repeat) pourTap(); } else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.q-panel .primary:not(:disabled)')?.click();
+  if (!p || p.phase !== 'play' || K.covered() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (e.key === ' ' && p.stage === 'pour' && !document.activeElement?.closest('button:not(.wt-pour)')) { e.preventDefault(); if (!e.repeat) pourTap(); } else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.q-panel .primary:not(:disabled)')?.click();
 });
 K.boot();

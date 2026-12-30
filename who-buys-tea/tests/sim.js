@@ -25,4 +25,10 @@ for (let g = 0; g < 4000; g++) {
   const k = R.MODES[g % 3]; (paid[k] ||= {})[s.result.pay[0]] = (paid[k][s.result.pay[0]] || 0) + 1;
 }
 for (const [k, v] of Object.entries(paid)) { console.log(k, v); const t = Object.values(v).reduce((a, b) => a + b, 0); run.ok(Object.values(v).length === 4 && Object.values(v).every((n) => Math.abs(n / t - 0.25) < 0.06), `${k} is not fair`); }
+for (let g = 0; g < 200; g++) {
+  const s = R.newGame('a'); ['a', 'b', 'c', 'd'].forEach((id) => R.addPlayer(s, { id, name: id, emoji: 'x', color: '#000000' }));
+  R.sanitizeSettings(s.settings, { mode: 'cups', pay: 3 }); R.startGame(s, 1); R.removePlayer(s, 'd', 2);
+  ['a', 'b', 'c'].forEach((id) => R.act(s, id, { a: 'cup', i: s.cups.findIndex((c, i) => !c.gone && !Object.values(s.own).includes(i)) }, 3));
+  run.ok(s.pay.length === 2, 'someone goes free after a player leaves');
+}
 run.done();

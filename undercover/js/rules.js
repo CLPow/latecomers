@@ -1,5 +1,5 @@
 import { PAIRS, UC_PACKS } from './content.js';
-import { shuffle, pick, clampInt, norm, cleanText, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, inRoom, MAX_PLAYERS } from '../../shared/party/core.js';
+import { shuffle, pick, clampInt, norm, cleanText, makeTurns, speaker, nextSpeaker, dropFromTurns, makeVote, cast, allVoted, dropVoter, tally, inRoom, botEn, MAX_PLAYERS } from '../../shared/party/core.js';
 
 export const id = 'undercover';
 export const min = 3;
@@ -183,7 +183,7 @@ function finishVote(B, g, r, now) {
 
 function afterReveal(B, g, now, rng) {
   const fresh = g.last ? g.last.out.filter((x) => g.roles[x] === 'blank') : [];
-  if (g.set.guess && g.set.reveal && fresh.length && !checkEnd(g, now, true)) {
+  if (g.set.guess && g.set.reveal && fresh.length && (!g.alive.some((x) => odd(g, x)) || !checkEnd(g, now, true))) {
     g.phase = 'guess';
     g.guessers = fresh;
     g.guessed = {};
@@ -302,7 +302,9 @@ function advance(B, g, now) {
   return null;
 }
 
-export const hurryKey = (B, g) => (g.phase === 'vote' && !g.deadline && g.vote ? `vote:${g.clues.length}:${g.vote.cands.join(',')}` : null);
+export const moveKey = (B, g) => `${g.round}:${g.pk ? 1 : 0}`;
+
+export const hurryKey = (B, g) => (g.phase === 'vote' && !g.deadline && g.vote ? `vote:${g.round}:${g.vote.cands.join(',')}` : null);
 export function hurry(B, g, now, ms) {
   if (!hurryKey(B, g)) return 'not-now';
   g.vote.hurried = true;
@@ -372,7 +374,7 @@ export function bot(B, g, now, rng) {
     const sp = speaker(g.turns);
     if (sp && isBot(sp) && due('sp' + g.turns.i + g.phase, sp, 1500, 3500)) {
       const line = pick(BOT_LINES, rng);
-      act(B, g, sp, { a: 'clue', text: B.lang === 'en' ? line.en : line.zh }, now, rng);
+      act(B, g, sp, { a: 'clue', text: botEn(B) ? line.en : line.zh }, now, rng);
       changed = true;
     }
   } else if (g.phase === 'vote') {
@@ -389,7 +391,8 @@ export function bot(B, g, now, rng) {
   } else if (g.phase === 'guess') {
     for (const x of g.guessers) {
       if (!isBot(x) || g.guessed[x] || !due('g', x, 2000, 5000)) continue;
-      const t = rng() < 0.25 ? g.civ.zh : g.uw.zh;
+      const w = rng() < 0.25 ? g.civ : g.uw;
+      const t = botEn(B) ? w.en : w.zh;
       act(B, g, x, { a: 'guess', text: t }, now, rng);
       changed = true;
       if (g.phase !== 'guess') break;

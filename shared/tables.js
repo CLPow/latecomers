@@ -12,7 +12,7 @@ export const tableOf = (s, pid) => s.tables?.find((t) => t.seats.includes(pid)) 
 export const waitingRoom = (s) => seated(s).filter((p) => !p.bot && p.on && !tableOf(s, p.id));
 export function say(t, k, data = {}) {
   t.n = (t.n || 0) + 1;
-  (t.log ||= []).push({ n: t.n, k, ...data });
+  (t.log ||= []).push({ ...data, n: t.n, k });
   if (t.log.length > 16) t.log.splice(0, t.log.length - 16);
 }
 export function stage(t, name, now, ms = 0) {
@@ -56,5 +56,12 @@ export function takeBot(s, id, alive) {
   return become(s, s.players, bots.sort((a, b) => people(b) - people(a))[0], id);
 }
 export function resumeTables(s, now) { for (const t of s.tables || []) { t.at = now; if (t.deadline) t.deadline = now + Math.max(8000, t.dur || 0); } }
-export const tableClock = (t, now) => ({ left: t.deadline ? Math.max(0, t.deadline - now) : 0, dur: t.dur });
+export const tableClock = (t, now) => ({ since: t.at, left: t.deadline ? Math.max(0, t.deadline - now) : 0, dur: t.dur });
 export const gone = (s, id) => { const p = P(s, id); return !p || (!p.bot && !p.on); };
+export const away = (s, id, at, now, ms) => gone(s, id) && now - Math.max(at, P(s, id)?.offAt || 0) > ms;
+export function waitKey(pub) {
+  const list = pub.tables || (pub.all ? [pub.all] : []);
+  const slow = (pub.wait || []).filter((id) => id !== pub.hostId && !pub.players.find((p) => p.id === id)?.bot);
+  const T = list.filter((x) => (x.seats || x.crews.flat()).some((id) => slow.includes(id))).sort((a, b) => a.since - b.since)[0];
+  return T ? `${T.id}:${T.tid}` : '';
+}

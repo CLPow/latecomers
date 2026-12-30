@@ -18,6 +18,7 @@ export function runKit(R, { modes, sizes, games = 3, human, probe, stuckMs = 180
       for (const p of s.players.filter((x) => !x.bot && x.on && !x.spectator)) {
         if (s.phase !== 'play') break;
         const pub = R.publicView(s, now);
+        for (const l of [pub.log || [], ...(pub.tables || []).map((t) => t.log || [])]) ok(l.every((e, i) => !i || e.n > l[i - 1].n), `${name} event numbers go backwards`);
         const pv = R.privateView(s, p.id);
         probe?.(ok, s, pub, pv, p);
         human(R, s, p, pub, pv, now, chaos);

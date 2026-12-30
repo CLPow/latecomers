@@ -79,6 +79,38 @@ for (let g = 0; g < games; g++) {
   const total = s.players.reduce((a, p) => a + p.gold, 0);
   if (g < sizes.length) console.log(`n=${String(n).padStart(2)} packs=[${s.settings.packs.join(',')}] turns=${turns} gold=${total} hist=${s.hist.map((h) => h.side).join('/')}`);
 }
+{
+  const want = (ok, why) => { if (!ok) throw new Error(why); };
+  const game = (n) => { const s = R.newGame('p0'); for (let i = 0; i < n; i++) R.addPlayer(s, { id: 'p' + i, name: 'P' + i }); return s; };
+  let s = game(3);
+  R.startGame(s);
+  s.roles = { p0: 'traitor', p1: 'traitor', p2: 'traitor' };
+  R.P(s, 'p0').pick = 1;
+  R.endRound(s, 'deck');
+  want(s.result.thefts.length === 1, 'the pickpocket stole nothing');
+  R.startRound(s);
+  R.removePlayer(s, 'p2');
+  R.removePlayer(s, 'p1');
+  want(s.result.why === 'abandon' && !s.result.thefts.length, 'old thefts shown for an abandoned round');
+  s = game(4);
+  R.startGame(s);
+  const range = R.publicState(s).rolesInPlay.traitors;
+  R.addPlayer(s, { id: 'late', name: 'Late' });
+  want(s.order.length === 5 && R.publicState(s).rolesInPlay.traitors === range, 'a late miner changed the traitor range');
+  for (const setup of ['timer', 'hurry']) {
+    s = game(4);
+    if (setup === 'timer') s.settings.turnSecs = 30;
+    R.startGame(s);
+    if (setup === 'hurry') R.hurry(s, R.hurryKey(s));
+    const { turn } = s;
+    const later = Date.now() + 600000;
+    R.resumeClock(s, later);
+    R.tick(s, later + 5000);
+    want(s.turn === turn && s.deadline > later + 5000, setup + ': a resumed room played for the miner at once');
+    R.tick(s, later + 40000);
+    want(s.turn !== turn, setup + ': the resumed clock never ran out');
+  }
+}
 console.log(`${games} games, ${claims} survey claims, ${rounds} rounds, diggers won ${Math.round((gold / rounds) * 100)}%, avg turns/game ${Math.round(turnsTotal / games)}, max ${maxTurns}, ${Date.now() - t0} ms`);
 for (const [kind, rows] of Object.entries(by)) {
   console.log(kind === 'size' ? 'players: digger win %, turns per round' : `${kind}: paid %, average gold per round`);

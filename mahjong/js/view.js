@@ -747,15 +747,18 @@ export function renderResults() {
   const pod = [rk[1], rk[0], rk[2]];
   const places = [2, 1, 3];
   const w = rk[0];
+  const place = (p) => 1 + rk.filter((x) => tot[x.id] > tot[p.id]).length;
+  const tied = rk.filter((p) => place(p) === 1);
+  const topLine = !w ? t('gameOver') : tied.length > 3 ? t('topTieN', { n: tied.length }) : tied.length > 1 ? t('topTie', { names: tied.map(rawName).join(getLang() === 'zh' ? '、' : ', ') }) : w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) });
   const tblOf = (pid) => pub.tables.findIndex((x) => x.seats.includes(pid));
   const wins = pub.mode === 'rush' ? (pid) => pub.rush?.wins[pid] || 0 : null;
   const res = $('#results');
   res.hidden = false;
   setHtml(res, `
-    <div class="lc-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${places[i] === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${places[i]}</div></div>` : '')).join('')}</div>
-    <div class="sh-hero"><h2>${esc(pub.cup?.champ?.length ? champLine(pub.cup) : w ? (w.id === app.me.key ? t('youTop') : t('topIs', { name: rawName(w) })) : t('gameOver'))}</h2><p>${esc(w ? t('topPts', { n: tot[w.id] }) : '')}</p>${fansLine(pub.fans)}</div>
+    <div class="lc-podium">${pod.map((p, i) => (p ? `<div class="pd p${places[i]}">${place(p) === 1 ? `<span class="crown">${ic('crown', 'fill')}</span>` : ''}${av(p)}<span class="nm">${esc(rawName(p))}</span><div class="blk">${place(p)}</div></div>` : '')).join('')}</div>
+    <div class="sh-hero"><h2>${esc(pub.cup?.champ?.length ? champLine(pub.cup) : topLine)}</h2><p>${esc(w && tot[w.id] ? t('topPts', { n: tot[w.id] }) : '')}</p>${fansLine(pub.fans)}</div>
     <div class="lc-card res-list"><h3>${esc(t('roomBoard'))}</h3>
-      ${rk.map((p, i) => `<div class="res-row ${i === 0 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${i + 1}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `${ic('trophy')} ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
+      ${rk.map((p) => `<div class="res-row ${place(p) === 1 ? 'win' : ''} ${p.id === app.me.key ? 'me' : ''}"><span class="rk">${place(p)}</span><span class="who">${av(p, 'xs')}<b>${esc(rawName(p))}</b></span><span class="tb">${pub.mode === 'rush' ? `${ic('trophy')} ${wins(p.id)}` : pub.tables.length > 1 ? esc(t('tableN', { n: tblOf(p.id) + 1 })) : ''}</span><span class="pts ${tot[p.id] > 0 ? 'up' : tot[p.id] < 0 ? 'down' : ''}">${tot[p.id] > 0 ? '+' : ''}${tot[p.id]}</span></div>`).join('')}
     </div>
     <div class="sh-actions">${pub.cup ? `<button class="lc-btn big ghost" data-action="tree">${ic('trophy')} ${esc(t('cu_tree'))}</button>` : ''}${isHost() ? `<button class="lc-btn big primary" data-action="again">${esc(t('again'))}</button><button class="lc-btn big ghost" data-action="tolobby">${esc(t('toLobby'))}</button>` : `<p class="muted">${esc(t('waitNext'))}</p>`}</div>`);
   if (w) setTimeout(() => { if (app.pub?.phase === 'over') { sfx.win(); bigWin($('#results .p1')); } }, 1500);

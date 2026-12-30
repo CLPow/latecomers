@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, away } from '../../shared/tables.js';
 import { cast, isBad, crewSize, needOf, knows, jobsIn, jobOf, toWin, TRIES } from './roles.js';
 import * as B from './bots.js';
 
@@ -94,7 +94,7 @@ function deal(s, t, now) {
 const clock = (s, k = 1) => (s.settings.timer ? Math.max(20, s.settings.timer * k) * 1000 : 0);
 const slow = (now, a = 1600, b = 2400) => now + a + Math.random() * b;
 function toPick(s, t, now) {
-  Object.assign(t, { crew: [], votes: {}, plays: {}, show: null, asker: null });
+  Object.assign(t, { crew: [], votes: {}, plays: {}, show: null, asker: null, plan: null });
   stage(t, 'pick', now, clock(s));
   t.botAt = slow(now, 3600, 2600);
   const bots = shuffle(t.seats.filter((id) => P(s, id)?.bot && id !== t.seats[t.lead]));
@@ -269,11 +269,11 @@ export function tick(s, now) {
 }
 function step(s, t, now) {
   const late = t.deadline && now >= t.deadline;
-  const due = (id, at) => (P(s, id)?.bot && now >= at) || late || (gone(s, id) && now - t.at > AWAY);
+  const due = (id, at) => (P(s, id)?.bot && now >= at) || late || away(s, id, t.at, now, AWAY);
   const boss = t.seats[t.lead];
   switch (t.stage) {
     case 'deal': {
-      const ppl = t.seats.filter((id) => !gone(s, id) && !P(s, id).bot);
+      const ppl = t.seats.filter((id) => !away(s, id, 0, now, AWAY) && !P(s, id).bot);
       if (!late && !(now - t.at > 3500 && ppl.every((id) => t.seen[id]))) return false;
       toPick(s, t, now);
       return true;
@@ -312,7 +312,7 @@ function step(s, t, now) {
     case 'guess': { const c = t.seats.find((id) => t.role[id] === 'cleaner'); if (!due(c, t.botAt)) return false; accuse(s, t, t.point[c] || B.hunt(t), now); return true; }
     case 'hunt': if (now < t.until) return false; finish(s, t, t.hunt.hit ? 'bad' : 'good', t.hunt.hit ? 'hunt' : 'safe', now); return true;
     case 'end': {
-      const ppl = t.seats.filter((id) => !gone(s, id) && !P(s, id).bot);
+      const ppl = t.seats.filter((id) => !away(s, id, 0, now, AWAY) && !P(s, id).bot);
       if (!late && !(now - t.at > 6000 && ppl.every((id) => t.ready[id]))) return false;
       after(s, t, now);
       return true;

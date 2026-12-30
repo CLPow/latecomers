@@ -349,6 +349,19 @@ function closeSheriff(g, who, now) {
   dawn(g, list, now);
 }
 
+export const moveKey = (B, g) => `${g.day}:${g.pk ? 1 : 0}:${g.enlist ? (g.enlist.pk ? 2 : 1) : 0}`;
+
+export function newHost(B, g, now) {
+  if (!g.judge || g.judge === B.hostId) return;
+  g.judge = null;
+  if (!g.phys || !g.phase.startsWith('n-')) return;
+  if (g.night.save) g.potions.save = true;
+  if (g.night.poison) g.potions.poison = true;
+  if (g.night.seer) delete g.checks[g.night.seer];
+  g.day--;
+  startNight(g, now);
+}
+
 export function act(B, g, pid, m, now, rng) {
   const a = m.a;
   if (a === 'next' && pid === B.hostId) {
@@ -377,7 +390,7 @@ export function act(B, g, pid, m, now, rng) {
     kill(g, pid, 'explode');
     log(g, { k: 'explode', id: pid, day: g.day });
     if (g.sheriff === pid) g.sheriff = null;
-    if (g.enlist) { g.enlist = null; g.pendingDawn && dawn(g, g.pendingDawn, now); g.pendingDawn = null; }
+    g.enlist = null;
     g.turns = null;
     g.vote = null;
     g.point = null;
@@ -532,7 +545,15 @@ export function tick(B, g, now, rng) {
     case 'dawn': runQueue(g, now); return true;
     case 'vote': resolveVote(g, now); return true;
     case 'verdict': runQueue(g, now); return true;
-    case 'boom': g.exploded = null; startNight(g, now); return true;
+    case 'boom': {
+      g.exploded = null;
+      const list = g.pendingDawn;
+      g.pendingDawn = null;
+      if (!list) { startNight(g, now); return true; }
+      dawn(g, list.filter((x) => isAlive(g, x)), now);
+      g.queue = g.queue.filter((q) => q.k === 'shoot');
+      return true;
+    }
     case 'shoot': g.shooter = null; log(g, { k: 'noshot' }); runQueue(g, now); return true;
     case 'badge': g.sheriff = null; g.badgeFrom = null; log(g, { k: 'badge', id: null }); runQueue(g, now); return true;
     default: return false;

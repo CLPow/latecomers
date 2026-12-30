@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, say, stage, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, say, stage, houseBot, resumeTables, tableClock, gone, away } from '../../shared/tables.js';
 import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupLeave, cupBack, cupFans, cupHurry, cupView } from '../../shared/cup.js';
 import { allStart, allTick, allAct, allJoin, allLeave, allHurry, allView, allPriv, allWait } from './rush.js';
 import { PRESETS, WEATHER, HOME, TURN_IN, idx, rulesOf, route, travel, isSafe } from './board.js';
@@ -77,6 +77,7 @@ export function startGame(s, now) {
   s.format = formatOf(s);
   s.cup = null;
   s.all = null;
+  s.endAt = 0;
   s.tables = [];
   if (s.format === 'all') { allStart(s, now); return null; }
   if (s.format === 'cup') cupStart(s);
@@ -93,7 +94,7 @@ function deal(s, groups, now) {
     dice: crews.map(() => [0, 0, 0, 0, 0, 0]), hits: crews.map(() => 0), far: crews.map(() => 0), turn: Math.floor(Math.random() * crews.length), turns: 0, sixes: 0, weather: null, recent: [],
   }));
   setStage(s, 'tables', now);
-  log(s, 'start', { n: s.tables.length });
+  log(s, 'start');
   s.tables.forEach((t) => { say(t, 'board'); toRoll(s, t, now, 1800); });
 }
 export function backToLobby(s) {
@@ -102,6 +103,7 @@ export function backToLobby(s) {
   s.tables = [];
   s.cup = null;
   s.all = null;
+  s.endAt = 0;
   s.players.forEach((p) => { p.spectator = false; });
 }
 
@@ -241,7 +243,7 @@ export function tick(s, now) {
   if (s.endAt && now >= s.endAt) { settle(s, now); return true; }
   let hit = false;
   for (const t of s.tables) {
-    const late = (t.deadline && now >= t.deadline) || (gone(s, t.pid) && now - t.at > AWAY);
+    const late = (t.deadline && now >= t.deadline) || away(s, t.pid, t.at, now, AWAY);
     if (t.stage === 'roll' && gone(s, t.pid) && captain(s, t) !== t.pid) { t.pid = captain(s, t); t.tid++; hit = true; } else if (t.stage === 'roll' && ((P(s, t.pid)?.bot && now >= t.botAt) || late)) { roll(s, t, now); hit = true; } else if (t.stage === 'move' && ((P(s, t.pid)?.bot && now >= t.botAt) || late || (t.opts.length === 1 && now - t.at > 1150))) { fly(s, t, pickMove(s, t), now); hit = true; } else if (t.stage === 'anim' && now >= t.until) { next(s, t, now); hit = true; }
   }
   return hit;
@@ -250,7 +252,7 @@ export function hurry(s, now) {
   if (s.phase !== 'play') return 'not-now';
   if (s.all) { allHurry(s, now); return null; }
   if (s.stage === 'bracket') { cupHurry(s, now); return null; }
-  for (const t of s.tables) if (['roll', 'move'].includes(t.stage) && (!t.deadline || t.deadline - now > 10000)) { t.dur = 10000; t.deadline = now + 10000; }
+  for (const t of s.tables) if (['roll', 'move'].includes(t.stage) && (!t.deadline || t.deadline - now > 20000)) { t.dur = 20000; t.deadline = now + 20000; }
   return null;
 }
 export function publicView(s, now) {

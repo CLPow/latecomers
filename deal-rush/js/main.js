@@ -13,7 +13,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, sparks, smoke, wave, stream, zap, shake, move, word, slam, clearSlam, fly, boom, glow, calmFx } from '../../shared/juice.js';
 import { joinHost, randomCode, RELAY_URL } from './net.js';
 import { startHost, savedHost, clearSavedHost } from './host.js';
-import { GROUPS, G, cardInfo, HAND_MAX, PLAYS, setsToWin, bestCover, MAX_PLAYERS } from './rules.js';
+import { GROUPS, G, cardInfo, HAND_MAX, PLAYS, setsToWin, bestCover, MAX_PLAYERS, vetoOn } from './rules.js';
 import { RULES, gName, actName } from './strings.js';
 import { esc, cardHtml, cardName, cardBack, tileHtml, building, actIcon, actColor } from './cards.js';
 import { sfx, buzz, unlockAudio } from './fx.js';
@@ -209,13 +209,14 @@ function resetView() {
   app.lines = [];
   app.resultsFor = 0;
   app.lobbyIds = null;
+  app.asked = null;
   closeModal();
 }
 
 const modes = roomModes({
   app,
   table: '#table',
-  who: (p) => (p.stage === 'react' ? p.ask || [] : p.stage === 'pay' ? Object.keys(p.pending?.debts || {}) : [p.turn]),
+  who: (p) => (p.phase !== 'play' ? [] : p.stage === 'react' ? p.ask || [] : p.stage === 'pay' ? Object.keys(p.pending?.debts || {}) : [p.turn]),
   swap: () => { app.seenHand = null; closeModal(); },
   create: () => { if (needName()) beginHost(null, true); },
   join: beginJoin,
@@ -321,7 +322,9 @@ function send(m) {
 
 function act(a, extra = {}) {
   if (!app.pub) return null;
-  const m = { t: 'act', a, ctx: app.pub.turnId, ...extra };
+  const pd = app.pub.pending;
+  const on = !pd?.id ? undefined : a === 'veto' ? vetoOn(pd, extra.for || app.me.key) : a === 'pay' ? pd.id : undefined;
+  const m = { t: 'act', a, ctx: app.pub.turnId, lap: app.pub.lap, on, ...extra };
   const res = send(m);
   if (res) { errToast(res); if (a === 'pay' || a === 'discard') setTimeout(() => { if (app.pub) stagePrompts(); }, 60); }
   if (app.role === 'client') {
@@ -396,8 +399,9 @@ function onPub(pub) {
   mood(pub);
   renderTable();
   if (fresh && pub.phase === 'play' && pub.log.some((e) => e.k === 'start') && pub.log.length < 6) dealOut();
-  playEvents(evs, cam);
-  if (prev && prev.phase !== 'lobby') {
+  const missed = document.hidden || evs.filter((e) => e.k === 'turn').length > 1 || evs.filter((e) => e.k !== 'broke').length > 12;
+  playEvents(evs, cam, missed ? (document.hidden ? 0 : 3) : evs.length);
+  if (prev && prev.phase !== 'lobby' && !missed) {
     for (const p of pub.players) {
       const was = before.get(p.id) || [];
       const fresh2 = p.sets.filter((g) => !was.includes(g));
@@ -992,10 +996,11 @@ function winShow() {
   const pub = app.pub;
   const w = P(pub.winner);
   const won = pub.winner === app.me.key;
+  const played = pub.order.includes(app.me.key);
   const c = w?.sets?.length ? G[w.sets[0]].color : '#e6bd74';
-  say(won ? t('tc_winYou') : t('tc_win', { name: rawName(w) }), { sub: won ? '' : t('tc_lose'), art: `<div class="row3">${(w?.sets || []).slice(0, 4).map((g, i) => `<span style="--g:${G[g].color}">${building(g, (i + 1) % 3)}</span>`).join('')}</div>`, color: won ? '#e6bd74' : '#9aa4b8', ms: 1250, now: true });
+  say(won ? t('tc_winYou') : t('tc_win', { name: rawName(w) }), { sub: won || !played ? '' : t('tc_lose'), art: `<div class="row3">${(w?.sets || []).slice(0, 4).map((g, i) => `<span style="--g:${G[g].color}">${building(g, (i + 1) % 3)}</span>`).join('')}</div>`, color: won ? '#e6bd74' : '#9aa4b8', ms: 1250, now: true });
   const el = boardEl(pub.winner);
-  if (won) sfx.win(); else sfx.lose();
+  if (won) sfx.win(); else if (played) sfx.lose(); else sfx.set();
   pub.order.filter((id) => id !== pub.winner).slice(0, 8).forEach((id) => stream(bankEl(id) || seatEl(id), bankEl(pub.winner) || el, { n: won ? 9 : 5, size: 17, dur: 720 }));
   wave(el, { color: '#e6bd74', size: 360, width: 34, life: 44 });
   wave(el, { color: c, size: 240, width: 24, delay: 160, life: 40 });
@@ -1089,7 +1094,7 @@ function takeover(e, from) {
   boom(from, { color: '#d8413a', power: 0.7 });
   move(vic, 'hit');
   slashes(from);
-  const n = Math.min(4, e.n || 3);
+  const n = Math.min(4, e.num || 3);
   for (let i = 0; i < n; i++) {
     fly(`<span class="fbld" style="--g:${c}">${building(e.g, i)}</span>`, from, to, { delay: 260 + i * 170, dur: 620, spin: 20 - i * 14, arc: 150, trail: c, onLand: () => {
       const to = groupEl(e.pid, e.g) || boardEl(e.pid);
@@ -1104,20 +1109,24 @@ function takeover(e, from) {
   if (e.from === app.me.key) buzz([80, 40, 80, 40, 120]);
 }
 
-function playEvents(evs, cam) {
+function playEvents(evs, cam, live) {
   if (!evs.length) return;
   let delay = 0;
   const me = app.me.key;
   let line = false;
+  const turnEv = evs.filter((e) => e.k === 'turn').pop();
+  const shown = new Set(evs.slice(Math.max(0, evs.length - live)).filter((e) => e.k !== 'turn' || e === turnEv));
   for (const e of evs) {
+    const show = shown.has(e);
     const d = describe(e);
     if (d) {
       line = true;
       app.lines.push(d);
       if (app.lines.length > 14) app.lines.shift();
       const involved = e.pid === me || e.to === me || e.from === me || e.with === me || (e.targets || []).includes(me);
-      if (involved && e.pid !== me && ['took', 'swapped', 'broke', 'hurry'].includes(e.k)) toast(d);
+      if (show && involved && e.pid !== me && ['took', 'swapped', 'broke', 'hurry'].includes(e.k)) toast(d);
     }
+    if (!show) continue;
     const at = delay;
     const run = (f) => setTimeout(f, at);
     switch (e.k) {
@@ -1246,7 +1255,7 @@ function playEvents(evs, cam) {
         run(() => { const el = groupEl(e.pid, e.g) || boardEl(e.pid); sfx.slam(); smoke(el, { n: 14, size: 40, color: '#4a443d' }); burst(el, { n: 18, kinds: ['shard'], colors: ['#8f7a48', '#5b6470', '#f7e6c4'], speed: 8 }); move(el, 'hit'); });
         break;
       case 'discard':
-        run(() => { for (let i = 0; i < Math.min(4, e.n); i++) fly(cardBack(), seatEl(e.pid), discEl(), { delay: i * 80, dur: 380, spin: 30, scale: 0.8, onLand: () => { if (!i) { move(discEl(), 'thud'); sfx.deal(); } } }); });
+        run(() => { for (let i = 0; i < Math.min(4, e.num); i++) fly(cardBack(), seatEl(e.pid), discEl(), { delay: i * 80, dur: 380, spin: 30, scale: 0.8, onLand: () => { if (!i) { move(discEl(), 'thud'); sfx.deal(); } } }); });
         break;
       case 'reshuffle':
         run(() => { sfx.deal(); for (let i = 0; i < 5; i++) fly(cardBack(), discEl(), $('#deckCard'), { delay: i * 60, dur: 420, spin: 180, flip: 180 }); setTimeout(() => move($('#deckCard'), 'spin'), 520); });
@@ -1366,9 +1375,13 @@ function stagePrompts() {
     const vetoes = app.hand.filter((c) => c.k === 'veto').length;
     const imTarget = pd.targets.includes(me) && pd.chain[me] % 2 === 0;
     const counters = pd.by === me ? pd.targets.filter((x) => pd.chain[x] % 2 === 1) : [];
-    const key = `react:${pub.turnId}:${vetoes}`;
+    const step = pd.id ?? pub.turnId;
+    const ask = imTarget ? `${me}:${step}:${pd.chain[me]}` : `${me}:${step}:${counters}`;
+    const key = `react:${ask}:${vetoes}`;
     if (tag === key) return;
+    if (app.asked === ask && !tag?.startsWith('react:') && !(modes.on && pub.ask?.includes(me))) return;
     if (imTarget) {
+      app.asked = ask;
       const who = nm(pd.by);
       const what = pd.a === 'rent' ? t('w_rent', { name: who, m: pd.amount }) : pd.a === 'charge' ? t('w_charge', { name: who, m: pd.amount }) : pd.a === 'swipe' ? t('w_swipe', { name: who, c: cardName(pd.take) }) : pd.a === 'swap' ? t('w_swap', { name: who, c: cardName(pd.take), g: cardName(pd.give) }) : t('w_takeover', { name: who, s: gName(pd.g) });
       const shown = pd.a === 'swipe' || pd.a === 'swap' ? cardHtml(pd.take) : pd.a === 'takeover' ? `<div class="row3" style="--g:${G[pd.g].color}">${building(pd.g, 1)}${building(pd.g, 2)}</div>` : pd.k ? cardHtml(pd.k) : `<span class="a-coin">${ic('coin')}</span>`;
@@ -1380,6 +1393,7 @@ function stagePrompts() {
       return;
     }
     if (counters.length && vetoes) {
+      app.asked = ask;
       const card = modal(`<div class="alert-head"><span class="alert-ic">${ic('shield')}</span><h2>${esc(t('vetoed'))}</h2></div><p>${esc(t('vetoedBy', { names: counters.map(nm).join(', ') }))}</p><div class="menu-opts">${counters.map((x) => `<button class="lc-btn primary wide" data-for="${esc(x)}">${ic('shield')}${esc(t('vetoFor', { name: nm(x) }))}</button>`).join('')}<button class="lc-btn ghost wide" data-close>${esc(t('accept'))}</button></div>`, { tag: key, lock: modes.on });
       card.querySelector('[data-close]')?.addEventListener('click', () => { if (modes.on) act('allow'); });
       card.querySelectorAll('[data-for]').forEach((b) => b.addEventListener('click', () => { closeModal(); act('veto', { for: b.dataset.for }); }));
@@ -1597,7 +1611,7 @@ onLang(() => {
   const reopen = { menu: openMenu, rules, board: openBoard, custom: openCustom, invite: openInvite, credits }[modalTag()];
   if (reopen) reopen();
   else if (/^card:/.test(modalTag() || '')) cardMenu(Number(modalTag().slice(5)));
-  else if (app.pub && /^(react:|pay$|discard$)/.test(modalTag() || '')) { closeModal(); stagePrompts(); }
+  else if (app.pub && /^(react:|pay$|discard$)/.test(modalTag() || '')) { closeModal(); app.asked = null; stagePrompts(); }
 });
 
 applyStatic();

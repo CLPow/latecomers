@@ -6,6 +6,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, word, move, shake, flash, fireworks, stream, sparks } from '../../shared/juice.js';
 import { face, cardBack, flyCards } from '../../shared/cards.js';
 import { crowdHtml, everyone, revealHtml, capOf } from '../../shared/floor.js';
+import { waitKey } from '../../shared/tables.js';
 import { formatRow, champText, fansHtml } from '../../shared/formats.js';
 import * as R from './rules.js';
 import { RANKS, legal, options, why, think, rk, st, val, wild, joker, TIER } from './combos.js';
@@ -31,12 +32,12 @@ const game = {
   settings: (s, host) => `${formatRow(['boards', 'cup', 'all'], s.seating, host)}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}${group(t('counts'), seg('counts', [true, false], s.counts, (v) => t(v ? 'on' : 'offS'), host), t('counts_d'))}${group(t('autopass'), seg('autopass', [true, false], s.autopass, (v) => t(v ? 'on' : 'offS'), host), t('autopass_d'))}`,
   rulesHtml: () => `${K.app.pub?.settings.seating === 'all' ? allRules() : ''}<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul><div class="kinds">${KINDS.map(([k, a, n]) => `<div>${mini(a)}<b>${esc(kname(k, n))}</b></div>`).join('')}</div><h3>${esc(t('h3'))}</h3><p>${[['bomb', 4], ['bomb', 5], ['sflush'], ['bomb', '6–10'], ['jokers']].map(([k, n]) => esc(kname(k, n))).join(' ‹ ')}</p><h3>${esc(t('trib'))}</h3><p>${esc(t('tribD'))}. ${esc(t('antiD'))}.</p>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' && pub.stage === 'tables' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => ['end', 'done', 'pay', 'swap', 'show'].includes(rawTable()?.stage) || K.app.pub?.stage === 'seats',
   tick: () => { if (K.app.pub?.wait?.includes(K.me())) sfx.tick(); },
-  reset: () => { clear(); Object.assign(ui, { fin: null, view: null, hand: null, ev: {}, plays: [], hints: [], hi: -1, pileKey: '', tk: '', dealKey: '' }); $('#game').innerHTML = ''; },
+  reset: () => { clear(); Object.assign(ui, { fin: null, view: null, hand: null, ev: {}, plays: [], hints: [], hi: -1, pileKey: '', tk: '', dealKey: '' }); $('#game')._h = null; $('#game').innerHTML = ''; },
   describe(e) {
     const name = e.pid && K.nm(e.pid);
     if (e.k === 'deal') return t('l_deal', { n: e.d, r: RANKS[e.L] });
@@ -54,7 +55,7 @@ const game = {
     play: (b) => doPlay(b.dataset.k), pass: () => { if (K.act('pass', { tid: table().tid })) return; ui.hand.select([]); }, hint: () => hint(), arrange: () => arrange(),
     back: () => { const c = ui.hand.sel[0]; if (c == null) return; K.act('back', { c, tid: table().tid }); }, ready: () => { K.act('ready'); sfx.ui('tap'); },
     sit: (b) => { if (K.pass.on) { swapPass(b); return; } K.act('sit', { tb: Number(b.dataset.t), i: Number(b.dataset.i) }); sfx.seat(); }, mix: () => K.act('mix'), begin: () => K.act('begin'),
-    everyone: () => { const T = table(); everyone(K, T, [0, 1].map((k) => [`${t('S' + k)} ${outs(T, k)}/${T.need}`, side(T, k)]), tc(T)); }, tables: () => tablesSheet(), ladder: () => ladderSheet(), view: (b) => { ui.view = Number(b.dataset.t); K.closeModal(); ui.pileKey = ''; render(K.app.pub, K.app.priv, { redraw: true }); },
+    everyone: () => { const T = table(); everyone(K, T, [0, 1].map((k) => [`${t('S' + k)} ${outs(T, k)}/${T.need}`, side(T, k)]), tc(T)); }, tables: () => tablesSheet(), ladder: () => ladderSheet(), view: (b) => { ui.view = Number(b.dataset.t); delete ui.ev[ui.view]; K.closeModal(); ui.pileKey = ''; render(K.app.pub, K.app.priv, { redraw: true }); },
     pk: (b) => { ui.hand.toggle(Number(b.dataset.c)); b.classList.toggle('on'); }, pkall: () => { const cs = $$('.peek [data-c]').map((x) => Number(x.dataset.c)); ui.hand.select([...new Set([...ui.hand.sel, ...cs])]); unpeek(); }, unpeek: () => unpeek(),
   },
 };
@@ -67,7 +68,7 @@ function swapPass(b) {
   const at = (id) => { const T = pub.tables.find((x) => x.seats.includes(id)); return { a: 'sit', tb: T.id, i: T.seats.indexOf(id) }; };
   const id = pub.tables.find((x) => x.id === Number(b.dataset.t)).seats[Number(b.dataset.i)];
   sfx.seat();
-  if (!ui.from || ui.from === id || K.P(ui.from)?.bot) { ui.from = ui.from === id ? null : id; render(pub, K.app.priv); return; }
+  if (!pub.tables.some((x) => x.seats.includes(ui.from)) || ui.from === id || K.P(ui.from)?.bot) { ui.from = ui.from === id ? null : id; render(pub, K.app.priv); return; }
   const from = ui.from;
   ui.from = null;
   const to = at(id);
@@ -96,6 +97,7 @@ const givingTo = (T) => (T.stage === 'back' ? T.trib.pays.find((x) => x.to === K
 
 function build() {
   if ($('.wh')) return;
+  $('#game')._h = null;
   $('#game').innerHTML = '<div class="wh"><div class="wh-seats"></div><div class="wh-mid"><div class="wh-info"></div><div class="wh-prev"></div><div class="wh-pile"></div><div class="wh-say"></div></div><div class="wh-bar"></div><div class="wh-hand"></div></div>';
   ui.hand = createFan($('.wh-hand'), { onChange: () => { if (!ui.quiet) sfx.tap(); choose(); }, want, onPeek: peek });
 }
@@ -267,7 +269,7 @@ function seatsStage(pub) {
   const at = ask && pub.tables.flatMap((T) => T.seats.map((id, i) => ({ id, i, t: T.id }))).find((x) => x.id === ask);
   const open = pub.tables[0].open;
   const seat = (T, i) => { const id = T.seats[i]; const p = K.P(id); const me = id === K.me(); return `<button class="ss ${me && !K.pass.on ? 'me' : ''} ${ui.from === id && K.pass.on ? 'me' : ''} ${p?.bot ? 'bot' : ''}" data-action="sit" data-t="${T.id}" data-i="${i}" ${me && !K.pass.on ? 'disabled' : ''}>${K.av(p, 'xs')}<b>${esc(K.rawName(p))}</b>${pub.asks[K.me()] === id ? `<em>${esc(t('asked'))}</em>` : ''}</button>`; };
-  const sit = (T, k) => { const ix = T.seats.map((_, i) => i).filter((i) => i % 2 === k); if (!open) return ix.map((i) => seat(T, i)).join(''); const bots = ix.filter((i) => K.P(T.seats[i])?.bot); return ix.filter((i) => !bots.includes(i)).map((i) => seat(T, i)).join('') + (bots.length ? `<button class="ss bts" data-action="sit" data-t="${T.id}" data-i="${bots[0]}" ${T.seats.indexOf(K.me()) % 2 === k ? 'disabled' : ''}>${ic('bot')}<b>${esc(t('fl_bots', { n: bots.length }))}</b></button>` : ''); };
+  const sit = (T, k) => { const ix = T.seats.map((_, i) => i).filter((i) => i % 2 === k); if (!open) return ix.map((i) => seat(T, i)).join(''); const bots = ix.filter((i) => K.P(T.seats[i])?.bot); return ix.filter((i) => !bots.includes(i)).map((i) => seat(T, i)).join('') + (bots.length ? `<button class="ss bts" data-action="sit" data-t="${T.id}" data-i="${bots[0]}" ${T.seats.indexOf(K.me()) % 2 === k ? 'disabled' : ''}>${ic('robot')}<b>${esc(t('fl_bots', { n: bots.length }))}</b></button>` : ''); };
   return `<div class="stg ${pub.tables.length > 1 ? 'many' : ''} ${open ? 'sall' : ''}"><h2>${esc(t(open ? 'fl_seat' : 'seatT'))}</h2><p>${esc(t(K.pass.on ? 'passSeat' : open ? 'fl_seatd' : 'seatD'))}</p><div class="stb">${order.map((T) => `<section>${pub.tables.length > 1 ? `<h3>${esc(t('table', { n: T.id }))}</h3>` : ''}${[0, 1].map((k) => `<div class="pr t${k}"><small>${esc(t((open ? 'S' : 'T') + k))}</small>${sit(T, k)}</div>`).join('')}</section>`).join('')}</div>${at ? `<div class="ask">${esc(t('wants', { name: K.nm(ask) }))}<button class="lc-btn primary" data-action="sit" data-t="${at.t}" data-i="${at.i}">${esc(t('swapB'))}</button></div>` : ''}<div class="sbt">${host ? `<button class="lc-btn" data-action="mix">${esc(t('mix'))}</button><button class="lc-btn primary big" data-action="begin">${esc(t('begin'))}</button>` : `<p>${esc(t('beginWait'))}</p>`}</div></div>`;
 }
 
@@ -420,7 +422,7 @@ function results(pub, { fresh }) {
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') unpeek();
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   const on = { Enter: 'play', p: 'pass', h: 'hint', s: 'arrange' }[e.key];
   if (on && !(e.key === 'Enter' && document.activeElement?.closest('button:not(.hc)'))) { const b = $(`.wh-bar [data-action="${on}"]:not(:disabled)`); if (b) { e.preventDefault(); b.click(); } }
 });

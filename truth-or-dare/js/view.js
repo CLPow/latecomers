@@ -137,7 +137,7 @@ export function render(c) {
       const res = document.getElementById('spinRes');
       if (res && !res._set) {
         res._set = true;
-        setTimeout(() => { if (res.isConnected) { res.textContent = c.name(g.target); mv.wheelLand(c, g.target); } }, 3700);
+        setTimeout(() => { if (res.isConnected && c.still('spinning')) { res.textContent = c.name(g.target); mv.wheelLand(c, g.target); } }, 3700);
       }
     }
   } else if (g.phase === 'choose') {
@@ -151,7 +151,7 @@ export function render(c) {
     if (s.mid._k !== key) {
       s.mid._k = key;
       let html = '';
-      if (isT) html = `<div class="actions ctl"><button class="btn big good" data-a="done">${t('td_done')}</button>${g.swapsLeft[me] ? `<button class="btn ghost" data-a="swap">${ic('swap')}${t('td_swap', { n: g.swapsLeft[me] })}</button>` : ''}</div>`;
+      if (isT) html = `<div class="actions ctl"><button class="btn big good" data-a="done">${t('td_done')}</button>${g.set.source === 'deck' && !g.card?.custom && g.swapsLeft[me] ? `<button class="btn ghost" data-a="swap">${ic('swap')}${t('td_swap', { n: g.swapsLeft[me] })}</button>` : ''}</div>`;
       else if (renaming && !g.nick) html = `<div class="inputrow ctl"><input id="nickIn" maxlength="14" placeholder="${esc(t('td_nickPh'))}" autocomplete="off"><button class="btn hot" data-a="nick">${t('td_nickGo')}</button></div>`;
       else if (renaming && g.nick) html = `<div class="hint">${esc(g.nick)}</div>`;
       if (c.host && !isT) html += `<div class="actions"><button class="btn small ghost" data-a="done">${t('td_hostDone')}</button></div>`;
@@ -253,7 +253,7 @@ addStrings({
     td_dareK: '大冒险',
     td_fxEmoji: '头像变身',
     td_fxRename: '大家给你起外号',
-    td_fxNote: '过关后生效，到下一局结束',
+    td_fxNote: '过关后生效，到这局结束',
     td_youTruth: '说实话。大家都会知道真假',
     td_youDare: '去做。做完按「完成了」',
     td_watch: '看 {name} 表演',
@@ -326,7 +326,7 @@ addStrings({
     td_dareK: 'Dare',
     td_fxEmoji: 'avatar makeover',
     td_fxRename: 'the group picks your nickname',
-    td_fxNote: 'Applies if passed, until the next game ends',
+    td_fxNote: 'Applies if passed, until this game ends',
     td_youTruth: 'The truth. They’ll know',
     td_youDare: 'Go on. Tap “Done” when it’s over',
     td_watch: 'Watch {name}',

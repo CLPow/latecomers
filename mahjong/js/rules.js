@@ -25,10 +25,18 @@ export function newTable(id, rs, seats, o) {
   };
 }
 
-const ev = (T, e) => { T.log.push({ n: ++T.ln, ...e }); if (T.log.length > 30) T.log.shift(); };
+const ev = (T, e) => { T.log.push({ ...e, n: ++T.ln }); if (T.log.length > 30) T.log.shift(); };
 const left = (T) => T.wall.length - RS[T.rs].reserve;
 const turnMs = (T, s) => (!T.turnMs ? 0 : T.idle && T.idle[s] >= AFK ? Math.min(T.turnMs, AFK_MS) : T.turnMs);
 function startTurn(T, s, now) { T.turn = s; T.stage = 'discard'; T.turnDur = turnMs(T, s); T.deadline = T.turnDur ? now + T.turnDur : 0; T.turnAt = now; }
+export const ctxOf = (T) => `${T.handNo}:${T.log[T.log.length - 1]?.n || 0}:${T.stage}`;
+const overMs = (T) => (T.result?.kind === 'win' ? 9500 : 5000);
+export function resumeClock(T, now) {
+  if (!T.deadline) return;
+  if (T.stage === 'discard') T.deadline = now + (T.turnDur || T.turnMs);
+  else if (T.stage === 'claim') T.deadline = T.claim.deadline = now + (T.claim.any ? T.claimMs : GAP_MS);
+  else if (T.stage === 'over') T.deadline = now + overMs(T);
+}
 export function hurry(T, now, ms) {
   if (T.stage !== 'discard' || T.deadline) return 'not-now';
   T.turnDur = ms; T.deadline = now + ms;
@@ -393,7 +401,7 @@ export function publicTable(T, now) {
     claimOn: C ? { from: C.from, c: C.c, kind: C.kind } : null,
     pk: T.pendingKong,
     dl: T.stage === 'discard' || T.stage === 'over' ? Math.max(0, T.deadline - now) : 0,
-    dur: T.stage === 'discard' ? T.turnDur || T.turnMs : T.stage === 'over' ? (T.result?.kind === 'win' ? 9500 : 5000) : 0,
+    dur: T.stage === 'discard' ? T.turnDur || T.turnMs : T.stage === 'over' ? overMs(T) : 0,
     result: T.stage === 'over' || T.stage === 'done' ? T.result : null,
     log: T.log.slice(-8),
   };

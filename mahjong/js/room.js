@@ -2,7 +2,7 @@ import { takeBot } from '../../shared/tables.js';
 import { RS } from './hand.js';
 import * as R from './rules.js';
 import { botDiscardTurn, botClaim } from './bots.js';
-import { newRush, addRushPlayer, rushTick, rushBot, rushPublic, rushPrivate, rushTake, rushPass, rushDiscard, rushWin, rushCall } from './rush.js';
+import { newRush, addRushPlayer, rushTick, rushBot, rushPublic, rushPrivate, rushTake, rushPass, rushDiscard, rushWin, rushCall, rushCtx, rushResume } from './rush.js';
 import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupBack, cupFans, cupHurry, cupLeave, cupView } from '../../shared/cup.js';
 import { HURRY_MS } from '../../shared/hurry.js';
 
@@ -36,6 +36,10 @@ export function sitForBot(S, id) {
   p.spectator = false;
   const q = takeBot(S, id);
   if (!q) p.spectator = true;
+  else {
+    const [T, s] = tableOf(S, id);
+    if (T) T.auto[s] = S.prefs[id] || null;
+  }
   return q || p;
 }
 
@@ -135,6 +139,13 @@ export function backToLobby(S) {
   if (people.length > MAX_PLAYERS) people.slice(MAX_PLAYERS).forEach((p) => { p.spectator = true; });
 }
 
+export function resumeClock(S, now) {
+  if (S.phase !== 'play') return;
+  if (S.mode === 'rush') rushResume(S.rush, now);
+  else if (S.stage === 'bracket') S.cup.at = now + 11000;
+  else S.tables.forEach((T) => R.resumeClock(T, now));
+}
+
 export { cupHurry, FORMATS };
 export const hurry = (T, now) => R.hurry(T, now, HURRY_MS);
 
@@ -206,7 +217,8 @@ function finish(S) {
   S.phase = 'over';
   if (S.cup) { S.winners = S.cup.champ.slice(); S.fans = cupFans(S); return; }
   const tot = totals(S);
-  S.winners = Object.entries(tot).sort((a, b) => b[1] - a[1]).slice(0, 1).map((x) => x[0]);
+  const top = Math.max(...Object.values(tot));
+  S.winners = Object.keys(tot).filter((id) => tot[id] === top);
 }
 
 export function totals(S) {
@@ -230,6 +242,7 @@ export function act(S, pid, m, now) {
   if (S.stage === 'bracket') return 'not-now';
   if (S.mode === 'rush') {
     const Rr = S.rush;
+    if (m.ctx != null && m.ctx !== rushCtx(Rr)) return 'stale';
     switch (m.a) {
       case 'take': return rushTake(Rr, pid);
       case 'call': return rushCall(Rr, pid, Number(m.c), Number(m.st));
@@ -242,7 +255,7 @@ export function act(S, pid, m, now) {
   const [T, s] = tableOf(S, pid);
   if (!T) return 'no-table';
   if (T.idle) T.idle[s] = 0;
-  if (m.hn != null && m.hn !== T.handNo) return 'stale';
+  if (m.ctx != null ? m.ctx !== R.ctxOf(T) : m.hn != null && m.hn !== T.handNo) return 'stale';
   switch (m.a) {
     case 'discard': return R.discard(T, s, Number(m.c), now);
     case 'win': return T.stage === 'claim' ? R.respond(T, s, { a: 'win' }, now) : R.selfWin(T, s, now);

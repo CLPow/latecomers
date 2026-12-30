@@ -1,5 +1,6 @@
 import { getNick } from '../../shared/nick.js';
-import { roomModes } from '../../shared/modes.js';
+import { roomModes, coverUp } from '../../shared/modes.js';
+import { covered } from '../../shared/manners.js';
 import { initVoice, playClip } from '../../shared/voice.js';
 import { setExit, exitRows, askLeave } from '../../shared/leave.js';
 import { initToy, fxSettings } from '../../shared/fxmenu.js';
@@ -120,7 +121,7 @@ const sheetOpen = () => !!cur;
 
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { if (cur) { if (!cur.sticky) closeSheet(); } else clearSel(); }
-  if ((e.key === 'r' || e.key === 'R') && !/input|textarea/i.test(e.target.tagName)) rotateSel();
+  if ((e.key === 'r' || e.key === 'R') && !e.repeat && !covered() && !/input|textarea/i.test(e.target.tagName)) rotateSel();
 });
 
 function ask(title, body, okLabel, danger = false) {
@@ -234,6 +235,10 @@ function resetRoomState() {
   app.roleShownFor = -1;
   app.endShown = -1;
   app.resultsView = false;
+  app.claimOpen = null;
+  app.lastTurnNo = -1;
+  app.hurryNote = null;
+  dropRoleCover();
 }
 
 const modes = roomModes({
@@ -244,6 +249,8 @@ const modes = roomModes({
     app.priv = null;
     app.sel = null;
     app.claimOpen = null;
+    app.showRole = false;
+    dropRoleCover();
     closeSheet();
     const k = `${app.pub.roundId}:${id}`;
     if (app.met.has(k)) return;
@@ -416,6 +423,8 @@ function onPub(raw) {
   app.pub = pub;
   app.recvAt = performance.now();
   if (pub.hurried && (pub.await ? pub.await.pid : pub.turn) === app.me.key && app.hurryNote !== pub.hurried) { app.hurryNote = pub.hurried; say(st('hurry_you')); ui('error'); }
+  if (pub.phase !== 'play') dropRoleCover();
+  else if (prev && prev.phase === 'end' && cur && cur.el.classList.contains('tt-resultsheet')) closeSheet();
   if (pub.phase === 'lobby') {
     app.inGame = false;
     app.resultsView = false;
@@ -474,8 +483,24 @@ function heatOf(pub) {
   return Math.min(1, Math.max(dry, (far - 0.35) * 1.2, 0));
 }
 
+let roleCover = null;
+function dropRoleCover() { roleCover?.remove(); roleCover = null; }
+const veiled = () => modes.on && app.pub?.phase === 'play' && !app.met.has(`${app.pub.roundId}:${app.me.key}`);
+function passRole() {
+  const pub = app.pub;
+  const k = `${pub.roundId}:${app.me.key}`;
+  const p = P(app.me.key);
+  if (roleCover || !p || (pub.await ? pub.await.pid : pub.turn) !== p.id || !veiled()) return;
+  app.showRole = false;
+  roleCover = coverUp(document.body, { name: p.name, avatar: avatar(p), onTake: () => { app.met.add(k); dropRoleCover(); renderGame(); showRoleCard(t('roleRound', { r: app.pub.round, n: app.pub.settings.rounds })); } });
+}
+
 function maybeShowRole() {
   const pub = app.pub;
+  if (modes.on) {
+    if (pub?.phase === 'play' && app.priv?.rid === pub.roundId && app.priv.role) passRole();
+    return;
+  }
   if (!pub || pub.phase !== 'play' || app.roleShownFor === pub.roundId || !app.priv || app.priv.rid !== pub.roundId || !app.priv.role) return;
   app.roleShownFor = pub.roundId;
   app.met.add(`${pub.roundId}:${app.me.key}`);
@@ -583,6 +608,7 @@ function openClaim() {
     if (sendBtn.disabled) return;
     st.sent = true;
     clearInterval(left);
+    stopRec();
     const p = app.pub;
     const m = { t: 'act', a: 'claim', ctx: p.roundId + ':' + p.turnNo, says: st.says, text: text.value.trim(), voice: st.voice || undefined };
     closeSheet();
@@ -842,7 +868,7 @@ function logLine(e) {
     case 'pump': return t('l_pump', { who });
     case 'bats': return t('l_bats', { who, tgt });
     case 'round': return t('l_round', { r: e.round });
-    case 'enter': return t('l_enter', { a: nm(e.pid) });
+    case 'enter': return t('l_enter', { a: who });
     case 'end': return e.side === 'dig' ? t('l_endDig') : t('l_endTrt');
     default: return '';
   }
@@ -1578,7 +1604,8 @@ function renderHand() {
   const priv = app.priv;
   const hand = priv && priv.rid === app.pub.roundId ? priv.hand : [];
   const me = meP();
-  const ids = hand.map((c) => c.id).join(',') + ':' + app.pub.phase + ':' + getLang();
+  const veil = veiled();
+  const ids = (veil ? '' : hand.map((c) => c.id).join(',')) + ':' + app.pub.phase + ':' + getLang();
   const el = $('#hand');
   el.classList.toggle('my-turn', myTurn());
   if (el._ids === ids) return;
@@ -1589,8 +1616,8 @@ function renderHand() {
     el.innerHTML = `<p class="empty">${esc(t(me?.spectator ? 'handWatch' : 'handWait'))}</p>`;
     return;
   }
-  if (!hand.length) {
-    el.innerHTML = `<p class="empty">${app.pub.phase === 'play' ? esc(t('handEmpty')) : ''}</p>`;
+  if (veil || !hand.length) {
+    el.innerHTML = `<p class="empty">${!veil && app.pub.phase === 'play' ? esc(t('handEmpty')) : ''}</p>`;
     return;
   }
   const mid = (hand.length - 1) / 2;
@@ -1629,7 +1656,7 @@ function renderRoleChip() {
   const role = app.priv?.role;
   const chip = $('#roleChip');
   const me = meP();
-  if (!role || !me || me.spectator || me.wait || app.pub.phase === 'lobby') { chip.hidden = true; return; }
+  if (!role || !me || me.spectator || me.wait || app.pub.phase === 'lobby' || veiled()) { chip.hidden = true; return; }
   chip.hidden = false;
   if (app.showRole) {
     chip.className = 'tt-role shown role-' + role;

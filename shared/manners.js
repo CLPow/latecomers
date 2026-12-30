@@ -5,6 +5,7 @@ import { note, ui } from './paper.js';
 const LAYERS = '.lc-sheet-back, .ppv-sheet, .lc-chat-sheet-back, #modal:not([hidden]), #side.open';
 const layers = () => [...document.querySelectorAll(LAYERS)].filter((x) => x.id !== 'side' || document.querySelector('#sheetBackdrop.show'));
 const top = () => layers().pop() || null;
+export const covered = () => !!top() || peekOpen() || !!document.querySelector('.kt-cover, .fb-back');
 const inRoom = () => { const h = document.getElementById('home'); return !!h && !h.getClientRects().length; };
 const boxOf = (l) => l.querySelector('.lc-sheet, .ppv-card, .lc-chat-sheet, .modal-card') || l;
 
@@ -65,7 +66,7 @@ function exit(l) {
 
 function onKey(e) {
   if (e.ctrlKey || e.metaKey || e.altKey) { e.stopImmediatePropagation(); return; }
-  if (e.repeat && (e.key === 'Enter' || e.key === ' ') && e.target.closest?.('button')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+  if (e.repeat && (e.key === 'Enter' || e.key === ' ') && !e.target.closest?.('input, textarea')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
   if (e.isTrusted) keys = true;
   if (e.key !== 'Tab') return;
   const l = top();

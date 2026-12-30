@@ -201,12 +201,12 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen || rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 
 document.addEventListener('keydown', (e) => {
   const p = K.app.pub;
-  if (!p || p.phase !== 'play' || K.app.modal || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (!p || p.phase !== 'play' || K.covered() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (p.stage === 'pick' && ['1', '2', '3', '4'].includes(e.key)) $(`.lb-cards [data-c="${R.MOVES[e.key - 1]}"]:not(:disabled)`)?.click();
   else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.lb-panel .primary:not(:disabled)')?.click();
 });

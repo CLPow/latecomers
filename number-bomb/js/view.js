@@ -23,7 +23,6 @@ let lastBoom = '';
 export function settingsUI(s) {
   return [
     { k: 'max', type: 'seg', num: true, label: t('bo_max'), opts: [50, 100, 200, 500, 1000].map((v) => [v, '1–' + v]), val: s.max },
-    { k: 'rounds', type: 'step', label: t('bo_rounds'), min: 1, max: 10, val: s.rounds, fmt: (v) => t('rounds', { n: v }) },
     { k: 'turnSecs', type: 'step', label: t('bo_turn'), min: 5, max: 30, val: s.turnSecs, fmt: (v) => t('secs', { n: v }) },
     { k: 'speedup', type: 'tog', label: t('bo_speed'), sub: t('bo_speedSub'), val: s.speedup },
     { k: 'cards', type: 'tog', label: t('bo_cards'), sub: t('bo_cardsSub'), val: s.cards },
@@ -51,6 +50,7 @@ export function turnOf(c) {
 
 export function onPhase(c) {
   const g = c.g;
+  liveTyped = { id: null, v: '' };
   if (g.phase === 'turn') {
     entry = '';
     picking = false;
@@ -183,7 +183,6 @@ addStrings({
     bopd_big: '数字更多，拖得更久',
     bo_blurb: '轮流报数，范围越收越紧。谁踩中，谁完。',
     bo_max: '数字范围',
-    bo_rounds: '局数',
     bo_turn: '每人思考时间',
     bo_speed: '越来越快',
     bo_speedSub: '范围很小的时候思考时间减半',
@@ -221,7 +220,6 @@ addStrings({
     bopd_big: 'More numbers, longer dread',
     bo_blurb: 'Call a number. The range closes in. Someone gets it.',
     bo_max: 'Number range',
-    bo_rounds: 'Rounds',
     bo_turn: 'Thinking time',
     bo_speed: 'Speed up',
     bo_speedSub: 'Thinking time halves when the range gets small',

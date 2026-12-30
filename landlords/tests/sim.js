@@ -1,5 +1,6 @@
 import { newState, addPlayer, startGame, act, tick, netWorth, actCtx, StaleAction } from '../js/rules.js';
 import { botStep } from '../js/bot.js';
+import { SPACES, GROUP_SPACES, UTILITY_SPACES } from '../js/board.js';
 import { PACKS, HOUSE_RULES } from '../js/packs.js';
 
 const games = Number(process.argv[2] || 40);
@@ -70,6 +71,88 @@ console.log('pack features seen:', JSON.stringify(seen));
 console.log('rejected bot actions:', Object.keys(errors).length ? JSON.stringify(errors) : 'none');
 
 const assert = (ok, msg) => { if (!ok) throw new Error(msg); };
+const setup = (house = {}) => {
+  const s = newState({ mode: 'classic', packs: ALL, house });
+  const h = addPlayer(s, { name: 'H' });
+  addPlayer(s, { name: 'G' });
+  addPlayer(s, { name: 'B', bot: true });
+  startGame(s, [], 0);
+  return { s, h, g: s.players.find((p) => p.name === 'G'), b: s.players.find((p) => p.bot) };
+};
+const stale = (f) => { try { f(); } catch (e) { return e instanceof StaleAction; } return false; };
+{
+  const { s, h, g } = setup();
+  s.turn = s.players.indexOf(h);
+  const auction = () => { s.stage = 'buy'; s.pending = 1; act(s, h.id, { t: 'decline' }, [], 0); };
+  auction();
+  const ctx = actCtx(s);
+  act(s, g.id, { t: 'bid', amt: 10, ctx }, [], 0);
+  act(s, h.id, { t: 'bid', amt: 20, ctx }, [], 0);
+  assert(s.auction.bid === 20, 'a bid in the running auction was refused');
+  s.turnId++;
+  auction();
+  assert(stale(() => act(s, g.id, { t: 'bid', amt: 300, ctx }, [], 0)) && s.auction.bid < 300, 'a late bid landed in the next auction');
+  act(s, g.id, { t: 'bid', amt: 30 }, [], 0);
+  assert(s.auction.bid === 30, 'a bid without a context was refused');
+}
+{
+  const { s, h, g } = setup();
+  const cash = h.cash;
+  assert(stale(() => act(s, h.id, { t: 'accuse', target: g.id, at: 1000 }, [], 14000)) && h.cash === cash, 'a late accusation was fined');
+  s.cheat = { pid: g.id, at: 1000, kind: 'skim', amt: 10 };
+  act(s, h.id, { t: 'accuse', target: g.id, at: 2000 }, [], 9000);
+  assert(h.cash > cash, 'a late but correct accusation was lost');
+  s.turnId++;
+  const before = h.cash;
+  act(s, h.id, { t: 'accuse', target: g.id }, [], 20000);
+  assert(h.cash < before, 'a wrong accusation without a time was not fined');
+}
+{
+  const offers = (s, h, b, rounds) => {
+    const spaces = GROUP_SPACES[3];
+    spaces.slice(0, -1).forEach((i) => { s.props[i].o = b.id; });
+    s.props[spaces.at(-1)].o = h.id;
+    const at = [];
+    for (let r = 0; r < rounds; r++) {
+      s.turnId += 3;
+      s.round++;
+      s.turn = s.players.indexOf(b);
+      s.stage = 'end';
+      b.cash = 1200;
+      for (let k = 0; k < 30; k++) {
+        const x = botStep(s, 0, false);
+        if (!x || x.a.t === 'end') break;
+        act(s, x.pid, x.a, [], 0);
+        if (x.a.t === 'propose') { at.push(r); act(s, h.id, { t: 'tradeReply', id: s.trades[0].id, accept: false }, [], 0); break; }
+      }
+    }
+    return at;
+  };
+  const one = setup();
+  one.s.turnId = 120;
+  const a = offers(one.s, one.h, one.b, 12);
+  assert(a.length >= 2 && a.every((r, i) => !i || r - a[i - 1] >= 5), `a declined bot offer came back too soon: ${a}`);
+  const two = setup();
+  assert(offers(two.s, two.h, two.b, 2).length === 1, 'a bot stopped trading after a rematch');
+}
+for (const why of ['jail', 'blackout', 'normal']) {
+  const s = newState({ packs: { house: true, market: true }, house: { jailNoRent: true } });
+  addPlayer(s, { name: 'A' });
+  addPlayer(s, { name: 'B' });
+  startGame(s, [], 0);
+  const c = s.players[s.turn];
+  const o = s.players.find((p) => p !== c);
+  UTILITY_SPACES.forEach((i) => { s.props[i].o = o.id; });
+  if (why === 'jail') o.inJail = true;
+  if (why === 'blackout') s.market = [{ target: 'utility', mult: 0, until: 9 }];
+  s.stage = 'teleport';
+  s.decks.fortune = [5];
+  const was = o.cash;
+  act(s, c.id, { t: 'teleport', sp: SPACES.find((x) => x.type === 'fortune').i }, [], 0);
+  assert(why === 'normal' ? o.cash > was : o.cash === was, `utility card rent is wrong: ${why}, ${o.cash - was}`);
+}
+console.log('late moves, repeated offers and utility rent: ok');
+
 const HUMAN = {
   roll: (s, p) => (p.inJail && p.cash >= 50 && Math.random() < 0.5 ? { t: 'payJail' } : { t: 'roll' }),
   buy: (s, p) => (Math.random() < 0.6 ? { t: 'buy' } : { t: 'decline' }),

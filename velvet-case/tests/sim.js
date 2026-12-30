@@ -99,6 +99,21 @@ function game(id, people, bots, { leave = 0, late = 0, timer = 'off', quiet = 0,
   }
   return { min: (now - t0) / 60000, caught: s.tables.filter((t) => t.end === 'caught').length / s.tables.length, tables: s.tables.length };
 }
+{
+  let now = 1e6; const s = R.newGame('h'); for (const id of ['h', 'a', 'b']) R.addPlayer(s, { id, name: id, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; const r = Object.keys(t.seats)[3];
+  R.addPlayer(s, { id: 'late', name: 'late', emoji: 'x', color: '#000000' }); R.addPlayer(s, { id: 'late', name: 'late', emoji: 'x', color: '#000000' });
+  ok(t.room.filter((id) => id === 'late').length === 1, 'joiner seated once'); ok(R.act(s, 'late', { a: 'role', r }, now) === null, 'joiner picks a role');
+  for (const id of ['h', 'a', 'b']) R.act(s, id, { a: 'ready' }, now);
+  for (let i = 0; i < 20 && s.stage === 'cast'; i++) { now += 500; R.tick(s, now); }
+  ok(s.stage !== 'cast' && R.roleOf(t, 'late') === r, 'joiner keeps the role');
+}
+{
+  const drop = (s, id, now) => { R.setConnected(s, id, false); R.P(s, id).offAt = now; };
+  let now = 1e6; const s = R.newGame('h'); for (const id of ['h', 'a', 'b']) R.addPlayer(s, { id, name: id, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; Object.keys(t.seats).slice(0, 2).forEach((r, i) => R.act(s, ['h', 'a'][i], { a: 'role', r }, now));
+  ok(s.ready.h && s.ready.a && !s.ready.b, 'two of three ready'); drop(s, 'b', now); now += 7000; R.tick(s, now); ok(s.stage === 'cast', 'a short drop keeps the stage'); now += 1200; R.tick(s, now); ok(s.stage !== 'cast', 'a long drop moves on');
+}
 const words = readFileSync(new URL('../js/strings.js', import.meta.url), 'utf8');
 for (const c of LIBRARY) for (const k of [`pl_${c.place}`, ...c.types.map((x) => `ty_${x}`), ...c.moods.map((x) => `mo_${x}`)]) ok(words.split(`${k}:`).length === 3, `${c.id} label ${k}`);
 const only = process.argv[3]; for (const c of LIBRARY.filter((q) => !only || only.split(',').includes(q.id))) {

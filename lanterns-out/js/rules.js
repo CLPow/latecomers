@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, away } from '../../shared/tables.js';
 import { ROLES, TOWN, LOST, TELLS, NEEDS, PRESETS, isBad, seemsBad, cast, fakeFor, setOf, presetFor, helpersFor, drownFor, turnsFor, ferryFor } from './roles.js';
 import * as B from './bots.js';
 
@@ -294,6 +294,7 @@ function finish(s, t, side, why, now) {
   win.forEach((id) => { if (P(s, id)) P(s, id).score += 2; });
   t.seats.forEach((id) => { (s.sum[id] ||= [0, 0, 0])[2] = t.board.filter((x) => x.by === id).length; });
   t.res = { side, why, win };
+  t.ready = {};
   say(t, 'win', { side });
   stage(t, 'end', now, 90000);
 }
@@ -401,13 +402,13 @@ export function tick(s, now) {
   for (const t of s.tables.slice()) { if (s.phase !== 'play') break; if (step(s, t, now)) hit = true; }
   return hit;
 }
-const people = (s, t, live) => t.seats.filter((id) => !gone(s, id) && !P(s, id).bot && (!live || !t.dead[id]));
+const people = (s, t, now, live) => t.seats.filter((id) => !away(s, id, 0, now, AWAY) && !P(s, id).bot && (!live || !t.dead[id]));
 function step(s, t, now) {
   const late = t.deadline && now >= t.deadline;
-  const due = (id, at) => (P(s, id)?.bot && now >= at) || late || (gone(s, id) && now - t.at > AWAY);
+  const due = (id, at) => (P(s, id)?.bot && now >= at) || late || away(s, id, t.at, now, AWAY);
   switch (t.stage) {
     case 'deal':
-      if (!late && !(now - t.at > 3500 && people(s, t).every((id) => t.seen[id]))) return false;
+      if (!late && !(now - t.at > 3500 && people(s, t, now).every((id) => t.seen[id]))) return false;
       toNight(s, t, now);
       return true;
     case 'night': {
@@ -416,14 +417,14 @@ function step(s, t, now) {
         if (t.dead[id]) { if (t.asks && !(id in t.ballot) && P(s, id)?.bot && now >= t.botAts[id]) { t.ballot[id] = B.ballot(t, id); hit = true; } } else if (!t.acts[id] && due(id, t.botAts[id])) { t.acts[id] = B.night(t, id); hit = true; }
       }
       const live = alive(t);
-      if (live.every((id) => t.acts[id]) && now - t.at > 4500 && (late || !t.asks || now - t.at > 25000 || people(s, t).every((id) => !t.dead[id] || id in t.ballot))) { dawn(s, t, now); return true; }
+      if (live.every((id) => t.acts[id]) && now - t.at > 4500 && (late || !t.asks || now - t.at > 25000 || people(s, t, now).every((id) => !t.dead[id] || id in t.ballot))) { dawn(s, t, now); return true; }
       return hit;
     }
     case 'dawn': if (now < t.until) return false; toDay(s, t, now); return true;
     case 'day': {
       const p = t.plan.find(([at]) => now >= at);
       if (p) { t.plan = t.plan.filter((x) => x !== p); run(s, t, p, now); return true; }
-      const live = people(s, t, true);
+      const live = people(s, t, now, true);
       const quiet = !t.plan.length && now - t.at > 3000;
       if (late || (quiet && live.length && live.every((id) => t.ready[id])) || (quiet && !live.length && now - t.at > 6000)) { toDusk(s, t, now); return true; }
       return false;
@@ -443,7 +444,7 @@ function step(s, t, now) {
       return true;
     }
     case 'end': {
-      if (!late && !(now - t.at > 8000 && people(s, t).every((id) => t.ready[id]))) return false;
+      if (!late && !(now - t.at > 8000 && people(s, t, now).every((id) => t.ready[id]))) return false;
       stage(t, 'done', now);
       if (s.tables.every((x) => x.stage === 'done')) settle(s, now);
       return true;
@@ -455,7 +456,7 @@ function run(s, t, [, k, id, x], now) {
   if (k === 'share') { if (!t.seats.includes(id)) return; t.notes[id].forEach((n, i) => { if (!n.s) share(t, id, i, now); }); return; }
   if (k === 'talk') { const w = t.seats.includes(id) && B.talk(t, id); if (w) speak(t, id, w.k, w.of, now); return; }
   if (k === 'clerk') { if (t.seats.includes(id) && P(s, id)?.bot && !t.dead[id]) inspect(t, id, x || B.suspect(t, id), now); return; }
-  const live = people(s, t, true);
+  const live = people(s, t, now, true);
   if (k === 'accuse') { if (live.length && t.accs >= accCap(t) - 1) return; const w = B.accuse(s, t); if (w) accuse(s, t, w.by, w.of, now); }
 }
 const WAITS = ['deal', 'night', 'day', 'vote'];
@@ -467,7 +468,7 @@ export function hurry(s, now) {
 function waiting(s, t) {
   if (t.stage === 'deal') return t.seats.filter((id) => !t.seen[id] && !P(s, id)?.bot);
   if (t.stage === 'night') return t.seats.filter((id) => (t.dead[id] ? t.asks && !(id in t.ballot) && !P(s, id)?.bot : !t.acts[id]));
-  if (t.stage === 'day') return people(s, t, true).filter((id) => !t.ready[id]);
+  if (t.stage === 'day') return people(s, t, Infinity, true).filter((id) => !t.ready[id]);
   if (t.stage === 'vote') return voters(t).filter((id) => !(id in t.votes));
   return [];
 }

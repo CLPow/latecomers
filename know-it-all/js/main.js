@@ -9,7 +9,7 @@ import { load } from './bank/index.js';
 import { sfx, buzz } from './fx.js';
 
 const GOLD = '#f6e3b0';
-const ui = { key: '', v: null, step: 0, timers: [], off: [], opened: -1 };
+const ui = { key: '', v: null, step: 0, timers: [], off: [], opened: -1, lockAt: -1e4 };
 let K;
 const MODE_IC = { classic: 'trophy', teams: 'flag', quick: 'bolt', survivor: 'heart' };
 const LET = ['A', 'B', 'C', 'D'];
@@ -35,15 +35,15 @@ const game = {
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: (pub) => pub.stage === 'reveal' || (pub.stage === 'cat' && !pub.wager) || pub.open > 0,
   tick: () => { if (K.app.pub.wait?.includes(K.me())) sfx.tick(); },
-  reset: () => { clearTimers(); Object.assign(ui, { key: '', v: null, step: 0, opened: -1 }); },
+  reset: () => { clearTimers(); Object.assign(ui, { key: '', v: null, vFor: null, step: 0, opened: -1 }); },
   describe(e) {
-    if (e.k === 'start') return t('lg_start', { n: e.n });
+    if (e.k === 'start') return t('lg_start', { n: e.q });
     if (e.k === 'ask') return t('c_' + e.cat);
-    if (e.k === 'reveal') return e.one ? t('lg_one', { name: K.nm(e.one) }) : t('lg_reveal', { n: e.n, of: e.of });
+    if (e.k === 'reveal') return e.one ? t('lg_one', { name: K.nm(e.one) }) : t('lg_reveal', { n: e.q, of: e.of });
     if (e.k === 'out' || e.k === 'risen') return t('lg_' + e.k, { name: K.nm(e.pid) });
     return e.k === 'over' ? t('lg_over') : '';
   },
-  render, events, results,
+  render, events, results, logOf: (pub) => pub.log,
   actions: {
     start: () => { const h = K.app.host; if (!h) return; h.state.seen = seen(); load(R.wantKeys(h.state.settings)).then(() => { K.hostAct('start'); try { localStorage.setItem(SEEN, JSON.stringify(h.state.seen.slice(-1200))); } catch { /* storage full */ } }).catch(() => K.toast(t('k_noConn'))); },
     pick: (b) => pick(Number(b.dataset.i), b),
@@ -59,7 +59,7 @@ K = createGame(game);
 
 const clearTimers = () => { ui.timers.forEach(clearTimeout); ui.timers = []; };
 const later = (ms, fn) => ui.timers.push(setTimeout(fn, ms));
-const spec = () => K.P(K.me())?.spectator;
+const spec = () => { const p = K.P(K.me()); return !p || p.spectator; };
 const txt = (pub) => pub.q[getLang()] || pub.q.en;
 const fmt = (n, pub) => { const u = txt(pub).u; const year = !u && pub.q.max <= 2100 && pub.q.min >= 0 && pub.q.max > 1000; return `${year ? n : Number(n).toLocaleString(getLang() === 'zh' ? 'zh-CN' : 'en-US')}${u ? ' ' + u : ''}`; };
 
@@ -172,7 +172,7 @@ function footHtml(pub, priv) {
   const done = ui.step >= 3;
   const h = headline(pub);
   const ready = pub.done.includes(K.me());
-  return `<div class="kq-res ${done ? 'in' : ''} ${h.good ? 'good' : ''}"><div class="v"><b>${esc(h.b)}</b>${h.pts ? `<span>${h.pts > 0 ? '+' : ''}${h.pts}</span>` : ''}</div><small>${esc(h.extra)}</small><p>${esc(s[getLang()] || s.en)}</p></div>${spec() ? '' : `<button class="lc-btn big primary" data-action="nextq" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
+  return `<div class="kq-res ${done ? 'in' : ''} ${h.good ? 'good' : ''}"><div class="v"><b>${esc(h.b)}</b>${h.pts ? `<span>${h.pts > 0 ? '+' : ''}${h.pts}</span>` : ''}</div><small>${esc(h.extra === h.b ? '' : h.extra)}</small><p>${esc(s[getLang()] || s.en)}</p></div>${spec() ? '' : `<button class="lc-btn big primary" data-action="nextq" ${ready || !done ? 'disabled' : ''}>${esc(ready ? t('nextWait') : t('next'))}</button>`}`;
 }
 
 function crewHtml(pub) {
@@ -266,7 +266,7 @@ function events(evs, pub, { fresh, prev }) {
   if (prev?.turnId !== pub.turnId || fresh) {
     if (pub.stage === 'cat') { if (pub.first && pub.i > 0 && pub.settings.mode !== 'quick') { sfx.round(); slam(t('r' + pub.r), { color: GOLD, ms: 1200 }); } else if (!fresh) sfx.cat(); move($('.kq-card'), 'pop'); }
     if (pub.stage === 'ask') sfx.ask();
-  } else if (pub.done?.length > (prev?.done?.length || 0) && pub.stage === 'ask' && !pub.done.every((id) => prev.done.includes(id) || id === K.me())) { sfx.other(); setHeat(pub.wait.length <= 2 ? 0.7 : 0.35); }
+  } else if (pub.done?.length > (prev?.done?.length || 0) && pub.stage === 'ask' && !pub.done.every((id) => prev.done.includes(id) || id === K.me())) { if (performance.now() - ui.lockAt > 600) { ui.lockAt = performance.now(); sfx.other(); } setHeat(pub.wait.length <= 2 ? 0.7 : 0.35); }
 }
 
 function results(pub, { fresh }) {
@@ -291,12 +291,12 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = t('m_' + pub.settings.mode);
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (mine) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (mine) { sfx.win(); fireworks(4); } else if (K.P(K.me())) sfx.lose();
 }
 
 document.addEventListener('keydown', (e) => {
   const pub = K.app.pub;
-  if (!pub || pub.phase !== 'play' || K.app.modal || /TEXTAREA/.test(document.activeElement?.tagName) || (document.activeElement?.tagName === 'INPUT' && document.activeElement.type !== 'range')) return;
+  if (!pub || pub.phase !== 'play' || K.covered() || /TEXTAREA/.test(document.activeElement?.tagName) || (document.activeElement?.tagName === 'INPUT' && document.activeElement.type !== 'range')) return;
   const i = '1234'.indexOf(e.key) >= 0 ? '1234'.indexOf(e.key) : 'abcd'.indexOf(e.key.toLowerCase());
   if (i >= 0 && e.key.length === 1 && pub.stage === 'ask' && pub.type === 'c') $(`.kq-o[data-i="${i}"]:not([aria-disabled])`)?.click();
   if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.kq-foot .primary:not(:disabled)')?.click();

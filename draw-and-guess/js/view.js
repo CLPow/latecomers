@@ -305,7 +305,9 @@ export function render(c) {
   const g = c.g;
   st.amDrawer = g.phase === 'draw' && g.drawer === c.me;
   st.send = c.sendInk;
-  if (g.inkSeq !== st.q && g.phase !== 'draw') { st.q = g.inkSeq; st.segs = []; }
+  if (g.inkSeq !== st.q && g.inkSeq !== st.seen) { st.segs = []; redraw(); }
+  st.seen = g.inkSeq;
+  if (g.phase !== 'draw') st.q = g.inkSeq;
   const s = slots(c.stage, 'dr', ['now', 'grid']);
   if (!s.grid.querySelector('.drawlayout')) {
     s.grid.innerHTML = '<div class="drawlayout"><div class="dl-players" id="dlPlayers"></div><div class="dl-board"><div id="dlTop"></div><div class="drawwrap" id="drawwrap"><div id="dlOver"></div><div class="likes ctl" id="dlLikes"></div></div><div id="toolbar"></div></div><div class="dl-chat card"><div id="feedBox"></div><div id="closeBox"></div><div id="guessBox"></div></div></div>';
@@ -391,8 +393,7 @@ function act(c, a) {
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'guessIn') document.querySelector('[data-a="guess"]')?.click(); });
 
 export function resultHero(c, r) {
-  const w = r.winners[0];
-  return `<div class="rh">${w ? t('dr_win', { name: esc(c.name(w)) }) : ''}</div><div class="rs">${r.turns.map((x) => esc(c.W(x.word) || '?')).join(' · ')}</div>`;
+  return `<div class="rh">${r.winners.length ? t('dr_win', { name: r.winners.map((x) => esc(c.name(x))).join(t('sep')) }) : t('dr_noWin')}</div><div class="rs">${r.turns.map((x) => esc(c.W(x.word) || '?')).join(' · ')}</div>`;
 }
 
 export function resultDetail(c, r) {
@@ -454,7 +455,7 @@ addStrings({
     dr_shout: '现场的人直接喊出答案，画家会点你。',
     dr_tapHint: '点一下在现场喊对答案的人（按顺序）',
     dr_giveup: '画不下去了',
-    dr_win: '{name} 看懂了所有鬼画符',
+    dr_win: '{name} 看懂了所有鬼画符', dr_noWin: '没有人猜中',
     dr_rules: `<h3>玩法</h3><p>轮到的人从 3 个词里选一个画出来，<b>不能写字</b>。其他人在下面输入答案，越早猜中分越高，画家也会因为有人猜中而得分。</p>
 <h3>提示</h3><p>时间过半后会逐渐露出字。快猜中时会提示“很接近了”。</p>
 <h3>线下 / 混合</h3><p>线下可以用大屏显示画布，大家直接喊答案，画家或房主点选喊对的人。混合模式下，线上的人打字，现场的人用喊的。</p>
@@ -513,7 +514,7 @@ addStrings({
     dr_shout: 'In the room, shout your guess. The drawer taps you.',
     dr_tapHint: 'Tap players in the room who shouted it right (in order)',
     dr_giveup: 'Give up',
-    dr_win: '{name} could read anything',
+    dr_win: '{name} could read anything', dr_noWin: 'Nobody guessed a thing',
     dr_rules: `<h3>How to play</h3><p>The drawer picks one of 3 words and draws it. <b>No writing letters!</b> Everyone else types guesses. Guess sooner for more points; the drawer scores for every correct guess.</p>
 <h3>Hints</h3><p>Letters appear after half the time. You get a “so close” nudge when you’re nearly there.</p>
 <h3>In person / mixed</h3><p>In person, show the canvas on a big screen and shout answers. The drawer or host taps who got it. In mixed mode, online players type and the room shouts.</p>

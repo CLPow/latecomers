@@ -512,7 +512,8 @@ function land(s, p, ev, dice, opt = {}) {
         log(s, `${sp.name} is mortgaged — no rent due`, p.id);
       } else {
         const owner = P(s, pr.o);
-        let rent = opt.utility10 ? dice * 10 : calcRent(s, i, dice);
+        let rent = calcRent(s, i, dice);
+        if (opt.utility10 && rent) rent = dice * 10;
         if (opt.mult) rent *= opt.mult;
         log(s, `${p.name} pays ${money(rent)} rent to ${owner.name} for ${sp.name}`, p.id);
         pay(s, p, owner, rent, `Rent · ${sp.name}`, ev);
@@ -848,6 +849,7 @@ export function tradeError(s, t) {
 }
 
 export class StaleAction extends Error {}
+export const LATE_MS = 3000;
 export const TURN_ACTS = ['roll', 'payJail', 'useCard', 'buy', 'decline', 'end', 'busPick', 'teleport'];
 export const actCtx = (s) => (s.step == null ? `${s.turnId}:${s.stage}` : `${s.turnId}:${s.stage}:${s.step}`);
 
@@ -996,19 +998,21 @@ export function act(s, pid, a, ev, now = Date.now()) {
       need(target && !target.bankrupt && target.id !== pid, 'Pick someone to accuse');
       const key = `${s.turnId}:${pid}`;
       need(!s.accused[key], 'You already accused someone this turn');
-      s.accused = { [key]: true, ...Object.fromEntries(Object.entries(s.accused).filter(([k]) => k.startsWith(s.turnId + ':'))) };
       const c = s.cheat;
-      if (c && c.pid === target.id && now - c.at <= CHEAT_WINDOW) {
+      const caught = c && c.pid === target.id && now - c.at <= CHEAT_WINDOW;
+      if (!caught && a.at && now - a.at > LATE_MS) throw new StaleAction('late');
+      s.accused = { [key]: true, ...Object.fromEntries(Object.entries(s.accused).filter(([k]) => k.startsWith(s.turnId + ':'))) };
+      if (!caught) {
+        log(s, `🙊 ${p.name} wrongly accused ${target.name}`, pid);
+        ev.push({ k: 'falseAccuse', pid, target: target.id });
+        pay(s, p, target, FALSE_FINE, 'False accusation', ev);
+      } else {
         s.cheat = null;
         log(s, `🚨 ${p.name} caught ${target.name} cheating!`, pid);
         ev.push({ k: 'caught', pid: target.id, by: pid, kind: c.kind, amt: c.amt });
         const victim = c.victim ? P(s, c.victim) : null;
         pay(s, target, victim && !victim.bankrupt ? victim : 'bank', c.amt, 'Give it back', ev);
         pay(s, target, p, CATCH_REWARD, 'Caught cheating', ev);
-      } else {
-        log(s, `🙊 ${p.name} wrongly accused ${target.name}`, pid);
-        ev.push({ k: 'falseAccuse', pid, target: target.id });
-        pay(s, p, target, FALSE_FINE, 'False accusation', ev);
       }
       break;
     }

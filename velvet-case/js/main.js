@@ -11,7 +11,7 @@ import * as A from './stage-audio.js';
 import { sfx, buzz } from './fx.js';
 
 const local = { get: (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, set: (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* storage unavailable */ } } };
-const FRESH = () => ({ page: 0, vote: {}, q: 0, lineKey: '', stepKey: '', seen: 0, tab: 'people', lf: 'all', find: '', f: {}, claim: {}, book: 0, found: null, handled: new Set(), first: 0, th: null, pk: null, lk: {}, cf: null });
+const FRESH = () => ({ page: 0, vote: {}, q: 0, lineKey: '', stepKey: '', seen: 0, tab: 'people', lf: 'all', find: '', f: {}, claim: {}, book: 0, found: null, handled: new Set(), first: 0, th: null, pk: null, lk: {}, cf: null, won: false, over: false });
 const ui = FRESH();
 let K;
 let size = local.get('vc-size', 1);
@@ -557,6 +557,7 @@ function countShow(pub) {
 }
 
 function results(pub, { fresh } = {}) {
+  if (fresh) ui.won = true;
   const e = need(cid(), 'end'); const el = $('#results');
   if (!e || !pack()) { setHtml(el, `<p class="vc-wait">${esc(t('loading'))}</p>`); return; }
   const p = new Set(played()); p.add(cid()); local.set('vc-played', [...p]);
@@ -568,7 +569,7 @@ function results(pub, { fresh } = {}) {
     <div class="scroll">${long ? answers : ''}<div class="res-list">${rows.map(({ r, id, p: pl }) => `<div class="res-row ${id === me ? 'me' : ''}">${r ? face(r, 'xs') : `<span class="fc xs">${K.av?.(id) || ''}</span>`}<span class="who"><b>${esc(r ? cname(r) : K.nm(id))}</b><small>${esc(r ? (pl.bot ? t('bots') : K.nm(id)) : t('mode_detective'))}</small></span>${r !== bad ? `<span class="rt">${pack().questions.map((k) => `<i class="${q.votes?.[id]?.[k.id] === e.answers[k.id] ? 'y' : ''}"></i>`).join('')}</span>` : `<span class="rt">${ic('skull')}</span>`}<span class="sc">${pl.score}</span></div>`).join('')}</div>
     <h4>${esc(t('liesT'))}</h4>${e.lies.map((l) => { const s = lineById(l.line); return `<div class="ly">${face(l.by, 'xs')}<p><s>${esc(x(s?.text))}</s>${esc(x(l.truth))}</p><button data-action="hear" data-id="${l.line}" aria-label="${esc(t('hearLie'))}">${ic('play')}</button></div>`; }).join('')}</div>
     <div class="sh-actions">${K.isHost() ? btn('newcase', t('another'), { cls: 'big primary', icon: 'book' }) : `<p class="muted">${esc(t('k_waitNext'))}</p>`}</div>`);
-  if (fresh || ui.over) return;
+  if (!ui.won || ui.over) return;
   ui.over = true;
   if (won) { sfx.ui('success'); burst({ x: innerWidth / 2, y: innerHeight * 0.3 }, { n: 30 }); }
 }

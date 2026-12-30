@@ -430,6 +430,7 @@ function onPub(pub) {
     app.inGame = false;
     app.lastN = -1;
     app.logs = [];
+    app.queue = [];
     app.limbo.clear();
     hideBomb(true);
     show('lobby');
@@ -448,7 +449,14 @@ function onPub(pub) {
     for (const x of pub.players) if (!known.has(x.id) && x.id !== app.me.key) { toast(t(x.spectator ? 'joinedSpec' : 'joinedP', { name: dispName(x) })); sfx.pop(); }
   }
   const fresh = app.lastN < 0;
-  if (!fresh) for (const e of pub.log) if (e.n > app.lastN) { if (e.k === 'boom' || e.k === 'left') app.limbo.add(e.by); enqueue((fast) => animate(e, fast), e.k); }
+  if (!fresh) for (const e of pub.log) if (e.n > app.lastN) { if (e.k === 'boom' || e.k === 'left') app.limbo.add(e.by); enqueue((fast) => animate(e, fast), e.k, e); }
+  const cut = document.hidden ? app.queue.length : app.queue.length > 10 ? app.queue.length - 3 : 0;
+  if (cut) app.queue = app.queue.filter((q, i) => {
+    if (!q.e || i >= cut) return true;
+    logEv(q.e);
+    if (q.e.k === 'boom' || q.e.k === 'left') app.limbo.delete(q.e.by);
+    return false;
+  });
   if (fresh) app.logs = pub.log.slice(-12);
   if (pub.log.length) app.lastN = Math.max(app.lastN, pub.log[pub.log.length - 1].n);
   if (fresh && pub.log.length && pub.log[0].k === 'deal' && pub.log.length < 3) enqueue(() => animate(pub.log[0]), 'deal');
@@ -459,8 +467,8 @@ function onPub(pub) {
   if (pub.phase === 'over' && app.shownWin !== pub.round && !app.queue.length && !app.busy) showResults();
 }
 
-function enqueue(fn, tag) {
-  app.queue.push({ fn, tag });
+function enqueue(fn, tag, e) {
+  app.queue.push({ fn, tag, e });
   if (!app.busy) pump();
 }
 
@@ -1092,6 +1100,7 @@ function syncBomb() {
     if (!st.hidden && p.stage !== 'after') hideBomb();
     return;
   }
+  if (p.stage === 'place') F.geiger(0);
   if (st.hidden || st.classList.contains('gone')) {
     const cooled = p.stage === 'place' && !b.crit;
     bombUi(b.crit ? 'crit' : cooled ? 'cooled' : 'melt');

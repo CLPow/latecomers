@@ -28,7 +28,7 @@ const game = {
   hideTimer: (pub) => pub.stage !== 'climb',
   tick: () => { if (K.app.pub.wait?.includes(K.me())) sfx.tick(); },
   reset: () => { T.clear(); Object.assign(ui, { key: '', st: '', run: -1, day: 0 }); },
-  describe: (e) => (e.k === 'start' ? t('lg_start') : e.k === 'fall' ? t('lg_fall', { name: K.nm(e.pid), n: e.lost }) : e.k === 'camp' ? t('lg_camp', { name: K.nm(e.pid) }) : e.k === 'top' ? t(e.n > 1 ? 'lg_topN' : 'lg_top', { n: e.n, name: K.nm(e.pid), c: e.c }) : e.k === 'over' ? t('lg_over') : ''),
+  describe: (e) => (e.k === 'start' ? t('lg_start') : e.k === 'fall' ? t('lg_fall', { name: K.nm(e.pid), n: e.lost }) : e.k === 'camp' ? t('lg_camp', { name: K.nm(e.pid) }) : e.k === 'top' ? t(e.q > 1 ? 'lg_topN' : 'lg_top', { n: e.q, name: K.nm(e.pid), c: e.c }) : e.k === 'over' ? t('lg_over') : ''),
   render, events, results,
   actions: {
     roll: () => { K.act('roll'); },
@@ -153,11 +153,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen || r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 document.addEventListener('keydown', (e) => {
   const p = K.app.pub;
-  if (!p || p.phase !== 'play' || K.app.modal || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (!p || p.phase !== 'play' || K.covered() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (/^[1-6]$/.test(e.key)) $$('.os-opts .op')[e.key - 1]?.click();
   else if (e.key.toLowerCase() === 'c') $('[data-action=camp]')?.click();
   else if ((e.key === 'Enter' || e.key === ' ') && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); $('[data-action=roll], [data-action=morning]:not(:disabled)')?.click(); }

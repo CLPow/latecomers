@@ -41,13 +41,31 @@ for (const preset of R.PRESETS) for (const [n, seating] of [[5], [6], [7], [8], 
     }
     if (steps % 5 === 0) { const v = R.publicView(s, now); for (const t of v.tables) if (!['end', 'done'].includes(t.stage)) ok(!t.role && !t.hist.some((h) => h.cut) && !JSON.stringify(t).includes('bookkeeper'), 'roles leaked'); }
     for (const p of s.players.filter((x) => !x.bot && x.on)) if (s.phase === 'play' && Math.random() < 0.2) human(s, p.id, now);
-    if (chaos && s.phase === 'play' && Math.random() < 0.004) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else R.setConnected(s, q.id, !q.on); } }
+    if (chaos && s.phase === 'play' && Math.random() < 0.004) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else { R.setConnected(s, q.id, !q.on); q.offAt = q.on ? 0 : now; } } }
     if (chaos && s.phase === 'play' && Math.random() < 0.002 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (chaos && Math.random() < 0.002) R.hurry(s, now);
     if (s.phase === 'play') R.tick(s, now);
   }
   ok(s.phase === 'over', `unfinished ${preset} ${n}`);
   if (bots) for (const t of s.tables) { const q = (stat[`${preset} ${n}${n > 10 ? ' ' + seating : ''}`] ||= { g: 0, good: 0, jobs: 0, hunt: 0, min: 0, props: 0, forced: 0 }); q.g++; if (t.res.side === 'good') q.good++; if (t.won >= t.goal) q.jobs++; if (t.res.why === 'hunt') q.hunt++; q.min += (now - 1e6) / 60000; q.props += t.hist.length; q.forced += t.hist.filter((h) => h.forced).length; }
+}
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 10; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000', bot: i > 0 });
+  R.startGame(s, now); const t = s.tables[0]; t.lead = t.seats.findIndex((id) => id !== 'h'); R.act(s, 'h', { a: 'seen' }, now);
+  for (let i = 0; i < 200 && !(t.stage === 'pick' && t.crew.length); i++) { now += 200; R.tick(s, now); }
+  ok(t.plan?.length === t.jobs[0].q, 'bot has a plan');
+  const boss = t.seats[t.lead]; R.P(s, boss).bot = false;
+  for (const id of t.seats) if (t.crew.length < t.jobs[0].q && !t.crew.includes(id)) R.act(s, boss, { a: 'pick', id, tid: t.tid }, now);
+  ok(R.act(s, boss, { a: 'propose', tid: t.tid }, now) === null, 'taken over seat proposes');
+  for (let i = 0; i < 200 && t.stage !== 'pick'; i++) { now += 200; for (const id of t.seats) if (!R.P(s, id).bot || t.tries < 1) R.act(s, id, { a: 'vote', yes: false, tid: t.tid }, now); R.tick(s, now); }
+  ok(t.stage === 'pick' && !t.plan, 'old plan kept for the next leader');
+}
+const drop = (s, id, now) => { R.setConnected(s, id, false); R.P(s, id).offAt = now; };
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 6; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; t.seats.forEach((id) => R.act(s, id, { a: 'seen' }, now)); now += 3600; R.tick(s, now); ok(t.stage === 'pick', 'to pick');
+  const boss = t.seats[t.lead]; now += 60000; R.tick(s, now); drop(s, boss, now); now += 8000; R.tick(s, now); ok(t.stage === 'pick' && !t.crew.length, 'a short drop keeps the turn');
+  now += 1200; R.tick(s, now); ok(t.stage === 'vote', 'a long drop plays the turn');
 }
 for (const [k, q] of Object.entries(stat)) console.log(k.padEnd(18), 'good wins', Math.round((q.good / q.g) * 100) + '%', ' three jobs', Math.round((q.jobs / q.g) * 100) + '%', ' hunted', q.jobs ? Math.round((q.hunt / q.jobs) * 100) + '%' : '-', ' crews', (q.props / q.g).toFixed(1), ' forced', (q.forced / q.g).toFixed(2), ' min', (q.min / q.g).toFixed(1), ' games', q.g);
 console.log('checks', checks, 'fails', [...bad.values()].reduce((a, b) => a + b, 0), [...bad].slice(0, 12));

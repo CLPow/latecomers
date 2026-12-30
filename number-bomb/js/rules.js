@@ -71,9 +71,14 @@ function pass(g, to, now) {
   g.deadline = now + secsFor(g) * 1000;
 }
 
-function guess(g, pid, n, now) {
-  g.log.push({ k: 'n', id: pid, n });
+function push(g, e) {
+  g.log.push(e);
   if (g.log.length > 30) g.log.shift();
+  g.moves = (g.moves || 0) + 1;
+}
+
+function guess(g, pid, n, now) {
+  push(g, { k: 'n', id: pid, n });
   if (n === g.bomb) {
     g.losses[pid]++;
     g.hearts[pid] = Math.max(0, g.hearts[pid] - 1);
@@ -105,7 +110,7 @@ export function act(B, g, pid, m, now, rng) {
     case 'skip':
       if (!c.skip) return 'no-card';
       c.skip--;
-      g.log.push({ k: 'skip', id: pid });
+      push(g, { k: 'skip', id: pid });
       g.chain = true;
       pass(g, step(g, pid), now);
       return null;
@@ -113,7 +118,7 @@ export function act(B, g, pid, m, now, rng) {
       if (!c.rev) return 'no-card';
       c.rev--;
       g.dir = -g.dir;
-      g.log.push({ k: 'rev', id: pid });
+      push(g, { k: 'rev', id: pid });
       g.chain = true;
       pass(g, step(g, pid), now);
       return null;
@@ -121,7 +126,7 @@ export function act(B, g, pid, m, now, rng) {
       if (!c.pick) return 'no-card';
       if (!g.order.includes(m.target) || m.target === pid) return 'bad-target';
       c.pick--;
-      g.log.push({ k: 'pick', id: pid, to: m.target });
+      push(g, { k: 'pick', id: pid, to: m.target });
       g.chain = true;
       pass(g, m.target, now);
       return null;
@@ -130,6 +135,8 @@ export function act(B, g, pid, m, now, rng) {
   }
 }
 
+export const moveKey = (B, g) => `${g.round}:${g.moves || 0}`;
+
 function randomGuess(g, rng) {
   return g.lo + 1 + Math.floor(rng() * (g.hi - g.lo - 1));
 }
@@ -137,7 +144,7 @@ function randomGuess(g, rng) {
 export function tick(B, g, now, rng) {
   if (!g.deadline || now < g.deadline) return false;
   if (g.phase === 'turn') {
-    g.log.push({ k: 'auto', id: g.cur });
+    push(g, { k: 'auto', id: g.cur });
     guess(g, g.cur, randomGuess(g, rng), now);
     return true;
   }
@@ -221,6 +228,7 @@ export function pub(B, g) {
     cards: g.cards,
     chain: !!g.chain,
     log: g.log.slice(-12),
+    moves: g.moves || 0,
     losses: g.losses,
     hearts: g.hearts,
     outList: g.outList,

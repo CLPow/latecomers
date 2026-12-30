@@ -97,7 +97,7 @@ export function startHost({ code, me, resume, local = false, bots = 0, zh = fals
       focus: s.focus ?? -1,
       winner: s.winner,
       left: s.deadline ? Math.max(0, s.deadline - Date.now()) : 0,
-      dur: s.hurry && (s.phase === 'submit' || s.phase === 'judge') ? R.HURRY_MS : s.phase === 'submit' ? s.settings.submitSecs * 1000 : s.phase === 'judge' ? (s.settings.judgeSecs + 2 * s.subs.length) * 1000 : s.settings.nextSecs * 1000,
+      dur: R.phaseMs(s),
       note: s.note,
       podium: s.podium || [],
       hall: s.winners.slice(-12).reverse().map((w) => ({
@@ -362,6 +362,7 @@ export function startHost({ code, me, resume, local = false, bots = 0, zh = fals
       if (destroyed) return;
       lib = buildLibrary(ds, s.settings.packs, s.settings.crude);
       libReady = true;
+      R.resumeClock(s);
       if (`${lib.white.length}/${lib.black.length}/${s.settings.packs.join(',')}` !== libSig) {
         R.backToLobby(s);
         onToast('The card packs changed since this room was saved, so the game went back to the lobby.', 'bad');

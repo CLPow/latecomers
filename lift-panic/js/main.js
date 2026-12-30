@@ -35,7 +35,7 @@ const game = {
   hideTimer: (pub) => pub.stage !== 'choose',
   tick: () => { if (K.app.pub.wait?.includes(K.me())) sfx.tick(); },
   reset: () => { T.clear(); Object.assign(ui, { key: '', step: 9 }); },
-  describe: (e) => (e.k === 'start' ? t('lg_start', { n: e.rides }) : e.k === 'ride' ? t('lg_ride', { n: e.n }) : e.k === 'warn' ? t('lg_warn', { f: e.floor, w: t('w_' + e.w) }) : e.k === 'loot' ? t('lg_loot', { f: e.floor, n: e.each }) : e.k === 'off' ? t('lg_off', { n: e.n, f: e.floor, g: e.got }) : e.k === 'drop' ? t('lg_drop', { f: e.floor, n: e.n }) : e.k === 'over' ? t('lg_over') : ''),
+  describe: (e) => (e.k === 'start' ? t('lg_start', { n: e.rides }) : e.k === 'ride' ? t('lg_ride', { n: e.q }) : e.k === 'warn' ? t('lg_warn', { f: e.floor, w: t('w_' + e.w) }) : e.k === 'loot' ? t('lg_loot', { f: e.floor, n: e.each }) : e.k === 'off' ? t('lg_off', { n: e.q, f: e.floor, g: e.got }) : e.k === 'drop' ? t('lg_drop', { f: e.floor, n: e.q }) : e.k === 'over' ? t('lg_over') : ''),
   render, events, results,
   actions: {
     go: (b) => { const off = b.dataset.off === '1'; if (K.act('go', { off })) return; off ? sfx.off() : sfx.stay(); buzz(18); const el = seatOf(K.me(), '.q-desks'); if (el) { wave(el, { size: 60 }); move(el, 'pop'); } },
@@ -176,11 +176,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen || rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 document.addEventListener('keydown', (e) => {
   const p = K.app.pub;
-  if (!p || p.phase !== 'play' || K.app.modal || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (!p || p.phase !== 'play' || K.covered() || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (p.stage === 'choose' && ['1', '2'].includes(e.key)) $$('.lp-go .gb')[e.key - 1]?.click();
   else if (e.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON') $('.q-panel .primary:not(:disabled)')?.click();
 });

@@ -30,6 +30,8 @@ export function removePlayer(s, id, now) {
     const at = s.own[id] ?? s.cups.map((c, i) => i).filter((i) => !s.cups[i].gone && !Object.values(s.own).includes(i))[0];
     delete s.own[id];
     if (s.cups[at]) { s.cups[at].gone = true; if (s.cups[at].cold) { s.cups[at].cold = false; const hot = s.cups.filter((c) => !c.gone && !c.cold); if (hot.length) pickOf(hot).cold = true; } }
+    const cold = shuffle(s.cups.filter((c) => !c.gone && c.cold));
+    cold.slice(count(s)).forEach((c) => { c.cold = false; });
   }
   if (s.stage === 'straw') for (const q of Object.keys(s.pick)) if (s.pick[q] === id) s.pick[q] = 'keep';
   check(s, now);

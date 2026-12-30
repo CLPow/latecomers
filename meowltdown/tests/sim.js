@@ -25,6 +25,7 @@ function settingsFor(i) {
 
 const stats = { games: 0, steps: 0, booms: 0, cools: 0, hisses: 0, crits: 0, holds: 0, minutes: 0, kinds: {} };
 let fails = 0;
+let late = 0;
 for (const n of sizes) {
   for (let r = 0; r < runs; r++) {
     const s = R.newGame('h');
@@ -53,6 +54,21 @@ for (const n of sizes) {
   }
   console.log(`n=${n}: ok`);
 }
+for (let r = 0; r < 400; r++) {
+  const s = R.newGame('a');
+  for (const id of 'abc') R.addPlayer(s, { id, name: id });
+  R.startGame(s, rng, 1_000_000);
+  const cut = 18 + (r % 12);
+  s.discard.push(...s.deck.splice(cut));
+  const top = s.deck.slice(0, 3).map((c) => c.i).join();
+  const total = R.totalCards(s);
+  R.addPlayer(s, { id: 'd', name: 'd' });
+  if (!s.order.includes('d')) continue;
+  if (s.deck.slice(0, 3).map((c) => c.i).join() !== top) { console.log('late joiner moved the top cards'); fails++; }
+  if (R.totalCards(s) !== total + 2) { console.log('late joiner card count', R.totalCards(s), total); fails++; }
+  late++;
+}
+if (!late) { console.log('no late joiner was seated'); fails++; }
 const seat = {};
 const leaves = {};
 for (let r = 0; r < runs * 25; r++) {

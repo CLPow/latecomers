@@ -9,6 +9,8 @@ export const TIMERS = [0, 30, 45, 60, 90];
 const MIN = { all: 2, static: 4, teams: 4, coop: 2, hot: 2 };
 const REVEAL_MS = 14000;
 const AWAY_MS = 9000;
+const DROP_MS = 8000;
+const near = (p, now) => here(p) || (!!p && !p.bot && !p.spectator && now - p.offAt < DROP_MS);
 const BOT_WAIT = [2200, 6500];
 export const points = (d) => (d <= 4 ? 4 : d <= 10 ? 3 : d <= 18 ? 2 : 0);
 
@@ -35,7 +37,7 @@ export function setConnected(s, id, on) { conn(s, id, on); }
 export function removePlayer(s, id, now) {
   drop(s, id);
   if (s.phase !== 'play') return;
-  if (seated(s).length < 2) { finish(s, now); return; }
+  if (seated(s).length < 2 || (s.settings.mode === 'teams' && [0, 1].some((t) => !teamSize(s, t)))) { finish(s, now); return; }
   delete s.dials[id];
 }
 
@@ -71,9 +73,10 @@ function makeJob(s, op) {
   const p = P(s, op);
   const bot = !!p?.bot;
   const card = drawCard(s);
+  const team = p?.team;
   if (s.settings.mode === 'hot') return { op, card, clue: '', target: bot ? Math.round(rnd(5, 95)) : null, done: bot };
   const { target, sample } = newTarget(SCALES[card], bot);
-  return { op, card, target, clue: bot ? { en: sample.en, zh: sample.zh } : '', done: bot, swaps: 2 };
+  return { op, team, card, target, clue: bot ? { en: sample.en, zh: sample.zh } : '', done: bot, swaps: 2 };
 }
 
 export function startGame(s, now) {
@@ -86,6 +89,7 @@ export function startGame(s, now) {
   s.round = (s.round || 0) + 1;
   s.log = [];
   s.turn = -1;
+  s.extra = 0;
   s.deck = deck(s);
   s.team = [0, 0];
   s.pool = 0;
@@ -109,11 +113,11 @@ export function backToLobby(s) {
 
 const job = (s) => s.jobs[s.turn];
 const total = (s) => s.jobs.length - (s.settings.mode === 'teams' ? 6 - 2 * (s.extra || 0) : 0);
-export function guessers(s) {
+export function guessers(s, now = Infinity) {
   const j = job(s);
-  return active(s).filter((p) => p.id !== j.op && (s.settings.mode !== 'teams' || p.team === P(s, j.op)?.team));
+  return s.players.filter((p) => near(p, now) && p.id !== j.op && (s.settings.mode !== 'teams' || p.team === j.team));
 }
-const callers = (s) => { const j = job(s); return active(s).filter((p) => p.team !== j.team); };
+const callers = (s, now = Infinity) => { const j = job(s); return s.players.filter((p) => near(p, now) && p.team !== j.team); };
 
 function nextTurn(s, now) {
   if (s.turn + 1 >= total(s)) {
@@ -122,9 +126,8 @@ function nextTurn(s, now) {
   }
   s.turn++;
   const j = job(s);
-  if (!here(P(s, j.op))) reassign(s, j);
+  if (!near(P(s, j.op), now)) reassign(s, j);
   if (s.phase !== 'play') return;
-  j.team = P(s, j.op)?.team;
   s.dials = {};
   s.calls = {};
   s.accuse = {};
@@ -136,7 +139,7 @@ function nextTurn(s, now) {
 }
 
 function reassign(s, j) {
-  const t = s.settings.mode === 'teams' ? P(s, j.op)?.team ?? j.team ?? s.turn % 2 : null;
+  const t = s.settings.mode === 'teams' ? j.team : null;
   const side = active(s).filter((p) => t == null || p.team === t);
   const busy = new Map(side.map((p) => [p.id, s.jobs.slice(s.turn).filter((x) => x.op === p.id).length]));
   const pick = side.sort((a, b) => a.bot - b.bot || busy.get(a.id) - busy.get(b.id))[0];
@@ -147,7 +150,7 @@ function reassign(s, j) {
 
 function openGuess(s, now) {
   const j = job(s);
-  const gs = guessers(s);
+  const gs = guessers(s, now);
   if (!gs.length) { j.void = true; reveal(s, now); return; }
   if (s.settings.mode === 'static' && gs.length >= 3 && Math.abs(j.target - 50) >= 12) s.static = gs[Math.floor(Math.random() * gs.length)].id;
   setStage(s, 'guess', now, s.settings.timer * 1000);
@@ -165,7 +168,7 @@ const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
 
 function afterGuess(s, now) {
   const mode = s.settings.mode;
-  const vals = guessers(s).map((p) => s.dials[p.id]?.v).filter((v) => v != null);
+  const vals = guessers(s, now).map((p) => s.dials[p.id]?.v).filter((v) => v != null);
   if (!vals.length) { job(s).void = true; reveal(s, now); return; }
   if (mode === 'static' && s.static && s.stage === 'guess') {
     setStage(s, 'talk', now, Math.max(s.settings.timer, 0) * 1000);
@@ -175,7 +178,7 @@ function afterGuess(s, now) {
   }
   if (mode === 'teams') {
     s.dial = Math.round(median(vals));
-    if (callers(s).length) { setStage(s, 'call', now, s.settings.timer ? 30000 : 0); botPlan(s, now); return; }
+    if (callers(s, now).length) { setStage(s, 'call', now, s.settings.timer ? 30000 : 0); botPlan(s, now); return; }
   }
   reveal(s, now);
 }
@@ -187,7 +190,7 @@ function reveal(s, now) {
   const out = { op: j.op, target: T, void: !!j.void, pts: {} };
   const give = (id, n) => { const p = P(s, id); if (!p) return; p.score += n; out.pts[id] = (out.pts[id] || 0) + n; };
   if (!j.void) {
-    const list = guessers(s).filter((p) => s.dials[p.id]?.v != null).map((p) => ({ id: p.id, v: s.dials[p.id].v }));
+    const list = guessers(s, now).filter((p) => s.dials[p.id]?.v != null).map((p) => ({ id: p.id, v: s.dials[p.id].v }));
     out.dials = list;
     for (const g of list) {
       const st = (s.stats[g.id] ||= { n: 0, err: 0, best: 100, worst: 0, give: 0, gn: 0 });
@@ -239,6 +242,7 @@ function reveal(s, now) {
 }
 
 function finish(s, now) {
+  const rounds = Math.max(1, s.turn + (s.stage === 'reveal' ? 1 : 0));
   s.phase = 'over';
   s.deadline = 0;
   s.stage = 'over';
@@ -249,7 +253,7 @@ function finish(s, now) {
   s.result = {
     awards: s.settings.mode === 'coop' ? {} : { ear: best((x) => x.err / x.n, guessN), voice: best((x) => -x.give / x.gn, (x) => x.gn > 0 && x.give > 0), wild: best((x) => -x.worst, (x) => x.worst > 45) },
     avgErr: Object.fromEntries(st.filter(([, x]) => x.n).map(([id, x]) => [id, Math.round(x.err / x.n)])),
-    team: s.team, pool: s.pool, rounds: Math.max(1, s.turn),
+    team: s.team, pool: s.pool, rounds,
   };
   const top = Math.max(...seated(s).map((p) => p.score));
   if (s.settings.mode !== 'coop' && top > 0) seated(s).filter((p) => p.score === top).forEach((p) => { p.wins++; });
@@ -332,14 +336,14 @@ export function act(s, pid, m, now) {
 }
 
 const lockedIn = (s, p) => (s.stage === 'talk' ? s.dials[p.id]?.talk : s.dials[p.id]);
-export function waiting(s) {
+export function waiting(s, now = Infinity) {
   if (s.phase !== 'play') return [];
   if (s.stage === 'clue') return [job(s).op];
-  if (s.stage === 'guess' || s.stage === 'talk') return guessers(s).filter((p) => !lockedIn(s, p)).map((p) => p.id);
-  if (s.stage === 'call') return callers(s).filter((p) => !s.calls[p.id]).map((p) => p.id);
+  if (s.stage === 'guess' || s.stage === 'talk') return guessers(s, now).filter((p) => !lockedIn(s, p)).map((p) => p.id);
+  if (s.stage === 'call') return callers(s, now).filter((p) => !s.calls[p.id]).map((p) => p.id);
   return [];
 }
-function check(s, now) { if (!waiting(s).length) { if (s.stage === 'call') reveal(s, now); else if (s.stage !== 'clue') afterGuess(s, now); } }
+function check(s, now) { if (!waiting(s, now).length) { if (s.stage === 'call') reveal(s, now); else if (s.stage !== 'clue') afterGuess(s, now); } }
 
 function botAct(s, p, now) {
   const j = job(s);
@@ -362,7 +366,7 @@ export function tick(s, now) {
     if (!op || (!op.bot && !op.on && now - (op.offAt || 0) > AWAY_MS) || (s.deadline && now >= s.deadline)) {
       if (op && op.on && s.deadline) log(s, 'late', { pid: op.id });
       const others = active(s).filter((p) => p.id !== j.op);
-      if (!op || !op.on || !others.length) { if (!reassign(s, j)) return false; } else { j.void = true; reveal(s, now); return true; }
+      if (!op || !op.on || !others.length) { if (!reassign(s, j)) { if (!others.length) return false; j.void = true; reveal(s, now); return true; } } else { j.void = true; reveal(s, now); return true; }
       setStage(s, 'clue', now, s.settings.timer ? Math.max(45, s.settings.timer) * 1000 : 0);
       if (j.done) openGuess(s, now);
       return true;
@@ -370,7 +374,7 @@ export function tick(s, now) {
     return false;
   }
   if (s.stage === 'reveal') {
-    const folk = active(s).filter((p) => !p.bot);
+    const folk = s.players.filter((p) => !p.bot && near(p, now));
     if (now >= s.deadline || (now >= s.revealMin && folk.every((p) => s.ready[p.id]))) { nextTurn(s, now); return true; }
     return false;
   }
@@ -378,7 +382,7 @@ export function tick(s, now) {
     const p = P(s, id);
     if (p?.bot && now >= (s.botAt[id] || 0)) { botAct(s, p, now); changed = true; if (s.stage === 'reveal') return true; break; }
   }
-  if (!changed && s.stage !== 'reveal' && !waiting(s).length) { check(s, now); return true; }
+  if (!changed && s.stage !== 'reveal' && !waiting(s, now).length) { check(s, now); return true; }
   if (s.deadline && now >= s.deadline && s.stage !== 'reveal') { if (s.stage === 'call') reveal(s, now); else afterGuess(s, now); return true; }
   return changed;
 }

@@ -105,7 +105,8 @@ function passStep() {
   drawWho();
   const cp = s.players[s.turn];
   const key = `${s.turnId}:${cp.id}`;
-  if (s.stage === 'auction' || heldTurn === key || !s.pass.includes(cp.id) || (ui.isBusy() && !document.hidden)) return;
+  if (s.stage === 'auction' || !s.pass.includes(cp.id) || ui.offerOpen() || (ui.isBusy() && !document.hidden)) return;
+  if (heldTurn === key && (app.me === cp.id || !whoBar.hidden)) return;
   heldTurn = key;
   if (app.me === cp.id) return;
   takeSeat(cp.id);
@@ -356,7 +357,7 @@ function sendAct(a) {
   lastAct = { a, at: Date.now(), seq: lastSeq };
   app.net.send({ t: 'act', a });
   clearTimeout(retryTimer);
-  if (!a.ctx) return;
+  if (!a.ctx || !TURN_ACTS.includes(a.t)) return;
   const sent = a.ctx;
   let tries = 0;
   const retry = () => {

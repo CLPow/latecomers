@@ -121,7 +121,7 @@ function dusk(s, now) {
   }
   seated(s).forEach((p) => { p.score = s.c[p.id].tops; });
   s.news = news;
-  news.forEach((n) => log(s, 'top', { c: n.c, pid: n.ids[0], n: n.ids.length }));
+  news.forEach((n) => log(s, 'top', { c: n.c, pid: n.ids[0], q: n.ids.length }));
   show(s, 'dusk', now, news.length ? 3400 : 1900, news.length ? 6500 : 4200);
 }
 const steps = (s, id) => COLS.reduce((a, c) => a + Math.min(1, (s.c[id].camp[c] || 0) / lenOf(s.settings, c)), 0);

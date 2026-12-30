@@ -168,9 +168,11 @@ export function submitters(s) {
   return s.players.filter((p) => active(p) && p.id !== s.judge);
 }
 
+const enough = (s, pool = judgeable(s)) => pool.length + (s.settings.rando ? 1 : 0) >= 3 && pool.length >= 2;
+
 export function startRound(s, rnd = Math.random, now = Date.now()) {
   const pool = judgeable(s);
-  if (pool.length + (s.settings.rando ? 1 : 0) < 3 || pool.length < 2) {
+  if (!enough(s, pool)) {
     s.phase = 'wait';
     s.note = 'Waiting for at least 3 players.';
     s.deadline = 0;
@@ -311,6 +313,7 @@ export function swapHand(s, pid, rnd = Math.random) {
 
 export function backToLobby(s) {
   s.phase = 'lobby';
+  s.players = s.players.filter((p) => p.on || p.bot || p.id === s.hostId);
   s.deck = null;
   s.hands = {};
   s.subs = [];
@@ -330,6 +333,11 @@ export function hurry(s, now = Date.now()) {
   return null;
 }
 
+export const phaseMs = (s) => (s.hurry && (s.phase === 'submit' || s.phase === 'judge') ? HURRY_MS : s.phase === 'submit' ? s.settings.submitSecs * 1000 : s.phase === 'judge' ? (s.settings.judgeSecs + 2 * s.subs.length) * 1000 : s.settings.nextSecs * 1000);
+export function resumeClock(s, now = Date.now()) {
+  if (s.deadline) s.deadline = now + phaseMs(s);
+}
+
 export function tick(s, rnd = Math.random, now = Date.now()) {
   let changed = false;
   for (const p of [...s.players]) {
@@ -337,6 +345,10 @@ export function tick(s, rnd = Math.random, now = Date.now()) {
     p.offAt = 0;
     afterLeave(s, p.id, rnd, now);
     changed = true;
+  }
+  if (s.phase === 'wait' && enough(s)) {
+    startRound(s, rnd, now);
+    return true;
   }
   if (!s.deadline || now < s.deadline) return changed;
   if (s.phase === 'submit') {

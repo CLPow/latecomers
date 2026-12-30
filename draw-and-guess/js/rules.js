@@ -1,5 +1,5 @@
 import { WORDS } from './content.js';
-import { shuffle, pick, clampInt, norm, cleanText, whereOf, inRoom, MAX_PLAYERS } from '../../shared/party/core.js';
+import { shuffle, pick, clampInt, norm, cleanText, whereOf, inRoom, botEn, MAX_PLAYERS } from '../../shared/party/core.js';
 
 export const id = 'draw';
 export const min = 2;
@@ -26,6 +26,7 @@ export function start(B, set, ids, now, rng) {
   const n = set.drawers && set.drawers < ids.length ? set.drawers : ids.length;
   const g = {
     set,
+    all: n === ids.length,
     ids: [...ids],
     drawers: shuffle([...ids], rng).slice(0, n),
     turn: -1,
@@ -183,6 +184,8 @@ export function act(B, g, pid, m, now, rng) {
   }
 }
 
+export const moveKey = (B, g) => g.inkSeq;
+
 export function ink(B, g, pid, d) {
   if (g.phase !== 'draw' || pid !== g.drawer || !d || typeof d !== 'object') return null;
   if (d.op === 'clear') { g.ink = []; g.inkPts = 0; return { op: 'clear', q: g.inkSeq }; }
@@ -218,6 +221,7 @@ export function tick(B, g, now, rng) {
   if ((g.phase === 'choose' || g.phase === 'draw') && !inRoom(B, g.drawer, now)) {
     g.turns.push({ drawer: g.drawer, word: g.word, got: [], dpts: 0, left: true });
     g.phase = 'reveal';
+    g.dpts = 0;
     g.deadline = now + 1500;
     return true;
   }
@@ -237,12 +241,13 @@ function finish(g) {
   const ranked = [...g.ids].sort((a, b) => g.score[b] - g.score[a]);
   const pts = {};
   const bonus = [5, 3, 2];
-  ranked.forEach((x, i) => { pts[x] = g.score[x] > 0 ? (i < 3 && g.score[x] > 0 ? bonus[i] : 1) : 0; });
+  const rank = (x) => ranked.filter((y) => g.score[y] > g.score[x]).length;
+  ranked.forEach((x) => { pts[x] = g.score[x] > 0 ? bonus[rank(x)] || 1 : 0; });
   const low = Math.min(...g.ids.map((x) => g.score[x]));
   g.phase = 'over';
   g.deadline = 0;
   const allTied = g.ids.every((x) => g.score[x] === low);
-  g.over = { winners: ranked.slice(0, 1), losers: g.ids.length > 2 && !allTied ? g.ids.filter((x) => g.score[x] === low) : [], pts, score: g.score, turns: g.turns };
+  g.over = { winners: ranked.filter((x) => rank(x) === 0 && g.score[x] > 0), losers: g.ids.length > 2 && !allTied ? g.ids.filter((x) => g.score[x] === low) : [], pts, score: g.score, turns: g.turns };
 }
 
 export function bot(B, g, now, rng) {
@@ -259,7 +264,7 @@ export function bot(B, g, now, rng) {
       if (now < g.botAt[x]) continue;
       g.botAt[x] = now + 4000 + rng() * 6000;
       const right = rng() < 0.15 + frac * 0.6;
-      act(B, g, x, { a: 'guess', text: right ? (B.lang === 'en' ? g.word.en : g.word.zh) : pick(['?', '哈哈', 'hmm', '是猫吗', '房子？'], rng) }, now, rng);
+      act(B, g, x, { a: 'guess', text: right ? (botEn(B) ? g.word.en : g.word.zh) : pick(botEn(B) ? ['?', 'haha', 'hmm', 'is it a cat', 'a house?'] : ['?', '哈哈', 'hmm', '是猫吗', '房子？'], rng) }, now, rng);
       changed = true;
       if (g.phase !== 'draw') break;
     }
@@ -286,7 +291,7 @@ export function botInk(B, g, now, rng) {
 export function enter(B, g, pid) {
   g.ids.push(pid);
   g.score[pid] = 0;
-  if (!g.set.drawers) g.drawers.push(pid);
+  if (g.all || !g.set.drawers) g.drawers.push(pid);
 }
 
 export function leave(B, g, pid, now) {
@@ -296,6 +301,7 @@ export function leave(B, g, pid, now) {
   if (g.drawer === pid && (g.phase === 'choose' || g.phase === 'draw')) {
     g.turns.push({ drawer: pid, word: g.word, got: [], dpts: 0, left: true });
     g.phase = 'reveal';
+    g.dpts = 0;
     g.deadline = now + 1500;
   } else if (g.phase === 'draw' && eligible(g).length && eligible(g).every((x) => g.got.some((y) => y.id === x))) endTurn(g, now);
 }

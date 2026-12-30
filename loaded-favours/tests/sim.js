@@ -47,15 +47,33 @@ for (const preset of R.PRESETS) for (const seating of ['boards', 'cup', 'all']) 
     }
     if (steps % 7 === 0) { const pub = JSON.stringify(R.publicView(s, now)); ok(!pub.includes('"deck"') && !pub.includes('"up"'), 'hidden cards leaked'); }
     if (s.stage !== 'bracket') for (const p of s.players.filter((x) => !x.bot && x.on)) if (s.phase === 'play' && Math.random() < 0.2) human(s, p.id, now);
-    if (chaos && s.phase === 'play' && Math.random() < 0.004) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else R.setConnected(s, q.id, !q.on); } }
+    if (chaos && s.phase === 'play' && Math.random() < 0.004) { const q = s.players.find((x) => !x.bot && x.id !== 'h'); if (q) { if (Math.random() < 0.3) R.removePlayer(s, q.id, now); else { R.setConnected(s, q.id, !q.on); q.offAt = q.on ? 0 : now; } } }
     if (chaos && s.phase === 'play' && Math.random() < 0.002 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (chaos && Math.random() < 0.002) R.hurry(s, now);
     if (s.phase === 'play') R.tick(s, now);
     for (const t of s.tables) if (bots && t.log) for (const e of t.log) if (!t._c || e.n > t._c) { t._c = e.n; const q = (acts[n > 6 ? seating : 'small'] ||= {}); const kk = e.k === 'act' ? 'act:' + e.a : e.k === 'call' ? (e.ok ? 'call wrong' : 'call right') : e.k; q[kk] = (q[kk] || 0) + 1; }
   }
+  ok(s.log.every((e, i, a) => !i || e.n > a[i - 1].n), 'log numbers out of order');
   ok(s.phase === 'over', `unfinished ${preset} ${seating} ${n}`);
   if (seating !== 'cup') ok(s.players.some((p) => p.score > 0), 'no score');
   if (bots && !chaos) { const k = `${preset} ${n > 6 ? seating : ''} ${n}`; const q = (stat[k] ||= [0, 0]); q[0] += (now - 1e6) / 60000; q[1] += s.settings.rounds; }
+}
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 8; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000' });
+  R.sanitizeSettings(s.settings, { seating: 'all' }); R.startGame(s, now); const t = s.tables[0]; const { tid } = t;
+  for (const id of t.seats) R.act(s, id, { a: 'do', k: 'wages', tid: t.tid }, now);
+  for (let i = 0; i < 300 && !(t.stage === 'pick' && t.lap === 2); i++) { now += 200; if (t.stage === 'calls') for (const id of t.seats) R.act(s, id, { a: 'pass', tid: t.tid }, now); R.tick(s, now); }
+  ok(t.stage === 'pick' && t.lap === 2, 'second lap');
+  ok(R.act(s, 'h', { a: 'do', k: 'wages', tid }, now) === 'stale' && !t.picks.h, 'late move from the last lap');
+  ok(R.act(s, 'h', { a: 'do', k: 'wages', tid: t.tid }, now) === null, 'fresh move');
+}
+const drop = (s, id, now) => { R.setConnected(s, id, false); R.P(s, id).offAt = now; };
+{
+  let now = 1e6; const s = R.newGame('h'); for (let i = 0; i < 6; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'x', color: '#000000' });
+  R.startGame(s, now); const t = s.tables[0]; const n = t.tid; const id = t.wait?.[0] || R.publicView(s, now).tables[0].wait[0];
+  now += 60000; R.tick(s, now); drop(s, id, now); now += 7000; R.tick(s, now); ok(t.tid === n, 'a short drop keeps the turn'); now += 1200; R.tick(s, now); ok(t.tid !== n, 'a long drop plays the turn');
+  const v = t.stage === 'turn' ? t : null; if (!v) for (let i = 0; i < 200 && t.stage !== 'turn'; i++) { now += 200; for (const p of t.seats) R.act(s, p, { a: 'pass', tid: t.tid }, now); R.tick(s, now); }
+  R.hurry(s, now); ok(t.stage === 'turn' && t.deadline === now + 20000, 'hurry gives 20 seconds');
 }
 for (const [k, v] of Object.entries(stat)) console.log(k.padEnd(18), (v[0] / v[1]).toFixed(1), 'min a round');
 for (const [k, v] of Object.entries(acts)) console.log(k, JSON.stringify(v));

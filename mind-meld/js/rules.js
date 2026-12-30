@@ -1,5 +1,5 @@
 import { PROMPTS } from './content.js';
-import { shuffle, pick, clampInt, secsOrOff, dueAt, norm, cleanText, inRoom, MAX_PLAYERS } from '../../shared/party/core.js';
+import { shuffle, pick, clampInt, secsOrOff, dueAt, norm, cleanText, inRoom, botEn, MAX_PLAYERS } from '../../shared/party/core.js';
 
 export const id = 'meld';
 export const min = 3;
@@ -129,6 +129,8 @@ export function act(B, g, pid, m, now) {
   }
 }
 
+export const moveKey = (B, g) => g.round;
+
 export const hurryKey = (B, g) => (g.phase === 'answer' && !g.deadline ? `answer:${g.round}` : null);
 export function hurry(B, g, now, ms) {
   if (!hurryKey(B, g)) return 'not-now';
@@ -159,7 +161,7 @@ export function bot(B, g, now, rng) {
     if (!g.botAt[x]) g.botAt[x] = now + 2000 + rng() * 8000;
     if (now < g.botAt[x]) continue;
     const others = Object.values(g.answers);
-    const list = B.lang === 'en' ? BOT_ANS.en : BOT_ANS.zh;
+    const list = botEn(B) ? BOT_ANS.en : BOT_ANS.zh;
     const t = others.length && rng() < 0.6 ? pick(others, rng) : pick(list, rng);
     act(B, g, x, { a: 'answer', text: t }, now);
     changed = true;
@@ -179,7 +181,7 @@ export function leave(B, g, pid, now) {
   delete g.answers[pid];
   if (g.groups) {
     for (const gr of g.groups) gr.ids = gr.ids.filter((x) => x !== pid);
-    g.groups = g.groups.filter((gr) => gr.ids.length);
+    g.groups = g.groups.filter((gr) => gr.ids.length).sort((a, b) => b.ids.length - a.ids.length);
   }
   if (g.ids.length < 2) finish(g);
 }

@@ -181,13 +181,21 @@ function setUrl(code, extra) {
   history.replaceState(null, '', u);
 }
 
+function clearStage() {
+  const s = $('#stage');
+  s.innerHTML = '';
+  s._key = s._h = null;
+  lastTurnKey = '';
+}
+
+let stopPass = null;
 function resetView() {
   app.seq = -1;
   app.pub = null;
   app.priv = {};
   app.lastPhaseKey = '';
   app.lastGameKey = '';
-  $('#stage')._key = null;
+  clearStage();
   closeModal();
 }
 
@@ -262,6 +270,8 @@ function beginJoin(code, display = false) {
 }
 
 function leaveRoom(silent = false) {
+  stopPass?.();
+  stopPass = null;
   narr.stop();
   if (app.host) { app.host.destroy(); app.host = null; }
   if (app.client) { if (!silent) app.client.send({ t: 'leave' }); app.client.destroy(); app.client = null; }
@@ -286,8 +296,9 @@ const errText = (e) => {
   return t('err_not-now');
 };
 
-function send(m) {
+function send(m0, mk) {
   unlockAudio();
+  const m = mk ? { ...m0, mk } : m0;
   if (app.host) {
     const err = app.host.play(m);
     if (err) toast(errText(err), 'bad');
@@ -388,7 +399,8 @@ function ctx() {
     where: (id) => P(id)?.where || 'away',
     W: (w) => word(w, pub.lang),
     L: (o) => pickLang(o),
-    send,
+    send: (m) => send(m, pub.g?.moveKey),
+    still: (ph) => app.pub?.phase === 'play' && app.pub.g?.phase === ph,
     sendInk,
     toast,
     sfx,
@@ -423,6 +435,7 @@ function onPub(pub) {
   pub = app.pub;
   checkVoiceMode();
   if (prev && prev.phase !== pub.phase && pub.phase === 'done') doneFx = true;
+  if (prev?.phase === 'play' && pub.phase !== 'play') narr.stop();
   scheduleRender();
 }
 
@@ -440,6 +453,7 @@ function render() {
   if (pub.phase === 'lobby') {
     app.lastGameKey = '';
     app.lastPhaseKey = '';
+    clearStage();
     setTimer(0);
     show('lobby');
     renderLobby();
@@ -448,6 +462,7 @@ function render() {
   show('table');
   keepAwake(pub.phase === 'play');
   if (pub.phase === 'done') {
+    lastTurnKey = '';
     document.body.classList.remove('my-turn');
     $('#turnStrip').hidden = true;
     setTimer(0);
@@ -555,6 +570,7 @@ function turnLayer(V, c) {
 }
 
 function splash(tn) {
+  if (app.pub?.phase !== 'play') return;
   const me = P(app.me.key);
   const phys = app.pub.mode === 'offline' || (app.pub.mode === 'hybrid' && myWhere() === 'here');
   buzz(phys ? [140, 70, 140, 70, 260] : [90, 50, 90]);
@@ -736,7 +752,7 @@ function renderDone() {
     ${podium}
     <div class="result-hero">${hero}</div>
     ${V.resultDetail ? V.resultDetail(c, r) : ''}
-    ${pts.length ? `<div class="card"><h3>${t('pointsGained')}</h3><div class="ptlist">${pts.map(([id, v]) => `<div class="${(r.winners || []).includes(id) ? 'win' : ''}">${avatar(P(id))}<span class="nm">${esc(c.name(id))}</span><span class="pt ${v ? '' : 'z'}">+${v}</span></div>`).join('')}</div></div>` : ''}
+    ${pts.length ? `<div class="card"><h3>${t('pointsGained')}</h3><div class="ptlist">${pts.map(([id, v]) => `<div class="${(r.winners || []).includes(id) ? 'win' : ''}">${avatar(P(id))}<span class="nm">${esc(c.name(id))}</span><span class="pt ${v ? '' : 'z'}">${v < 0 ? v : `+${v}`}</span></div>`).join('')}</div></div>` : ''}
     <div class="actions host-only">
       <button class="btn big hot" data-done="again">${t('again')}</button>
       <button class="btn big ghost" data-done="lobby">${t('toLobby')}</button>
@@ -844,7 +860,7 @@ document.addEventListener('click', (e) => {
     }
     case 'resume': { const s = savedHost(); if (s && needName()) beginHost(s); break; }
     case 'forget': clearSavedHost(); renderHome(); break;
-    case 'pass': saveMe(); show('pass'); startPass({ el: $('#pass'), me: app.me, exit: () => { renderHome(); show('home'); }, toast }); break;
+    case 'pass': saveMe(); show('pass'); stopPass = startPass({ el: $('#pass'), me: app.me, exit: () => { renderHome(); show('home'); }, toast }); break;
     case 'display': openDisplayJoin(); break;
     case 'rules': openRules(); break;
     case 'credits': modal(`<h2>${t('credits')}</h2><div class="rules">${t('credits_body')}</div><div class="actions"><button class="btn hot" data-m="close">${t('close')}</button></div>`); break;

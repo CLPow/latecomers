@@ -32,7 +32,7 @@ const game = {
   hideTimer: () => false,
   tick: () => sfx.tick(),
   reset: () => { T.clear(); Object.assign(ui, { n: 0, at: 0, why: null, wonN: -1 }); },
-  describe: (e) => (e.k === 'start' ? t('lg_start') : e.k === 'win' ? t('lg_win', { name: K.nm(e.pid), n: e.n, s: (e.rt / 1000).toFixed(2) }) : e.k === 'wrong' ? t('lg_wrong', { name: K.nm(e.pid) }) : e.k === 'over' ? t('lg_over') : ''),
+  describe: (e) => (e.k === 'start' ? t('lg_start') : e.k === 'win' ? t('lg_win', { name: K.nm(e.pid), n: e.q, s: (e.rt / 1000).toFixed(2) }) : e.k === 'wrong' ? t('lg_wrong', { name: K.nm(e.pid) }) : e.k === 'over' ? t('lg_over') : ''),
   render, events, results,
   actions: { view: (b) => { ui.look = Number(b.dataset.t); ui.n = 0; render(K.app.pub); } },
 };
@@ -44,7 +44,7 @@ function press(id) {
   const pub = K.app.pub;
   if (pub?.phase !== 'play' || pub.stage !== 'ring') return;
   const tb = pub.tables.find((x) => x.ids.includes(id));
-  if (!tb || !tb.n || tb.show || tb.lock.includes(id)) return;
+  if (!tb || !tb.n || tb.show || tb.lock.includes(id) || tb.rang.includes(id)) return;
   const m = { n: ui.n || tb.n, rt: Math.round(performance.now() - ui.at) };
   if (K.pass.on) K.app.host.as(id, { a: 'ring', ...m }); else K.act('ring', m);
   sfx.ring();
@@ -52,10 +52,15 @@ function press(id) {
   const el = document.querySelector(`.bell[data-ring="${CSS.escape(id)}"]`);
   if (el) { move(el, 'thud', { ms: 260 }); wave(el, { color: '#ffd76a', size: 170 }); }
 }
-document.addEventListener('pointerdown', (e) => { const b = e.target.closest('.bell[data-ring]'); if (b) { e.preventDefault(); press(b.dataset.ring); } });
+document.addEventListener('pointerdown', (e) => { const b = e.button > 0 ? null : e.target.closest('.bell[data-ring]'); if (b) { e.preventDefault(); press(b.dataset.ring); } });
+document.addEventListener('click', (e) => { if (e.detail) setTimeout(() => { const el = document.activeElement; if (!K.covered() && el?.tagName === 'BUTTON' && el.closest('#table')) el.blur(); }); });
 document.addEventListener('keydown', (e) => {
-  if (e.repeat || K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (!passing()) press(K.me()); else press(K.app.pub.pass[0]); } else if (passing() && /^[1-8]$/.test(e.key)) press(K.app.pub.pass[e.key - 1]);
+  if (e.repeat || K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (e.key === ' ' || e.key === 'Enter') {
+    if (document.activeElement?.closest('button:not(.bell), a')) return;
+    e.preventDefault();
+    press(passing() ? K.app.pub.pass[0] : K.me());
+  } else if (passing() && /^[1-8]$/.test(e.key)) press(K.app.pub.pass[e.key - 1]);
 });
 
 function build(pub) {
@@ -111,13 +116,11 @@ function render(pub) {
   setHtml($('.sb-bells'), bells);
 }
 
-function events(evs, pub, { fresh, prev }) {
+function events(evs, pub, { fresh }) {
   if (pub.phase !== 'play') return;
   if (fresh) { setMood('play'); setHeat(0.35); }
   const tb = tableOf(pub);
   const me = K.me();
-  const old = prev?.tables?.find((x) => x.k === tb.k);
-  if (old && !fresh && tb.rang.length > old.rang.length && !tb.rang.includes(me)) sfx.other();
   for (const e of evs) {
     if (e.t !== tb.k) continue;
     if (e.k === 'wrong') {
@@ -132,8 +135,8 @@ function events(evs, pub, { fresh, prev }) {
     if (e.k === 'win') {
       const mine = e.pid === me && !passing();
       const at = seatOf(e.pid, '.sb-folk');
-      if (mine) { sfx.mine(); buzz([20, 30, 20]); slam(t('wonYou'), { sub: `${t('sec', { n: (e.rt / 1000).toFixed(2) })} · ${t('plus', { n: e.n })}`, color: '#ffd76a', ms: 1200 }); burst($('.sb-cards'), { n: 34, colors: ['#d92f2f', '#6fb52c', '#6a35a8', '#ffce2e'] }); } else sfx.theirs();
-      if (at) { stream($('.sb-info'), at, { n: Math.min(10, e.n) }); move(at, 'pop'); }
+      if (mine) { sfx.mine(); buzz([20, 30, 20]); slam(t('wonYou'), { sub: `${t('sec', { n: (e.rt / 1000).toFixed(2) })} · ${t('plus', { n: e.q })}`, color: '#ffd76a', ms: 1200 }); burst($('.sb-cards'), { n: 34, colors: ['#d92f2f', '#6fb52c', '#6a35a8', '#ffce2e'] }); } else sfx.theirs();
+      if (at) { stream($('.sb-info'), at, { n: Math.min(10, e.q) }); move(at, 'pop'); }
       $$('.slot.hit .cd').forEach((el) => move(el, 'pop'));
     }
   }
@@ -150,6 +153,6 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen || rk[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 K.boot();

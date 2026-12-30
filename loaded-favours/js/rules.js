@@ -1,5 +1,5 @@
 import { newState, P, addPlayer as add, removePlayer as drop, setConnected as conn, seated, active, shuffle, log, setStage, publicBase, oneOf, MAX } from '../../shared/kit-state.js';
-import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, gone } from '../../shared/tables.js';
+import { split, tableOf, waitingRoom, say, stage, houseBot, resumeTables, tableClock, gone, away } from '../../shared/tables.js';
 import { FORMATS, formatOf, cupStart, cupClose, cupOpen, cupLeave, cupBack, cupFans, cupHurry, cupView, cupScores } from '../../shared/cup.js';
 import { ROLES, ACTS, live, holds, canAct } from './roles.js';
 import { pickAct, answer, worst, keep, owesNow, crowdAnswer } from './bots.js';
@@ -71,7 +71,7 @@ export function startGame(s, now) {
 function open(s, groups, now) {
   s.tables = groups.map((seats, i) => ({ id: i + 1, seats: shuffle(seats.slice()), crowd: s.format === 'all' || undefined, round: 0, said: {} }));
   setStage(s, 'tables', now);
-  log(s, 'start', { n: s.tables.length });
+  log(s, 'start', { q: s.tables.length });
   s.tables.forEach((t) => deal(s, t, now));
 }
 export function backToLobby(s) {
@@ -427,7 +427,7 @@ export function act(s, pid, m, now) {
   if (!t) return 'not-now';
   if (m.a === 'ready') { if (t.stage !== 'end') return 'not-now'; t.ready[pid] = true; return null; }
   if (m.a === 'bet') { if (live(t.cards[pid]).length || t.bets[pid] || !alive(t).includes(m.id) || alive(t).length < 2 || ['end', 'done'].includes(t.stage)) return 'not-now'; t.bets[pid] = m.id; say(t, 'bet', { pid }); return null; }
-  if (m.tid !== t.tid && !['pick', 'calls', 'counter', 'show'].includes(t.stage)) return 'stale';
+  if (m.tid !== t.tid) return 'stale';
   if (t.stage === 'turn') return m.a === 'do' ? (cur(t) === pid ? doAct(s, t, pid, m.k, m.to, now) : 'not-turn') : 'not-now';
   if (t.stage === 'react' || t.stage === 'block') return ['pass', 'call', 'block', 'iou'].includes(m.a) ? react(s, t, pid, m.a, now) : 'not-now';
   if (t.stage === 'lose') { if (t.lose.pid !== pid) return 'not-now'; if (m.a === 'owe') { if (!t.lose.owe) return 'bad'; owe(t, now); return null; } return m.a === 'lose' ? lose(s, t, m.i, now) : 'bad'; }
@@ -455,7 +455,7 @@ export function tick(s, now) {
 }
 function step(s, t, now) {
   const late0 = t.deadline && now >= t.deadline;
-  const due = (id, at) => (P(s, id)?.bot && now >= at) || late0 || (gone(s, id) && now - t.at > AWAY);
+  const due = (id, at) => (P(s, id)?.bot && now >= at) || late0 || away(s, id, t.at, now, AWAY);
   const bot = (id) => P(s, id)?.bot || gone(s, id);
   switch (t.stage) {
     case 'turn': {
@@ -514,7 +514,7 @@ function step(s, t, now) {
       return hit;
     }
     case 'end': {
-      const ppl = t.seats.filter((id) => !gone(s, id) && !P(s, id).bot);
+      const ppl = t.seats.filter((id) => !away(s, id, 0, now, AWAY) && !P(s, id).bot);
       if (!late0 && !(now - t.at > 4600 && ppl.every((id) => t.ready[id]))) return false;
       after(s, t, now);
       return true;
@@ -526,7 +526,7 @@ const WAITS = ['turn', 'react', 'block', 'lose', 'swap', 'pick', 'calls', 'count
 export function hurry(s, now) {
   if (s.phase !== 'play') return 'not-now';
   if (s.stage === 'bracket') { cupHurry(s, now); return null; }
-  for (const t of s.tables) if (WAITS.includes(t.stage) && (!t.deadline || t.deadline - now > 15000)) { t.dur = 15000; t.deadline = now + 15000; }
+  for (const t of s.tables) if (WAITS.includes(t.stage) && (!t.deadline || t.deadline - now > 20000)) { t.dur = 20000; t.deadline = now + 20000; }
   return null;
 }
 function waiting(t) {

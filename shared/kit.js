@@ -1,6 +1,7 @@
 import { initVoice } from './voice.js';
 import { getNick } from './nick.js';
 import { initToy, fxSettings } from './fxmenu.js';
+import { covered } from './manners.js';
 import { setExit, exitRows, askLeave } from './leave.js';
 import { initFeedback } from './feedback.js';
 import { logo } from './logos.js';
@@ -304,7 +305,7 @@ export function createGame(G) {
     app.pub = pub;
     app.recvAt = performance.now();
     if (pub.phase === 'lobby') {
-      if (app.inGame) { closeModal(); G.reset?.(); }
+      if (app.inGame) { closeModal(); G.reset?.(); $('#game')._h = null; }
       app.inGame = false;
       app.resultsFor = 0;
       show('lobby');
@@ -315,6 +316,7 @@ export function createGame(G) {
     const fresh = !app.inGame || !prev || (prev.phase === 'over' && pub.phase === 'play');
     if (fresh) {
       app.inGame = true;
+      if (prev?.phase === 'over') { G.reset?.(); $('#game')._h = null; }
       app.resultsFor = 0;
       app.lastN = -1;
       if (['settings', 'invite'].includes(modalTag())) closeModal();
@@ -330,8 +332,8 @@ export function createGame(G) {
     if (gap) between(pub, prev); else G.render(pub, app.priv, { fresh: fresh || prev?.stage === 'bracket', prev });
     const lines = (G.logOf?.(pub) || pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9);
     setHtml($('#logSlot'), lines.map((x) => `<p>${esc(x)}</p>`).join(''));
-    if (!gap && (evs.length || fresh || G.logOf)) G.events?.(evs, pub, { fresh: fresh || prev?.stage === 'bracket', prev });
-    if (pub.phase === 'over' && app.resultsFor !== pub.round) { app.resultsFor = pub.round; if (modalTag() !== 'menu') closeModal(); G.results(pub, { fresh }); }
+    if (!gap && (evs.length || fresh || G.logOf || prev?.turnId !== pub.turnId)) G.events?.(evs, pub, { fresh: fresh || prev?.stage === 'bracket', prev });
+    if (pub.phase === 'over' && app.resultsFor !== pub.round) { app.resultsFor = pub.round; if (modalTag() !== 'menu') closeModal(); G.results(pub, { fresh: !fresh }); }
   }
 
   function between(pub, prev) {
@@ -496,7 +498,7 @@ export function createGame(G) {
     else {
       if (app.pub.stage === 'bracket') between(app.pub, app.pub); else G.render(app.pub, app.priv, { redraw: true });
       setHtml($('#logSlot'), (G.logOf?.(app.pub) || app.pub.log).map((e) => G.describe?.(e)).filter(Boolean).slice(-9).map((x) => `<p>${esc(x)}</p>`).join(''));
-      if (app.pub.phase === 'over') G.results(app.pub, { fresh: true });
+      if (app.pub.phase === 'over') G.results(app.pub, { fresh: false });
     }
   };
   onLang(() => {
@@ -525,7 +527,7 @@ export function createGame(G) {
     const T = list[++turnView % list.length];
     G.actions.view({ dataset: { t: String(T.id ?? T.k) } });
   }, 12000);
-  const kit = { pass: pp, hostAs, app, crew, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
+  const kit = { pass: pp, hostAs, app, covered: () => !!app.modal || covered(), crew, me, isHost, P, seated, nm, rawName, av, act, hostAct, modal, closeModal, modalTag, toast, sheetHead, ranked, boardHtml, podium, againBtns, setHtml, unlockAudio, $, $$ };
   kit.boot = () => {
     applyStatic();
     renderHome();

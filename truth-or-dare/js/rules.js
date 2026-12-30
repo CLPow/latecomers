@@ -2,7 +2,7 @@ import { CARDS } from './content.js';
 
 const LEVELS = { mild: ['mild'], spicy: ['mild', 'spicy'] };
 import { MINIS, startMini, miniAct, miniTick, miniLeave, miniBot, miniPub, pickMini } from './mini-rules.js';
-import { shuffle, pick, clampInt, secsOrOff, dueAt, cleanText, whereOf, applyFx, inRoom, MAX_PLAYERS } from '../../shared/party/core.js';
+import { shuffle, pick, clampInt, secsOrOff, dueAt, cleanText, whereOf, applyFx, inRoom, botEn, MAX_PLAYERS } from '../../shared/party/core.js';
 
 export const id = 'truth';
 export const min = 2;
@@ -80,9 +80,11 @@ function toSpin(B, g, now, rng) {
 }
 
 function spin(B, g, now, rng) {
-  const low = Math.min(...g.ids.map((x) => g.picked[x]));
-  const pool = g.ids.filter((x) => g.picked[x] === low && x !== g.spinner);
-  const target = pick(pool.length ? pool : g.ids.filter((x) => x !== g.spinner), rng) || g.ids[0];
+  const others = g.ids.filter((x) => x !== g.spinner);
+  const here = others.filter((x) => inRoom(B, x, now));
+  const cands = here.length ? here : others;
+  const low = Math.min(...cands.map((x) => g.picked[x]));
+  const target = pick(cands.filter((x) => g.picked[x] === low), rng) || g.ids[0];
   g.picked[target] = (g.picked[target] || 0) + 1;
   g.target = target;
   g.phase = 'spinning';
@@ -138,7 +140,7 @@ function applyCardFx(B, g, rng) {
   if (f.emoji) applyFx(B, g.target, { emoji: f.emoji });
   if (f.badge) applyFx(B, g.target, { badge: f.badge });
   if (f.rename) {
-    const n = g.nick || (B.lang === 'en' ? pick(NICKS, rng).en : pick(NICKS, rng).zh);
+    const n = g.nick || pick(NICKS, rng)[botEn(B) ? 'en' : 'zh'];
     applyFx(B, g.target, { name: n });
   }
 }
@@ -247,6 +249,8 @@ export function act(B, g, pid, m, now, rng) {
       return 'unknown';
   }
 }
+
+export const moveKey = (B, g) => `${g.round}:${g.mini?.round || 0}`;
 
 export const hurryKey = (B, g) => ((g.phase === 'choose' || g.phase === 'judge') && !g.deadline ? `${g.phase}:${g.hist.length}:${g.target}` : null);
 export function hurry(B, g, now, ms) {

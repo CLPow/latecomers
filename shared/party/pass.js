@@ -1,7 +1,7 @@
 import { AVATARS, avSvg } from '../avatars.js';
 import { GAME } from './game.js';
 import * as X from './box.js';
-import { t, addStrings, word, pickLang } from './i18n.js';
+import { t, addStrings, word, pickLang, uiLang } from './i18n.js';
 import { esc } from './ui.js';
 import { ic, GART } from './art.js';
 import * as mv from './moves.js';
@@ -44,6 +44,7 @@ export function startPass({ el, me, exit, toast }) {
     try { localStorage.setItem(`${GAME.key}-pass-names`, JSON.stringify(names)); } catch { /* storage unavailable */ }
     const B = X.newBox('p0');
     B.mode = 'offline';
+    B.ui = uiLang();
     names.forEach((n, i) => X.addPlayer(B, { id: 'p' + i, name: n, emoji: EMO[i % EMO.length], color: COLORS[i % COLORS.length] }));
     Object.assign(B.gset, { undercover: { pointVote: true, typed: false }, truth: { picker: 'wheel' } }[GAME.id]);
     const err = X.startGame(B, Date.now());
@@ -58,7 +59,7 @@ export function startPass({ el, me, exit, toast }) {
     S.view = 'play';
     keepAwake(true);
     clearInterval(S.iv);
-    S.iv = setInterval(() => { if (X.tick(S.B, Date.now())) render(); else tickTimer(); }, 250);
+    S.iv = setInterval(() => { if (X.tick(S.B, Date.now())) { S.entry = ''; render(); } else tickTimer(); }, 250);
     render();
   }
 
@@ -152,7 +153,7 @@ export function startPass({ el, me, exit, toast }) {
     if (gg.phase === 'spinning') return `<div class="panel center"><div class="ci turning">${GART.truth}</div><div class="big-msg">${t('td_tSpinning')}</div></div>`;
     if (gg.phase === 'choose') return `<div class="panel center"><div class="big-msg">${t('td_tChoose', { name: esc(nm(gg.target)) })}</div><div class="choose2"><button class="btn cool" data-p="truth"><span>${ic('chat')}</span>${t('td_truthK')}</button><button class="btn hot" data-p="dare"><span>${ic('fire')}</span>${t('td_dareK')}</button></div></div>`;
     if (gg.phase === 'ask') return `<div class="panel center"><div class="big-msg">${gg.kind === 'truth' ? t('td_askT', { name: esc(nm(gg.target)) }) : t('td_askD', { name: esc(nm(gg.target)) })}</div><p class="hint">${t('td_askRoom')}</p>${gg.card ? `<div class="tdcard ${gg.card.kind}"><div class="tt">${esc(pickLang(gg.card))}</div></div>` : ''}<div class="actions"><button class="btn big hot" data-p="asked">${t('td_asked')}</button><button class="btn ghost" data-p="inspire">${ic('spark')}${gg.card ? t('td_inspire2') : t('td_inspire')}</button></div></div>`;
-    if (gg.phase === 'perform') return `<div class="panel center"><div class="big-msg">${esc(nm(gg.target))}</div><div class="tdcard ${gg.card.kind}"><div class="tk">${gg.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}</div><div class="tt">${gg.card.custom ? t('td_customCard') : esc(pickLang(gg.card))}</div></div><div class="actions"><button class="btn big good" data-p="tddone">${t('td_done')}</button>${gg.swapsLeft[gg.target] && !gg.card.custom ? `<button class="btn ghost" data-p="swap">${ic('swap')}${t('td_swap', { n: gg.swapsLeft[gg.target] })}</button>` : ''}</div></div>`;
+    if (gg.phase === 'perform') return `<div class="panel center"><div class="big-msg">${esc(nm(gg.target))}</div><div class="tdcard ${gg.card.kind}"><div class="tk">${gg.card.kind === 'truth' ? t('td_truthK') : t('td_dareK')}</div><div class="tt">${gg.card.custom ? t('td_customCard') : esc(pickLang(gg.card))}</div></div><div class="actions"><button class="btn big good" data-p="tddone">${t('td_done')}</button>${gg.set.source === 'deck' && gg.swapsLeft[gg.target] && !gg.card.custom ? `<button class="btn ghost" data-p="swap">${ic('swap')}${t('td_swap', { n: gg.swapsLeft[gg.target] })}</button>` : ''}</div></div>`;
     if (gg.phase === 'judge') return `<div class="panel center"><div class="big-msg">${t('td_judgeQ', { name: esc(nm(gg.target)) })}</div><div class="choose2"><button class="btn good" data-p="pass1"><span>${ic('check')}</span>${t('td_yes')}</button><button class="btn bad" data-p="pass0"><span>${ic('x')}</span>${t('td_no')}</button></div></div>`;
     if (gg.phase === 'verdict') return `<div class="panel center"><div class="big-msg">${gg.verdict.pass ? t('td_passMsg', { name: esc(nm(gg.target)) }) : t('td_failMsg', { name: esc(nm(gg.target)) })}</div><button class="btn big hot" data-p="next">${t('next')}</button></div>`;
     return '';
@@ -275,6 +276,7 @@ export function startPass({ el, me, exit, toast }) {
     if (i !== undefined) { S.names[Number(i)] = e.target.value; el._h = null; }
   };
   render();
+  return stop;
 }
 
 addStrings({

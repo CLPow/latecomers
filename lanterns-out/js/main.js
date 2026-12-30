@@ -6,6 +6,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, move, shake, flash, fireworks, smoke } from '../../shared/juice.js';
 import { formatRow } from '../../shared/formats.js';
 import { artUrl } from '../../shared/stage.js';
+import { waitKey } from '../../shared/tables.js';
 import * as R from './rules.js';
 import { ROLES, NEEDS, isBad, setOf, helpersFor, turnsFor, ferryFor } from './roles.js';
 import { sfx, buzz, tellStory, hush } from './fx.js';
@@ -39,7 +40,7 @@ const game = {
   settings: (s, host) => `${group(t('sound'), seg('sound', ['apart', 'together'], s.sound, (v) => t(v), host), t('sound_d'))}${group(t('council'), seg('council', [true, false], s.council, (v) => t(v ? 'on' : 'offS'), host), t('council_d'))}${group(t('covers'), seg('covers', [true, false], s.covers, (v) => t(v ? 'on' : 'offS'), host), t('covers_d'))}${formatRow(['boards', 'all'], s.seating, host, R.SIZE)}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}`,
   rulesHtml: () => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul>${guide(table()?.set)}<h3>${esc(t('council'))}</h3><p>${esc(t('council_d'))}</p><p>${esc(t('turnsN'))}</p>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => !['deal', 'night', 'day', 'vote'].includes(table()?.stage),
@@ -58,6 +59,7 @@ const game = {
     if (e.k === 'win') return t('l_' + e.side);
     return ['accuse', 'whisper', 'sub', 'sit'].includes(e.k) ? t('l_' + e.k, { name, of }) : '';
   },
+  passSolo: (pub, m) => ['say', 'share', 'claim', 'whisper', 'inspect'].includes(m.a),
   render, events, results,
   actions: {
     seat: (b) => tapSeat(b.dataset.id),
@@ -475,11 +477,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else if (K.P(K.me())) sfx.lose();
 }
 
 document.addEventListener('keydown', (e) => {
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key.toLowerCase() === 'b') { game.actions.book(); return; }
   if (e.key.toLowerCase() === 'r') { game.actions.mine(); return; }
   const n = Number(e.key);

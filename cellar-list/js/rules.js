@@ -23,10 +23,12 @@ export function sanitizeSettings(st, p) {
 export const minPlayers = (st) => (st?.mode === 'coop' ? 2 : 4);
 export const cantStart = (st, n) => (n < minPlayers(st) ? { n: minPlayers(st) - n } : null);
 
+const DROP_MS = 8000;
+const near = (p, now) => here(p) || (!!p && !p.bot && !p.spectator && now - p.offAt < DROP_MS);
 const coop = (s) => s.settings.mode === 'coop';
 export const side = (s, t) => seated(s).filter((p) => p.team === t);
 export const writers = (s, t) => side(s, t).filter((p) => p.wr);
-export const guessers = (s, t) => { const all = side(s, t).filter((p) => !p.wr && here(p)); const people = all.filter((p) => !p.bot); return people.length ? people : all; };
+export const guessers = (s, t, now = Infinity) => { const all = side(s, t).filter((p) => !p.wr && near(p, now)); const people = all.filter((p) => !p.bot); return people.length ? people : all; };
 
 export function addPlayer(s, p, opt) {
   const known = !!P(s, p.id);
@@ -40,16 +42,16 @@ export function removePlayer(s, id, now) {
   if (s.phase !== 'play') return;
   if (s.g) { delete s.g.votes[id]; delete s.g.drafts[id]; }
   if (active(s).length < 2 || (!coop(s) && s.stage !== 'seat' && [0, 1].some((k) => side(s, k).length < 2) && !rebalance(s))) { if (s.stage === 'seat') backToLobby(s); else finish(s, now); return; }
-  if (t != null) staff(s, t);
+  if (t != null) staff(s, t, now);
 }
 function rebalance(s) {
   for (const t of [0, 1]) while (side(s, t).length < 2 && side(s, 1 - t).length > 2) { const p = side(s, 1 - t).filter((x) => !x.wr).sort((a, b) => b.bot - a.bot)[0]; if (!p) break; p.team = t; p.wr = false; }
   return [0, 1].every((t) => side(s, t).length >= 2);
 }
-export function setConnected(s, id, on) { conn(s, id, on); if (!on && s.phase === 'play' && s.stage !== 'seat') { const p = P(s, id); if (p?.wr && !writers(s, p.team).some(here)) staff(s, p.team); } }
-function staff(s, t) {
+export const setConnected = conn;
+function staff(s, t, now) {
   if (s.stage === 'seat') return;
-  if (writers(s, t).some(here)) return;
+  if (writers(s, t).some((p) => near(p, now))) return;
   const pool = side(s, t).filter((p) => !p.wr && here(p));
   if (pool.length < 2 && writers(s, t).length) return;
   const p = pool.sort((a, b) => a.bot - b.bot)[0];
@@ -101,7 +103,7 @@ function deal(s, now) {
   const key = shuffle([...Array(c[0]).fill(first), ...Array(c[1]).fill(1 - first), ...Array(c[2]).fill(2), ...Array(c[3]).fill(3)]);
   s.cellar++;
   s.g = { ids, key, open: Array(n).fill(false), turn: first, turns: coop(s) ? TURNS[n] : 0, next: [null, null], drafts: {}, hist: [], votes: {}, made: 0, extra: [0, 0], decant: [st.decant, st.decant], peek: [[], []], lock: null, last: null, win: null, how: '' };
-  log(s, 'cellar', { n: s.cellar, t: first });
+  log(s, 'cellar', { q: s.cellar, t: first });
   toClue(s, now);
 }
 export const left = (g, t) => g.key.reduce((n, k, i) => n + (k === t && !g.open[i] ? 1 : 0), 0);
@@ -109,7 +111,7 @@ const tm = (s, k = 1) => (s.settings.timer ? s.settings.timer * 1000 * k : 0);
 
 function toClue(s, now) {
   const g = s.g;
-  staff(s, g.turn);
+  staff(s, g.turn, now);
   g.votes = {};
   g.lock = null;
   g.made = 0;
@@ -126,7 +128,7 @@ function openClue(s, now) {
   g.next[g.turn] = null;
   g.hist.push({ t: g.turn, w: c.w, n: c.n, by: c.by, targets: c.targets, theme: c.theme, picks: [] });
   delete g.drafts[c.by];
-  log(s, 'clue', { pid: c.by, t: g.turn, w: c.w, n: c.n });
+  log(s, 'clue', { pid: c.by, t: g.turn, w: c.w, q: c.n });
   setStage(s, 'guess', now, tm(s));
   g.botAt = now + 2600 + Math.random() * 1500;
 }
@@ -185,22 +187,23 @@ function endTurn(s, now) {
   if (coop(s)) { g.turns--; if (g.turns <= 0) { finishCellar(s, -1, 'time', now); return; } } else g.turn = 1 - g.turn;
   toClue(s, now);
 }
-export function need(s, t = s.g.turn) { const n = guessers(s, t).length; return n <= 6 ? Math.floor(n / 2) + 1 : Math.ceil(n * 0.4); }
-function tally(s) {
+export function need(s, now, t = s.g.turn) { const n = guessers(s, t, now).length; return n <= 6 ? Math.floor(n / 2) + 1 : Math.ceil(n * 0.4); }
+function tally(s, now) {
   const g = s.g;
-  const ok = new Set(guessers(s, g.turn).map((p) => p.id));
+  const ok = new Set(guessers(s, g.turn, now).map((p) => p.id));
   const m = new Map();
   for (const [id, v] of Object.entries(g.votes)) if (ok.has(id)) { const k = `${v.i}:${v.d ? 1 : 0}`; m.set(k, (m.get(k) || 0) + 1); }
   return [...m].map(([k, n]) => ({ i: Number(k.split(':')[0]), d: k.endsWith(':1'), n })).sort((a, b) => b.n - a.n);
 }
 function weigh(s, now) {
   const g = s.g;
-  const r = tally(s);
+  const r = tally(s, now);
   const top = r[0];
-  const big = guessers(s, g.turn).length > 6;
-  const hit = top && top.n >= need(s) && (!r[1] || top.n - r[1].n >= (big ? 2 : 1)) ? top : null;
+  const gn = guessers(s, g.turn, now).length;
+  const big = gn > 6;
+  const hit = top && top.n >= need(s, now) && (!r[1] || top.n - r[1].n >= (big ? 2 : 1)) ? top : null;
   if (!hit) { g.lock = null; return; }
-  if (!g.lock || g.lock.i !== hit.i || g.lock.d !== hit.d) g.lock = { i: hit.i, d: hit.d, at: now + (guessers(s, g.turn).length === 1 ? 1500 : 1200) };
+  if (!g.lock || g.lock.i !== hit.i || g.lock.d !== hit.d) g.lock = { i: hit.i, d: hit.d, at: now + (gn === 1 ? 1500 : 1200) };
 }
 function settle(s, now) {
   const g = s.g;
@@ -327,9 +330,9 @@ export function tick(s, now) {
   const g = s.g;
   let hit = false;
   if (['clue', 'guess', 'reveal'].includes(s.stage)) for (const t of coop(s) ? [0] : [0, 1]) {
-    if (!writers(s, t).some(here)) staff(s, t);
+    staff(s, t, now);
     const ws = writers(s, t);
-    if (!g.next[t] && ws.length && ws.every((p) => p.bot || !here(p)) && now >= g.botAt && left(g, t) && (g.turn === t || s.stage === 'guess')) { const c = botClue(s, t); g.next[t] = { ...c, by: ws[0].id }; hit = true; if (s.stage === 'clue' && g.turn === t) { openClue(s, now); return true; } }
+    if (!g.next[t] && ws.length && ws.every((p) => p.bot || !near(p, now)) && now >= g.botAt && left(g, t) && (g.turn === t || s.stage === 'guess')) { const c = botClue(s, t); g.next[t] = { ...c, by: ws[0].id }; hit = true; if (s.stage === 'clue' && g.turn === t) { openClue(s, now); return true; } }
   }
   if (s.stage === 'clue') {
     if (g.autoAt && now >= g.autoAt && g.next[g.turn]) { openClue(s, now); return true; }
@@ -339,16 +342,17 @@ export function tick(s, now) {
       return true;
     }
   } else if (s.stage === 'guess') {
-    const gs = guessers(s, g.turn);
+    const gs = guessers(s, g.turn, now);
     if (!gs.length) { staffless(s, now); return true; }
+    if (!g.lock) { weigh(s, now); if (g.lock) return true; }
     if (g.lock && now >= g.lock.at) { settle(s, now); return true; }
-    if (now >= g.botAt) {
+    if (now >= g.botAt && gs.some(here)) {
       const bots = side(s, g.turn).filter((p) => p.bot && !p.wr && !g.votes[p.id]);
       if (bots.length) { const i = botGuess(s); const lead = gs.some((p) => !p.bot); if (!lead || i >= 0) { bots.slice(0, lead ? 1 : bots.length).forEach((p) => { g.votes[p.id] = { i, d: false }; }); if (!lead) weigh(s, now); hit = true; } }
       g.botAt = now + 60000;
     }
     if (s.deadline && now >= s.deadline) {
-      const top = tally(s);
+      const top = tally(s, now);
       if (top[0]) { g.lock = { ...top[0], at: now }; settle(s, now); } else { log(s, 'late', { t: g.turn }); endTurn(s, now); }
       return true;
     }
@@ -359,7 +363,7 @@ export function tick(s, now) {
     else { setStage(s, 'guess', now, tm(s)); g.botAt = now + 1500 + Math.random() * 900; }
     return true;
   } else if (s.stage === 'end') {
-    const people = active(s).filter((p) => !p.bot);
+    const people = s.players.filter((p) => !p.bot && near(p, now));
     if (now >= s.deadline && s.deadline ? true : now - s.stageAt > 1500 && people.every((p) => s.ready[p.id])) { after(s, now); return true; }
   }
   return hit;
@@ -391,7 +395,7 @@ function finish(s, now) {
   const pour = (s.g?.hist || []).map((h) => ({ id: h.by, w: h.w, n: h.picks.filter((x) => x.k === h.t).length })).filter((x) => P(s, x.id) && x.n > 1).sort((a, b) => b.n - a.n)[0] || null;
   s.result = { win: w, wins: s.wins, coop: coop(s), cellars: s.cellar, awards: { taste: best('taste'), pour, cork: best('cork') } };
 }
-export function hurry(s, now) { if (s.phase !== 'play' || s.stage === 'seat' || s.stage === 'reveal') return 'not-now'; hurryUp(s, now, s.stage === 'end' ? 3000 : 20000); return null; }
+export function hurry(s, now) { if (s.phase !== 'play' || s.stage === 'seat' || s.stage === 'reveal') return 'not-now'; return hurryUp(s, now); }
 
 export function publicView(s, now) {
   const v = publicBase(s, now);
@@ -414,7 +418,7 @@ export function publicView(s, now) {
   v.auto = s.stage === 'clue' && !!g.autoAt;
   v.votes = g.votes;
   v.lock = g.lock && { i: g.lock.i, d: g.lock.d, ms: Math.max(0, g.lock.at - now) };
-  v.need = need(s);
+  v.need = need(s, now);
   v.made = g.made;
   v.extra = g.extra;
   v.decant = g.decant;

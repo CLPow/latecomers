@@ -71,8 +71,8 @@ function setupTaps(c, m, el) {
     const at = toGo - k * 1000;
     if (at > -1) st.timers.push(setTimeout(() => { if (!st.green) lab.textContent = String(k); }, Math.max(0, at)));
   }
-  st.timers.push(setTimeout(() => { st.green = true; pad.classList.add('go'); lab.textContent = t('mi_tapTap'); c.buzz(40); }, Math.max(0, toGo)));
-  st.timers.push(setTimeout(() => { st.green = false; pad.classList.remove('go'); pad.classList.add('done'); lab.textContent = `${st.taps}`; sendOnce(c, { a: 'taps', n: st.taps }); }, Math.max(0, toEnd)));
+  st.timers.push(setTimeout(() => { if (!pad.isConnected) return; st.green = true; pad.classList.add('go'); lab.textContent = t('mi_tapTap'); c.buzz(40); }, Math.max(0, toGo)));
+  st.timers.push(setTimeout(() => { if (!pad.isConnected) return; st.green = false; pad.classList.remove('go'); pad.classList.add('done'); lab.textContent = `${st.taps}`; sendOnce(c, { a: 'taps', n: st.taps }); }, Math.max(0, toEnd)));
   pad.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     if (!st.green || st.sent) return;

@@ -23,7 +23,7 @@ const go = (seating, mode, n, g, chaos) => {
         if (t.stage === 'open' && !t.picks[id] && id !== t.last.pid && pv.hand.length) { ok(R.act(s, id, { a: 'play', cards: [999] }, now) === 'bad', 'junk'); const l = legal(t.L, pv.hand, t.last); ok(!l.length === !!pv.stuck, 'stuck flag'); const x = l[Math.floor(Math.random() * l.length)]; ok(R.act(s, id, x ? { a: 'play', cards: x.cards, k: x.k, tid: t.tid } : { a: 'pass', tid: t.tid }, now) === null, 'answer'); ok(R.act(s, id, { a: 'pass', tid: t.tid }, now) !== null, 'twice'); } else if (t.stage === 'play' && t.turn === id) { const l = legal(t.L, pv.hand, t.last); ok(R.act(s, id, l.length ? { a: 'play', cards: l[0].cards, k: l[0].k, tid: t.tid } : { a: 'pass', tid: t.tid }, now) === null, 'lead'); } else if (t.stage === 'end') R.act(s, id, { a: 'ready' }, now);
       }
     }
-    if (chaos && Math.random() < 0.002) { const z = s.players.find((x) => !x.bot && x.id !== 'h'); if (z) { if (Math.random() < 0.4) R.removePlayer(s, z.id, now); else R.setConnected(s, z.id, !z.on); } }
+    if (chaos && Math.random() < 0.002) { const z = s.players.find((x) => !x.bot && x.id !== 'h'); if (z) { if (Math.random() < 0.4) R.removePlayer(s, z.id, now); else { R.setConnected(s, z.id, !z.on); z.offAt = z.on ? 0 : now; } } }
     if (chaos && Math.random() < 0.001 && s.players.length < 42) R.addPlayer(s, { id: 'l' + steps, name: 'L', emoji: 'x', color: '#000000' });
     if (s.phase === 'play') { for (const p of s.players) if (!p.bot && !['h', 'p1', 'p2'].includes(p.id)) p.on = false; const a = performance.now(); R.tick(s, now); slow = Math.max(slow, performance.now() - a); }
   }

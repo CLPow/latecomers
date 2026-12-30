@@ -95,6 +95,7 @@ export function onPhase(c) {
   if (g.phase === 'reveal') {
     revealStage = 'votes';
     setTimeout(() => {
+      if (!c.still('reveal')) return;
       revealStage = 'flip';
       c.rerender();
       fx.outReveal(c, roleName);
@@ -122,7 +123,7 @@ function clueLog(c) {
   g.clues.forEach((r, i) => {
     const ents = Object.entries(r).filter(([k]) => k !== 'pk');
     if (!ents.length) return;
-    rows.push(`<div class="r">${r.pk ? t('uc_pkClues') : t('uc_roundN', { n: g.round - (g.clues.length - 1 - i) })}</div>`);
+    rows.push(`<div class="r">${r.pk ? t('uc_pkClues') : t('uc_roundN', { n: g.clues.slice(0, i + 1).filter((x) => !x.pk).length })}</div>`);
     for (const [id, text] of ents) rows.push(`<div><b>${t('seatN', { n: seatNo(g, id) })} ${esc(c.name(id))}</b><span>${esc(text)}</span></div>`);
   });
   return rows.length ? `<div class="card"><h3>${t('uc_clues')}</h3><div class="cluelog">${rows.reverse().join('')}</div></div>` : '';
@@ -149,7 +150,7 @@ function nowLine(c) {
     pkfree: g.pk && g.pk.ids.includes(me) ? t('uc_nowPkMe') : t('uc_nowPkOther'),
     speak: sp(g) === me ? t('uc_yourTurn') : t('uc_nowListen', { name: c.name(sp(g)) }),
     pk: sp(g) === me ? t('uc_pkSay') : t('uc_nowListen', { name: c.name(sp(g)) }),
-    vote: g.vote && g.vote.voters.includes(me) ? (c.priv.vote ? t('uc_nowVoted') : t('uc_nowVote')) : t('uc_pkNoVote'),
+    vote: g.vote && g.vote.voters.includes(me) ? (c.priv.vote ? t('uc_nowVoted') : t('uc_nowVote')) : t(g.pk && g.pk.ids.includes(me) ? 'uc_pkNoVote' : 'uc_lateNoVote'),
     point: c.host ? t('uc_pointHost', { n: g.slots }) : t('uc_pointWait'),
     pkintro: t('uc_tieHint'),
     reveal: t('uc_nowReveal'),
@@ -413,7 +414,7 @@ addStrings({
     uc_pkClues: 'PK 发言',
     uc_voteMsg: '谁在撒谎？（本轮出局 {n} 人）',
     
-    uc_pkNoVote: 'PK 中的人不能投票',
+    uc_pkNoVote: 'PK 中的人不能投票', uc_lateNoVote: '你刚加入，下一次才能投票',
     uc_deadNoVote: '你已出局，看大家投票',
     uc_pointMsg: '3、2、1，大家一起指！',
     uc_pointHost: '点选票数最多的人（最多 {n} 个），然后确认',
@@ -533,7 +534,7 @@ addStrings({
     uc_pkClues: 'Tie-break',
     uc_voteMsg: 'Who’s lying? ({n} out this round)',
     
-    uc_pkNoVote: 'Tied players can’t vote',
+    uc_pkNoVote: 'Tied players can’t vote', uc_lateNoVote: 'You just joined, so you can vote next time',
     uc_deadNoVote: 'You are out. Watch the vote',
     uc_pointMsg: '3, 2, 1, point!',
     uc_pointHost: 'Tap who got the most fingers (up to {n}), then confirm',

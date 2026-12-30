@@ -87,7 +87,7 @@ function shuffle(a, rng = Math.random) {
 export function newGame(hostId) {
   return {
     phase: 'lobby', hostId, players: [], order: [], turn: null, plays: 0, turnId: 0, round: 0,
-    cards: [], deck: [], discard: [], hands: {}, bank: {}, table: {}, ups: {},
+    cards: [], deck: [], discard: [], hands: {}, bank: {}, table: {}, ups: {}, acts: 0,
     stage: null, pending: null, deadline: 0, dur: 0, log: [], n: 0, winner: null, botAt: 0,
     settings: { timer: false, turnSecs: 60, reactSecs: 6, paySecs: 30 },
   };
@@ -132,6 +132,7 @@ export function removePlayer(s, id) {
     if (s.pending.debts) delete s.pending.debts[id];
   }
   if (s.order.length < 2) { finish(s, s.order[0] || null, Date.now()); return; }
+  if (checkWin(s, Date.now())) return;
   if (wasTurn) { s.pending = null; beginTurn(s, s.order[idx % s.order.length], Date.now()); }
   else if (s.stage === 'pay' && !Object.keys(s.pending.debts).length) afterAction(s, Date.now());
 }
@@ -142,8 +143,8 @@ export function setConnected(s, id, on) {
 }
 
 function ev(s, k, data = {}) {
-  const { k: card, ...rest } = data;
-  s.log.push({ n: ++s.n, k, ...(card !== undefined ? { card } : {}), ...rest });
+  const { k: card, n: num, ...rest } = data;
+  s.log.push({ ...rest, n: ++s.n, k, ...(card !== undefined ? { card } : {}), ...(num !== undefined ? { num } : {}) });
   if (s.log.length > LOG_KEEP) s.log.splice(0, s.log.length - LOG_KEEP);
 }
 
@@ -463,6 +464,7 @@ export function hasVeto(s, pid) {
 }
 
 function startAction(s, pend, t) {
+  pend.id = s.acts = (s.acts || 0) + 1;
   pend.chain = Object.fromEntries(pend.targets.map((x) => [x, 0]));
   pend.actLeft = s.deadline ? Math.max(0, s.deadline - t) : 0;
   s.pending = pend;
@@ -672,6 +674,19 @@ function offDue(s) {
 }
 const offDebtors = (s) => Object.keys(s.pending?.debts || {}).map((id) => P(s, id)).filter((p) => p && !p.bot && !p.on);
 
+export const vetoOn = (pd, x) => `${pd?.id}:${pd?.chain?.[x]}`;
+export function isLate(s, pid, m) {
+  if (['play', 'move', 'end', 'discard'].includes(m.a)) return m.lap != null && m.lap !== s.turns;
+  if (m.on == null) return false;
+  if (m.a === 'veto') return m.on !== vetoOn(s.pending, m.for || pid);
+  return m.a === 'pay' && m.on !== s.pending?.id;
+}
+
+export function shiftClock(s, ms) {
+  if (s.deadline) s.deadline += ms;
+  if (s.at) s.at += ms;
+}
+
 export function hurry(s, t = Date.now()) {
   if (s.phase !== 'play' || !['act', 'pay', 'discard'].includes(s.stage)) return 'not-now';
   if (s.deadline) return 'not-now';
@@ -828,11 +843,11 @@ export function botStep(s, t = Date.now(), rng = Math.random, fast = false) {
 export function publicView(s) {
   const pd = s.pending;
   return {
-    phase: s.phase, hostId: s.hostId, round: s.round, stage: s.stage, turnId: s.turnId, turn: s.turn, plays: s.plays,
+    phase: s.phase, hostId: s.hostId, round: s.round, lap: s.turns, stage: s.stage, turnId: s.turnId, turn: s.turn, plays: s.plays,
     deck: s.deck.length, discardTop: s.discard.length ? kindOf(s, s.discard[s.discard.length - 1]) : null,
     left: s.deadline ? Math.max(0, s.deadline - Date.now()) : 0, dur: s.dur,
     pending: pd ? {
-      a: pd.a, k: pd.k, by: pd.by, amount: pd.amount, g: pd.g, targets: pd.targets, chain: pd.chain,
+      id: pd.id, a: pd.a, k: pd.k, by: pd.by, amount: pd.amount, g: pd.g, targets: pd.targets, chain: pd.chain,
       take: pd.take != null ? kindOf(s, pd.take) : null, give: pd.give != null ? kindOf(s, pd.give) : null,
       debts: pd.debts || null,
     } : null,

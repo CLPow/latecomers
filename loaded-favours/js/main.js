@@ -6,6 +6,7 @@ import { setMood, setHeat } from '../../shared/audio.js';
 import { burst, wave, slam, move, shake, flash, fireworks, stream, word } from '../../shared/juice.js';
 import { formatRow, champText, fansHtml } from '../../shared/formats.js';
 import { artUrl } from '../../shared/stage.js';
+import { waitKey } from '../../shared/tables.js';
 import * as R from './rules.js';
 import { ROLES, ACTS, ACT_IDS, canAct } from './roles.js';
 import { sfx, buzz } from './fx.js';
@@ -35,7 +36,7 @@ const game = {
   settings: (s, host) => `${group(t('rounds'), seg('rounds', R.ROUNDS, s.rounds, (n) => t('roundsN', { n }), host))}${formatRow(['boards', 'cup', 'all'], s.seating, host, R.SIZE)}${group(t('marker'), seg('marker', [true, false], s.marker, (v) => t(v ? 'on' : 'offS'), host), t('marker_d'))}${group(t('timer'), seg('timer', R.TIMERS, s.timer, (v) => (v ? t('sec', { n: v }) : t('off')), host))}`,
   rulesHtml: () => `<h3>${esc(t('k_howT'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li><b>${esc(t('h' + i))}.</b> ${esc(t(`h${i}b`))}</li>`).join('')}</ul>${guide()}<h3>${esc(t('marker'))}</h3><p>${esc(t('marker_d'))}</p><h3>${esc(t('fm_all'))}</h3><ul>${[1, 2, 3, 4].map((i) => `<li>${esc(t('fa_r' + i))}</li>`).join('')}</ul>`,
   clock: () => { const T = table(); return T?.left ? T : null; },
-  waitKey: (pub) => pub.tables?.map((x) => x.tid).join(),
+  waitKey,
   logOf: (pub) => (pub.phase === 'play' ? table()?.log : null),
   waitingFor: (pub) => pub.wait?.filter((id) => !K.P(id)?.bot && id !== K.me()),
   hideTimer: () => ['end', 'done', 'flip', 'rest'].includes(table()?.stage),
@@ -300,11 +301,11 @@ function results(pub, { fresh }) {
   $('#phaseSub').textContent = t('p_' + pub.settings.preset);
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else sfx.lost();
+  if (list[0]?.score === K.P(K.me())?.score) { sfx.win(); fireworks(4); } else if (K.P(K.me())) sfx.lost();
 }
 
 document.addEventListener('keydown', (e) => {
-  if (K.app.modal || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
+  if (K.covered() || K.app.pub?.phase !== 'play' || /INPUT|TEXTAREA/.test(document.activeElement?.tagName)) return;
   if (e.key === 'Escape' && ui.aim) { ui.aim = null; redraw(); return; }
   const n = Number(e.key);
   const b = n ? $$('.lf-bar .ax, .lf-bar .rx button')[n - 1] : null;
