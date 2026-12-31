@@ -138,7 +138,7 @@ function paint(pub, priv) {
 
 function tidy() {
   shrink($('.mf-q'), $('.mf-q p'), 14);
-  $$('.mf-o').forEach((o) => shrink(o, $('b', o)));
+  $$('.mf-o').forEach((o) => shrink(o, $('b', o), 11));
 }
 addEventListener('resize', () => requestAnimationFrame(tidy));
 
