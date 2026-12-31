@@ -22,9 +22,7 @@ Online party games for big groups, in one site: **https://clpow.github.io/lateco
 | One More Step 再上一步 (push-your-luck dice climb, everyone at once) | 2–40 | `/one-more-step/` |
 | Who Buys Tea 谁请喝茶 (four one-minute games that pick who pays) | 2–40 | `/who-buys-tea/` |
 | Snap Bell 抢铃 (ring when exactly five of one fruit show) | 2–40 | `/snap-bell/` |
-| Crazy Court 歪理法庭 (argue silly cases with odd evidence, the room votes) | 3–40 | `/crazy-court/` |
 | Draw & Pass 传画 (write, draw, describe, and watch it go wrong) | 4–40 | `/draw-and-pass/` |
-| Made-Up Facts 瞎掰王 (write a fake answer, spot the real one) | 3–40 | `/made-up-facts/` |
 | Fine Tuning (one dial, one clue) | 2–40 | `/fine-tuning/` |
 | Know-It-All Night (quiz show) | 1–40 | `/know-it-all/` |
 | Lanterns Out 灯灭时分 (social deduction with a storyteller) | 5–40 | `/lanterns-out/` |
