@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "数字拼桌 Rummy Tiles",
+  "short_name": "数字拼桌",
+  "description": "数字拼桌：2 到 40 人的数字牌游戏。桌上的牌随便拆，先出完就赢。A number tile game for 2 to 40 players. Rearrange the whole table and empty your rack first.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04100c",
+  "theme_color": "#04100c",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

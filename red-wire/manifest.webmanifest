@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "剪红线 Red Wire",
+  "short_name": "剪红线",
+  "description": "剪红线：2 到 40 人的拆弹游戏。一人看炸弹，其他人看说明书。A bomb-defusing talking game for 2 to 40 players. One sees the bomb, the others hold the manual.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04100c",
+  "theme_color": "#04100c",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

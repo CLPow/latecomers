@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 
 const run = promisify(execFile);
 const { chromium } = await import(pathToFileURL(join(process.env.MODULES, 'playwright', 'index.mjs')).href);
-const GAMES = ['hub', 'plate-pass', 'liars-dice', 'room-fleet', 'block-grab', 'look-busy', 'lift-panic', 'snap-bell', 'undercover', 'draw-and-guess', 'number-bomb', 'truth-or-dare', 'werewolf', 'one-left', 'big-two', 'loaded-favours', 'lanterns-out', 'black-ledger', 'red-eye', 'velvet-case', 'deal-rush', 'landlords', 'tunnel-traitors', 'meowltdown', 'mean-meme-card-club', 'mahjong'];
+const GAMES = ['hub', 'rummy-tiles', 'red-wire', 'plate-pass', 'liars-dice', 'room-fleet', 'block-grab', 'look-busy', 'lift-panic', 'snap-bell', 'undercover', 'draw-and-guess', 'number-bomb', 'truth-or-dare', 'werewolf', 'one-left', 'big-two', 'loaded-favours', 'lanterns-out', 'black-ledger', 'red-eye', 'velvet-case', 'deal-rush', 'landlords', 'tunnel-traitors', 'meowltdown', 'mean-meme-card-club', 'mahjong'];
 const SPP = Number(process.env.SPP) || 320;
 const SHOTS = [['hero', 900, 900, 700], ['wide', 1920, 1080, 1920], ['tall', 1080, 1944, 1080], ['icon', 768, 768, 0], ['mask', 768, 768, 0]];
 const NIGHT = [['night-wide', 1920, 1080, 1920], ['night-tall', 1080, 1944, 1080]];

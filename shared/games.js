@@ -1,4 +1,6 @@
 export const GAMES = [
+  { id: 'red-wire', name: 'Red Wire', color: '#a11d22' },
+  { id: 'rummy-tiles', name: 'Rummy Tiles', color: '#0f6a70' },
   { id: 'plate-pass', name: 'Plate Pass', color: '#b0452a' },
   { id: 'liars-dice', name: 'Liar’s Dice', color: '#175c3c' },
   { id: 'room-fleet', name: 'Room Fleet', color: '#1a4a6e' },

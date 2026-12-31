@@ -17,6 +17,8 @@ export const PREFIX = {
   'room-fleet': 'rf',
   'liars-dice': 'ld',
   'plate-pass': 'pl',
+  'rummy-tiles': 'rt',
+  'red-wire': 'rw',
   undercover: 'uc', 'draw-and-guess': 'dg', 'number-bomb': 'nb', 'truth-or-dare': 'td', werewolf: 'ww',
 };
 const KEEP_MS = 3 * 3600 * 1000;

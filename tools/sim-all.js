@@ -19,6 +19,8 @@ const runs = [
   ['look-busy', ['2']],
   ['lift-panic', ['2']],
   ['snap-bell', ['2']],
+  ['rummy-tiles', ['2']],
+  ['red-wire', ['2']],
   ['block-grab', ['2']],
   ['room-fleet', ['2']],
   ['liars-dice', ['2']],

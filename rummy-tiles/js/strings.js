@@ -1,0 +1,38 @@
+import { addStrings } from '../../shared/i18n.js';
+
+addStrings({
+  zh: {
+    gameName: '数字拼桌', tagline: '桌上的牌随便拆、随便拼。先把手里的出完就赢。',
+    f_players: '2–40 人', f_mins: '约 10 分钟', f_voice: '可以语音',
+    h1: '凑成一组', h1b: '同一个颜色连着三张以上，或者同一个数字三、四种颜色。', h2: '先开门', h2b: '第一次出牌只能用自己的牌，加起来要够分：快局 20 分，全局 30 分。', h3: '拆了重拼', h3b: '开门以后，整张桌子都能动。只要最后每组都成立，而且至少出了自己的一张。', h4: '先出完就赢', h4b: '出不了就摸一张。牌摸光又没人能出时，手里点数最少的赢。',
+    r_joker: '星星可以当任何一张牌。桌上的星星可以拿去别组用，但不能收回手里。留在手里算 30 分。', r_score: '赢家拿走其他人手里剩下的点数，其他人倒扣。', r_touch: '点一下选牌，再点一下选整组，然后点目标位置；直接拖也可以。双指可以放大桌面。',
+    set_length: '长度', length_quick: '快局', length_full: '全局', set_lengthD: '快局用 1 到 10，每人 10 张；全局用 1 到 13，每人 14 张', set_opening: '开门要够分', set_openingD: '关掉的话，第一手就能随便出', yes: '要', no: '不用', timer: '计时', off: '不限时', sec: '{n} 秒',
+    boardN: '第 {n} 桌', poolN: '牌堆 {n}', poolNone: '牌堆空了', tilesN: '{n} 张',
+    yourTurn: '轮到你了', theirTurn: '{name} 在想', openHint: '用自己的牌凑够 {n} 分开门', playHint: '出牌，或者摸一张', planHint: '可以先理理牌',
+    play: '出 {n} 张', draw: '摸一张', pass: '过', e_short: '这组还没凑够三张', e_mixed: '这组凑不成', e_none: '至少要出自己的一张', e_locked: '开门前不能动桌上的牌', e_open: '开门要 {n} 分，现在 {q} 分', e_bad: '牌对不上，重来一次',
+    sortRun: '按顺子排', sortGroup: '按数字排', undo: '退一步', reset: '全部还原', zoomIn: '放大', zoomOut: '看全桌', table: '牌桌', rack: '手里的牌',
+    drew: '你摸到这张', played: '{name} 出了 {n} 张', moved: '，挪了 {n} 张', drewOne: '{name} 摸了一张', passed: '{name} 过', opened: '{name} 开门了',
+    out: '出完了！', outMe: '你出完了！', outBy: '{name} 出完了', stuck: '没人能出了', stuckD: '比谁手里点数最少', watch: '你在旁观', hidden: '交给下一位之前先盖住',
+    lg_start: '开局', lg_open: '{name} 开门，出了 {q} 张', lg_play: '{name} 出了 {q} 张', lg_draw: '{name} 摸了一张', lg_pass: '{name} 过', lg_empty: '牌堆空了', lg_out: '有人出完了', lg_stuck: '没人能出了', lg_sub: '机器人顶上了',
+    overT: '{name} 赢了', overTie: '平手！', overMany: '{n} 桌都打完了',
+    aw_juggler: '拆桌高手', aw_juggler_d: '一手挪了桌上 {n} 张', aw_haul: '大出货', aw_haul_d: '一手出了 {n} 张', aw_hoard: '囤牌王', aw_hoard_d: '手里最多有 {n} 张',
+    err_nofit: '这样摆不成立', err_not_turn: '还没轮到你', creditsBody: '规则、画面和配乐都是我们自己做的。灵感来自传统的数字牌拉米玩法。',
+  },
+  en: {
+    gameName: 'Rummy Tiles', tagline: 'Pull the whole table apart to fit one more tile. Empty your rack first to win.',
+    f_players: '2–40 players', f_mins: 'About 10 min', f_voice: 'Voice chat',
+    h1: 'Make sets', h1b: 'Three or more in a row in one colour, or the same number in three or four colours.', h2: 'Open first', h2b: 'Your first play uses only your own tiles and must add up: 20 points in a Quick game, 30 in a Full one.', h3: 'Rearrange everything', h3b: 'After that the whole table is yours to move. Every set must work at the end, with at least one new tile from you.', h4: 'Empty your rack', h4b: 'Can’t play? Draw a tile. If the tiles run out and nobody can play, the lowest rack wins.',
+    r_joker: 'A star stands for any tile. You may move a star on the table to another set, but never into your rack. Left in your rack it costs 30.', r_score: 'The winner scores everyone else’s leftovers, and they lose the same amount.', r_touch: 'Tap a tile to pick it, tap again for the whole set, then tap where it goes. Dragging works too. Pinch to zoom the table.',
+    set_length: 'Length', length_quick: 'Quick', length_full: 'Full', set_lengthD: 'Quick uses 1 to 10 with 10 tiles each. Full uses 1 to 13 with 14 tiles each', set_opening: 'Opening points', set_openingD: 'Turn off to play anything from the first turn', yes: 'On', no: 'Off', timer: 'Timer', off: 'Off', sec: '{n} s',
+    boardN: 'Table {n}', poolN: 'Pool: {n}', poolNone: 'Pool empty', tilesN: '{n} tiles',
+    yourTurn: 'Your turn', theirTurn: '{name} is thinking', openHint: 'Open with {n} points from your rack', playHint: 'Play tiles, or draw one', planHint: 'Sort your tiles while you wait',
+    play: 'Play {n}', draw: 'Draw a tile', pass: 'Pass', e_short: 'This set needs three', e_mixed: 'This set doesn’t work', e_none: 'Add a tile of your own', e_locked: 'Open before moving the table', e_open: 'Opening needs {n}, you have {q}', e_bad: 'Something slipped. Reset and try again',
+    sortRun: 'Sort by run', sortGroup: 'Sort by number', undo: 'Undo', reset: 'Reset', zoomIn: 'Zoom in', zoomOut: 'See the whole table', table: 'Table', rack: 'Your rack',
+    drew: 'You drew this one', played: '{name} played {n}', moved: ' and moved {n}', drewOne: '{name} drew a tile', passed: '{name} passed', opened: '{name} opened',
+    out: 'All out!', outMe: 'You’re out of tiles!', outBy: '{name} is out of tiles', stuck: 'Nobody can play', stuckD: 'The lowest rack wins', watch: 'You’re watching', hidden: 'Hidden until the next player',
+    lg_start: 'The table is open', lg_open: '{name} opened with {q}', lg_play: '{name} played {q}', lg_draw: '{name} drew a tile', lg_pass: '{name} passed', lg_empty: 'No tiles left to draw', lg_out: 'A rack is empty', lg_stuck: 'Nobody can play', lg_sub: 'A bot took over',
+    overT: '{name} wins', overTie: 'It’s a tie!', overMany: '{n} tables finished',
+    aw_juggler: 'Table Wrecker', aw_juggler_d: 'Moved {n} table tiles in one turn', aw_haul: 'Big Haul', aw_haul_d: 'Played {n} tiles in one turn', aw_hoard: 'Hoarder', aw_hoard_d: 'Held {n} tiles at once',
+    err_nofit: 'That layout doesn’t work', err_not_turn: 'It isn’t your turn', creditsBody: 'Rules text, pictures and music are our own work, inspired by traditional number tile rummy.',
+  },
+});

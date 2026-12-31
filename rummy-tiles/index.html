@@ -1,0 +1,72 @@
+<!doctype html>
+<html data-show="rummy-tiles" lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>数字拼桌 Rummy Tiles</title>
+  <meta name="description" content="数字拼桌：2 到 40 人的数字牌游戏。桌上的牌随便拆，先出完就赢。Rummy Tiles: A number tile game for 2 to 40 players. Rearrange the whole table and empty your rack first.">
+  <meta name="theme-color" content="#04100c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="数字拼桌">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../shared/lc.css?v=mybwmzpq">
+  <link rel="stylesheet" href="../shared/shell.css?v=mybwmzpq">
+  <link rel="stylesheet" href="../shared/kit.css?v=mybwmzpq">
+  <link rel="stylesheet" href="../shared/formats.css?v=mybwmzpq">
+<link rel="stylesheet" href="../shared/quick.css?v=mybwmzpq">
+  <link rel="stylesheet" href="css/style.css?v=mybwmzpq">
+  <script type="importmap">{"imports":{"./js/bots.js":"./js/bots.js?v=mybwmzpq","./js/fx.js":"./js/fx.js?v=mybwmzpq","./js/main.js":"./js/main.js?v=mybwmzpq","./js/rules.js":"./js/rules.js?v=mybwmzpq","./js/sets.js":"./js/sets.js?v=mybwmzpq","./js/strings.js":"./js/strings.js?v=mybwmzpq","../shared/audio.js":"../shared/audio.js?v=mybwmzpq","../shared/avatars.js":"../shared/avatars.js?v=mybwmzpq","../shared/cards.js":"../shared/cards.js?v=mybwmzpq","../shared/chat.js":"../shared/chat.js?v=mybwmzpq","../shared/cup.js":"../shared/cup.js?v=mybwmzpq","../shared/desks.js":"../shared/desks.js?v=mybwmzpq","../shared/feedback.js":"../shared/feedback.js?v=mybwmzpq","../shared/ff.js":"../shared/ff.js?v=mybwmzpq","../shared/floor.js":"../shared/floor.js?v=mybwmzpq","../shared/formats.js":"../shared/formats.js?v=mybwmzpq","../shared/fxmenu.js":"../shared/fxmenu.js?v=mybwmzpq","../shared/games.js":"../shared/games.js?v=mybwmzpq","../shared/hscroll.js":"../shared/hscroll.js?v=mybwmzpq","../shared/hurry.js":"../shared/hurry.js?v=mybwmzpq","../shared/i18n.js":"../shared/i18n.js?v=mybwmzpq","../shared/icons.js":"../shared/icons.js?v=mybwmzpq","../shared/juice.js":"../shared/juice.js?v=mybwmzpq","../shared/keys.js":"../shared/keys.js?v=mybwmzpq","../shared/kit-host.js":"../shared/kit-host.js?v=mybwmzpq","../shared/kit-pass.js":"../shared/kit-pass.js?v=mybwmzpq","../shared/kit-state.js":"../shared/kit-state.js?v=mybwmzpq","../shared/kit.js":"../shared/kit.js?v=mybwmzpq","../shared/leave.js":"../shared/leave.js?v=mybwmzpq","../shared/lobby.js":"../shared/lobby.js?v=mybwmzpq","../shared/logos.js":"../shared/logos.js?v=mybwmzpq","../shared/manners.js":"../shared/manners.js?v=mybwmzpq","../shared/modes.js":"../shared/modes.js?v=mybwmzpq","../shared/net.js":"../shared/net.js?v=mybwmzpq","../shared/nick.js":"../shared/nick.js?v=mybwmzpq","../shared/paper.js":"../shared/paper.js?v=mybwmzpq","../shared/peek.js":"../shared/peek.js?v=mybwmzpq","../shared/perf.js":"../shared/perf.js?v=mybwmzpq","../shared/pwa.js":"../shared/pwa.js?v=mybwmzpq","../shared/qr.js":"../shared/qr.js?v=mybwmzpq","../shared/quick.js":"../shared/quick.js?v=mybwmzpq","../shared/relay.js":"../shared/relay.js?v=mybwmzpq","../shared/round.js":"../shared/round.js?v=mybwmzpq","../shared/seal.js":"../shared/seal.js?v=mybwmzpq","../shared/seat.js":"../shared/seat.js?v=mybwmzpq","../shared/stage.js":"../shared/stage.js?v=mybwmzpq","../shared/tables.js":"../shared/tables.js?v=mybwmzpq","../shared/version.js":"../shared/version.js?v=mybwmzpq","../shared/voice.js":"../shared/voice.js?v=mybwmzpq"}}</script>
+  <link rel="modulepreload" href="js/main.js?v=mybwmzpq">
+  <link rel="modulepreload" href="js/strings.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/i18n.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/keys.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/kit.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/voice.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/audio.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/icons.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/nick.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/fxmenu.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/paper.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/juice.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/perf.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/stage.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/manners.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/leave.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/net.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/relay.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/seat.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/chat.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/version.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/seal.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/peek.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/feedback.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/logos.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/kit-host.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/avatars.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/tables.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/kit-state.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/pwa.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/hurry.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/lobby.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/qr.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/ff.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/formats.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/kit-pass.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/quick.js?v=mybwmzpq">
+  <link rel="modulepreload" href="js/sets.js?v=mybwmzpq">
+  <link rel="modulepreload" href="js/rules.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/round.js?v=mybwmzpq">
+  <link rel="modulepreload" href="../shared/cup.js?v=mybwmzpq">
+  <link rel="modulepreload" href="js/bots.js?v=mybwmzpq">
+  <link rel="modulepreload" href="js/fx.js?v=mybwmzpq">
+</head>
+<body class="pp">
+  <script type="module" src="js/main.js?v=mybwmzpq"></script>
+</body>
+</html>

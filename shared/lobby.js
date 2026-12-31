@@ -30,6 +30,8 @@ const THEMES = {
   'look-busy': { a: '#ffd76a', b: '#12333a' },
   'lift-panic': { a: '#ffab6b', b: '#2c1030' },
   'snap-bell': { a: '#ffb0a0', b: '#0f3018' },
+  'rummy-tiles': { a: '#ffcf70', b: '#06282c' },
+  'red-wire': { a: '#ffd23f', b: '#1c0a0c' },
   'block-grab': { a: '#ffd34d', b: '#0a1740' },
   'room-fleet': { a: '#ff7a5c', b: '#071a30' },
   'liars-dice': { a: '#ffc266', b: '#06251a' },

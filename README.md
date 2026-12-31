@@ -19,6 +19,8 @@ Online party games for big groups, in one site: **https://clpow.github.io/lateco
 | Look Busy 摸鱼大师 (work or slack before the boss walks in) | 3–40 | `/look-busy/` |
 | Lift Panic 电梯惊魂 (get off with the loot before the lift drops) | 3–40 | `/lift-panic/` |
 | Snap Bell 抢铃 (ring when exactly five of one fruit show) | 2–40 | `/snap-bell/` |
+| Rummy Tiles 数字拼桌 (runs and groups, rearrange the whole table) | 2–40 | `/rummy-tiles/` |
+| Red Wire 剪红线 (one sees the bomb, the rest hold the manual) | 2–40 | `/red-wire/` |
 | Block Grab 抢地盘 (corner-to-corner blocks, everyone places at once) | 2–40 | `/block-grab/` |
 | Room Fleet 全场海战 (every fleet in one sea, all shots land together) | 2–40 | `/room-fleet/` |
 | Liar’s Dice 吹牛 (raise the claim or call the liar) | 2–40 | `/liars-dice/` |
