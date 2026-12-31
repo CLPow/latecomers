@@ -8,15 +8,12 @@ addStrings({
 });
 
 export const PREFIX = {
-  'big-two': 'b2', 'black-ledger': 'bl', 'cellar-list': 'cl', 'deal-rush': 'dr', 'fine-tuning': 'ft', 'know-it-all': 'kq', landlords: 'landlords', 'lanterns-out': 'lo', 'loaded-favours': 'lf',
-  mahjong: 'mj', 'mean-meme-card-club': 'mmcc', meowltdown: 'mow', 'one-left': 'ol', 'red-eye': 're', 'tunnel-traitors': 'tt', 'velvet-case': 'vc', 'wild-heart': 'wh',
+  'big-two': 'b2', 'black-ledger': 'bl', 'deal-rush': 'dr', landlords: 'landlords', 'lanterns-out': 'lo', 'loaded-favours': 'lf',
+  mahjong: 'mj', 'mean-meme-card-club': 'mmcc', meowltdown: 'mow', 'one-left': 'ol', 'red-eye': 're', 'tunnel-traitors': 'tt', 'velvet-case': 'vc',
   'look-busy': 'lb',
   'lift-panic': 'lp',
-  'one-more-step': 'os',
-  'who-buys-tea': 'wt',
   'snap-bell': 'sb',
-  'draw-and-pass': 'dp',
-  undercover: 'uc', 'draw-and-guess': 'dg', 'number-bomb': 'nb', 'truth-or-dare': 'td', 'mind-meld': 'md', werewolf: 'ww',
+  undercover: 'uc', 'draw-and-guess': 'dg', 'number-bomb': 'nb', 'truth-or-dare': 'td', werewolf: 'ww',
 };
 const KEEP_MS = 3 * 3600 * 1000;
 const GAME = location.pathname.split('/').find((x) => Object.hasOwn(PREFIX, x)) || '';

@@ -1,19 +1,12 @@
 export const GAMES = [
-  { id: 'draw-and-pass', name: 'Draw & Pass', color: '#0f6a68' },
   { id: 'snap-bell', name: 'Snap Bell', color: '#a32222' },
-  { id: 'who-buys-tea', name: 'Who Buys Tea', color: '#80480f' },
-  { id: 'one-more-step', name: 'One More Step', color: '#245a94' },
   { id: 'lift-panic', name: 'Lift Panic', color: '#7a3412' },
   { id: 'look-busy', name: 'Look Busy', color: '#8a6a12' },
-  { id: 'fine-tuning', name: 'Fine Tuning', color: '#1f7a4a' },
-  { id: 'know-it-all', name: 'Know-It-All Night', color: '#26345c' },
   { id: 'lanterns-out', name: 'Lanterns Out', color: '#123c47' },
   { id: 'black-ledger', name: 'Black Ledger', color: '#2b3166' },
   { id: 'loaded-favours', name: 'Loaded Favours', color: '#55581f' },
   { id: 'big-two', name: 'Deuce Parlour', color: '#6d1a27' },
   { id: 'red-eye', name: 'Red-Eye Rally', color: '#1c2f63' },
-  { id: 'cellar-list', name: 'The Cellar List', color: '#33451f' },
-  { id: 'wild-heart', name: 'Wild Heart Club', color: '#5a1840' },
   { id: 'velvet-case', name: 'The Velvet Case', color: '#6a2230' },
   { id: 'landlords', name: 'Landlords', color: '#1b3a6b' },
   { id: 'mean-meme-card-club', name: 'Mean Meme Card Club', color: '#b5281f' },
@@ -24,10 +17,9 @@ export const GAMES = [
   { id: 'draw-and-guess', name: '你画我猜 Draw & Guess', color: '#1f4c7a' },
   { id: 'number-bomb', name: '数字炸弹 Number Bomb', color: '#a8480f' },
   { id: 'truth-or-dare', name: '真心话大冒险 Truth or Dare', color: '#7a2150' },
-  { id: 'mind-meld', name: '心有灵犀 Mind Meld', color: '#4b2f8a' },
   { id: 'werewolf', name: '狼人杀 Werewolf', color: '#6e1418' },
   { id: 'mahjong', name: '麻将 Mahjong', color: '#17694c' },
   { id: 'one-left', name: '最后一张 One Left!', color: '#8e1f23' },
 ];
 export const GAME_IDS = GAMES.map((g) => g.id);
-export const PAST = [{ id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' }, { id: 'noise-mimic', name: 'Noise Mimic', color: '#4f6b12' }, { id: 'made-up-facts', name: 'Made-Up Facts', color: '#7a2a52' }, { id: 'crazy-court', name: 'Crazy Court', color: '#7a2418' }];
+export const PAST = [{ id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' }, { id: 'noise-mimic', name: 'Noise Mimic', color: '#4f6b12' }, { id: 'made-up-facts', name: 'Made-Up Facts', color: '#7a2a52' }, { id: 'crazy-court', name: 'Crazy Court', color: '#7a2418' }, { id: 'who-buys-tea', name: 'Who Buys Tea', color: '#80480f' }, { id: 'one-more-step', name: 'One More Step', color: '#245a94' }, { id: 'draw-and-pass', name: 'Draw & Pass', color: '#0f6a68' }, { id: 'mind-meld', name: '心有灵犀 Mind Meld', color: '#4b2f8a' }, { id: 'cellar-list', name: 'The Cellar List', color: '#33451f' }, { id: 'know-it-all', name: 'Know-It-All Night', color: '#26345c' }, { id: 'fine-tuning', name: 'Fine Tuning', color: '#1f7a4a' }, { id: 'wild-heart', name: 'Wild Heart Club', color: '#5a1840' }];

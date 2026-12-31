@@ -62,26 +62,18 @@
 }
 [data-show="look-busy"] { --tint: #b0891c; }
 [data-show="lift-panic"] { --tint: #cf5a1c; }
-[data-show="one-more-step"] { --tint: #3d86c9; }
-[data-show="who-buys-tea"] { --tint: #b96f1f; }
 [data-show="snap-bell"] { --tint: #c93333; }
-[data-show="draw-and-pass"] { --tint: #1b8f8a; }
 [data-show="velvet-case"] { --tint: #8a2338; }
-[data-show="wild-heart"] { --tint: #8a2368; }
-[data-show="cellar-list"] { --tint: #4d7a2c; }
 [data-show="red-eye"] { --tint: #2f56b8; }
 [data-show="lanterns-out"] { --tint: #2b7f8c; }
 [data-show="black-ledger"] { --tint: #4a4fb5; }
 [data-show="loaded-favours"] { --tint: #7d7a24; }
 [data-show="big-two"] { --tint: #a3283a; }
-[data-show="know-it-all"] { --tint: #3d5aa8; }
-[data-show="fine-tuning"] { --tint: #1f8f58; }
 [data-show="one-left"] { --tint: #b3262b; }
 [data-show="undercover"] { --tint: #a82a2c; }
 [data-show="draw-and-guess"] { --tint: #2f6fb0; }
 [data-show="number-bomb"] { --tint: #cf6420; }
 [data-show="truth-or-dare"] { --tint: #ad3070; }
-[data-show="mind-meld"] { --tint: #6c48c4; }
 [data-show="werewolf"] { --tint: #a3222a; }
 [data-show="mahjong"] { --tint: #1f8f62; }
 [data-show="landlords"] { --tint: #2a66c2; }
