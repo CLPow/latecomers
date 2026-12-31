@@ -58,7 +58,8 @@ const redo = () => render(K.app.pub, K.app.priv, { redraw: true });
 const mineOf = (pub) => pub?.tables?.find((x) => x.seats.includes(K.me()));
 function table(pub = K.app.pub) { return pub?.tables ? pub.tables.find((x) => x.id === ui.view) || mineOf(pub) || pub.tables[0] : null; }
 const rangeOf = (x, f, z) => R.range({ total: x.total, bid: x.bid, all: x.all, ones: K.app.pub.settings.ones }, f, z);
-const canSee = (pub) => !K.pass.on || pub.wait.includes(K.me());
+const passing = () => K.pass.on && K.app.pub?.pass?.length > 1;
+const canSee = (pub) => !passing() || pub.wait.includes(K.me());
 
 function tidy(x) {
   const key = `${K.me()}:${x.id}:${x.tid}`;
@@ -95,7 +96,7 @@ function sideHtml(pub, x) {
 }
 function midHtml(pub, x) {
   const side = `<div class="sd">${sideHtml(pub, x)}</div>`;
-  if (x.stage === 'done') return `${side}<div class="now"><h2>${esc(x.win.includes(K.me()) && !K.pass.on ? t('youWin') : t('winT', { name: K.rawName(K.P(x.win[0])) }))}</h2>${pub.tables.length > 1 ? `<p>${esc(t('done'))}</p>` : ''}</div>`;
+  if (x.stage === 'done') return `${side}<div class="now"><h2>${esc(x.win.includes(K.me()) && !passing() ? t('youWin') : t('winT', { name: K.rawName(K.P(x.win[0])) }))}</h2>${pub.tables.length > 1 ? `<p>${esc(t('done'))}</p>` : ''}</div>`;
   const b = x.bid;
   if (!b) {
     const all = x.all && R.room(x.total, false, pub.settings.ones);
@@ -141,7 +142,7 @@ function actHtml(pub, priv, x) {
 function lossText(sh) {
   const me = K.me();
   const out = [];
-  const mine = !K.pass.on && !K.app.screen;
+  const mine = !passing() && !K.app.screen;
   if (mine && sh.lose.includes(me)) out.push(t('youLose'));
   if (sh.lose.length === 1 && !(mine && sh.lose[0] === me)) out.push(t('loses', { name: K.rawName(K.P(sh.lose[0])) }));
   else if (sh.lose.length > 1) out.push(t('losesN', { n: sh.lose.length }));
@@ -178,7 +179,7 @@ function playLift(x) {
     box.classList.add('end');
     if (sh.ok) sfx.truth(); else sfx.lie();
     const me = K.me();
-    const mine = !K.pass.on;
+    const mine = !passing();
     sh.lose.slice(0, 8).forEach((id) => { const el = seatOf(id, '.ld-lift'); if (el) { move(el, 'hit'); if (!x.all) smoke(el, { n: 6, color: '#c98d5c', size: 22 }); } });
     if (mine && sh.lose.includes(me)) { shake(0.5); buzz([60, 40, 90]); T0.later(200, sfx.drop); }
     if (mine && sh.back === me) { burst($('.cnt'), { n: 24 }); sfx.gain(); }
@@ -234,7 +235,7 @@ function events(evs, pub, { fresh }) {
   for (const e of log.filter((q) => q.n > last)) {
     if (e.k === 'claim') { if (e.pid !== me || K.app.screen) sfx.theirs(); setHeat(Math.min(0.8, 0.15 + (e.q / Math.max(1, x.total)) * 1.4)); }
     if (e.k === 'lift' && e.by) { sfx.call(); shake(0.4); slam(t('call'), { sub: K.nm(e.by), color: '#ffc266', ms: 800 }); }
-    if (e.k === 'win' && !x.all && e.pid === me && !K.pass.on) { fireworks(2); buzz([20, 30, 20]); }
+    if (e.k === 'win' && !x.all && e.pid === me && !passing()) { fireworks(2); buzz([20, 30, 20]); }
     if (e.k === 'roll') setHeat(0.15);
   }
 }

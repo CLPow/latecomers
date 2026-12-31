@@ -351,6 +351,7 @@ export function makeSea(box, { onAim, onShips, onLift, onBump }) {
     el: box,
     dragging: () => !!drag?.moved && !drag.aim,
     busy: () => !!anim,
+    drop() { if (drag && !drag.aim) drag = null; },
     set(next) { S = next; if (!side) measure(); redraw(); },
     aim(c, bad, lock) { if (!S) return; S.aim = c; S.bad = bad; S.lock = lock; redraw(); },
     volley(shots, { onLand, onEnd }) {

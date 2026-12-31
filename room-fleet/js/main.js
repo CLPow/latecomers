@@ -131,8 +131,9 @@ function render(pub, priv = {}, { redraw: re, fresh } = {}) {
   if (pub.stage === 'salvo') {
     if (ui.fired !== key) {
       ui.fired = key;
-      ui.landed = !!(document.hidden || re || fresh || matchMedia('(prefers-reduced-motion: reduce)').matches);
-      if (!ui.landed) T.later(0, () => volley(pub)); else T.later(60, () => aftermath(pub, true));
+      const quiet = !!(document.hidden || re || fresh);
+      ui.landed = quiet || matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (!ui.landed) T.later(0, () => volley(pub)); else T.later(60, () => { if (!quiet) report(pub); aftermath(pub, quiet); });
     }
   } else if (sea.busy()) { sea.stop(); ui.landed = true; }
   if (ui.ships && (Date.now() - ui.shipsAt > 1500 || priv.ships?.every((q, i) => q.x === ui.ships[i].x && q.y === ui.ships[i].y && q.d === ui.ships[i].d))) ui.ships = null;
@@ -146,6 +147,7 @@ function render(pub, priv = {}, { redraw: re, fresh } = {}) {
   $('#phaseSub').textContent = p && !p.spectator ? t('pts', { n: p.score - (held ? pub.salvo.gain[me] || 0 : 0) }) : t('afloat', { n: Object.values(pub.ships).filter(Boolean).length });
   $('.rf').className = `rf s-${pub.stage} ${priv.ghost ? 'gh' : ''}`;
 
+  if (pub.stage !== 'place' || !can || priv.ready) sea.drop();
   if (!sea.dragging() && !sea.busy()) {
     const shown = pub.sea.slice();
     if (held) pub.salvo.shots.forEach((q) => { if (!q.mine) shown[q.c] = null; });
@@ -180,6 +182,14 @@ function volley(pub) {
     },
     onEnd: () => { ui.landed = true; aftermath(pub); },
   });
+}
+function report(pub) {
+  const l = pub.salvo.shots;
+  const best = Math.max(0, ...l.map((q) => q.q || 0));
+  if (l.some((q) => q.mine)) sfx.mine();
+  if (best) sfx.boom(best); else if (l.some((q) => !q.mine)) sfx.miss();
+  const own = l.find((q) => q.ids.includes(K.me()));
+  if (own?.q || own?.mine) buzz(own.mine ? [60, 40, 90] : 40);
 }
 function aftermath(pub, quiet) {
   const now = K.app.pub;

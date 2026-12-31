@@ -55,6 +55,27 @@ const timed = { ...R, tick: (s, now) => { const a = performance.now(); const r =
 const sizes = (process.argv[3] || '2,3,4,8,16,40').split(',').map(Number);
 const run = runKit(timed, { modes: { tables: {}, 'one by one': { turns: 'one' }, cup: { seating: 'cup' }, 'cup one': { seating: 'cup', turns: 'one' }, all: { seating: 'all' }, 'all timed': { seating: 'all', timer: 30 } }, sizes, games: Number(process.argv[2] || 2), human, probe, stuckMs: 4e6, maxMin: 60 });
 for (const [k, v] of Object.entries(run.sum)) if (v.x[0].tables.length === 1 && !v.x[0].cup) { const t = v.x.map((s) => s.tables[0]); console.log(k.padEnd(18), 'filled', Math.round(t.reduce((a, x) => a + x.put.reduce((q, m) => q + sizeOf(m[1]), 0) / x.w ** 2, 0) / t.length * 100) + '%', 'turns', Math.round(t.reduce((a, x) => a + x.no, 0) / t.length), 'scores', t[0].ts.join('/'), 'bumps', t[0].seats.reduce((a, id) => a + t[0].st[id][2], 0)); }
+const setup = (n, set) => { const s = R.newGame('h'); for (let i = 0; i < n; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'cat', color: '#888' }); Object.assign(s.settings, set); const e = R.startGame(s, 1000); run.ok(!e, 'setup ' + e); return s; };
+const step = (s, now, f) => { for (let i = 0; i < 400 && s.phase === 'play' && !f(); i++) { now += 500; R.tick(s, now); } return now; };
+for (const how of ['quit', 'pass', 'mixed']) {
+  const s = setup(4, { turns: 'one' });
+  const t = s.tables[0];
+  let now = 1000;
+  for (let i = 0; i < 3; i++) { now = step(s, now, () => t.stage === 'pick' && !t.picks[t.act[0]]); R.act(s, t.act[0], { a: how === 'mixed' ? (i < 2 ? 'pass' : 'quit') : how }, now); now = step(s, now, () => t.stage !== 'pick'); }
+  now = step(s, now, () => t.stage === 'pick' || t.stage === 'final');
+  run.ok(t.stage === 'pick' && t.act.length === 1, `one by one ended early after ${how}`);
+}
+{
+  const s = setup(5, { seating: 'all' });
+  const t = s.tables[0];
+  const k = t.teams[0].length < t.teams[1].length ? 0 : 1;
+  t.ts[k] = 50;
+  t.ts[1 - k] = 20;
+  t.teams[k].slice().forEach((id) => R.removePlayer(s, id, 2000));
+  t.seats.forEach((id) => R.act(s, id, { a: 'quit' }, 2100));
+  step(s, 2100, () => false);
+  run.ok(s.phase === 'over' && s.result.win.length === t.teams[1 - k].length, 'no winner after the leading team left');
+}
 run.ok(!late.length, late.length + ' ' + late[0]);
 run.ok(STANDARD.length === 12 && PIECES.length === 21, 'piece count');
 console.log('slowest tick', slow.toFixed(1), 'ms, over 30 ms:', heavy, 'of', ticks);

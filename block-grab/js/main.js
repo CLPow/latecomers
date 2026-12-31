@@ -446,7 +446,7 @@ function results(pub, { fresh: first }) {
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!first || document.hidden) return;
-  if (K.app.screen || K.pass.on || r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen || (K.pass.on && K.app.pub?.pass?.length > 1) || r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) draw(); });
 K.boot();

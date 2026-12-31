@@ -123,7 +123,7 @@ function turn(s, t, now, lead = 0) {
   t.no++;
   t.picks = {};
   const can = t.seats.filter((id) => able(t, id));
-  if (!can.length || t.idle >= 3) { finale(s, t, now); return; }
+  if (!can.length || t.idle >= (solo(s) ? can.length * 2 : 3)) { finale(s, t, now); return; }
   if (solo(s)) {
     for (let i = 1; i <= t.seats.length; i++) { const j = (t.turn + i) % t.seats.length; if (can.includes(t.seats[j])) { t.turn = j; break; } }
     t.act = [t.seats[t.turn]];
@@ -166,7 +166,7 @@ function finale(s, t, now) {
   say(t, 'full');
 }
 function rankTable(s, t) {
-  const top = Math.max(...t.ts);
+  const top = Math.max(...t.ts.filter((_, k) => t.teams[k].length));
   const best = t.teams.filter((g, k) => g.length && t.ts[k] === top);
   if (s.cup && best.length > 1) return [best.sort((a, b) => t.rack[a[0]].length - t.rack[b[0]].length)[0][0]];
   return best.flat();
@@ -195,6 +195,7 @@ export function act(s, pid, m, now) {
   if (m.a === 'quit') {
     if (t.stage !== 'pick' && t.stage !== 'land') return 'not-now';
     t.quit[pid] = 1;
+    t.idle = 0;
     t.act = t.act.filter((x) => x !== pid);
     delete t.picks[pid];
     say(t, 'quit', { pid });
