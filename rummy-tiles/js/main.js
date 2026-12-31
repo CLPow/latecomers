@@ -11,7 +11,7 @@ import { isJ, numOf, colOf, classify, check, without, withTiles } from './sets.j
 import * as R from './rules.js';
 import { sfx } from './fx.js';
 
-const fresh = () => ({ seat: '', sort: 'run', order: [], draft: null, base: null, hist: [], sel: [], drag: null, zoom: null, view: null, tab: '', bg: '', tid: 0, chip: {} });
+const fresh = () => ({ sent: 0, seat: '', sort: 'run', order: [], draft: null, base: null, hist: [], sel: [], drag: null, zoom: null, view: null, tab: '', bg: '', tid: 0, chip: {} });
 const ui = fresh();
 const T0 = clockwork();
 const els = new Map();
@@ -289,7 +289,7 @@ function main() {
   if (!ui.draft) { K.act('draw', { tid: T.tid }); return; }
   const v = verdict();
   if (!v?.sets) { buzz(30); move($('.rtl-btns .go'), 'hit'); return; }
-  K.act('play', { tid: T.tid, sets: v.sets });
+  if (!K.act('play', { tid: T.tid, sets: v.sets })) ui.sent = T.tid;
 }
 function target(x, y, ids) {
   if (inside(G.rack, x, y) || (y > G.rack.y && !inside(G.felt, x, y, 4))) return { rack: 1 };
@@ -477,7 +477,7 @@ function panel(pub, T) {
       const text = !v ? t(T.pool ? 'draw' : 'pass') : v.sets ? t('play', { n: v.used.length }) : t(REASON[v.err], v.err === 'open' ? { n: R.needOf(pub.settings), q: v.pts } : {});
       h += `<button class="lc-btn go ${v?.sets ? 'primary' : !v ? 'ghost dr' : 'why'}" data-action="main" ${v && !v.sets ? 'aria-disabled="true"' : ''}>${esc(text)}</button>`;
     } else h += `<span class="wt">${esc(T.stage === 'pick' ? t('planHint') : '')}</span>`;
-  } else if (pub.tables.length > 1 && !K.app.screen && !mine) h = `<button class="lc-btn ghost go" data-action="tables">${ic('eye')}${esc(t('boardN', { n: T.id }))} / ${pub.tables.length}</button>`;
+  } else if (pub.tables.length > 1 && !K.app.screen && (!mine || T.stage === 'done')) h = `<button class="lc-btn ghost go" data-action="tables">${ic('eye')}${esc(t('boardN', { n: T.id }))} / ${pub.tables.length}</button>`;
   setHtml($('.rtl-btns'), h);
 }
 function refresh() {
@@ -500,6 +500,7 @@ function render(pub, priv = {}, { redraw: re } = {}) {
   if (ui.seat !== me) { ui.seat = me; ui.order = []; ui.sel = []; ui.draft = null; ui.hist = []; still = true; }
   if (ui.tid !== T.tid) { ui.tid = T.tid; if (ui.draft) { ui.draft = null; ui.hist = []; ui.sel = []; } if (ui.drag?.h?.p.felt) ui.drag = null; if (T.stage === 'final') ui.zoom = null; }
   const have = new Set([...rackIds(), ...T.sets.flat()]);
+  if (ui.draft && ui.sent === T.tid && ui.draft.flat().some((x) => !have.has(x))) return;
   ui.sel = ui.sel.filter((x) => have.has(x));
   if (ui.draft && ui.draft.flat().some((x) => !have.has(x))) { ui.draft = null; ui.hist = []; }
   document.body.classList.toggle('sh-my-turn', canAct());
@@ -511,7 +512,7 @@ function render(pub, priv = {}, { redraw: re } = {}) {
   $('.rtl-felt').setAttribute('aria-label', t('table'));
   setHtml($('.rtl-felt'), sets().length ? '' : `<div class="rtl-hint">${mini([id(0, 4), id(0, 5), id(0, 6)])}${mini([id(0, 8), id(1, 8), id(2, 8)])}<p>${esc(t('h1b'))}</p></div>`);
   panel(pub, T);
-  if (!ui.drag?.on) paint(still); else carry();
+  if (ui.drag?.on && ui.drag.ids.length) carry(); else paint(still);
 }
 
 function events(evs, pub, { fresh: first }) {

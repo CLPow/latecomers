@@ -1,4 +1,4 @@
-const VERSION = 'mybwmzpq';
+const VERSION = 'mybx2rt8';
 const CACHE = 'lc-rf-' + VERSION;
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/favicon-64.png'];
 const CDN = /^https:\/\/(cdnjs\.cloudflare\.com|unpkg\.com|cdn\.jsdelivr\.net|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;

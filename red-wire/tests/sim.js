@@ -101,7 +101,7 @@ const mk = (n, set = {}) => { const s = R.newGame('h'); for (let i = 0; i < n; i
   R.addPlayer(s, { id: 'new', name: 'N', emoji: 'x', color: '#000000' });
   run.ok(R.privateView(s, 'new').pages.length > 0, 'late joiner has no page');
   t.ids.slice().filter((x) => x !== 'h').forEach((x) => R.removePlayer(s, x, now + 8000));
-  run.ok(t.ids.length === 2 && t.ids.some((x) => R.P(s, x).bot), 'no bot help for the last one');
+  run.ok(t.ids.length >= 2 && t.ids.includes('h') && t.ids.some((x) => R.P(s, x).bot), 'no bot help for the last one');
 }
 {
   const [s, now] = mk(2, { clock: 'off' });
@@ -125,6 +125,22 @@ const mk = (n, set = {}) => { const s = R.newGame('h'); for (let i = 0; i < n; i
   run.ok(t.state === 'cut' && !JSON.stringify(R.publicView(s, now)).includes('"wire"'), 'cut');
   R.tick(s, now + 12000);
   run.ok(t.state === 'safe' && t.safe === 1, 'safe');
+}
+for (const [name, safe, pts, winners] of [['none defused', [0, 0], [9, 4], 0], ['tie', [2, 2], [50, 50], 2], ['more bombs', [1, 2], [90, 10], 1], ['more time', [1, 1], [90, 10], 1], ['time beats panels', [1, 1], [10, 90], 1]]) {
+  let [s, now] = mk(8);
+  for (let i = 0; i < 900 && s.phase === 'play'; i++) { now += 1000; s.teams.forEach((t, k) => { if (t.state === 'live' && t.end) t.end = now; t.safe = safe[k]; t.secs = pts[k]; }); R.tick(s, now); }
+  run.ok(s.phase === 'over' && s.teams.filter((t) => s.result.win.includes(t.ids[0])).length === winners, `winner: ${name}`);
+}
+{
+  const [s, now] = mk(6);
+  const t = s.teams[0];
+  for (let i = 0; i < 4; i++) R.addPlayer(s, { id: 'x' + i, name: 'X' + i, emoji: 'x', color: '#000000' });
+  R.act(s, t.holder, { a: 'look', p: 1 }, now);
+  R.act(s, t.holder, { a: 'try', p: 0, v: s.bomb.panels[0].ans }, now + 100);
+  run.ok(t.done[0] && t.cur === 1, 'solving one panel moved the holder off another');
+  s.bomb.panels.forEach((q, i) => { if (i) R.act(s, t.holder, { a: 'try', p: i, v: q.ans }, now + 2000 + i * 1000); });
+  const l = t.ids.filter((x) => x !== t.holder).map((x) => R.privateView(s, x).clue);
+  run.ok(l.length > 5 && l.every((c) => c?.length), 'a reader has no last clue');
 }
 const won = {};
 for (const [k, v] of Object.entries(run.sum)) v.x.forEach((s) => { if (!s.result) return; const m = k.split(' n')[0]; (won[m] ||= [0, 0]); s.result.teams.forEach((t) => t.hist.forEach((h) => { won[m][h]++; })); });

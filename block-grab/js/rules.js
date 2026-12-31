@@ -109,6 +109,9 @@ export function removePlayer(s, id, now) {
     t.act = t.act.filter((x) => x !== id);
     t.last.bump = t.last.bump.filter((b) => b[0] !== id && b[1] !== id);
     for (const k of ['rack', 'got', 'st', 'quit', 'picks', 'botAt']) delete t[k][id];
+  } else if (t && p && !s.cup && s.tables.length > 1 && !t.seats.some((x) => x !== id && !P(s, x)?.bot)) {
+    s.tables = s.tables.filter((x) => x !== t);
+    s.players = s.players.filter((x) => !(x.bot && t.seats.includes(x.id)));
   } else if (t && p) {
     const b = houseBot(s, p);
     Object.assign(t, JSON.parse(JSON.stringify(t).replaceAll(`"${id}"`, `"${b.id}"`)));

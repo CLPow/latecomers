@@ -76,6 +76,16 @@ for (const how of ['quit', 'pass', 'mixed']) {
   step(s, 2100, () => false);
   run.ok(s.phase === 'over' && s.result.win.length === t.teams[1 - k].length, 'no winner after the leading team left');
 }
+{
+  const s = R.newGame('h');
+  for (let i = 0; i < 8; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'cat', color: '#888', bot: i > 1 });
+  R.startGame(s, 1000);
+  run.ok(s.tables.length === 2 && !s.tables.some((t) => t.seats.includes('h') && t.seats.includes('p1')), 'people not spread out');
+  R.removePlayer(s, 'p1', 2000);
+  run.ok(s.tables.length === 1 && s.tables[0].seats.includes('h') && s.players.length === 4, 'left waiting for a table of bots');
+  R.removePlayer(s, s.tables[0].seats.find((x) => x !== 'h'), 2100);
+  run.ok(s.tables.length === 1 && s.tables[0].seats.length === 4, 'last table changed size');
+}
 run.ok(!late.length, late.length + ' ' + late[0]);
 run.ok(STANDARD.length === 12 && PIECES.length === 21, 'piece count');
 console.log('slowest tick', slow.toFixed(1), 'ms, over 30 ms:', heavy, 'of', ticks);

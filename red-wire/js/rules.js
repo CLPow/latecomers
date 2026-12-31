@@ -116,7 +116,7 @@ function balance(s, t, now) {
     t.own[x] = lo;
   }
 }
-const finPart = (s, t, now, id) => { const r = readersOf(s, t, now); const k = r.indexOf(id); return k < 0 ? [] : s.bomb.fin.st.slice(0, Math.max(3, Math.min(5, r.length))).filter((_, i) => i % r.length === k); };
+const finPart = (s, t, now, id) => { const r = readersOf(s, t, now); const k = r.indexOf(id); const st = s.bomb.fin.st.slice(0, Math.max(3, Math.min(5, r.length))); return k < 0 ? [] : k >= st.length ? [st[k % st.length]] : st.filter((_, i) => i % r.length === k); };
 const ready = (t) => t.done.every(Boolean);
 
 export function addPlayer(s, p, opt) {
@@ -156,7 +156,7 @@ function solve(s, t, p, now) {
   for (const id of new Set([t.own[`${p}a`], t.own[`${p}b`]])) if (P(s, id)) stat(s, id).read++;
   log(s, 'fix', { pid: t.holder, team: t.k });
   const rest = t.done.findIndex((x) => !x);
-  if (rest >= 0) t.cur = rest;
+  if (rest >= 0 && t.done[t.cur]) t.cur = rest;
 }
 function blow(s, t, why, now) {
   t.state = 'boom';
@@ -214,9 +214,10 @@ function finish(s, now) {
   const val = {};
   const top = (k, f, min) => { const id = best(s, st, f, min); if (id) val[k] = Math.round(k === 'close' ? st[id].last : f(st[id])); return id; };
   const list = { hands: top('hands', (x) => x.fix, 2), close: top('close', (x) => (x.last < 9999 ? 1000 - x.last : 0), 1), voice: top('voice', (x) => x.read, 2), soot: top('soot', (x) => x.boom, 1), slips: top('slips', (x) => x.miss, 2) };
-  const rank = (s.teams || []).slice().sort((a, b) => b.safe - a.safe || b.pts - a.pts);
+  const rank = (s.teams || []).slice().sort((a, b) => b.safe - a.safe || b.secs - a.secs || b.pts - a.pts);
   const keys = Object.keys(list).filter((k) => list[k]).slice(0, 3);
-  const win = rank.length > 1 ? rank[0].ids : rank[0]?.safe >= 2 ? rank[0].ids : [];
+  const lead = rank.filter((t) => t.ids.length && t.safe > 0 && t.safe === rank[0].safe && t.secs === rank[0].secs);
+  const win = rank.length > 1 ? lead.flatMap((t) => t.ids) : rank[0]?.safe >= 2 ? rank[0].ids : [];
   const result = { awards: Object.fromEntries(keys.map((k) => [k, list[k]])), val, teams: rank.map((t) => ({ k: t.k, ids: t.ids, safe: t.safe, pts: t.pts, secs: Math.round(t.secs), hist: t.hist })), win };
   s.bomb = null;
   close(s, now, result, seated(s).filter((p) => win.includes(p.id)));
@@ -339,7 +340,7 @@ export function publicView(s, now) {
   if (s.phase === 'over') return { ...v, result: s.result };
   return {
     ...v, no: s.no, bombs: BOMBS, ready: s.stage === 'bomb' ? undefined : Object.keys(s.ready), wait: s.stage === 'bomb' ? s.teams.filter((t) => t.state === 'live').map((t) => t.holder) : [],
-    teams: s.teams.map((t) => ({ k: t.k, ids: t.ids, holder: t.holder, state: t.state, of: t.done.length, solved: t.done.filter(Boolean).length, miss: t.miss, why: t.why || undefined, clock: t.state === 'live' ? (t.end ? Math.max(0, t.end - now) : -1) : t.left, rush: t.state === 'live' && t.rush === s.no + 1 ? 1 : undefined, safe: t.safe, pts: t.pts, hist: t.hist })),
+    teams: s.teams.map((t) => ({ k: t.k, ids: t.ids, holder: t.holder, state: t.state, of: t.done.length, solved: t.done.filter(Boolean).length, miss: t.miss, why: t.why || undefined, clock: t.state === 'live' ? (t.end ? Math.max(0, t.end - now) : -1) : t.left, rush: t.state === 'live' && t.rush === s.no + 1 ? 1 : undefined, safe: t.safe, pts: t.pts, secs: Math.round(t.secs), hist: t.hist })),
   };
 }
 export function privateView(s, pid) {

@@ -87,6 +87,16 @@ const I = idOf;
   R.removePlayer(s, a, 2000);
   ok(t.seats.length === 4 && R.P(s, t.seats[0])?.bot && t.rack[t.seats[0]].join() === held.join(), 'leaver was not replaced');
 }
+{
+  const s = R.newGame('h');
+  for (let i = 0; i < 8; i++) R.addPlayer(s, { id: i ? 'p' + i : 'h', name: 'P' + i, emoji: 'cat', color: '#888', bot: i > 1 });
+  R.startGame(s, 1000);
+  ok(s.tables.length === 2 && !s.tables.some((t) => t.seats.includes('h') && t.seats.includes('p1')), 'people not spread out');
+  R.removePlayer(s, 'p1', 2000);
+  ok(s.tables.length === 1 && s.tables[0].seats.includes('h') && s.players.length === 4, 'left waiting for a table of bots');
+  R.removePlayer(s, s.tables[0].seats.find((x) => x !== 'h'), 2100);
+  ok(s.tables.length === 1 && s.tables[0].seats.length === 4, 'last table changed size');
+}
 ok(sumOf([JOKER, I(1, 5)]) === 35, 'joker value');
 ok(classify([I(0, 12), I(0, 13), I(0, 1)], 13) === null && classify([I(0, 9), I(0, 9, 1), I(1, 9)], 13) === null, 'bad sets accepted');
 ok(!late.length, `${late.length} ${late[0]}`);

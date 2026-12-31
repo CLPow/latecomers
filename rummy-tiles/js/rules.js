@@ -61,7 +61,10 @@ export function removePlayer(s, id, now) {
   const p = P(s, id);
   if (s.phase === 'play' && p && s.stage === 'bracket') cupLeave(s, id);
   const t = s.phase === 'play' && s.stage === 'tables' && tableOf(s, id);
-  if (t && p) {
+  if (t && p && !s.cup && s.tables.length > 1 && !t.seats.some((x) => x !== id && !P(s, x)?.bot)) {
+    s.tables = s.tables.filter((x) => x !== t);
+    s.players = s.players.filter((x) => !(x.bot && t.seats.includes(x.id)));
+  } else if (t && p) {
     const b = houseBot(s, p);
     Object.assign(t, JSON.parse(JSON.stringify(t).replaceAll(`"${id}"`, `"${b.id}"`)));
     if (upNow(t) === b.id) t.botAt = now + 1500;

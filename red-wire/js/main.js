@@ -17,6 +17,8 @@ const ui = { no: -1, cur: 0, inp: {}, tab: null, holder: '', sec: -1, said: '', 
 const T = clockwork();
 let K;
 
+let hushed = false;
+const hush = (on) => { if (hushed === on) return; hushed = on; duckWhile('rw', on, on ? 0 : 0.4); };
 const mine = (pub = K.app.pub) => pub?.teams?.find((x) => x.ids.includes(K.me())) || null;
 const fmt = (ms) => { const s = Math.ceil(Math.max(0, ms) / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
 const left = (x) => (x.clock < 0 ? -1 : Math.max(0, x.state === 'live' ? x.clock - (performance.now() - K.app.recvAt) : x.clock));
@@ -33,14 +35,14 @@ const game = {
   waitingFor: (pub) => (pub.stage === 'bomb' && pub.settings.clock === 'off' && pub.teams.some((x) => x.state === 'live' && x.clock < 0) ? pub.wait.filter((id) => !K.P(id)?.bot && id !== K.me()) : null),
   waitKey: (pub) => pub.teams.map((x) => `${x.solved}${x.miss}`).join(),
   hideTimer: () => true,
-  reset: () => { T.clear(); duckWhile('rw', false); Object.assign(ui, { no: -1, cur: 0, inp: {}, tab: null, holder: '', sec: -1, said: '' }); },
+  reset: () => { T.clear(); hush(false); Object.assign(ui, { no: -1, cur: 0, inp: {}, tab: null, holder: '', sec: -1, said: '' }); },
   describe: (e) => { const k = `lg_${e.k}`; const s = t(k, { name: e.pid ? K.nm(e.pid) : '', n: e.no }); return s === k || e.k === 'light' ? '' : s; },
   render, events, results,
   actions: {
     ready: () => { if (K.act('ready')) return; sfx.ready(); buzz(20); },
     rwlook: (b) => { const p = Number(b.dataset.p); if (ui.cur === p) return; ui.cur = p; sfx.tap(); K.act('look', { p }); redo(); },
     rwtab: (b) => { ui.tab = b.dataset.p; sfx.page(); redo(); },
-    rwask: () => { if (K.act('ask')) return; sfx.tap(); },
+    rwask: () => { if (!K.app.priv.fin && K.app.priv.cur !== ui.cur) K.act('look', { p: ui.cur }); if (K.act('ask')) return; sfx.tap(); },
     rwin: (b) => {
       const el = b.closest('[data-pn]');
       const q = shown(el?.dataset.pn);
@@ -127,7 +129,7 @@ function bookHtml(pub, x, v) {
 const pubKind = (b) => b.face?.k || K.app.priv.pages?.find((z) => z.p === b.cur)?.k || 'faces';
 
 function raceHtml(pub, x) {
-  const list = pub.teams.slice().sort((a, b) => b.safe - a.safe || b.pts - a.pts || b.solved - a.solved);
+  const list = pub.teams.slice().sort((a, b) => b.safe - a.safe || b.secs - a.secs || b.solved - a.solved);
   return `<div class="board" style="--n:${list.length}">${list.map((q) => `<div class="tm ${q.state} ${x && q.k === x.k ? 'me' : ''}"><span class="vt" data-pid="${esc(q.holder)}">${K.P(q.holder) ? K.av(K.P(q.holder)) : ''}</span><div><b>${esc(pub.teams.length > 1 ? tn(q) : name(q.holder))}</b><small>${esc(pub.teams.length > 1 ? name(q.holder) : x ? t('yourTeam') : t('bombN', { n: pub.no + 1, m: pub.bombs }))}</small></div><div class="hs">${Array.from({ length: pub.bombs }, (_, i) => `<i class="${q.hist[i] === 1 ? 'on' : q.hist[i] === 0 ? 'bad' : ''}">${ic(q.hist[i] === 0 ? 'fire' : q.hist[i] === 1 ? 'check' : 'bomb')}</i>`).join('')}</div>${segs(q)}${q.state === 'boom' ? `<b class="ckk bad">${esc(t('boomT'))}</b>` : clk(q)}${cracks(q)}</div>`).join('')}</div>`;
 }
 function render(pub, priv = {}, { redraw: re } = {}) {
@@ -163,6 +165,7 @@ function render(pub, priv = {}, { redraw: re } = {}) {
 
 function events(evs, pub, { fresh, prev }) {
   if (pub.phase !== 'play') return;
+  if ((mine(pub) || pub.teams[0])?.state !== 'cut') hush(false);
   if (fresh) { setMood('play'); setHeat(0.2); return; }
   const me = mine(pub);
   if (pub.stage === 'brief' && prev?.stage !== 'brief') { setHeat(0.2); sfx.press(); }
@@ -191,10 +194,10 @@ function events(evs, pub, { fresh, prev }) {
     if (x.rush && !was.rush) K.toast(t('rush'));
     if (was.holder !== x.holder && x.state === 'live') { if (x.holder === K.me()) { slam(t('newHold'), { color: '#ffd23f', ms: 1500 }); buzz([40, 40, 40]); } else K.toast(t('newHoldO', { name: name(x.holder) })); }
     if (x.state !== was.state) {
-      if (x.state === 'cut') { clearSlam(); duckWhile('rw', true, 0); if (x.holder !== K.me()) sfx.snip(); setHeat(0); }
-      if (x.state === 'safe') { duckWhile('rw', false); sfx.safe(); setHeat(0.1); fireworks(3); buzz([30, 40, 30, 40, 80]); }
+      if (x.state === 'cut') { clearSlam(); hush(true); if (x.holder !== K.me()) sfx.snip(); setHeat(0); }
+      if (x.state === 'safe') { hush(false); sfx.safe(); setHeat(0.1); fireworks(3); buzz([30, 40, 30, 40, 80]); }
       if (x.state === 'boom') {
-        duckWhile('rw', false);
+        hush(false);
         sfx.boom();
         setHeat(0.1);
         const c = { x: innerWidth / 2, y: innerHeight / 2 };
@@ -232,22 +235,23 @@ setInterval(() => {
 
 function results(pub, { fresh }) {
   T.clear();
-  duckWhile('rw', false);
+  hush(false);
   document.body.classList.remove('sh-my-turn');
   const r = pub.result;
   const many = r.teams.length > 1;
   const top = r.teams[0];
   const badge = (q) => `<div class="hs">${q.hist.map((h) => `<i class="${h ? 'on' : 'bad'}">${ic(h ? 'check' : 'fire')}</i>`).join('')}</div>`;
   const folk = (q, n = 6) => q.ids.filter((id) => K.P(id)).slice(0, n).map((id) => `<span class="fk vt" data-pid="${esc(id)}">${K.av(K.P(id))}<small>${esc(K.rawName(K.P(id)))}</small></span>`).join('');
-  const head = many ? t('overWin', { n: top.k + 1 }) : t('overOne', { n: top?.safe || 0 });
+  const wins = many ? r.teams.filter((q) => q.ids.length && r.win.includes(q.ids[0])) : [];
+  const head = many ? (!wins.length ? t('over0') : wins.length > 1 ? t('overTie') : t('overWin', { n: wins[0].k + 1 })) : t('overOne', { n: top?.safe || 0 });
   const sub = many ? t('overOne', { n: top.safe }) : top?.safe === 3 ? t('overD') : top?.safe ? '' : t('over0');
-  const list = many ? `<div class="lc-card rw-tl">${r.teams.map((q, i) => `<div class="res-row ${q.ids.includes(K.me()) ? 'me' : ''} ${i ? '' : 'win'}"><span class="rk">${i + 1}</span><span class="who"><b>${esc(t('team', { n: q.k + 1 }))}</b>${q.ids.filter((id) => K.P(id)).slice(0, 6).map((id) => K.av(K.P(id), 'xs')).join('')}</span><span class="sc">${badge(q)}</span></div>`).join('')}</div>` : '';
+  const list = many ? `<div class="lc-card rw-tl">${r.teams.map((q, i) => `<div class="res-row ${q.ids.includes(K.me()) ? 'me' : ''} ${wins.includes(q) ? 'win' : ''}"><span class="rk">${i + 1}</span><span class="who"><b>${esc(t('team', { n: q.k + 1 }))}</b>${q.ids.filter((id) => K.P(id)).slice(0, 6).map((id) => K.av(K.P(id), 'xs')).join('')}</span><span class="sc">${badge(q)}</span></div>`).join('')}</div>` : '';
   setHtml($('#results'), `<div class="res-side rw-fin"><div class="fks">${top ? folk(top) : ''}</div>${top ? badge(top) : ''}<div class="sh-hero"><h2>${esc(head)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div>${K.againBtns()}</div><div class="scroll">${awards(K, r.awards, (k) => r.val[k])}${list}</div>`);
   $('#phaseTitle').textContent = t('gameName');
   $('#phaseSub').textContent = '';
   setHeat(0);
   if (!fresh || document.hidden) return;
-  if (K.app.screen ? many || top?.safe >= 2 : r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
+  if (K.app.screen ? top?.safe >= (many ? 1 : 2) : r.win.includes(K.me())) { sfx.win(); fireworks(4); } else sfx.lose();
 }
 
 let sx = null;
