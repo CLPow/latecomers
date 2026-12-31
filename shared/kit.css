@@ -182,7 +182,8 @@ body.is-host .guest-only { display: none !important; }
 .ff-phone.ff-land .kt-results > .res-side { gap: 6px; }
 .ff-phone .kt-results > .res-side { flex: none; }
 .ff-phone .kt-results .lc-podium .pd .blk { font-size: calc(24px * var(--tx-l)); line-height: 1; }
-.ff-phone:not(.ff-land) .kt-results .sh-hero { margin-top: 10px; }
+.kt-results .sh-hero { margin-top: 16px; }
+.ff-phone.ff-land .kt-results .sh-hero { margin-top: 6px; }
 .ff-phone.ff-land .kt-results > .res-side { flex: 0 0 44%; }
 .crew { display: flex; justify-content: center; gap: 6px; min-height: 54px; padding-top: 5px; overflow: hidden; }
 .cw { position: relative; flex: none; width: 40px; display: grid; justify-items: center; gap: 1px; }

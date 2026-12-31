@@ -1,0 +1,25 @@
+.rf { flex: 1; min-height: 0; width: 100%; max-width: 720px; margin: 0 auto; display: grid; grid-template: "map" minmax(0, 1fr) "panel" auto "crew" auto / minmax(0, 1fr); gap: 8px; }
+.rf-map { grid-area: map; min-width: 0; min-height: 0; display: grid; place-items: center; overflow: hidden; }
+.rf-sea { position: relative; flex: none; touch-action: none; user-select: none; -webkit-user-select: none; cursor: crosshair; }
+.rf-sea canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.s-place .rf-sea { cursor: grab; } .s-salvo .rf-sea { cursor: default; }
+.rf-panel { grid-area: panel; min-height: 122px; display: grid; gap: 8px; align-content: center; min-width: 0; }
+.rf-read { display: flex; align-items: center; justify-content: center; gap: 14px; min-height: 58px; min-width: 0; }
+.rf-read > span { min-width: 0; } .rf-read span b { display: block; font: 400 calc(27px * var(--tx-l))/1.18 var(--title); color: var(--ivory); text-wrap: balance; } html[lang^=zh] .rf-read span b { font-weight: 900; font-size: calc(21px * var(--tx-l)); line-height: 1.2; }
+.rf-read small { display: block; font: 600 calc(15px * var(--tx))/1.25 var(--display); color: var(--ink-soft); }
+.rf-read .co { flex: none; min-width: 82px; padding: 2px 8px 0; text-align: center; background: #ffd76a; color: #071a30; font: 400 calc(50px * var(--tx-l))/1.18 var(--title); font-variant-numeric: tabular-nums; } .rf-read .co .ic-s { width: 40px; height: 40px; margin: 3px auto 5px; }
+.rf-read.gh .co { background: #c69bff; } .rf-read.bad .co { background: #ff7a5c; } .rf-read.bad span b { color: #ffab94; } .rf-read.good span b { color: #ffd76a; }
+.rf-read em { flex: none; font: 400 calc(40px * var(--tx-l))/1.18 var(--title); color: #8ff0b0; font-style: normal; }
+.rf-btns { display: flex; gap: 8px; } .rf-btns .lc-btn { flex: 1 1 0; min-width: 0; min-height: 52px; } .rf-btns .primary { flex-grow: 1.5; } .rf-fire { font-size: calc(21px * var(--tx)); } .rf-fire.g { background: #7f52c9; color: #fff; } .rf-peek { font-size: calc(15px * var(--tx)); }
+.rf-crew { grid-area: crew; } .rf-crew .gh { opacity: .72; } .rf-crew .gh .lc-avatar { filter: grayscale(1); } .rf-crew .rf-sk { background: #c69bff; }
+.rf-pips { position: absolute; top: 27px; display: flex; gap: 2px; } .rf-pips u { width: 8px; height: 6px; border-radius: 1px 4px 4px 1px; background: #d3dee5; border: 1px solid #071a30; }
+.rf-crew .cw em { margin-top: 2px; }
+.rf-hs { display: grid; gap: 6px; } .rf-hs svg { width: 66px; } .rf-hs svg + svg { width: 48px; margin-left: 14px; }
+.rf-hi { position: relative; width: 62px; height: 62px; display: grid; place-items: center; background: #154c74; border: 2px solid rgba(190, 226, 246, .4); } .rf-hi .ic-s { width: 40px; height: 40px; } .rf-hi.aim { color: #ffd76a; } .rf-hi.hit { color: #ff9a2e; } .rf-hi.mine { color: #c69bff; } .rf-hi b { position: absolute; right: 5px; bottom: 2px; font: 700 20px var(--display); color: #fff; }
+.rf-end { padding: 14px; margin-bottom: 10px; display: grid; justify-items: center; gap: 10px; } .rf-end .cap { margin: 0; text-align: center; font: 700 calc(17px * var(--tx)) var(--display); } .rf-end canvas { width: min(100%, 520px); aspect-ratio: 1; } .rf-who { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; } .rf-who button:not(.lc-btn) { padding: 4px; min-width: 40px; min-height: 40px; display: grid; place-items: center; border: 2px solid transparent; border-radius: 50%; background: none; } .rf-who button.on { border-color: var(--brass-hi); } .rf-who .lc-avatar { width: 30px; height: 30px; }
+@media (max-height: 600px) and (orientation: portrait) { .rf { gap: 5px; } .rf-panel { min-height: 101px; gap: 5px; } .rf-read { min-height: 46px; } .rf-read .co { font-size: calc(40px * var(--tx-l)); min-width: 66px; } .rf-read span b { font-size: calc(23px * var(--tx-l)); } .rf-btns .lc-btn { min-height: 46px; } .rf-crew { min-height: 50px; } }
+.ff-phone.ff-land .rf { max-width: none; grid-template: "map panel" minmax(0, 1fr) "map crew" auto / minmax(0, 46fr) minmax(0, 54fr); gap: 4px 14px; } .ff-phone.ff-land .rf-crew { min-height: 50px; } .ff-phone.ff-land .rf-pips { top: 23px; }
+.ff-phone.ff-land .rf-panel { min-height: 0; } .ff-phone.ff-land .rf-btns .lc-btn { min-height: 46px; }
+.ff-desk .rf { max-width: 1200px; grid-template: "map panel" minmax(0, 1fr) "map crew" auto / minmax(0, 62fr) minmax(0, 38fr); gap: 16px 28px; }
+.ff-desk .rf-panel { gap: 18px; } .ff-desk .rf-read { flex-direction: column; text-align: center; gap: 12px; } .ff-desk .rf-read .co { font-size: calc(96px * var(--tx-l)); min-width: 170px; } .ff-desk .rf-read .co .ic-s { width: 80px; height: 80px; } .ff-desk .rf-read span b { font-size: calc(38px * var(--tx-l)); } html[lang^=zh].ff-desk .rf-read span b { font-size: calc(30px * var(--tx-l)); } .ff-desk .rf-read small { font-size: calc(18px * var(--tx)); margin-top: 6px; } .ff-desk .rf-read em { font-size: calc(60px * var(--tx-l)); } .ff-desk .rf-btns { flex-wrap: wrap; } .ff-desk .rf-btns .lc-btn { min-height: 58px; }
+.ff-desk .rf-crew { min-height: 60px; }

@@ -1,0 +1,40 @@
+{
+  "id": "./",
+  "name": "抢地盘 Block Grab",
+  "short_name": "抢地盘",
+  "description": "抢地盘：2 到 40 人的方块占地游戏。同色只能角碰角。A land-grab block game for 2 to 40 players. Touch your own colour only at the corners.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#04100c",
+  "theme_color": "#04100c",
+  "categories": [
+    "games",
+    "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ]
+}

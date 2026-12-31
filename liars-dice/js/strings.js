@@ -1,0 +1,36 @@
+import { addStrings } from '../../shared/i18n.js';
+
+addStrings({
+  zh: {
+    gameName: '吹牛', tagline: '骰盅底下有什么，只有你知道。叫高一点，看谁敢开。',
+    f_players: '2–40 人', f_mins: '约 6 分钟', f_voice: '可以语音',
+    h1: '看自己的骰子', h1b: '每人一个骰盅，五颗骰子，只有自己看得见。', h2: '往上叫', h2b: '猜全桌一共有几颗，比如“七个四”。下一个人要么叫得更高，要么喊开。', h3: '开！', h3b: '不信就喊开，所有骰盅一起掀。够数，喊开的人少一颗；不够，叫的人少一颗。', h4: '留到最后', h4b: '骰子丢光就出局，最后还有骰子的人赢。',
+    set_ones: '一点怎么算', o_wild: '一点百搭', o_zhai: '有斋有飞', o_off: '一点就是一点', set_dice: '每人几颗', dice_n: '{n} 颗', timer: '计时', off: '不限时', sec: '{n} 秒',
+    r_wild: '一点可以当任何点数，所以不能直接叫一点。', r_zhai: '平时一点百搭（飞）。叫“斋”时一点不算百搭，直接叫一点也算斋。飞转斋，个数不用加；斋转飞，至少多叫两个。', r_off: '一点就是普通的一点，不能当别的。',
+    s_wild: '一点百搭', s_zhai: '飞：一点百搭 · 斋：一点不算', s_off: '一点不百搭',
+    all_1: '每轮由一个人对全场的骰子叫一口，其他人同时暗选“信”或“吹牛”。', all_2: '叫的是真的，选“吹牛”的人各少一颗。叫的是假的，选“信”的人各少一颗。', all_3: '假话骗到至少一半人，叫的人赢回一颗；骗不到，自己也少一颗。', all_4: '最多十轮，骰子最多的人赢，一样多就并列。', all_d: '一人叫，全场一起猜真假',
+    table: '第 {n} 桌', total: '全桌 {n} 颗骰子', totalAll: '全场 {n} 颗骰子', roundN: '第 {n}/{m} 轮', least: '最少叫 {n} 个', leastAll: '可以叫 {a} 到 {b} 个', say: '{q} 个 {f}', sayZ: '{q} 个 {f}，斋',
+    zhai: '斋', claim: '叫', call: '开！', believe: '信', liar: '吹牛', believeD: '有这么多', liarD: '没这么多',
+    yourTurn: '轮到你叫', yourAll: '这轮你来叫', wait: '{name} 在想…', waitAll: '{name} 在想怎么叫…', isIt: '{name} 说的是真的吗？', yourClaim: '看大家信不信你', picked: '已选，等其他人', stillN: '还差 {n} 人', youOut: '你出局了，看他们吹', watch: '你在旁观，下一局上场', done: '这桌结束了，等其他桌', nextTable: '看下一桌', peek: '掀开或盖上骰盅',
+    by: '{name} 叫的', found: '一共', want: '叫了', isTrue: '是真的！', isLie: '吹牛！', loses: '{name} 少一颗', losesN: '{n} 人各少一颗', loses0: '没有人丢骰子', gains: '{name} 赢回一颗', youLose: '你少一颗', youGain: '你赢回一颗', believed: '信', doubted: '喊吹牛', winT: '{name} 赢了这桌', youWin: '你赢了这桌',
+    lg_roll: '第 {q} 轮，摇骰子', lg_claim: '{name}：{c}', lg_lift: '开盅：一共 {c} 个，{r}', lg_out: '{name} 出局', lg_win: '{name} 留到了最后', lg_sub: '{name} 接替离开的人',
+    overT: '{name} 最会吹', overTie: '并列第一', aw_liar: '吹牛大王', aw_liar_d: '{n} 句假话没被抓', aw_hawk: '火眼金睛', aw_hawk_d: '看准了 {n} 次', aw_jinx: '最容易上当', aw_jinx_d: '看走眼 {n} 次',
+    err_low: '要叫得更高才行', err_not_turn: '还没轮到你', creditsBody: '吹牛是流传很广的传统骰子游戏，各地叫法不同。画面和文字都是我们自己的。音效来自 CC0 音效库。',
+  },
+  en: {
+    gameName: 'Liar’s Dice', tagline: 'Only you know what’s under your cup. Claim high and see who dares to call it.',
+    f_players: '2–40 players', f_mins: 'About 6 minutes', f_voice: 'Voice chat',
+    h1: 'Peek at your dice', h1b: 'Everyone has five dice under a cup. Only you can see yours.', h2: 'Raise the claim', h2b: 'Guess how many the whole table holds, like “seven fours”. The next player goes higher or calls the liar.', h3: 'Call the liar', h3b: 'All cups lift. If the dice are there, the caller loses a die. If not, the claimer does.', h4: 'Be the last one in', h4b: 'No dice left and you’re out. The last player with dice wins.',
+    set_ones: 'Ones', o_wild: 'Wild', o_zhai: 'Wild, with strict calls', o_off: 'Just ones', set_dice: 'Dice each', dice_n: '{n}', timer: 'Timer', off: 'Off', sec: '{n} s',
+    r_wild: 'Ones count as any number, so nobody can claim ones.', r_zhai: 'Ones are normally wild. In a strict claim (斋) they don’t count, and claiming ones is always strict. Going strict needs no extra dice. Going back needs at least two more.', r_off: 'Ones are ordinary dice and never stand in for anything else.',
+    s_wild: 'Ones are wild', s_zhai: 'Ones are wild unless it’s strict', s_off: 'Ones are just ones',
+    all_1: 'Each round one player makes a claim about every die in the room. Everyone else secretly picks Believe or Liar at the same time.', all_2: 'If it’s true, everyone who said Liar loses a die. If it’s false, everyone who believed it does.', all_3: 'Fool at least half the room with a false claim and you win a die back. Fool fewer and you lose one too.', all_4: 'Ten rounds at most. The most dice wins, and ties are shared.', all_d: 'One claim, and the whole room votes on it',
+    table: 'Table {n}', total: '{n} dice on the table', totalAll: '{n} dice in the room', roundN: 'Round {n} of {m}', least: 'Start at {n} or more', leastAll: 'Claim from {a} to {b}', say: '{q} × {f}', sayZ: '{q} × {f} strict',
+    zhai: 'Strict', claim: 'Claim', call: 'Liar!', believe: 'Believe', liar: 'Liar', believeD: 'They’re there', liarD: 'No way',
+    yourTurn: 'Your claim', yourAll: 'You make the claim', wait: '{name} is thinking…', waitAll: '{name} is choosing a claim…', isIt: 'Is {name} telling the truth?', yourClaim: 'Do they believe you?', picked: 'Locked in. Waiting for the others', stillN: '{n} to go', youOut: 'You’re out. Enjoy the lies.', watch: 'You’re watching. You play in the next game.', done: 'This table is done. Waiting for the others', nextTable: 'Next table', peek: 'Lift or lower your cup',
+    by: 'claimed by {name}', found: 'found', want: 'claimed', isTrue: 'It’s true!', isLie: 'It’s a lie!', loses: '{name} loses a die', losesN: '{n} players lose a die', loses0: 'Nobody loses a die', gains: '{name} wins a die back', youLose: 'You lose a die', youGain: 'You win a die back', believed: 'Believed it', doubted: 'Said Liar', winT: '{name} won this table', youWin: 'You won this table',
+    lg_roll: 'Round {q}. Dice are rolling', lg_claim: '{name}: {c}', lg_lift: 'Cups up: {c} found. {r}', lg_out: '{name} ran out of dice', lg_win: '{name} lasted longest', lg_sub: '{name} took over an empty seat',
+    overT: '{name} is the best liar here', overTie: 'A tie at the top', aw_liar: 'Smoothest liar', aw_liar_d: 'Got away with {n} false {n:claim|claims}', aw_hawk: 'Sharpest eye', aw_hawk_d: 'Right {n} {n:time|times}', aw_jinx: 'Easily fooled', aw_jinx_d: 'Wrong {n} {n:time|times}',
+    err_low: 'You have to go higher', err_not_turn: 'It’s not your turn yet', creditsBody: 'Liar’s dice is a traditional game played all over the world with many local rules. The words and pictures here are our own; sounds come from CC0 libraries.',
+  },
+});

@@ -1,0 +1,70 @@
+<!doctype html>
+<html data-show="liars-dice" lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>吹牛 Liar’s Dice</title>
+  <meta name="description" content="吹牛：2 到 40 人的骰子吹牛游戏。往上叫，还是喊开？Liar’s Dice: A bluffing dice game for 2 to 40 players. Raise the claim, or call the liar.">
+  <meta name="theme-color" content="#04100c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="吹牛">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@600;900&family=Noto+Emoji:wght@500&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="../shared/lc.css?v=mybnfwso">
+  <link rel="stylesheet" href="../shared/shell.css?v=mybnfwso">
+  <link rel="stylesheet" href="../shared/kit.css?v=mybnfwso">
+  <link rel="stylesheet" href="../shared/formats.css?v=mybnfwso">
+<link rel="stylesheet" href="../shared/quick.css?v=mybnfwso">
+  <link rel="stylesheet" href="css/style.css?v=mybnfwso">
+  <script type="importmap">{"imports":{"./js/fx.js":"./js/fx.js?v=mybnfwso","./js/main.js":"./js/main.js?v=mybnfwso","./js/rules.js":"./js/rules.js?v=mybnfwso","./js/strings.js":"./js/strings.js?v=mybnfwso","../shared/audio.js":"../shared/audio.js?v=mybnfwso","../shared/avatars.js":"../shared/avatars.js?v=mybnfwso","../shared/cards.js":"../shared/cards.js?v=mybnfwso","../shared/chat.js":"../shared/chat.js?v=mybnfwso","../shared/cup.js":"../shared/cup.js?v=mybnfwso","../shared/desks.js":"../shared/desks.js?v=mybnfwso","../shared/feedback.js":"../shared/feedback.js?v=mybnfwso","../shared/ff.js":"../shared/ff.js?v=mybnfwso","../shared/floor.js":"../shared/floor.js?v=mybnfwso","../shared/formats.js":"../shared/formats.js?v=mybnfwso","../shared/fxmenu.js":"../shared/fxmenu.js?v=mybnfwso","../shared/games.js":"../shared/games.js?v=mybnfwso","../shared/hscroll.js":"../shared/hscroll.js?v=mybnfwso","../shared/hurry.js":"../shared/hurry.js?v=mybnfwso","../shared/i18n.js":"../shared/i18n.js?v=mybnfwso","../shared/icons.js":"../shared/icons.js?v=mybnfwso","../shared/juice.js":"../shared/juice.js?v=mybnfwso","../shared/keys.js":"../shared/keys.js?v=mybnfwso","../shared/kit-host.js":"../shared/kit-host.js?v=mybnfwso","../shared/kit-pass.js":"../shared/kit-pass.js?v=mybnfwso","../shared/kit-state.js":"../shared/kit-state.js?v=mybnfwso","../shared/kit.js":"../shared/kit.js?v=mybnfwso","../shared/leave.js":"../shared/leave.js?v=mybnfwso","../shared/lobby.js":"../shared/lobby.js?v=mybnfwso","../shared/logos.js":"../shared/logos.js?v=mybnfwso","../shared/manners.js":"../shared/manners.js?v=mybnfwso","../shared/modes.js":"../shared/modes.js?v=mybnfwso","../shared/net.js":"../shared/net.js?v=mybnfwso","../shared/nick.js":"../shared/nick.js?v=mybnfwso","../shared/paper.js":"../shared/paper.js?v=mybnfwso","../shared/peek.js":"../shared/peek.js?v=mybnfwso","../shared/perf.js":"../shared/perf.js?v=mybnfwso","../shared/pwa.js":"../shared/pwa.js?v=mybnfwso","../shared/qr.js":"../shared/qr.js?v=mybnfwso","../shared/quick.js":"../shared/quick.js?v=mybnfwso","../shared/relay.js":"../shared/relay.js?v=mybnfwso","../shared/round.js":"../shared/round.js?v=mybnfwso","../shared/seal.js":"../shared/seal.js?v=mybnfwso","../shared/seat.js":"../shared/seat.js?v=mybnfwso","../shared/stage.js":"../shared/stage.js?v=mybnfwso","../shared/tables.js":"../shared/tables.js?v=mybnfwso","../shared/version.js":"../shared/version.js?v=mybnfwso","../shared/voice.js":"../shared/voice.js?v=mybnfwso"}}</script>
+  <link rel="modulepreload" href="js/main.js?v=mybnfwso">
+  <link rel="modulepreload" href="js/strings.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/i18n.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/keys.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/kit.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/voice.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/audio.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/icons.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/nick.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/fxmenu.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/paper.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/juice.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/perf.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/stage.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/manners.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/leave.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/net.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/relay.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/seat.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/chat.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/version.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/seal.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/peek.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/feedback.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/logos.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/kit-host.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/avatars.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/tables.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/kit-state.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/pwa.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/hurry.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/lobby.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/qr.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/ff.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/formats.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/kit-pass.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/quick.js?v=mybnfwso">
+  <link rel="modulepreload" href="js/rules.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/cup.js?v=mybnfwso">
+  <link rel="modulepreload" href="../shared/round.js?v=mybnfwso">
+  <link rel="modulepreload" href="js/fx.js?v=mybnfwso">
+</head>
+<body class="pp">
+  <script type="module" src="js/main.js?v=mybnfwso"></script>
+</body>
+</html>

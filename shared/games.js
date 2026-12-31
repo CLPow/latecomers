@@ -1,4 +1,8 @@
 export const GAMES = [
+  { id: 'plate-pass', name: 'Plate Pass', color: '#b0452a' },
+  { id: 'liars-dice', name: 'Liar’s Dice', color: '#175c3c' },
+  { id: 'room-fleet', name: 'Room Fleet', color: '#1a4a6e' },
+  { id: 'block-grab', name: 'Block Grab', color: '#1f3f9a' },
   { id: 'snap-bell', name: 'Snap Bell', color: '#a32222' },
   { id: 'lift-panic', name: 'Lift Panic', color: '#7a3412' },
   { id: 'look-busy', name: 'Look Busy', color: '#8a6a12' },

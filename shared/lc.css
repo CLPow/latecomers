@@ -63,6 +63,10 @@
 [data-show="look-busy"] { --tint: #b0891c; }
 [data-show="lift-panic"] { --tint: #cf5a1c; }
 [data-show="snap-bell"] { --tint: #c93333; }
+[data-show="block-grab"] { --tint: #3a63d6; }
+[data-show="room-fleet"] { --tint: #2f7fb8; }
+[data-show="liars-dice"] { --tint: #259061; }
+[data-show="plate-pass"] { --tint: #e0673f; }
 [data-show="velvet-case"] { --tint: #8a2338; }
 [data-show="red-eye"] { --tint: #2f56b8; }
 [data-show="lanterns-out"] { --tint: #2b7f8c; }

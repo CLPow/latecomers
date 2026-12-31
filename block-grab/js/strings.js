@@ -1,0 +1,38 @@
+import { addStrings } from '../../shared/i18n.js';
+
+addStrings({
+  zh: {
+    gameName: '抢地盘', tagline: '同色的方块只能角碰角。大家一起放，看谁占的地最多。',
+    f_players: '2–40 人', f_mins: '约 6 分钟', f_voice: '可以语音',
+    h1: '从自己的角落开始', h1b: '第一块要盖住你颜色的星星。', h2: '同色只能角碰角', h2b: '新的一块要跟自己的颜色角对角，边贴边就不行。碰到别人的颜色没关系。', h3: '大家一起放', h3b: '各自偷偷选好，同时落下。撞在一起时小块先占，大块退回手里。', h4: '占得最多就赢', h4b: '谁都放不下了就结算，一格一分。',
+    r_all: '全员同桌：最多分四队，队友能看到彼此选的位置，按全队的格数算输赢。', r_done: '手上的方块都放不进去时，会自动停下来等结算。',
+    set_turns: '怎么轮', turns_together: '一起放', turns_one: '一个一个来', set_turnsD: '全员同桌一定是一起放', timer: '计时', off: '不限时', sec: '{n} 秒', all_d: '分成四队抢同一张大棋盘，大家一起放',
+    boardN: '第 {n} 桌', turnN: '第 {n} 手', left: '还剩 {n} 块',
+    hintPick: '点一块，再点棋盘上发亮的角', hintDrag: '拖到合适的地方，再按“放这里”', hintStar: '第一块要盖住星星', noTurn: '这个方向放不下，转一下试试', noSpot: '这一块放不下了，换一块', badSpot: '这里放不下', taken: '队友先选了这里，换个位置', good: '占 {n} 格',
+    turn: '转', flip: '翻面', place: '放这里', change: '改一下', pass: '这手先不放', done: '不放了', sure: '确定不放了？',
+    waitN: '选好了，还差 {n} 人', yourTurn: '轮到你了', theirTurn: '等 {name} 放', landing: '一起落下', bumped: '被 {name} 挤掉了，这块退回手里', bumpedBy: '你挤掉了 {name}', stuck: '你的方块放不下了，看看别人怎么抢', quitted: '你先收手了，等结算', watch: '你在旁观', full: '抢完了！', matesTook: '能放的地方队友都选了',
+    t0: '蓝队', t1: '黄队', t2: '红队', t3: '绿队', you: '你', squares: '{n} 格', people: '{n} 人',
+    lg_start: '开始抢地盘', lg_land: '{name} 占了 {q} 格', lg_lands: '落下 {q} 块', lg_bump: '{name} 被 {by} 挤掉了', lg_sit: '{name} 加入了', lg_sub: '机器人顶上了', lg_quit: '{name} 收手了', lg_full: '棋盘放满了',
+    overT: '{name} 抢到最多', overTeam: '{name}抢到最多', overTie: '平手！', overMany: '{n} 桌都抢完了', myTeam: '你在这队',
+    aw_giant: '大地主', aw_giant_d: '放下 {n} 块五格的', aw_elbows: '铁肘', aw_elbows_d: '挤掉别人 {n} 次', aw_bruised: '一身瘀青', aw_bruised_d: '被挤掉 {n} 次', aw_ground: '占地王', aw_ground_d: '一共 {n} 格',
+    err_nofit: '这里放不下', err_not_turn: '还没轮到你', creditsBody: '规则、方块、画面和配乐都是我们自己做的。灵感来自传统的多格拼板玩法。',
+    boardLabel: '棋盘，{n} 乘 {n}', block: '方块，{n} 格',
+  },
+  en: {
+    gameName: 'Block Grab', tagline: 'Your own colour may only touch at the corners. Everyone places at once, and the most ground wins.',
+    f_players: '2–40 players', f_mins: 'About 6 min', f_voice: 'Voice chat',
+    h1: 'Start on your star', h1b: 'Your first block has to cover your colour’s star.', h2: 'Corners only', h2b: 'Each new block touches your own colour corner to corner, never side to side. Other colours don’t matter.', h3: 'All land together', h3b: 'Everyone picks in secret. If two blocks clash, the smaller one gets the spot and the other goes back.', h4: 'Most ground wins', h4b: 'When nobody can place any more, every square is a point.',
+    r_all: 'All Together: up to four teams on one big board. You can see where your teammates are aiming, and the team’s squares decide the winner.', r_done: 'When none of your blocks fit, you stop and watch until the board is counted.',
+    set_turns: 'Turns', turns_together: 'All at once', turns_one: 'One by one', set_turnsD: 'All Together always lands at once', timer: 'Timer', off: 'Off', sec: '{n} s', all_d: 'Up to four teams on one big board, all placing at once',
+    boardN: 'Table {n}', turnN: 'Turn {n}', left: 'Blocks left: {n}',
+    hintPick: 'Pick a block, then tap a glowing corner', hintDrag: 'Drag to adjust, then press Place', hintStar: 'Your first block has to cover a star', noTurn: 'It won’t fit this way round. Turn it', noSpot: 'That block fits nowhere. Try another', badSpot: 'It doesn’t fit there', taken: 'A teammate picked that spot. Try another', good: 'Grabs {n}',
+    turn: 'Turn', flip: 'Flip', place: 'Place', change: 'Change', pass: 'Sit this one out', done: 'I’m done', sure: 'Stop for good?',
+    waitN: 'Locked in. Waiting for {n}', yourTurn: 'Your turn', theirTurn: '{name} is placing', landing: 'Here they come', bumped: '{name} beat you to it. Your block is back', bumpedBy: 'You bumped {name}', stuck: 'None of your blocks fit any more', quitted: 'You stopped. Waiting for the count', watch: 'You’re watching', full: 'All grabbed!', matesTook: 'Your team has every spot you could use',
+    t0: 'Blue', t1: 'Yellow', t2: 'Red', t3: 'Green', you: 'You', squares: '{n} squares', people: '{n} players',
+    lg_start: 'The board is open', lg_land: '{name} grabbed {q}', lg_lands: 'Blocks landed: {q}', lg_bump: '{by} bumped {name}', lg_sit: '{name} joined', lg_sub: 'A bot took over', lg_quit: '{name} stopped placing', lg_full: 'The board is full',
+    overT: '{name} grabbed the most', overTeam: '{name} grabs the most', overTie: 'It’s a tie!', overMany: '{n} tables finished', myTeam: 'Your team',
+    aw_giant: 'Landlord', aw_giant_d: 'Five-square blocks: {n}', aw_elbows: 'Sharp Elbows', aw_elbows_d: 'Times they bumped others: {n}', aw_bruised: 'Bruised', aw_bruised_d: 'Times they got bumped: {n}', aw_ground: 'Surveyor', aw_ground_d: '{n} squares in all',
+    err_nofit: 'It doesn’t fit there', err_not_turn: 'It isn’t your turn', creditsBody: 'Rules, blocks, pictures and music are our own work, inspired by traditional polyomino puzzles.',
+    boardLabel: 'Board, {n} by {n}', block: 'Block of {n}',
+  },
+});

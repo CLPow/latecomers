@@ -3,6 +3,7 @@ from PIL import Image, ImageDraw, ImageEnhance
 
 ROOT = Path(__file__).resolve().parent.parent
 CROP = {
+    'plate-pass': (112, 140, 130), 'liars-dice': (118, 150, 140), 'room-fleet': (150, 232, 150), 'block-grab': (120, 150, 150),
     'look-busy': (140, 178, 128), 'lift-panic': (124, 122, 132), 'snap-bell': (120, 172, 120),
     'undercover': (120, 148, 112), 'draw-and-guess': (112, 126, 150), 'number-bomb': (130, 104, 136), 'truth-or-dare': (122, 196, 170), 'werewolf': (122, 190, 190),
     'black-ledger': (120, 142, 128), 'big-two': (128, 128, 136), 'deal-rush': (122, 196, 168),
