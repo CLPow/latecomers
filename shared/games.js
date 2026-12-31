@@ -2,7 +2,6 @@ export const GAMES = [
   { id: 'made-up-facts', name: 'Made-Up Facts', color: '#7a2a52' },
   { id: 'draw-and-pass', name: 'Draw & Pass', color: '#0f6a68' },
   { id: 'crazy-court', name: 'Crazy Court', color: '#7a2418' },
-  { id: 'noise-mimic', name: 'Noise Mimic', color: '#4f6b12' },
   { id: 'snap-bell', name: 'Snap Bell', color: '#a32222' },
   { id: 'who-buys-tea', name: 'Who Buys Tea', color: '#80480f' },
   { id: 'one-more-step', name: 'One More Step', color: '#245a94' },
@@ -33,4 +32,4 @@ export const GAMES = [
   { id: 'one-left', name: '最后一张 One Left!', color: '#8e1f23' },
 ];
 export const GAME_IDS = GAMES.map((g) => g.id);
-export const PAST = [{ id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' }];
+export const PAST = [{ id: 'hi-fan-tian', name: '嗨翻天 Hi Fan Tian', color: '#7c1218' }, { id: 'noise-mimic', name: 'Noise Mimic', color: '#4f6b12' }];

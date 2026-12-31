@@ -1733,7 +1733,3 @@ Every recording was cut and levelled. Beds before 01:12 have no machine in them;
 - `doorbell`: exactly three presses of an old electric bell.
 - `time-clock`: one heavy punch, one bell.
 - `fire-escape`: iron stairs creaking, New York street below.
-
-## Noise Mimic
-
-`noise-mimic/js/sounds.js` reuses 24 of the CC0 sounds above and makes the other 24 in code while the game runs.

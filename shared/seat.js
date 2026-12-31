@@ -15,7 +15,6 @@ export const PREFIX = {
   'one-more-step': 'os',
   'who-buys-tea': 'wt',
   'snap-bell': 'sb',
-  'noise-mimic': 'nm',
   'crazy-court': 'cc',
   'draw-and-pass': 'dp',
   'made-up-facts': 'mf',

@@ -22,7 +22,6 @@ const runs = [
   ['one-more-step', ['2']],
   ['who-buys-tea', ['2']],
   ['snap-bell', ['2']],
-  ['noise-mimic', ['2']],
   ['crazy-court', ['2']],
   ['draw-and-pass', ['2']],
   ['made-up-facts', ['2']],

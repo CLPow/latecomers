@@ -32,7 +32,6 @@ const THEMES = {
   'one-more-step': { a: '#a6d6ff', b: '#0c2340' },
   'who-buys-tea': { a: '#ffc98a', b: '#2a1a08' },
   'snap-bell': { a: '#ffb0a0', b: '#0f3018' },
-  'noise-mimic': { a: '#d8ff6b', b: '#2a1048' },
   'crazy-court': { a: '#ffc06b', b: '#2a0d08' },
   'draw-and-pass': { a: '#ffb060', b: '#06302f' },
   'made-up-facts': { a: '#ffb3d1', b: '#141c40' },
