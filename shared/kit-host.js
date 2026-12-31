@@ -29,12 +29,13 @@ export const hostStore = (prefix) => ({
   clear() { try { localStorage.removeItem(`${prefix}-host`); } catch { /* storage unavailable */ } },
 });
 
-export function startHost(R, store, { code, me, resume, local = false, onUpdate, onReady, onError, onToast }) {
+export function startHost(R, store, { code, me, resume, local = false, onUpdate, onReady, onError, onToast, onBlob }) {
   const s = resume ? resume.s : R.newGame(me.key);
   const pidOf = new Map();
   const cidOf = new Map();
   const lastPriv = new Map();
   const screens = new Set();
+  const sent = new Set();
   const kicked = new Set(resume?.kicked || []);
   const tokOf = new Map(resume?.toks || []);
   let seq = resume ? (resume.seq || 0) + 1000 : 0;
@@ -65,6 +66,14 @@ export function startHost(R, store, { code, me, resume, local = false, onUpdate,
 
   const pub = () => ({ code, screens: screens.size || undefined, pass: s.pass, ...R.publicView(s, Date.now()) });
 
+  const blobs = () => (R.media ? Object.entries(R.media(s)) : []);
+  function share() {
+    const list = blobs();
+    for (const [id, d] of list) if (!sent.has(id)) { sent.add(id); net.broadcast({ t: 'blob', id, d }); onBlob?.(id, d); }
+    if (sent.size > list.length) { const now = new Set(list.map(([id]) => id)); for (const id of sent) if (!now.has(id)) sent.delete(id); }
+  }
+  const sendBlobs = (cid) => { for (const [id, d] of blobs()) net.send(cid, { t: 'blob', id, d }); };
+
   function flush() {
     if (queued || destroyed) return;
     queued = true;
@@ -72,6 +81,7 @@ export function startHost(R, store, { code, me, resume, local = false, onUpdate,
       queued = false;
       if (destroyed) return;
       seq++;
+      share();
       const p = pub();
       for (const [pid, cid] of cidOf) {
         const v = R.privateView(s, pid);
@@ -88,6 +98,7 @@ export function startHost(R, store, { code, me, resume, local = false, onUpdate,
     const v = R.privateView(s, pid);
     lastPriv.set(pid, JSON.stringify(v));
     net.send(cid, { t: 'priv', v });
+    sendBlobs(cid);
     net.send(cid, { t: 'state', seq, pub: pub() });
   }
 
@@ -158,6 +169,7 @@ export function startHost(R, store, { code, me, resume, local = false, onUpdate,
       if (m.t === 'screen') {
         screens.add(cid);
         net.send(cid, { t: 'welcome', screen: 1, code });
+        sendBlobs(cid);
         net.send(cid, { t: 'state', seq, pub: pub() });
         flush();
         return;

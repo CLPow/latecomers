@@ -15,6 +15,10 @@ export const PREFIX = {
   'one-more-step': 'os',
   'who-buys-tea': 'wt',
   'snap-bell': 'sb',
+  'noise-mimic': 'nm',
+  'crazy-court': 'cc',
+  'draw-and-pass': 'dp',
+  'made-up-facts': 'mf',
   undercover: 'uc', 'draw-and-guess': 'dg', 'number-bomb': 'nb', 'truth-or-dare': 'td', 'mind-meld': 'md', werewolf: 'ww',
 };
 const KEEP_MS = 3 * 3600 * 1000;

@@ -22,7 +22,7 @@ export function passMode({ G, app, R, t, esc, av, rawName, P, modal, closeModal,
     act(m) {
       const pub = app.pub;
       const who = app.seat || app.me.key;
-      if (need(pub).includes(who) || G.passSolo?.(pub, m)) return app.host.as(who, m);
+      if (need(pub).length || G.passSolo?.(pub, m)) return app.host.as(who, m);
       let err = null;
       let good = false;
       for (const id of seats()) { if (app.host.state.phase !== 'play' || app.host.state.turnId !== pub.turnId) break; const e = app.host.as(id, m); if (e) err ||= e; else good = true; }

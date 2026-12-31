@@ -1,4 +1,8 @@
 export const GAMES = [
+  { id: 'made-up-facts', name: 'Made-Up Facts', color: '#7a2a52' },
+  { id: 'draw-and-pass', name: 'Draw & Pass', color: '#0f6a68' },
+  { id: 'crazy-court', name: 'Crazy Court', color: '#7a2418' },
+  { id: 'noise-mimic', name: 'Noise Mimic', color: '#4f6b12' },
   { id: 'snap-bell', name: 'Snap Bell', color: '#a32222' },
   { id: 'who-buys-tea', name: 'Who Buys Tea', color: '#80480f' },
   { id: 'one-more-step', name: 'One More Step', color: '#245a94' },

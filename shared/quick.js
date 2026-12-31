@@ -5,6 +5,12 @@ export const seg = (key, vals, cur, label, host) => `<div class="opt-r ${host ? 
 export const opt = (title, note, key, vals, cur, label, host) => `<div class="opt"><div class="opt-h">${esc(title)}${note ? `<small>${esc(note)}</small>` : ''}</div>${seg(key, vals, cur, label, host)}</div>`;
 export const secs = (v) => (v ? t('sec', { n: v }) : t('off'));
 export function buzz(p) { try { if (navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(p); } catch { /* unsupported */ } }
+export function shrink(box, text, min = 12) {
+  if (!box || !text) return;
+  text.style.fontSize = '';
+  let size = parseFloat(getComputedStyle(text).fontSize);
+  while (size > min && (box.scrollHeight > box.clientHeight + 1 || text.scrollWidth > text.clientWidth + 2)) { size -= 1; text.style.fontSize = `${size}px`; }
+}
 export function clockwork() {
   let list = [];
   return { later: (ms, fn) => list.push(setTimeout(fn, ms)), clear: () => { list.forEach(clearTimeout); list = []; } };

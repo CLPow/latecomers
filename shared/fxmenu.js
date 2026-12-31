@@ -59,7 +59,9 @@ export function floatTools(langBtn, setBtn, open) {
   lang.addEventListener('click', () => { langBtn.click(); setTimeout(paint); });
   set.addEventListener('click', open);
   new MutationObserver(paint).observe(langBtn, { childList: true, characterData: true, subtree: true });
-  new IntersectionObserver(([e]) => { box.hidden = e.isIntersecting || !e.boundingClientRect.width; if (!box.hidden) paint(); }).observe(head);
+  const see = () => { const r = head.getBoundingClientRect(); box.hidden = !r.width || r.bottom > 0; if (!box.hidden) paint(); };
+  new IntersectionObserver(see).observe(head);
+  new ResizeObserver(see).observe(head);
   paint();
 }
 

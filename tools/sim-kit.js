@@ -33,7 +33,7 @@ export function runKit(R, { modes, sizes, games = 3, human, probe, stuckMs = 180
       if (chaos && Math.random() < 0.001) { const c = JSON.parse(JSON.stringify(s)); Object.keys(s).forEach((k) => delete s[k]); Object.assign(s, c); R.resumed?.(s, now); }
       if (s.phase === 'play') R.tick(s, now);
       const key = `${s.turnId}:${s.n}`;
-      if (key !== last) { last = key; stale = now; } else if (now - stale > stuckMs) { ok(false, `stuck ${name} n${n} ${s.stage} ${JSON.stringify(R.publicView(s, now)).slice(0, 300)}`); break; }
+      if (key !== last) { last = key; stale = now; } else if (now - stale > stuckMs) { ok(false, `stuck ${name} n${n} ${s.stage} ${JSON.stringify(R.publicView(s, now)).slice(-Number(process.env.TAIL || 300))}`); break; }
     }
     ok(s.phase === 'over', `unfinished ${name} n${n}`);
     ok(s.players.every((p) => Number.isFinite(p.score)), 'score nan');

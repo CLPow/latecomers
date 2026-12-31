@@ -151,7 +151,10 @@ function resample(input, from) {
   return out;
 }
 
+let hushed = false;
+export const hushCall = (on) => { hushed = on; };
 function onCapture(chunk, rate) {
+  if (hushed) return;
   const r = resample(chunk, rate);
   const merged = new Float32Array(acc.length + r.length);
   merged.set(acc);
@@ -368,7 +371,7 @@ export function handle(m) {
   if (m.k === 'f' && typeof m.d === 'string' && m.d.length < 4000) {
     if (!present.has(m.from)) { present.set(m.from, Date.now()); refresh(); } else present.set(m.from, Date.now());
     stats.rx++;
-    if (inCall) playFrame(m.from, m.d, m.lv);
+    if (inCall && !hushed) playFrame(m.from, m.d, m.lv);
     return;
   }
   if (m.k === 'clip' && typeof m.d === 'string' && /^data:audio\//.test(m.d)) {

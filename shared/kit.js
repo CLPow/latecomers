@@ -116,7 +116,7 @@ export function createGame(G) {
     return { key, tok, name: getNick() || s.name || '', emoji: s.emoji ? avId(s.emoji) : newAvatar(), color: COLORS.includes(s.color) ? s.color : COLORS[Math.floor(Math.random() * COLORS.length)] };
   }
 
-  const app = { me: loadMe(), role: null, code: null, pub: null, priv: {}, seq: -1, host: null, client: null, welcomed: false, lastN: -1, inGame: false, recvAt: 0, modal: null, codeShown: true, lines: [], resultsFor: 0, screen: false, seat: null };
+  const app = { me: loadMe(), role: null, code: null, pub: null, priv: {}, seq: -1, host: null, client: null, welcomed: false, lastN: -1, inGame: false, recvAt: 0, modal: null, codeShown: true, lines: [], resultsFor: 0, screen: false, seat: null, blobs: new Map() };
   const me = () => (app.screen ? '' : app.seat || app.me.key);
   const isHost = () => app.role === 'host';
   const P = (id) => app.pub?.players.find((p) => p.id === id);
@@ -203,7 +203,7 @@ export function createGame(G) {
     history.replaceState(null, '', u);
   }
   function resetView() {
-    Object.assign(app, { seq: -1, pub: null, priv: {}, lastN: -1, inGame: false, lines: [], resultsFor: 0, lobbyIds: null });
+    Object.assign(app, { seq: -1, pub: null, priv: {}, lastN: -1, inGame: false, lines: [], resultsFor: 0, lobbyIds: null, blobs: new Map() });
     closeModal();
     G.reset?.();
   }
@@ -222,6 +222,7 @@ export function createGame(G) {
       code, me: { ...app.me }, resume, local: pass,
       onUpdate: (pub, priv) => { if (pub.pass) { pp.update(pub); return; } app.priv = priv || {}; onPub(pub); },
       onReady: () => {},
+      onBlob: gotBlob,
       onError: () => toast(t('k_noHost')),
       onToast: (e) => errToast(e),
     });
@@ -251,6 +252,7 @@ export function createGame(G) {
           if (m.spectator || m.wait) toast(t('k_spectate'));
         } else if (m.t === 'priv') { app.priv = m.v || {}; if (app.pub && app.pub.phase !== 'lobby') G.render(app.pub, app.priv); }
         else if (m.t === 'state') { if (m.seq < app.seq) return; app.seq = m.seq; onPub(m.pub); }
+        else if (m.t === 'blob') gotBlob(m.id, m.d);
         else if (m.t === 'rejoin') join();
         else if (m.t === 'kicked') { toast(t('k_kicked')); leaveRoom(true); }
         else if (m.t === 'taken') { toast(t('k_taken')); leaveRoom(true); }
@@ -280,6 +282,13 @@ export function createGame(G) {
     applyStatic();
     renderHome();
     show('home');
+  }
+
+  function gotBlob(id, d) {
+    if (typeof id !== 'string' || typeof d !== 'string') return;
+    app.blobs.set(id, d);
+    if (app.blobs.size > 160) app.blobs.delete(app.blobs.keys().next().value);
+    G.onBlob?.(id, d);
   }
 
   function errToast(e) {
